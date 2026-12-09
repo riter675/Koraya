@@ -7,3 +7,4 @@ RUN apt-get update \
  && install -d -o postgres -g postgres -m 0750 /var/lib/pgbackrest /var/log/pgbackrest /var/spool/pgbackrest /etc/pgbackrest
 COPY pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
 RUN chown postgres:postgres /etc/pgbackrest/pgbackrest.conf && chmod 0640 /etc/pgbackrest/pgbackrest.conf
+COPY --chmod=0755 backup-metrics.sh /usr/local/bin/backup-metrics.sh

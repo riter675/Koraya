@@ -13,7 +13,7 @@ Step-by-step local setup of the API and the web app (in French): [docs/INSTALLAT
 Web frontend (Next.js, BFF): [frontend/README.md](frontend/README.md).
 
 ```bash
-./gradlew build                      # compile + 160 tests (requires Docker)
+./gradlew build                      # compile + 194 tests (requires Docker)
 ./gradlew perfTest                   # optional: 1 M synthetic rows, plans + latencies -> build/perf/report.md (~4 min)
 cp .env.example .env                 # fill POSTGRES_PASSWORD and CRYPTO_KEY_K1
 ./gradlew bootJar && docker compose up -d --build
@@ -27,9 +27,11 @@ open http://127.0.0.1:8080/swagger-ui.html   # API; emails at http://127.0.0.1:8
 | Assessment and plan | [PROJECT_ASSESSMENT](docs/implementation/PROJECT_ASSESSMENT.md), [IMPLEMENTATION_PLAN](docs/implementation/IMPLEMENTATION_PLAN.md) |
 | Architecture and ADRs | [docs/architecture](docs/architecture/overview.md), [ADRs](docs/architecture/adr/README.md) |
 | API | [openapi.yaml](docs/api/openapi.yaml), [authentication](docs/api/authentication.md), [webhooks and API keys](docs/api/webhooks.md), [error catalog](docs/api/error-catalog.md) |
-| Security | [threat model](docs/security/threat-model.md) |
-| Operations | [runbook](docs/operations/runbook.md) |
+| Engineering status | [final report](docs/engineering/FINAL_ENGINEERING_REPORT.md), [baseline](docs/engineering/ENGINEERING_BASELINE.md), [remediation plan](docs/engineering/REMEDIATION_PLAN.md) |
+| Security | [threat model](docs/security/threat-model.md), [hardening](docs/security/SECURITY_HARDENING.md), [tenant isolation](docs/security/TENANT_ISOLATION.md) |
+| Operations | [runbook](docs/operations/runbook.md), [production architecture](docs/operations/PRODUCTION_ARCHITECTURE.md), [disaster recovery](docs/operations/DISASTER_RECOVERY.md), [observability](docs/operations/OBSERVABILITY.md), [load testing](docs/operations/LOAD_TESTING.md) |
 | Testing | [strategy](docs/testing/strategy.md) |
-| Compliance | [data protection](docs/compliance/data-protection.md) |
+| Compliance | [readiness](docs/compliance/COMPLIANCE_READINESS.md), [data protection](docs/compliance/data-protection.md) |
 
-Not production-ready: see the open items in PROGRESS.md.
+**Not deployed and not production-ready yet:** the remaining prerequisites (hosting, legal review, remote backups,
+alert routing, penetration test) are listed in the [remediation plan](docs/engineering/REMEDIATION_PLAN.md).

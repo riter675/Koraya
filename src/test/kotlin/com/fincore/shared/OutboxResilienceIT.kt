@@ -15,6 +15,8 @@ import java.util.concurrent.TimeUnit
 class OutboxResilienceIT : IntegrationTest() {
     @Autowired lateinit var handler: ScriptedOutboxHandler
     @Autowired lateinit var props: OutboxProperties
+    @Autowired lateinit var metrics: com.fincore.shared.outbox.OutboxMetrics
+    @Autowired lateinit var meters: io.micrometer.core.instrument.MeterRegistry
 
     private fun enqueue(script: String): Pair<Long, UUID> {
         val eventId = UUID.randomUUID()
@@ -107,5 +109,21 @@ class OutboxResilienceIT : IntegrationTest() {
             outbox.drain()
         }
         assertThat(state(id)).isEqualTo("DEAD" to props.maxAttempts)
+    }
+
+    @Test
+    fun `backlog gauges report waiting events and the age of the oldest due one`() {
+        outbox.drain()
+        val (due, _) = enqueue("ok")
+        val (later, _) = enqueue("ok")
+        adminJdbc.sql("UPDATE outbox_event SET available_at = now() - interval '10 minutes' WHERE id = :id").param("id", due).update()
+        adminJdbc.sql("UPDATE outbox_event SET available_at = now() + interval '1 hour' WHERE id = :id").param("id", later).update()
+        metrics.refresh()
+        assertThat(meters.get("fincore.outbox.backlog").tag("status", "pending").gauge().value()).isGreaterThanOrEqualTo(2.0)
+        assertThat(meters.get("fincore.outbox.overdue").gauge().value()).`as`("a retry scheduled later is not overdue").isBetween(590.0, 700.0)
+        outbox.drain()
+        adminJdbc.sql("DELETE FROM outbox_event WHERE id = :id").param("id", later).update()
+        metrics.refresh()
+        assertThat(meters.get("fincore.outbox.overdue").gauge().value()).isLessThan(5.0)
     }
 }

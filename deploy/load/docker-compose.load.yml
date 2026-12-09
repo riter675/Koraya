@@ -1,0 +1,104 @@
+# Isolated stack for load tests (docs/operations/LOAD_TESTING.md). Own project name, network and volume: it never
+# touches the development database. Nothing is published on the host; k6 runs inside the network.
+#   docker compose -p koraya-load -f deploy/load/docker-compose.load.yml up -d --build --wait app
+#   docker compose -p koraya-load -f deploy/load/docker-compose.load.yml run --rm k6 run /scripts/seed.js
+name: koraya-load
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fincore
+      POSTGRES_USER: fincore
+      POSTGRES_PASSWORD: ${LOAD_DB_PASSWORD:?generate a throwaway value}
+    volumes:
+      - loaddata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fincore -d fincore"]
+      interval: 3s
+      retries: 30
+
+  db-roles:
+    image: postgres:17-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: fincore
+      PGPASSWORD: ${LOAD_DB_PASSWORD}
+      PGDATABASE: fincore
+      DB_RUNTIME_PASSWORD: ${LOAD_RUNTIME_PASSWORD:?generate a throwaway value}
+    volumes:
+      - ../postgres/bootstrap-roles.sql:/bootstrap-roles.sql:ro
+    command: >
+      sh -c 'psql -q -v ON_ERROR_STOP=1 -v runtime_user=fincore_runtime -v runtime_password="$$DB_RUNTIME_PASSWORD"
+      -v migration_user="$$PGUSER" -f /bootstrap-roles.sql'
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    environment:
+      MP_MAX_MESSAGES: "5000"
+
+  app:
+    build: ../..
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/fincore
+      DB_USER: fincore_runtime
+      DB_PASSWORD: ${LOAD_RUNTIME_PASSWORD}
+      DB_MIGRATION_USER: fincore
+      DB_MIGRATION_PASSWORD: ${LOAD_DB_PASSWORD}
+      CRYPTO_ACTIVE_KEY_ID: k1
+      CRYPTO_KEY_K1: ${LOAD_CRYPTO_KEY:?generate a throwaway value}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      APP_BASE_URL: http://localhost:3000
+      # Seeding registers many users from one address: only the sign-up and sign-in buckets are raised. The per-user
+      # API limit (600/min) and its PostgreSQL counter stay as in production.
+      FINCORE_RATELIMIT_LIMITS_REGISTER: "100000"
+      FINCORE_RATELIMIT_LIMITS_AUTH: "100000"
+      FORWARD_HEADERS_STRATEGY: none
+      # Prometheus scrapes from this private Docker network only.
+      FINCORE_MANAGEMENT_METRICS_ALLOWED_CIDRS: 172.16.0.0/12,192.168.0.0/16,10.0.0.0/8
+
+  k6:
+    image: grafana/k6:1.4.2@sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7
+    profiles: ["tools"]
+    environment:
+      BASE_URL: http://app:8080
+      MAILPIT_URL: http://mailpit:8025
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./results:/results
+
+  prometheus:
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    profiles: ["obs"]
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "127.0.0.1:19090:9090"
+
+  grafana:
+    image: grafana/grafana:12.1.1@sha256:a1701c2180249361737a99a01bc770db39381640e4d631825d38ff4535efa47d
+    profiles: ["obs"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:13000:3000"
+
+volumes:
+  loaddata:

@@ -6,3 +6,7 @@ out/
 .env
 *.log
 .kotlin/
+
+# Load-test outputs (synthetic credentials, raw k6 summaries)
+deploy/load/results/
+deploy/load/.env

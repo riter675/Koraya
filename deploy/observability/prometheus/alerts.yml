@@ -1,0 +1,110 @@
+# Koraya alert rules (docs/operations/OBSERVABILITY.md). Severity: critical = page the on-call operator now,
+# warning = handle during working hours. Every alert names its runbook section.
+groups:
+  - name: koraya-availability
+    rules:
+      - alert: KorayaApiDown
+        expr: up{job="koraya-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Koraya API instance {{ $labels.instance }} is not answering scrapes"
+          runbook: "docs/operations/runbook.md#health-and-metrics"
+      - alert: KorayaHighErrorRate
+        expr: |
+          sum by (job) (rate(http_server_requests_seconds_count{job="koraya-api", status=~"5.."}[5m]))
+            / sum by (job) (rate(http_server_requests_seconds_count{job="koraya-api"}[5m])) > 0.02
+          and sum by (job) (rate(http_server_requests_seconds_count{job="koraya-api"}[5m])) > 0.2
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "More than 2% of API requests fail with 5xx ({{ $value | humanizePercentage }})"
+          runbook: "docs/operations/runbook.md#health-and-metrics"
+      - alert: KorayaLatencyHigh
+        # Load tests (LOAD_TESTING.md) measured p95 15-26 ms at 30-800 users: 500 ms means something is wrong.
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="koraya-api", uri!~"/actuator.*"}[5m]))) > 0.5
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "API p95 latency above 500 ms ({{ $value | humanizeDuration }})"
+          runbook: "docs/operations/LOAD_TESTING.md"
+      - alert: KorayaDatabasePoolExhausted
+        expr: max by (instance) (hikaricp_connections_pending{job="koraya-api"}) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Requests wait for a database connection on {{ $labels.instance }}"
+          runbook: "docs/operations/runbook.md#health-and-metrics"
+
+  - name: koraya-async
+    rules:
+      - alert: KorayaOutboxStalled
+        expr: max(fincore_outbox_overdue_seconds{job="koraya-api"}) > 300
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "An outbox event has been due for {{ $value | humanizeDuration }}: emails, imports and webhooks are not processed"
+          runbook: "docs/operations/runbook.md#outbox"
+      - alert: KorayaOutboxDeadLetters
+        expr: sum by (type) (increase(fincore_outbox_processed_total{job="koraya-api", result="dead"}[30m])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Outbox events of type {{ $labels.type }} went to dead letter"
+          runbook: "docs/operations/runbook.md#outbox"
+      - alert: KorayaOutboxLeaseLost
+        expr: sum(increase(fincore_outbox_lease_lost_total{job="koraya-api"}[1h])) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "A handler outlived its outbox lease: an event was processed twice (increase the lease or fix the slow handler)"
+          runbook: "docs/operations/runbook.md#outbox"
+      - alert: KorayaImportFailures
+        expr: sum(increase(fincore_import_failed_total{job="koraya-api"}[1h])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Several imports failed in the last hour"
+          runbook: "docs/operations/runbook.md#imports-stuck-in-processing"
+
+  - name: koraya-security
+    rules:
+      - alert: KorayaLoginFailureSpike
+        # Possible credential stuffing. Per-address limits and lockout already apply; this is for awareness.
+        expr: sum(rate(fincore_auth_login_failures_total{job="koraya-api"}[5m])) * 60 > 30
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 30 failed sign-ins per minute"
+          runbook: "docs/security/SECURITY_HARDENING.md"
+      - alert: KorayaLegacyEncryptedValues
+        # Values still under a pre-envelope key a day after deployment: the re-encryption job is not running.
+        expr: sum(fincore_crypto_encrypted_values{job="koraya-api", key=~"legacy:.*"}) > 0
+        for: 24h
+        labels: { severity: warning }
+        annotations:
+          summary: "Encrypted values are still under a legacy key"
+          runbook: "docs/operations/runbook.md#encryption-keys-adr-0021"
+
+  - name: koraya-backups
+    rules:
+      - alert: KorayaBackupStale
+        expr: time() - max(koraya_backup_last_success_timestamp_seconds) > 26 * 3600
+        for: 15m
+        labels: { severity: critical }
+        annotations:
+          summary: "No completed backup for more than 26 hours"
+          runbook: "docs/operations/DISASTER_RECOVERY.md"
+      - alert: KorayaBackupRepositoryUnreadable
+        expr: min(koraya_backup_repository_readable) == 0
+        for: 15m
+        labels: { severity: critical }
+        annotations:
+          summary: "The backup repository cannot be read (passphrase, storage or network)"
+          runbook: "docs/operations/DISASTER_RECOVERY.md"
+      - alert: KorayaWalArchiveFailing
+        # The last archiving failure is more recent than the last success: the RPO is no longer met.
+        expr: max(koraya_wal_last_failure_timestamp_seconds) > max(koraya_wal_last_archived_timestamp_seconds)
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "WAL archiving is failing: point-in-time recovery stops at the last archived segment"
+          runbook: "docs/operations/DISASTER_RECOVERY.md"

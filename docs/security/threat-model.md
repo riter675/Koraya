@@ -37,24 +37,25 @@ checksum pinned. CI secret scanning (gitleaks) is configured but has never run (
 
 ## Known gaps (not done — do not assume protection)
 
-1. **RLS does not cover tenant-less work** (ADR-0014): authentication, organization creation, outbox and import
-   workers, webhook delivery and independent audit writes run as the owner role; `outbox_event` and
-   `idempotency_record` have no policy. The local stack also connects as a superuser (see runbook).
+1. **Tenant-less work runs as `fincore_system`** (ADR-0020): authentication, workers and webhook delivery are not
+   bound to one tenant by RLS; `fincore_system` has explicit `system_access` policies (all rows) but no DDL, no
+   ownership and no UPDATE/DELETE on the audit table. Isolation for that code relies on its own queries
+   (TenantIsolationIT covers its outcomes). `idempotency_record` is keyed per principal, not per tenant.
 2. **Rate limiting** is shared through PostgreSQL (ADR-0015) with fixed windows: up to 2× the limit can pass across
    a window boundary.
 3. **Malware scanning is opt-in** (ADR-0016). Without `CLAMAV_ENABLED`, files are recorded `NOT_CONFIGURED`. The
    adapter is tested against a fake clamd only. XLSX is still parsed by Apache POI in-process.
 4. **No breached-password check** (HIBP k-anonymity); common-password list is short.
-5. **Key management**: the AES key comes from an environment variable; no KMS/HSM, no automated rotation job
-   (the format supports rotation via key id).
-6. **Dependency scanning** (Trivy) ran locally on 2026-12-09: 0 fixable HIGH/CRITICAL in the jar dependencies and the
-   runtime image after fixes; one MEDIUM (OpenTelemetry tracestate CVE) fixed by a version override. The CI job has
-   not run yet (no remote). Unfixed findings are not reported by the gate (`--ignore-unfixed`).
-7. No penetration test, no HTTP load test (in-process measurements only, `docs/operations/performance.md`), no TLS
-   configuration (expected at the proxy).
+5. **Key management** (ADR-0021): envelope encryption with online rotation and re-encryption is in place, but the
+   key-encryption keys come from the environment: **no KMS or HSM is configured**.
+6. **Dependency scanning** (Trivy, pinned) runs in CI on both lockfiles and the runtime image and fails on fixable
+   HIGH/CRITICAL. Unfixed findings are not reported by the gate (`--ignore-unfixed`). The runtime base image is pinned
+   by tag, not digest.
+7. No penetration test and no TLS configuration (expected at the edge). HTTP load tests exist
+   (`docs/operations/LOAD_TESTING.md`), measured on a workstation only.
 8. Email delivery depends on SMTP without DKIM/SPF configuration (infrastructure concern).
-9. **Webhook SSRF residual risk**: addresses are checked at registration and before each attempt, but the JDK client
-   resolves the host again when connecting (DNS rebinding window). Route webhook egress through a proxy enforcing the
-   same deny list in production (ADR-0013).
+9. **Webhook SSRF**: the connection is pinned to the checked address (no DNS rebinding window) and limited to port
+   443. Residual: a public address that the attacker controls is allowed by design; egress should still leave
+   through a fixed address so customers can allow-list it (PRODUCTION_ARCHITECTURE.md).
 10. **API keys** are checked against the database on every request (immediate revocation) and rate limited per key
     by the shared limiter. No sandbox organization or test-mode keys.

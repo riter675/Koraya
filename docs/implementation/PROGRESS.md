@@ -22,6 +22,19 @@ Last updated: 2026-12-09. **Not production-ready.**
 ## Migrations
 `V1__foundation` · `V2__identity` · `V3__organizations` · `V4__financial_data` · `V5__reconciliation` · `V6__business_finance` · `V7__developer_platform` · `V8__row_level_security` · `V9__shared_rate_limit` · `V10__tenant_text_search` · `V11__data_retention` · `V12__account_closure`
 
+## Production-readiness engineering (2026-12-09)
+Details and scoring: `docs/engineering/FINAL_ENGINEERING_REPORT.md`. Summary:
+* Least-privilege database runtime (ADR-0020, V13), systematic tenant isolation tests (TenantIsolationIT, 9 tests),
+  RLS added on `outbox_event` (it had none).
+* Webhooks pinned to the checked address (no DNS rebinding), port 443 only.
+* Envelope encryption with row-bound values, online rotation and re-encryption (ADR-0021, V14). No KMS configured.
+* Exact amounts end to end (2^53 − 1 cap, exact XLSX export); import hardening tests (encoding, zip bomb).
+* Outbox lease fencing (a stale worker could overwrite a newer outcome), resilience tests, backlog metrics.
+* Encrypted pgBackRest backups with point-in-time restore, rehearsed locally (DISASTER_RECOVERY.md).
+* CI: frontend, Playwright E2E on the real stack, migration immutability, actions pinned by commit; all jobs green.
+* k6 load tests (LOAD_TESTING.md), Prometheus alerts tested with promtool, Grafana dashboard (OBSERVABILITY.md).
+* Backend suite: **194 tests, 0 failures** (runs as the least-privilege login). Frontend: 47 unit tests, 14 E2E.
+
 ## Test evidence
 Command: `./gradlew build --rerun-tasks` on Windows 11, JDK 21.0.13, Docker Desktop, Testcontainers
 `postgres:17-alpine`. Result on 2026-12-09 after data subject rights: **exit 0, 160 tests, 0 failures, 0 errors, 0 skipped**,
@@ -71,17 +84,13 @@ verification email in mailpit → verify 200 → login → create organization �
 report 200 → unknown organization 404; rate-limit counters present in `rate_limit_window`; 0 ERROR log lines.
 OpenAPI: 76 paths (78 after data subject rights).
 
-The CI workflow (`.github/workflows/ci.yml`) has **not** been run: the repository is not pushed to any remote.
+The CI workflow runs on GitHub (riter675/Koraya) on every push; see the production-readiness section above.
 
 ## Known defects and limits
-See `docs/security/threat-model.md` § Known gaps. Main items: RLS does not cover tenant-less work (workers, auth),
-the local stack connects as a superuser, no HTTP load test, ClamAV untested against a real engine, retention
-periods not legally validated, list endpoints count all matching rows (~0.1 s at 500 000 rows) and use OFFSET paging.
+See `docs/security/threat-model.md` § Known gaps and `docs/engineering/REMEDIATION_PLAN.md`. Main items: nothing is
+hosted yet, no KMS, remote backup storage untested, alerts not routed, ClamAV untested against a real engine,
+retention periods and hosting location awaiting legal review, no external penetration test.
 
 ## Next steps (in order)
-1. Run the CI workflow on a private remote (build, gitleaks, Trivy) and the container smoke test again.
-2. Execute `perf/k6/read-mix.js` against the compose stack; separate DB login for the runtime (non-owner).
-3. Legal validation of retention periods and of the audit legal basis; profile edit endpoint; support procedure for data requests.
-4. List endpoints: keyset pagination and bounded counts; reconciliation filter rewrite.
-5. In-app notifications; sandbox organizations for API keys.
-6. Automated "every tenant endpoint rejects non-members" test (same recorder approach as audit coverage).
+See `docs/engineering/REMEDIATION_PLAN.md` (P0: legal review, staging/prod provisioning, remote backups, alert
+routing, privacy documents, penetration test).

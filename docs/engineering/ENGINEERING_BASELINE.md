@@ -1,5 +1,8 @@
 # KORAYA — engineering baseline
 
+> Snapshot before the hardening work: it is kept unchanged as the reference. Current status of every finding:
+> [SECURITY_HARDENING.md](../security/SECURITY_HARDENING.md); what remains: [REMEDIATION_PLAN.md](REMEDIATION_PLAN.md).
+
 Audit of `main` at commit `89ad69d` (2026-12-09), working tree clean, in sync with `origin/main`. Every finding
 below was checked against the source at that commit; findings from the earlier external review that turned out to
 be already addressed are listed as such. Severities: CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL.

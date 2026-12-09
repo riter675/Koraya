@@ -74,6 +74,9 @@ after=$(psqlc "SELECT count(*) FROM drill WHERE phase = 'after-target'")
 echo "rows before target: $before (expected 1000), rows after target: $after (expected 0)"
 [ "$before" = "1000" ] && [ "$after" = "0" ] || { echo "DRILL FAILED: restored data does not match the target" >&2; exit 1; }
 
+echo "== freshness metrics exported for alerting (backup-metrics.sh)"
+docker exec -u postgres -e PGBACKREST_REPO1_CIPHER_PASS="$CIPHER" $P-db backup-metrics.sh | grep -v '^#'
+
 echo "== repository is encrypted"
 if docker run --rm -u postgres -v $REPO:/var/lib/pgbackrest $IMAGE pgbackrest --stanza=koraya info >/dev/null 2>&1; then
   echo "DRILL FAILED: repository readable without the cipher passphrase" >&2; exit 1

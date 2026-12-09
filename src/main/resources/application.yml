@@ -99,6 +99,13 @@ management:
     distribution:
       percentiles-histogram:
         http.server.requests: true
+      # Buckets bounded to the useful range (fewer series); SLO boundaries match the alert thresholds.
+      minimum-expected-value:
+        http.server.requests: 5ms
+      maximum-expected-value:
+        http.server.requests: 30s
+      slo:
+        http.server.requests: 100ms,300ms,500ms,1s,3s
 
 logging:
   structured:
