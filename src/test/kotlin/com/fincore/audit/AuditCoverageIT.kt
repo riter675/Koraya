@@ -55,6 +55,7 @@ class AuditCoverageIT : IntegrationTest() {
         "AuthController.activateTotp" to always("auth.mfa.enabled"),
         "AuthController.disableTotp" to always("auth.mfa.disabled"),
         "AuthController.regenerateCodes" to always("auth.mfa.recovery_codes_regenerated"),
+        "PrivacyController.close" to always("user.account_closed"),
         "OrganizationController.create" to always("organization.created"),
         "OrganizationController.update" to always("organization.updated"),
         "OrganizationController.invite" to always("organization.invitation.created"),

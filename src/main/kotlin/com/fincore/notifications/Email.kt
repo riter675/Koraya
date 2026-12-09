@@ -37,7 +37,7 @@ class SmtpEmailSender(private val mail: JavaMailSender, private val props: Notif
     }
 }
 
-enum class EmailTemplate { VERIFY_EMAIL, ACCOUNT_EXISTS, PASSWORD_RESET, PASSWORD_CHANGED, INVITATION, MFA_CHANGED }
+enum class EmailTemplate { VERIFY_EMAIL, ACCOUNT_EXISTS, PASSWORD_RESET, PASSWORD_CHANGED, INVITATION, MFA_CHANGED, ACCOUNT_CLOSED }
 
 /** Emails are queued through the outbox so they are sent if and only if the business transaction commits. */
 @Component
@@ -79,6 +79,8 @@ class EmailDeliveryHandler(private val sender: EmailSender, private val props: N
                 "You were invited to join ${prm["organization"]}. Accept the invitation: $base/invitations/accept?token=${prm["token"]}\nThis invitation expires in 7 days.")
             EmailTemplate.MFA_CHANGED -> EmailMessage(p.to, "Two-factor authentication changed",
                 "Two-factor authentication was ${prm["change"]} on your account. If this was not you, contact your administrator immediately.")
+            EmailTemplate.ACCOUNT_CLOSED -> EmailMessage(p.to, "Your account was closed",
+                "Your account was closed and your personal data removed from it. Records you created inside organizations remain with those organizations. If this was not you, contact support immediately.")
         }
     }
 }

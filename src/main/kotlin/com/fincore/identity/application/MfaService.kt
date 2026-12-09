@@ -156,6 +156,17 @@ class MfaService(
         return ChallengeOutcome.Ok(ch.userId)
     }
 
+    /**
+     * Step-up check for sensitive self-service operations (e.g. account closure): when the user has an active factor,
+     * a valid, not yet used code is required. Must run inside the caller's transaction.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    fun requireSecondFactorIfEnabled(userId: UUID, code: String?) {
+        if (!isActive(userId)) return
+        if (code.isNullOrBlank()) throw ValidationException("A verification code is required", code = "MFA_CODE_REQUIRED")
+        requireValidTotp(userId, code)
+    }
+
     private fun requireValidTotp(userId: UUID, code: String) {
         if (!consumeTotp(userId, code)) throw ValidationException("Invalid verification code", code = "INVALID_MFA_CODE")
     }

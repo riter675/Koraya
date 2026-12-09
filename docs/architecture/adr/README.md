@@ -22,3 +22,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0016](0016-malware-scanning-and-tracing.md) | ClamAV INSTREAM scanning that fails closed; OpenTelemetry tracing, export opt-in |
 | [0017](0017-performance-baseline.md) | Performance measured on synthetic volume; findings and fixes recorded |
 | [0018](0018-audit-coverage-and-retention.md) | Audit coverage checked against every state-changing endpoint; daily retention purge; guarded audit purge |
+| [0019](0019-data-subject-rights.md) | Self-service personal data export; account closure by anonymisation, refused for a sole owner |

@@ -42,7 +42,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | ROLE_ESCALATION | Granting or managing a role above your own, or Owner without being Owner |
 | SELF_ROLE_CHANGE | Changing your own role |
 | INVITATION_EMAIL_MISMATCH | Accepting an invitation addressed to another email |
-| USER_SESSION_REQUIRED | Endpoint about the person (profile, sessions, MFA, organization creation) called with an API key |
+| USER_SESSION_REQUIRED | Endpoint about the person (profile, sessions, MFA, organization creation, data export, account closure) called with an API key |
 | SCOPE_EXCEEDS_ROLE | Granting an API key a permission your role does not have |
 | FOUR_EYES_REQUIRED | Approving your own manual match that has an amount difference, or approving/rejecting an expense you created |
 
@@ -89,6 +89,8 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | INVALID_CREDENTIALS | Current password wrong on password change or MFA disable |
 | INVALID_TOKEN | Verification / reset / invitation token invalid or expired |
 | INVALID_MFA_CODE | Wrong TOTP or recovery code |
+| MFA_CODE_REQUIRED | Account closure by a user with two-factor authentication, without a code |
+| CONFIRMATION_REQUIRED | Account closure without the exact phrase `CLOSE MY ACCOUNT` |
 | INVALID_IF_MATCH | `If-Match` header is not a version number |
 | INVALID_IDEMPOTENCY_KEY | Key not 8–128 safe characters |
 | IDEMPOTENCY_KEY_REUSED | Same key sent with a different request |
@@ -102,7 +104,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | REASON_REQUIRED | Reject / reverse / resolve without a reason |
 | CURRENCY_MISMATCH | Matching transactions in different currencies |
 | INVALID_MATCH_SIDE | Statement and book sides not from the expected accounts |
-| LAST_OWNER | Removing or demoting the last active Owner |
+| LAST_OWNER | Removing or demoting the last active Owner, or closing the account of an organization's only Owner (the message lists the organizations) |
 | INVALID_SUPPLIER / INVALID_CATEGORY / INVALID_TRANSACTION | Referenced supplier, category (or an INCOME category used for an expense) or transaction not found in this organization |
 | INVALID_DATE | Expense date in the future / older than 10 years, due date before expense date, payment date in the future |
 | BUDGET_EXCEEDED | Approval would exceed the budget; resend with `acknowledgeBudgetOverrun: true` and a reason |
