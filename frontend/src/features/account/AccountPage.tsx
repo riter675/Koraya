@@ -1,0 +1,265 @@
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Download, Laptop, ShieldCheck, ShieldOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
+import { TransactionReference } from "@/components/finance/TransactionReference";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
+import { TextField } from "@/components/ui/Field";
+import { TableSkeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
+import { useSession } from "@/features/session/useSession";
+import { PASSWORD_MIN } from "@/features/auth/authCalls";
+import { api, downloadFile, unwrap } from "@/lib/api/client";
+import { keys } from "@/lib/api/keys";
+import { isApiError } from "@/lib/errors/api-error";
+import { formatDateTime, formatRelative } from "@/lib/formatting/dates";
+
+function Section({ index, title, description, children }: { index: string; title: string; description?: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
+      <div>
+        <p className="font-mono text-xs text-electric-ink">{index}</p>
+        <h2 className="mt-1 text-base font-semibold text-navy">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+export function AccountPage() {
+  const session = useSession();
+  const user = session.data?.user;
+  return (
+    <>
+      <ArchitecturalSectionHeader eyebrow="Compte personnel" title="Mon compte" description="Votre identité, vos sessions et la sécurité de votre accès. Ces réglages vous concernent, pas l'organisation." />
+      <Section index="A1" title="Profil" description="La modification du profil n'est pas encore proposée par la plateforme.">
+        {user ? (
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt className="text-muted">Nom</dt><dd className="font-medium">{user.firstName} {user.lastName}</dd></div>
+            <div><dt className="text-muted">Adresse e-mail</dt><dd className="font-medium">{user.email} {user.emailVerified ? <Badge tone="success">Confirmée</Badge> : <Badge tone="warning">Non confirmée</Badge>}</dd></div>
+            <div><dt className="text-muted">Téléphone</dt><dd>{user.phone ?? "—"}</dd></div>
+            <div><dt className="text-muted">Compte créé le</dt><dd className="tabular">{formatDateTime(user.createdAt)}</dd></div>
+          </dl>
+        ) : <TableSkeleton rows={2} cols={2} />}
+      </Section>
+      <Section index="A2" title="Sessions actives" description="Appareils actuellement connectés à votre compte."><Sessions /></Section>
+      <Section index="A3" title="Mot de passe" description="Changer le mot de passe ferme vos autres sessions."><PasswordChange /></Section>
+      <Section index="A4" title="Double authentification" description="Un code à usage unique (application TOTP) est demandé à chaque connexion.">
+        <Mfa enabled={Boolean(user?.mfaEnabled)} />
+      </Section>
+      <Section index="A5" title="Vos données" description="Export de toutes les données personnelles détenues à votre sujet (JSON).">
+        <Button variant="secondary" onClick={() => void downloadFile("/api/v1/me/data-export", "koraya-donnees-personnelles.json")}>
+          <Download aria-hidden className="size-4" />Télécharger mes données
+        </Button>
+      </Section>
+      <Section index="A6" title="Fermer le compte" description="Irréversible : vos accès sont supprimés et votre identité est anonymisée. Les écritures d'audit des organisations sont conservées.">
+        <CloseAccount mfaEnabled={Boolean(user?.mfaEnabled)} />
+      </Section>
+    </>
+  );
+}
+
+function Sessions() {
+  const qc = useQueryClient();
+  const notify = useToast();
+  const q = useQuery({ queryKey: keys.me("sessions"), queryFn: () => unwrap(api.GET("/api/v1/auth/sessions")) });
+  const revoke = useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE("/api/v1/auth/sessions/{id}", { params: { path: { id } } })),
+    onSuccess: () => { notify({ kind: "success", text: "Session fermée." }); void qc.invalidateQueries({ queryKey: keys.me("sessions") }); },
+    onError: (e) => notify({ kind: "error", text: isApiError(e) ? e.message : "Échec", traceId: isApiError(e) ? e.traceId : undefined }),
+  });
+  if (q.isPending) return <TableSkeleton rows={2} cols={3} />;
+  if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
+  return (
+    <ul className="flex flex-col divide-y divide-line rounded-md border border-line bg-white">
+      {q.data.map((s) => (
+        <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+          <Laptop aria-hidden className="size-5 text-muted" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium" title={s.userAgent ?? undefined}>{s.userAgent ? s.userAgent.slice(0, 80) : "Appareil inconnu"}</p>
+            <p className="text-xs text-muted">{s.ipAddress ?? "Adresse inconnue"} · active {formatRelative(s.lastSeenAt)} · ouverte le {formatDateTime(s.createdAt)}</p>
+          </div>
+          {s.current ? <Badge tone="info">Cette session</Badge> : (
+            <Button size="sm" variant="secondary" loading={revoke.isPending && revoke.variables === s.id} onClick={() => revoke.mutate(s.id!)}>Fermer</Button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PasswordChange() {
+  const notify = useToast();
+  const [cur, setCur] = useState("");
+  const [next, setNext] = useState("");
+  const [err, setErr] = useState<unknown>(null);
+  const [fieldErr, setFieldErr] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (next.length < PASSWORD_MIN) return setFieldErr(`${PASSWORD_MIN} caractères minimum`);
+    setFieldErr(undefined); setErr(null); setBusy(true);
+    try {
+      await unwrap(api.POST("/api/v1/auth/password/change", { body: { currentPassword: cur, newPassword: next } }));
+      setCur(""); setNext("");
+      notify({ kind: "success", text: "Mot de passe modifié. Vos autres sessions ont été fermées." });
+    } catch (e2) {
+      if (isApiError(e2) && e2.code === "WEAK_PASSWORD") setFieldErr("Mot de passe trop faible ou trop courant.");
+      else setErr(e2);
+    } finally { setBusy(false); }
+  }
+  return (
+    <form onSubmit={submit} noValidate className="grid max-w-md gap-4">
+      <FormError error={err} />
+      <TextField label="Mot de passe actuel" type="password" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} />
+      <TextField label="Nouveau mot de passe" type="password" autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} error={fieldErr} />
+      <div><Button type="submit" loading={busy}>Changer le mot de passe</Button></div>
+    </form>
+  );
+}
+
+function RecoveryCodesList({ codes }: { codes: string[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-sm text-warning">
+        Conservez ces codes hors ligne. Ils ne seront plus affichés. Chaque code permet une connexion si vous perdez votre téléphone.
+      </p>
+      <ul className="grid grid-cols-2 gap-2 rounded-md border border-line bg-white p-4 font-mono text-sm sm:grid-cols-3">
+        {codes.map((c) => <li key={c}>{c}</li>)}
+      </ul>
+      <div><Button variant="secondary" size="sm" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))}>Copier les codes</Button></div>
+    </div>
+  );
+}
+
+function Mfa({ enabled }: { enabled: boolean }) {
+  const qc = useQueryClient();
+  const notify = useToast();
+  const [enrollment, setEnrollment] = useState<{ secret?: string; otpauthUri?: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const [disableOpen, setDisableOpen] = useState(false);
+  const [regenOpen, setRegenOpen] = useState(false);
+
+  const refreshSession = () => qc.invalidateQueries({ queryKey: keys.session() });
+  async function run(fn: () => Promise<void>) {
+    setErr(null); setBusy(true);
+    try { await fn(); } catch (e) { setErr(e); } finally { setBusy(false); }
+  }
+
+  if (codes) return <div className="flex flex-col gap-4"><RecoveryCodesList codes={codes} /><div><Button onClick={() => setCodes(null)}>J&apos;ai conservé mes codes</Button></div></div>;
+
+  if (enabled) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="flex items-center gap-2 text-sm"><ShieldCheck aria-hidden className="size-5 text-success" />Double authentification active.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setRegenOpen(true)}>Régénérer les codes de récupération</Button>
+          <Button variant="danger" onClick={() => setDisableOpen(true)}><ShieldOff aria-hidden className="size-4" />Désactiver</Button>
+        </div>
+        <CodeDialog open={regenOpen} onClose={() => setRegenOpen(false)} title="Nouveaux codes de récupération" description="Les anciens codes cesseront de fonctionner." confirm="Générer"
+          onSubmit={async ({ code: c }) => { const r = await unwrap(api.POST("/api/v1/auth/mfa/recovery-codes", { body: { code: c } })); setRegenOpen(false); setCodes(r.recoveryCodes ?? []); }} />
+        <CodeDialog open={disableOpen} onClose={() => setDisableOpen(false)} title="Désactiver la double authentification" description="Votre compte sera protégé par le seul mot de passe." confirm="Désactiver" withPassword danger
+          onSubmit={async ({ code: c, password }) => { await unwrap(api.POST("/api/v1/auth/mfa/totp/disable", { body: { code: c, password: password ?? "" } })); setDisableOpen(false); notify({ kind: "success", text: "Double authentification désactivée." }); await refreshSession(); }} />
+      </div>
+    );
+  }
+
+  if (!enrollment) {
+    return (
+      <div className="flex flex-col gap-3">
+        <FormError error={err} />
+        <div><Button loading={busy} onClick={() => run(async () => { setEnrollment(await unwrap(api.POST("/api/v1/auth/mfa/totp/enroll"))); })}>Activer la double authentification</Button></div>
+      </div>
+    );
+  }
+
+  const grouped = enrollment.secret?.replace(/(.{4})/g, "$1 ").trim();
+  return (
+    <form className="flex max-w-lg flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void run(async () => {
+      const r = await unwrap(api.POST("/api/v1/auth/mfa/totp/activate", { body: { code: code.replace(/\s/g, "") } }));
+      setEnrollment(null); setCode(""); setCodes(r.recoveryCodes ?? []); await refreshSession();
+    }); }}>
+      <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
+        <li>Dans votre application d&apos;authentification, ajoutez un compte avec la clé ci-dessous (saisie manuelle, type « basé sur le temps »).</li>
+        <li>Saisissez le code à 6 chiffres qu&apos;elle affiche.</li>
+      </ol>
+      <div className="rounded-md border border-line bg-white p-4">
+        <p className="text-xs text-muted">Clé secrète</p>
+        <p className="mt-1 font-mono text-base tracking-wider break-all text-navy">{grouped}</p>
+        {enrollment.otpauthUri ? <div className="mt-2"><TransactionReference value={enrollment.otpauthUri} label="Lien otpauth" truncate={40} /></div> : null}
+      </div>
+      <FormError error={err} />
+      <TextField label="Code de vérification" inputMode="numeric" autoComplete="one-time-code" mono required maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />
+      <div className="flex gap-2"><Button type="submit" loading={busy}>Confirmer l&apos;activation</Button><Button variant="ghost" onClick={() => setEnrollment(null)}>Annuler</Button></div>
+    </form>
+  );
+}
+
+function CodeDialog({ open, onClose, title, description, confirm, withPassword, danger, onSubmit }: {
+  open: boolean; onClose: () => void; title: string; description?: string; confirm: string; withPassword?: boolean; danger?: boolean;
+  onSubmit: (v: { code: string; password?: string }) => Promise<void>;
+}) {
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const formId = `f-${title.length}`;
+  return (
+    <Dialog open={open} onClose={() => { setErr(null); onClose(); }} title={title} description={description}
+      footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button type="submit" form={formId} variant={danger ? "danger" : "primary"} loading={busy}>{confirm}</Button></>}>
+      <form id={formId} className="flex flex-col gap-4" onSubmit={async (e) => {
+        e.preventDefault(); setErr(null); setBusy(true);
+        try { await onSubmit({ code: code.replace(/\s/g, ""), password }); setCode(""); setPassword(""); } catch (x) { setErr(x); } finally { setBusy(false); }
+      }}>
+        <FormError error={err} />
+        {withPassword ? <TextField label="Mot de passe" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /> : null}
+        <TextField label="Code de l'application" inputMode="numeric" autoComplete="one-time-code" mono required value={code} onChange={(e) => setCode(e.target.value)} />
+      </form>
+    </Dialog>
+  );
+}
+
+const CLOSE_PHRASE = "CLOSE MY ACCOUNT";
+
+function CloseAccount({ mfaEnabled }: { mfaEnabled: boolean }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [phrase, setPhrase] = useState("");
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setErr(null); setBusy(true);
+    try {
+      await unwrap(api.POST("/api/v1/me/close", { body: { password, code: code.replace(/\s/g, "") || null, confirmation: phrase } }));
+      qc.clear();
+      router.replace("/?account=closed");
+    } catch (x) { setErr(x); } finally { setBusy(false); }
+  }
+  return (
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>Fermer mon compte</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Fermer définitivement votre compte"
+        description="Si vous êtes le seul propriétaire d'une organisation, transférez d'abord la propriété."
+        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit" form="close-account" variant="danger" loading={busy} disabled={phrase !== CLOSE_PHRASE}>Fermer le compte</Button></>}>
+        <form id="close-account" onSubmit={submit} className="flex flex-col gap-4">
+          <FormError error={err} />
+          <TextField label="Mot de passe" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          {mfaEnabled ? <TextField label="Code de double authentification" inputMode="numeric" autoComplete="one-time-code" mono required value={code} onChange={(e) => setCode(e.target.value)} /> : null}
+          <TextField label={`Recopiez « ${CLOSE_PHRASE} »`} mono required autoComplete="off" value={phrase} onChange={(e) => setPhrase(e.target.value)} />
+        </form>
+      </Dialog>
+    </>
+  );
+}

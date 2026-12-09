@@ -1,0 +1,308 @@
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { Download, Info } from "lucide-react";
+import { useState } from "react";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
+import { FinancialMetric } from "@/components/finance/FinancialMetric";
+import { FinancialPeriodSelector } from "@/components/finance/FinancialPeriodSelector";
+import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
+import { Button } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/DataTable";
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
+import { SelectField } from "@/components/ui/Field";
+import { TableSkeleton } from "@/components/ui/Skeleton";
+import { Tabs } from "@/components/ui/Tabs";
+import { useToast } from "@/components/ui/Toast";
+import { useAccounts } from "@/features/financial-data/queries";
+import { useOrganization } from "@/features/organizations/useOrganization";
+import { api, downloadFile, unwrap, type Schemas } from "@/lib/api/client";
+import { keys } from "@/lib/api/keys";
+import { cx } from "@/lib/cx";
+import { errorMessage } from "@/lib/errors/messages";
+import { formatDate, formatDateTime, presetPeriod, type Period } from "@/lib/formatting/dates";
+import { formatMoney, minorDigits } from "@/lib/formatting/money";
+import { useUrlState } from "@/lib/useUrlState";
+
+const REPORTS = [
+  { key: "cash-flow", label: "Flux importés" },
+  { key: "expenses-by-category", label: "Dépenses par catégorie" },
+  { key: "revenue-by-category", label: "Revenus par catégorie" },
+  { key: "reconciliation", label: "Rapprochement" },
+] as const;
+type ReportKey = (typeof REPORTS)[number]["key"];
+
+/** The backend states what each figure is; the UI says it in words and never calls it a balance. */
+const NATURE: Record<string, string> = {
+  IMPORTED_FLOWS_NOT_A_VERIFIED_BALANCE: "Somme des transactions importées. Ce n'est pas un solde bancaire vérifié.",
+  RECORDED_EXPENSES_NOT_AUDITED: "Dépenses enregistrées et approuvées dans KORAYA, non auditées.",
+  RECONCILIATION_STATE_AT_GENERATION_TIME: "État du rapprochement au moment de la génération du rapport.",
+};
+
+type Filters = { period: Period; accountId: string; includeInternalBooks: boolean; granularity: "DAY" | "WEEK" | "MONTH"; basis: "IMPORTED_DEBITS" | "APPROVED_EXPENSES" };
+
+/** Axis labels only: plotted values are approximations; every exact figure comes from formatMoney on minor units. */
+function axisValue(minor: number, currency: string) {
+  return new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 }).format(minor / 10 ** minorDigits(currency));
+}
+
+export function ReportsPage() {
+  const { orgId, permissions } = useOrganization();
+  const accounts = useAccounts(orgId);
+  const notify = useToast();
+  const { state, set } = useUrlState(["report"] as const);
+  const report = (REPORTS.some((r) => r.key === state.report) ? state.report : "cash-flow") as ReportKey;
+  const [f, setF] = useState<Filters>({ period: presetPeriod("quarter"), accountId: "", includeInternalBooks: false, granularity: "MONTH", basis: "IMPORTED_DEBITS" });
+  const [exporting, setExporting] = useState<string | null>(null);
+
+  const query: Q = {
+    from: f.period.from, to: f.period.to, accountId: f.accountId || undefined,
+    ...(report !== "reconciliation" ? { includeInternalBooks: f.includeInternalBooks } : {}),
+    ...(report === "cash-flow" ? { granularity: f.granularity } : {}),
+    ...(report === "expenses-by-category" ? { basis: f.basis } : {}),
+  };
+
+  async function exportAs(format: "CSV" | "XLSX") {
+    setExporting(format);
+    try {
+      const qs = new URLSearchParams(Object.entries({ ...query, format }).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
+      await downloadFile(`/api/v1/organizations/${orgId}/reports/${report}/export?${qs}`, `koraya-${report}-${f.period.from}-${f.period.to}.${format.toLowerCase()}`);
+    } catch (e) { notify({ kind: "error", text: errorMessage(e) }); } finally { setExporting(null); }
+  }
+
+  return (
+    <>
+      <ArchitecturalSectionHeader index="A1" eyebrow="Analyse" title="Rapports"
+        description="Synthèses calculées à partir des données importées et enregistrées. Chaque devise est présentée séparément : aucun montant n'est converti ni additionné entre devises."
+        actions={permissions.has("REPORT_EXPORT") ? <>
+          <Button variant="secondary" loading={exporting === "CSV"} onClick={() => void exportAs("CSV")}><Download aria-hidden className="size-4" />CSV</Button>
+          <Button variant="secondary" loading={exporting === "XLSX"} onClick={() => void exportAs("XLSX")}><Download aria-hidden className="size-4" />Excel</Button>
+        </> : null} />
+      <Tabs tabs={REPORTS} value={report} onChange={(k) => set({ report: k })} label="Rapports" idPrefix="report" />
+      <div className="mb-6 flex flex-wrap items-end gap-4">
+        <FinancialPeriodSelector value={f.period} onChange={(period) => setF({ ...f, period })} />
+        <SelectField label="Compte" className="w-60" value={f.accountId} onChange={(e) => setF({ ...f, accountId: e.target.value })}>
+          <option value="">Tous les comptes</option>
+          {accounts.data?.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
+        </SelectField>
+        {report === "cash-flow" ? (
+          <SelectField label="Regroupement" className="w-40" value={f.granularity} onChange={(e) => setF({ ...f, granularity: e.target.value as Filters["granularity"] })}>
+            <option value="DAY">Jour</option><option value="WEEK">Semaine</option><option value="MONTH">Mois</option>
+          </SelectField>
+        ) : null}
+        {report === "expenses-by-category" ? (
+          <SelectField label="Base" className="w-64" value={f.basis} onChange={(e) => setF({ ...f, basis: e.target.value as Filters["basis"] })}>
+            <option value="IMPORTED_DEBITS">Débits importés</option><option value="APPROVED_EXPENSES">Dépenses approuvées</option>
+          </SelectField>
+        ) : null}
+        {report !== "reconciliation" ? (
+          <label className="flex h-10 items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-electric-ink" checked={f.includeInternalBooks} onChange={(e) => setF({ ...f, includeInternalBooks: e.target.checked })} />
+            Inclure les livres internes
+          </label>
+        ) : null}
+      </div>
+      <div id="report-panel" role="tabpanel" aria-labelledby={`report-tab-${report}`}>
+        {report === "cash-flow" ? <CashFlow orgId={orgId} query={query} /> : null}
+        {report === "expenses-by-category" ? <Breakdown orgId={orgId} kind="expenses-by-category" query={query} /> : null}
+        {report === "revenue-by-category" ? <Breakdown orgId={orgId} kind="revenue-by-category" query={query} /> : null}
+        {report === "reconciliation" ? <Reconciliation orgId={orgId} query={query} /> : null}
+      </div>
+    </>
+  );
+}
+
+function Nature({ nature, generatedAt }: { nature?: string; generatedAt?: string }) {
+  return (
+    <p className="mb-4 flex items-start gap-2 text-xs text-muted">
+      <Info aria-hidden className="mt-px size-3.5 shrink-0" />
+      <span>{NATURE[nature ?? ""] ?? nature}{generatedAt ? ` Généré le ${formatDateTime(generatedAt)}.` : ""}</span>
+    </p>
+  );
+}
+
+function ViewToggle({ table, onChange }: { table: boolean; onChange: (t: boolean) => void }) {
+  return (
+    <div className="inline-flex rounded-sm border border-line text-xs" role="group" aria-label="Présentation">
+      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("px-2.5 py-1", !table ? "bg-navy text-white" : "text-muted")}>Graphique</button>
+      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("px-2.5 py-1", table ? "bg-navy text-white" : "text-muted")}>Tableau</button>
+    </div>
+  );
+}
+
+/** Superset of the report query parameters; each endpoint reads the ones it knows. */
+type Q = { from: string; to: string; accountId?: string; includeInternalBooks?: boolean; granularity?: Filters["granularity"]; basis?: Filters["basis"] };
+
+function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "reports", "cash-flow", query),
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reports/cash-flow", { params: { path: { orgId }, query } })),
+    placeholderData: (p) => p,
+  });
+  const [table, setTable] = useState(false);
+  if (q.isPending) return <TableSkeleton />;
+  if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
+  const series = q.data.currencies ?? [];
+  return (
+    <>
+      <Nature nature={q.data.nature} generatedAt={q.data.generatedAt} />
+      {series.length === 0 ? <Panel><ModularEmptyState title="Aucun flux sur la période" description="Importez des relevés ou élargissez la période." /></Panel> : series.map((s) => {
+        const cur = s.currency ?? "XOF";
+        const data = (s.buckets ?? []).map((b) => ({ label: formatDate(b.periodStart), b, in: b.inflowMinor ?? 0, out: Math.abs(b.outflowMinor ?? 0) }));
+        return (
+          <Panel key={cur} className="mb-6 p-5">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+              <h2 className="font-display text-lg font-bold text-navy">{cur}</h2>
+              <ViewToggle table={table} onChange={setTable} />
+            </div>
+            <div className="mb-5 grid gap-4 sm:grid-cols-4">
+              <FinancialMetric label="Entrées importées" amountMinor={s.totals?.inflowMinor ?? 0} currency={cur} />
+              <FinancialMetric label="Sorties importées" amountMinor={s.totals?.outflowMinor ?? 0} currency={cur} />
+              <FinancialMetric label="Flux net" amountMinor={s.totals?.netMinor ?? 0} currency={cur} signed emphasis />
+              <FinancialMetric label="Transactions" value={(s.totals?.transactionCount ?? 0).toLocaleString("fr-FR")} />
+            </div>
+            {table ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm tabular">
+                  <caption className="sr-only">Flux importés par période en {cur}</caption>
+                  <thead><tr className="border-b border-line text-left text-xs text-muted"><th className="py-2 pr-4 font-medium">Période</th><th className="py-2 pr-4 text-right font-medium">Entrées</th><th className="py-2 pr-4 text-right font-medium">Sorties</th><th className="py-2 pr-4 text-right font-medium">Net</th><th className="py-2 text-right font-medium">Transactions</th></tr></thead>
+                  <tbody>{data.map(({ b }) => (
+                    <tr key={b.periodStart} className="border-b border-line/60">
+                      <td className="py-2 pr-4">{formatDate(b.periodStart)} → {formatDate(b.periodEnd)}</td>
+                      <td className="py-2 pr-4 text-right">{formatMoney(b.inflowMinor ?? 0, cur)}</td>
+                      <td className="py-2 pr-4 text-right">{formatMoney(b.outflowMinor ?? 0, cur)}</td>
+                      <td className="py-2 pr-4 text-right font-medium">{formatMoney(b.netMinor ?? 0, cur, { signed: true })}</td>
+                      <td className="py-2 text-right">{b.transactionCount}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            ) : (
+              <figure aria-label={`Graphique des entrées et sorties importées en ${cur}. La vue Tableau donne les valeurs exactes.`} className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data} barGap={2} barCategoryGap="24%" margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-silver)" }} tick={{ fontSize: 11, fill: "var(--color-muted)" }} interval="preserveStartEnd" minTickGap={16} />
+                    <YAxis tickLine={false} axisLine={false} width={56} tick={{ fontSize: 11, fill: "var(--color-muted)" }} tickFormatter={(v: number) => axisValue(v, cur)} />
+                    <Tooltip cursor={{ fill: "var(--color-electric-soft)" }} content={(p) => <FlowTooltip active={p.active} payload={p.payload} currency={cur} />} />
+                    <Legend verticalAlign="top" align="right" iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingBottom: 8 }} />
+                    <Bar dataKey="in" name="Entrées" fill="var(--color-chart-in)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="out" name="Sorties" fill="var(--color-chart-out)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </figure>
+            )}
+          </Panel>
+        );
+      })}
+    </>
+  );
+}
+
+function FlowTooltip({ active, payload, currency }: { active?: boolean; payload?: ReadonlyArray<{ payload?: unknown }>; currency: string }) {
+  const b = (payload?.[0]?.payload as { b?: Schemas["CashFlowBucket"] } | undefined)?.b;
+  if (!active || !b) return null;
+  return (
+    <div className="rounded-sm border border-line bg-white px-3 py-2 text-xs shadow-overlay tabular">
+      <p className="mb-1 font-medium text-navy">{formatDate(b.periodStart)} → {formatDate(b.periodEnd)}</p>
+      <p><span className="mr-1.5 inline-block size-2 bg-chart-in" aria-hidden />Entrées {formatMoney(b.inflowMinor ?? 0, currency)}</p>
+      <p><span className="mr-1.5 inline-block size-2 bg-chart-out" aria-hidden />Sorties {formatMoney(b.outflowMinor ?? 0, currency)}</p>
+      <p className="mt-1 font-medium">Net {formatMoney(b.netMinor ?? 0, currency, { signed: true })} · {b.transactionCount} transaction(s)</p>
+    </div>
+  );
+}
+
+function Breakdown({ orgId, kind, query }: { orgId: string; kind: "expenses-by-category" | "revenue-by-category"; query: Q }) {
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "reports", kind, query),
+    queryFn: () => kind === "expenses-by-category"
+      ? unwrap(api.GET("/api/v1/organizations/{orgId}/reports/expenses-by-category", { params: { path: { orgId }, query } }))
+      : unwrap(api.GET("/api/v1/organizations/{orgId}/reports/revenue-by-category", { params: { path: { orgId }, query } })),
+    placeholderData: (p) => p,
+  });
+  if (q.isPending) return <TableSkeleton />;
+  if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
+  const series = q.data.currencies ?? [];
+  return (
+    <>
+      <Nature nature={q.data.nature} generatedAt={q.data.generatedAt} />
+      {series.length === 0 ? <Panel><ModularEmptyState title="Aucune donnée sur la période" description="Catégorisez les transactions importées pour obtenir cette répartition." /></Panel> : series.map((s) => {
+        const cur = s.currency ?? "XOF";
+        const lines = [...(s.categories ?? [])].sort((a, b) => Math.abs(b.amountMinor ?? 0) - Math.abs(a.amountMinor ?? 0));
+        return (
+          <Panel key={cur} className="mb-6 p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-navy">{cur}</h2>
+              <p className="text-sm text-muted tabular">Total {formatMoney(s.totalMinor ?? 0, cur)} · {s.count} élément(s)</p>
+            </div>
+            {/* Ranked horizontal bars drawn in HTML: exact labels, readable on mobile, a table by construction. */}
+            <table className="w-full text-sm tabular">
+              <caption className="sr-only">Répartition par catégorie en {cur}</caption>
+              <thead><tr className="text-left text-xs text-muted"><th className="pb-2 font-medium">Catégorie</th><th className="w-2/5 pb-2 font-medium"><span className="sr-only">Part</span></th><th className="pb-2 text-right font-medium">Montant</th><th className="pb-2 text-right font-medium">Part</th></tr></thead>
+              <tbody>{lines.map((l) => {
+                const share = (l.shareBasisPoints ?? 0) / 100;
+                return (
+                  <tr key={l.categoryId ?? "none"} className="border-t border-line/60">
+                    <td className="py-2 pr-3">{l.uncategorized ? <span className="text-muted italic">Non catégorisé</span> : l.categoryName}<span className="ml-1 text-xs text-muted">({l.count})</span></td>
+                    <td className="py-2 pr-3" aria-hidden><span className="block h-2 rounded-r-[4px] bg-chart-single" style={{ width: `${Math.max(share, 0.5)}%` }} /></td>
+                    <td className="py-2 pr-3 text-right">{formatMoney(l.amountMinor ?? 0, cur)}</td>
+                    <td className="py-2 text-right text-muted">{share.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+          </Panel>
+        );
+      })}
+    </>
+  );
+}
+
+function Reconciliation({ orgId, query }: { orgId: string; query: Q }) {
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "reports", "reconciliation", query),
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reports/reconciliation", { params: { path: { orgId }, query } })),
+    placeholderData: (p) => p,
+  });
+  if (q.isPending) return <TableSkeleton />;
+  if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
+  const rate = (bp?: number) => `${((bp ?? 0) / 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
+  return (
+    <>
+      <Nature nature={q.data.nature} generatedAt={q.data.generatedAt} />
+      {(q.data.totals ?? []).length === 0 ? <Panel><ModularEmptyState title="Aucune transaction sur la période" description="Le taux de rapprochement apparaîtra après vos premiers imports." /></Panel> : null}
+      {(q.data.totals ?? []).map((t) => (
+        <Panel key={t.currency} className="mb-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
+          <FinancialMetric label={`Taux de rapprochement · ${t.currency}`} value={rate(t.reconciliationRateBasisPoints)} emphasis />
+          <FinancialMetric label="Rapprochées" value={`${t.reconciledCount} / ${t.transactionCount}`} />
+          <FinancialMetric label="Montant rapproché" amountMinor={t.reconciledAmountMinor ?? 0} currency={t.currency} />
+          <FinancialMetric label="Montant non rapproché" amountMinor={t.unreconciledAmountMinor ?? 0} currency={t.currency} />
+          <FinancialMetric label="Exceptions ouvertes" value={String(t.openExceptionCount ?? 0)} />
+        </Panel>
+      ))}
+      {(q.data.accounts ?? []).length > 0 ? (
+        <Panel className="overflow-x-auto">
+          <table className="w-full text-sm tabular">
+            <caption className="sr-only">Rapprochement par compte</caption>
+            <thead><tr className="border-b border-line text-left text-xs text-muted">
+              <th className="px-4 py-2 font-medium">Compte</th><th className="px-4 py-2 font-medium">Taux</th><th className="px-4 py-2 text-right font-medium">Non rapproché</th><th className="px-4 py-2 text-right font-medium">À valider</th><th className="px-4 py-2 text-right font-medium">Exceptions</th>
+            </tr></thead>
+            <tbody>{q.data.accounts!.map((a) => {
+              const exceptions = Object.values(a.openExceptions ?? {}).reduce((x, y) => x + y, 0);
+              const pct = (a.reconciliationRateBasisPoints ?? 0) / 100;
+              return (
+                <tr key={a.accountId} className="border-b border-line/60">
+                  <td className="px-4 py-2"><span className="font-medium text-navy">{a.accountName}</span> <span className="text-xs text-muted">{a.currency}</span></td>
+                  <td className="px-4 py-2"><span className="flex items-center gap-2"><span className="block h-2 w-24 overflow-hidden rounded-full bg-line" aria-hidden><span className="block h-full bg-chart-single" style={{ width: `${pct}%` }} /></span>{rate(a.reconciliationRateBasisPoints)}</span></td>
+                  <td className="px-4 py-2 text-right">{formatMoney(a.unreconciledAmountMinor ?? 0, a.currency ?? "XOF")} <span className="text-xs text-muted">({a.unreconciledCount})</span></td>
+                  <td className="px-4 py-2 text-right">{a.pendingProposalCount}</td>
+                  <td className="px-4 py-2 text-right">{exceptions}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </Panel>
+      ) : null}
+    </>
+  );
+}

@@ -1,0 +1,80 @@
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
+import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
+import { Badge } from "@/components/ui/Badge";
+import { DataTable, Panel } from "@/components/ui/DataTable";
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
+import { SelectField } from "@/components/ui/Field";
+import { Pagination } from "@/components/ui/Pagination";
+import { TableSkeleton } from "@/components/ui/Skeleton";
+import { useOrganization } from "@/features/organizations/useOrganization";
+import { api, unwrap, type Schemas } from "@/lib/api/client";
+import { keys } from "@/lib/api/keys";
+import { formatDate } from "@/lib/formatting/dates";
+import { formatMoney } from "@/lib/formatting/money";
+import { EXPENSE_STATUS, statusOf } from "@/lib/formatting/status";
+import { compact, useUrlState } from "@/lib/useUrlState";
+import { useSupplierOptions } from "./queries";
+
+const FILTERS = ["status", "supplierId", "mine"] as const;
+type Status = NonNullable<Schemas["ExpenseView"]["status"]>;
+
+export function ExpensesPage() {
+  const { orgId, permissions } = useOrganization();
+  const router = useRouter();
+  const { state, set, page } = useUrlState(FILTERS);
+  const suppliers = useSupplierOptions(orgId);
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "expenses", state, page),
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/expenses", { params: { path: { orgId }, query: {
+      ...compact({ supplierId: state.supplierId }), status: (state.status || undefined) as Status | undefined, mine: state.mine === "true" ? true : undefined, page, size: 25,
+    } } })),
+    placeholderData: (p) => p,
+  });
+  return (
+    <>
+      <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Dépenses"
+        description="Déclaration, approbation par une autre personne, puis enregistrement du paiement. KORAYA n'exécute aucun paiement : il en garde la trace et, si possible, la preuve dans un relevé importé."
+        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-electric-ink px-4 text-sm font-medium text-white hover:bg-electric-ink-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <SelectField label="Statut" className="w-56" value={state.status} onChange={(e) => set({ status: e.target.value })}>
+          <option value="">Tous</option>
+          {Object.entries(EXPENSE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </SelectField>
+        <SelectField label="Fournisseur" className="w-64" value={state.supplierId} onChange={(e) => set({ supplierId: e.target.value })}>
+          <option value="">Tous</option>
+          {suppliers.data?.items?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </SelectField>
+        <label className="flex h-10 items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-electric-ink" checked={state.mine === "true"} onChange={(e) => set({ mine: e.target.checked ? "true" : null })} />
+          Mes dépenses uniquement
+        </label>
+        {permissions.has("EXPENSE_APPROVE") ? (
+          <button type="button" className="h-10 text-sm font-medium text-electric-ink hover:underline" onClick={() => set({ status: "SUBMITTED", mine: null })}>À approuver</button>
+        ) : null}
+      </div>
+      <Panel>
+        {q.isPending ? <TableSkeleton /> : q.isError ? <div className="p-4"><ErrorPanel error={q.error} onRetry={() => void q.refetch()} /></div> : (q.data.items ?? []).length === 0 ? (
+          <ModularEmptyState title="Aucune dépense" description="Les dépenses déclarées apparaissent ici, avec leur état d'approbation." />
+        ) : (
+          <>
+            <DataTable<Schemas["ExpenseView"]> caption="Dépenses" rows={q.data.items ?? []} rowKey={(x) => x.id!}
+              onRowClick={(x) => router.push(`/app/${orgId}/expenses/${x.id}`)} rowLabel={(x) => `Ouvrir la dépense ${x.description}`}
+              columns={[
+                { key: "desc", header: "Description", cell: (x) => <span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span> },
+                { key: "supplier", header: "Fournisseur", secondary: true, cell: (x) => x.supplierName ?? <span className="text-muted">—</span> },
+                { key: "date", header: "Date", cell: (x) => <span className="tabular">{formatDate(x.expenseDate)}</span> },
+                { key: "status", header: "Statut", cell: (x) => { const s = statusOf(EXPENSE_STATUS, x.status); return <Badge tone={s.tone}>{s.label}</Badge>; } },
+                { key: "amount", header: "Montant", align: "right", cell: (x) => <span className="font-medium">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</span> },
+              ]} />
+            <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 25} onPage={(p) => set({ page: p })} />
+          </>
+        )}
+      </Panel>
+    </>
+  );
+}

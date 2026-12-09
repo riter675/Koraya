@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/*
+ * KORAYA design tokens (docs/frontend/DESIGN_SYSTEM.md).
+ * Brand palette from the brand guidelines v1.0. Derived shades exist only where accessibility requires them
+ * (contrast values measured, see the design system document).
+ */
+@theme {
+  /* Brand palette */
+  --color-navy: #0b1f33;          /* Midnight Navy: institution, navigation */
+  --color-deep: #123b5d;          /* Deep Blue: secondary surfaces */
+  --color-electric: #2f7bff;      /* Electric Blue: accent, focus, active indicators (3.89:1 on white, graphics only) */
+  --color-silver: #c7ccd6;        /* Brushed Silver: structural lines, metal details */
+  --color-ice: #f4f6f8;           /* Ice Gray: workspace */
+  --color-white: #ffffff;
+  --color-graphite: #17212d;      /* body text (15:1 on ice) */
+
+  /* Derived for accessibility */
+  --color-electric-ink: #1f63e0;  /* links, primary buttons: 5.36:1 with white */
+  --color-electric-ink-hover: #1a5bd6;
+  --color-electric-soft: #e8f0ff; /* selected rows, subtle highlights */
+  --color-electric-on-navy: #6ea2ff; /* active text on navy: 6.58:1 */
+  --color-mist: #8fa3bd;          /* secondary text on navy: 6.47:1 */
+  --color-muted: #5b6776;         /* secondary text: 5.76:1 white, 5.32:1 ice */
+  --color-line: #dde2e8;          /* hairlines inside surfaces (decorative) */
+  --color-field: #848e9d;         /* input boundaries: 3.31:1 white (WCAG 1.4.11) */
+  --color-navy-raised: #112a43;   /* hover on navy */
+
+  /* Semantic status (each also carries a text label and an icon; never color alone) */
+  /* Chart series, validated (dataviz validator, light surface): lightness band, chroma, CVD ΔE 18.1, contrast ≥ 3:1.
+     Distinct from the reserved status hues. Inflow/outflow are always also named in legend, tooltip and table. */
+  --color-chart-in: #2f7bff;
+  --color-chart-out: #c04a8c;
+  --color-chart-single: #1f63e0;
+  --color-success: #1f7a4d;
+  --color-success-soft: #e7f4ed;
+  --color-warning: #a15c00;
+  --color-warning-soft: #fdf1e1;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-info: #1f63e0;
+  --color-info-soft: #e8f0ff;
+  --color-pending: #123b5d;
+  --color-pending-soft: #e6edf4;
+  --color-neutral: #5b6776;
+  --color-neutral-soft: #eef1f4;
+
+  /* Typography */
+  --font-display: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-statement: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Type scale (rem): restrained, editorial headings carried by weight and tracking, not by size alone */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Radius: moderate. Structure comes from lines, not rounded cards. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Elevation: rare */
+  --shadow-raised: 0 1px 0 rgb(11 31 51 / 0.04), 0 1px 2px rgb(11 31 51 / 0.06);
+  --shadow-overlay: 0 12px 32px -8px rgb(11 31 51 / 0.28), 0 2px 6px rgb(11 31 51 / 0.12);
+
+  /* Motion (brand guidelines §08) */
+  --ease-architect: cubic-bezier(0.2, 0, 0, 1);
+  --duration-micro: 150ms;
+  --duration-transition: 220ms;
+  --duration-present: 480ms;
+
+  /* Breakpoints */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+@layer base {
+  html {
+    color: var(--color-graphite);
+    background: var(--color-ice);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  /* Amounts, counters and dates align in columns */
+  .tabular, td, th {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-electric);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-electric-soft);
+    color: var(--color-navy);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* The KORAYA signature line: a silver hairline led by an electric segment that rises at 30° — the edge of the
+     cube's top face (brand guidelines §5.5). */
+  .k-signature {
+    position: relative;
+    height: 12px;
+  }
+  .k-signature::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 42px;
+    border-top: 1px solid var(--color-silver);
+  }
+  .k-signature::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.5px;
+    width: 42px;
+    height: 8px;
+    background:
+      linear-gradient(var(--color-electric), var(--color-electric)) left bottom / 28px 2px no-repeat,
+      linear-gradient(to top right, transparent calc(50% - 0.9px), var(--color-electric) calc(50% - 0.9px), var(--color-electric) calc(50% + 0.9px), transparent calc(50% + 0.9px)) 28px 0 / 14px 8px no-repeat;
+  }
+}
+
+@keyframes k-indeterminate {
+  0% { left: -35%; }
+  100% { left: 100%; }
+}

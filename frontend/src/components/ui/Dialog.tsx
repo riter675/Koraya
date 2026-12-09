@@ -1,0 +1,62 @@
+"use client";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+  wide?: boolean;
+}
+
+/**
+ * Modal built on the native <dialog>: focus trap, Escape, inert background and top layer come from the browser.
+ * Focus returns to the opener on close.
+ */
+export function Dialog({ open, onClose, title, description, children, footer, wide }: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const opener = useRef<Element | null>(null);
+  const titleId = useId();
+  const descId = useId();
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      opener.current = document.activeElement;
+      d.showModal();
+    } else if (!open && d.open) {
+      d.close();
+      if (opener.current instanceof HTMLElement) opener.current.focus();
+    }
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-md border border-line bg-white p-0 text-graphite shadow-overlay backdrop:bg-navy/45`}
+    >
+      {open ? (
+        <div className="flex max-h-[85vh] flex-col">
+          <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+            <div>
+              <h2 id={titleId} className="text-lg font-semibold text-navy">{title}</h2>
+              {description ? <p id={descId} className="mt-1 text-sm text-muted">{description}</p> : null}
+            </div>
+            <button type="button" onClick={onClose} className="rounded-sm p-1 text-muted hover:bg-ice hover:text-navy" aria-label="Fermer">
+              <X aria-hidden className="size-5" />
+            </button>
+          </header>
+          <div className="overflow-y-auto px-6 py-5">{children}</div>
+          {footer ? <footer className="flex justify-end gap-2 border-t border-line bg-ice/60 px-6 py-3">{footer}</footer> : null}
+        </div>
+      ) : null}
+    </dialog>
+  );
+}

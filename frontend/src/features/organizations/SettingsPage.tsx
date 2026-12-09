@@ -1,0 +1,108 @@
+"use client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
+import { AuditEventTimeline } from "@/components/finance/AuditEventTimeline";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
+import { SelectField, TextField } from "@/components/ui/Field";
+import { Pagination } from "@/components/ui/Pagination";
+import { TableSkeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
+import { organizationSchema } from "@/features/organizations/CreateOrganizationForm";
+import { useOrganization } from "@/features/organizations/useOrganization";
+import { api, unwrap } from "@/lib/api/client";
+import { keys } from "@/lib/api/keys";
+import { isApiError } from "@/lib/errors/api-error";
+import { COUNTRIES, CURRENCIES } from "@/lib/reference-data";
+import { VERIFICATION_STATUS, statusOf } from "@/lib/formatting/status";
+import type { z } from "zod";
+
+type In = z.input<typeof organizationSchema>;
+type Out = z.output<typeof organizationSchema>;
+
+export function SettingsPage() {
+  const { org, orgId, permissions, isPending } = useOrganization();
+  const qc = useQueryClient();
+  const notify = useToast();
+  const canEdit = permissions.has("ORG_UPDATE");
+  const [err, setErr] = useState<unknown>(null);
+  const form = useForm<In, unknown, Out>({ resolver: zodResolver(organizationSchema) });
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = form;
+
+  useEffect(() => {
+    if (!org) return;
+    reset({
+      legalName: org.legalName ?? "", tradeName: org.tradeName ?? "", rccm: org.rccm ?? "", taxId: org.taxId ?? "",
+      country: org.country ?? "TG", address: org.address ?? "", sector: org.sector ?? "", phone: org.phone ?? "",
+      email: org.email ?? "", legalRepresentative: org.legalRepresentative ?? "", defaultCurrency: org.defaultCurrency ?? "XOF",
+    });
+  }, [org, reset]);
+
+  async function onSubmit(v: Out) {
+    setErr(null);
+    try {
+      await unwrap(api.PATCH("/api/v1/organizations/{id}", { params: { path: { id: orgId }, header: { "If-Match": String(org?.version ?? "") } }, body: v }));
+      notify({ kind: "success", text: "Organisation mise à jour." });
+      await qc.invalidateQueries({ queryKey: keys.scoped(orgId) });
+      await qc.invalidateQueries({ queryKey: keys.orgs() });
+    } catch (e) { setErr(e); }
+  }
+
+  if (isPending || !org) return <TableSkeleton />;
+  const verification = statusOf(VERIFICATION_STATUS, org.verificationStatus);
+  const stale = isApiError(err) && err.code === "CONCURRENT_MODIFICATION";
+  return (
+    <>
+      <ArchitecturalSectionHeader index="G3" eyebrow="Gouvernance" title="Organisation"
+        description="Informations légales déclarées par l'organisation. Elles ne sont pas vérifiées automatiquement."
+        actions={<Badge tone={verification.tone}>{verification.label}</Badge>} />
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-5 md:grid-cols-2">
+        <fieldset disabled={!canEdit} className="contents">
+          <div className="md:col-span-2">
+            <FormError error={err} />
+            {stale ? <Button className="mt-2" variant="secondary" size="sm" onClick={() => { setErr(null); void qc.invalidateQueries({ queryKey: keys.org(orgId) }); }}>Recharger la version actuelle</Button> : null}
+          </div>
+          <TextField className="md:col-span-2" label="Raison sociale" required error={errors.legalName?.message} {...register("legalName")} />
+          <TextField label="Nom commercial" error={errors.tradeName?.message} {...register("tradeName")} />
+          <TextField label="Secteur d'activité" error={errors.sector?.message} {...register("sector")} />
+          <TextField label="RCCM" mono error={errors.rccm?.message} {...register("rccm")} />
+          <TextField label="Numéro d'identification fiscale" mono error={errors.taxId?.message} {...register("taxId")} />
+          <SelectField label="Pays" required {...register("country")}>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</SelectField>
+          <SelectField label="Devise de référence" required {...register("defaultCurrency")}>{CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</SelectField>
+          <TextField className="md:col-span-2" label="Adresse" error={errors.address?.message} {...register("address")} />
+          <TextField label="Téléphone" type="tel" error={errors.phone?.message} {...register("phone")} />
+          <TextField label="E-mail" type="email" error={errors.email?.message} {...register("email")} />
+          <TextField className="md:col-span-2" label="Représentant légal" error={errors.legalRepresentative?.message} {...register("legalRepresentative")} />
+          {canEdit ? <div className="md:col-span-2"><Button type="submit" loading={isSubmitting} disabled={!isDirty}>Enregistrer</Button></div> : (
+            <p className="text-sm text-muted md:col-span-2">Votre rôle permet la consultation uniquement.</p>
+          )}
+        </fieldset>
+      </form>
+      <section className="mt-12"><History orgId={orgId} /></section>
+    </>
+  );
+}
+
+function History({ orgId }: { orgId: string }) {
+  const [page, setPage] = useState(0);
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "history", page),
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{id}/history", { params: { path: { id: orgId }, query: { page, size: 20 } } })),
+    placeholderData: (p) => p,
+  });
+  return (
+    <>
+      <ArchitecturalSectionHeader as="h2" title="Historique des modifications" description="Événements d'audit concernant l'organisation elle-même." />
+      {q.isPending ? <TableSkeleton rows={4} cols={2} /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
+        <div className="rounded-md border border-line bg-white px-4">
+          <AuditEventTimeline events={q.data.items ?? []} />
+          <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 20} onPage={setPage} />
+        </div>
+      )}
+    </>
+  );
+}

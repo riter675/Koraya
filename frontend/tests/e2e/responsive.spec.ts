@@ -1,0 +1,27 @@
+import { expect, test } from "@playwright/test";
+import { login, seed } from "./helpers";
+
+/** No page may scroll sideways on a phone; wide tables scroll inside their own container. */
+async function noHorizontalOverflow(page: import("@playwright/test").Page, label: string) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, `horizontal overflow on ${label}`).toBeLessThanOrEqual(0);
+}
+
+test("public and auth pages fit a phone", async ({ page }) => {
+  for (const path of ["/", "/login", "/register"]) {
+    await page.goto(path);
+    await noHorizontalOverflow(page, path);
+  }
+});
+
+test("workspace pages fit a phone", async ({ page }) => {
+  const s = seed();
+  await login(page, s.owner);
+  for (const path of ["", "/reconciliation", "/expenses", "/reports", "/transactions", "/budgets"]) {
+    await page.goto(`/app/${s.orgId}${path}`);
+    await page.waitForLoadState("networkidle");
+    await noHorizontalOverflow(page, path || "overview");
+  }
+  await page.getByRole("button", { name: "Ouvrir la navigation" }).click();
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+});
