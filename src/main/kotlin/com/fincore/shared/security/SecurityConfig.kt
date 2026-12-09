@@ -1,6 +1,7 @@
 package com.fincore.shared.security
 
 import com.fincore.shared.api.ProblemDetailsHandler
+import com.fincore.shared.domain.TooManyRequestsException
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -32,6 +33,8 @@ class SecurityConfig {
     fun securityFilterChain(
         http: HttpSecurity,
         authenticator: BearerTokenAuthenticator,
+        apiKeys: ApiKeyAuthenticator,
+        rateLimiter: RateLimiter,
         mapper: JsonMapper,
         @Value("\${fincore.management.metrics-allowed-cidrs:127.0.0.1/32,::1/128}") metricsCidrs: List<String>,
     ): SecurityFilterChain {
@@ -73,7 +76,13 @@ class SecurityConfig {
                 e.authenticationEntryPoint { req, res, _ -> writeProblem(mapper, req, res, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required.") }
                 e.accessDeniedHandler { req, res, _ -> writeProblem(mapper, req, res, HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied.") }
             }
-            .addFilterBefore(BearerTokenFilter(authenticator), UsernamePasswordAuthenticationFilter::class.java)
+            .addFilterBefore(
+                BearerTokenFilter(authenticator, apiKeys, rateLimiter) { req, res, e ->
+                    res.setHeader("Retry-After", e.retryAfterSeconds.toString())
+                    writeProblem(mapper, req, res, HttpStatus.TOO_MANY_REQUESTS, e.code, e.message)
+                },
+                UsernamePasswordAuthenticationFilter::class.java,
+            )
         return http.build()
     }
 
@@ -85,15 +94,34 @@ class SecurityConfig {
     }
 }
 
-class BearerTokenFilter(private val authenticator: BearerTokenAuthenticator) : OncePerRequestFilter() {
+/**
+ * Resolves `Authorization: Bearer …`: API keys (prefix `fck_`) or session access tokens. API keys are
+ * rate limited per key here, before any controller work; a refusal is answered as Problem Details.
+ */
+class BearerTokenFilter(
+    private val authenticator: BearerTokenAuthenticator,
+    private val apiKeys: ApiKeyAuthenticator,
+    private val rateLimiter: RateLimiter,
+    private val tooManyRequests: (HttpServletRequest, HttpServletResponse, TooManyRequestsException) -> Unit,
+) : OncePerRequestFilter() {
     override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain) {
         val header = request.getHeader("Authorization")
         if (header != null && header.startsWith("Bearer ", ignoreCase = true)) {
             val token = header.substring(7).trim()
             if (token.length in 16..256) {
-                authenticator.authenticate(token)?.let { user ->
+                val principal: Principal? =
+                    if (token.startsWith(ApiKeyAuthenticator.API_KEY_PREFIX)) apiKeys.authenticate(token) else authenticator.authenticate(token)
+                if (principal is ApiKeyPrincipal) {
+                    try {
+                        rateLimiter.check("api-key", principal.keyId.toString(), principal.rateLimitPerMinute)
+                    } catch (e: TooManyRequestsException) {
+                        tooManyRequests(request, response, e)
+                        return
+                    }
+                }
+                if (principal != null) {
                     SecurityContextHolder.getContext().authentication =
-                        UsernamePasswordAuthenticationToken.authenticated(user, null, emptyList())
+                        UsernamePasswordAuthenticationToken.authenticated(principal, null, emptyList())
                 }
             }
         }

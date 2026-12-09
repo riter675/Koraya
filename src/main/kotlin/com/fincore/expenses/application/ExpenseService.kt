@@ -1,5 +1,6 @@
 package com.fincore.expenses.application
 
+import com.fincore.shared.events.IntegrationEvents
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditOutcome
 import com.fincore.audit.application.AuditService
@@ -58,7 +59,19 @@ class ExpenseService(
     private val suppliers: SupplierService,
     private val budgets: BudgetService,
     private val clock: Clock,
+    private val events: IntegrationEvents,
 ) {
+    /** Webhook payload: identifiers, status and amounts only (no description, no personal data). */
+    private fun announce(orgId: UUID, type: String, id: UUID): ExpenseView {
+        val e = load(orgId, id)
+        events.publish(orgId, type, mapOf(
+            "expenseId" to e.id.toString(), "status" to e.status.name, "amountMinor" to e.amountMinor, "currency" to e.currency,
+            "expenseDate" to e.expenseDate.toString(), "categoryId" to e.categoryId?.toString(), "supplierId" to e.supplierId?.toString(),
+            "paidOn" to e.paidOn?.toString(), "paymentTransactionId" to e.paymentTransactionId?.toString(),
+        ))
+        return e
+    }
+
     @Transactional
     fun create(orgId: UUID, input: ExpenseInput): ExpenseView {
         val access = guard.require(orgId, Permission.EXPENSE_CREATE)
@@ -118,7 +131,7 @@ class ExpenseService(
         if (current.createdBy != access.userId) throw ForbiddenException("Only the author can submit an expense")
         transition(orgId, id, ExpenseAction.SUBMIT, "submitted_at = now()")
         audit.record(AuditEntry("expense.submitted", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString()))
-        return load(orgId, id)
+        return announce(orgId, "expense.submitted", id)
     }
 
     /**
@@ -154,7 +167,7 @@ class ExpenseService(
             mapOf("actor" to access.userId, "reason" to reason?.trim()?.take(500), "ovr" to override))
         audit.record(AuditEntry("expense.approved", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString(),
             metadata = mapOf("amountMinor" to current.amountMinor, "currency" to current.currency, "budgetOverride" to override)))
-        return load(orgId, id)
+        return announce(orgId, "expense.approved", id)
     }
 
     @Transactional
@@ -169,7 +182,7 @@ class ExpenseService(
         transition(orgId, id, ExpenseAction.REJECT, "decided_by = :actor, decided_at = now(), decision_reason = :reason",
             mapOf("actor" to access.userId, "reason" to clean))
         audit.record(AuditEntry("expense.rejected", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString()))
-        return load(orgId, id)
+        return announce(orgId, "expense.rejected", id)
     }
 
     /** The author may cancel their own draft/submitted expense; an approver may cancel any. */
@@ -177,7 +190,7 @@ class ExpenseService(
     fun cancel(orgId: UUID, id: UUID): ExpenseView {
         val access = guard.require(orgId, Permission.EXPENSE_CREATE)
         val current = load(orgId, id)
-        if (current.createdBy != access.userId && !access.role.has(Permission.EXPENSE_APPROVE)) {
+        if (current.createdBy != access.userId && !access.can(Permission.EXPENSE_APPROVE)) {
             throw ForbiddenException("Only the author or an approver can cancel an expense")
         }
         transition(orgId, id, ExpenseAction.CANCEL, "")
@@ -220,7 +233,7 @@ class ExpenseService(
         }
         audit.record(AuditEntry("expense.payment_recorded", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString(),
             metadata = mapOf("paidOn" to payment.paidOn.toString(), "transactionId" to payment.transactionId?.toString())))
-        return load(orgId, id)
+        return announce(orgId, "expense.paid", id)
     }
 
     @Transactional(readOnly = true)

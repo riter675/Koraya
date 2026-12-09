@@ -16,3 +16,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0010](0010-outbox-and-idempotency.md) | Transactional outbox and database idempotency keys |
 | [0011](0011-expense-approval-and-budgets.md) | Expense four-eyes approval, recorded (never executed) payments, budget override |
 | [0012](0012-reporting.md) | Reports computed on read, labelled as unverified, per currency, export audited |
+| [0013](0013-api-keys-and-webhooks.md) | API keys bound to a person and an organization; signed webhooks through the outbox with SSRF checks |

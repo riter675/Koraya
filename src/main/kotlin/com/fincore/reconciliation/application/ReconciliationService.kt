@@ -1,5 +1,6 @@
 package com.fincore.reconciliation.application
 
+import com.fincore.shared.events.IntegrationEvents
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -61,8 +62,14 @@ class ReconciliationService(
     private val accounts: SourceAccountService,
     private val audit: AuditService,
     private val meters: MeterRegistry,
+    private val events: IntegrationEvents,
 ) {
     private val engine = MatchingEngine()
+
+    private fun matchEvent(id: UUID, statementTx: UUID, bookTx: UUID, level: String, automatic: Boolean) = mapOf(
+        "matchId" to id.toString(), "statementTransactionId" to statementTx.toString(), "bookTransactionId" to bookTx.toString(),
+        "level" to level, "automatic" to automatic,
+    )
     private val maxItemsPerSide = 20_000
 
     private data class Tx(
@@ -168,6 +175,7 @@ class ReconciliationService(
                 metadata = mapOf("level" to m.level, "confidence" to m.confidence, "amountDifference" to m.amountDifferenceMinor),
             ),
         )
+        events.publish(orgId, "reconciliation.match.confirmed", matchEvent(matchId, m.statementTransactionId, m.bookTransactionId, m.level, automatic = false))
         return load(orgId, matchId)
     }
 
@@ -253,6 +261,7 @@ class ReconciliationService(
         var autoConfirmed = 0
         var proposed = 0
         for (p in result.proposals) {
+            val matchId = UUID.randomUUID()
             val inserted = jdbc.sql(
                 """
                 INSERT INTO reconciliation_match (id, organization_id, statement_transaction_id, book_transaction_id, level, confidence, status,
@@ -260,11 +269,16 @@ class ReconciliationService(
                 VALUES (:id, :org, :s, :b, :lvl, :c, :st, :ad, :dd, :run, CASE WHEN :auto THEN now() END)
                 ON CONFLICT DO NOTHING
                 """.trimIndent(),
-            ).param("id", UUID.randomUUID()).param("org", orgId).param("s", p.statementId).param("b", p.bookId).param("lvl", p.level.name)
+            ).param("id", matchId).param("org", orgId).param("s", p.statementId).param("b", p.bookId).param("lvl", p.level.name)
                 .param("c", p.confidence).param("st", if (p.autoConfirm) "CONFIRMED" else "PROPOSED").param("ad", p.amountDifference)
                 .param("dd", p.dateDifferenceDays).param("run", runId).param("auto", p.autoConfirm).update()
             if (inserted == 1) {
-                if (p.autoConfirm) autoConfirmed++ else proposed++
+                if (p.autoConfirm) {
+                    autoConfirmed++
+                    events.publish(orgId, "reconciliation.match.confirmed", matchEvent(matchId, p.statementId, p.bookId, p.level.name, automatic = true))
+                } else {
+                    proposed++
+                }
             }
         }
         val confirmedIds = result.proposals.filter { it.autoConfirm }.flatMap { listOf(it.statementId, it.bookId) }

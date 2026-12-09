@@ -27,8 +27,13 @@ class RateLimiter(private val props: RateLimitProperties, private val clock: Clo
     private val windows = ConcurrentHashMap<String, Window>()
 
     fun check(bucket: String, subject: String) {
-        if (!props.enabled) return
         val limit = props.limits[bucket] ?: return
+        check(bucket, subject, limit)
+    }
+
+    /** Same window, with a limit chosen by the caller (e.g. stored per API key). */
+    fun check(bucket: String, subject: String, limit: Int) {
+        if (!props.enabled) return
         val now = clock.millis()
         val windowMs = props.windowSeconds * 1000
         val key = "$bucket|$subject"

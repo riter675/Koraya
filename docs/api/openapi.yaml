@@ -17,6 +17,9 @@ tags:
 - name: Reports
   description: "Aggregates of imported and recorded data. Not verified balances, not\
     \ accounting statements."
+- name: Developer platform
+  description: API keys and signed webhooks. Managing them requires a user session
+    (Owner or Administrator).
 paths:
   /api/v1/organizations/{id}/members/{userId}/role:
     put:
@@ -76,6 +79,135 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OrganizationView"
+  /api/v1/organizations/{orgId}/webhooks:
+    get:
+      tags:
+      - Developer platform
+      operationId: listWebhooks
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WebhookView"
+    post:
+      tags:
+      - Developer platform
+      summary: Register an https endpoint. The signing secret is returned once.
+      operationId: createWebhook
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedWebhook"
+  /api/v1/organizations/{orgId}/webhooks/{id}/rotate-secret:
+    post:
+      tags:
+      - Developer platform
+      summary: Replace the signing secret (returned once); the old one stops working
+        immediately
+      operationId: rotate
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RotatedSecret"
+  /api/v1/organizations/{orgId}/webhooks/{id}/ping:
+    post:
+      tags:
+      - Developer platform
+      operationId: ping
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryView"
+  /api/v1/organizations/{orgId}/webhooks/{id}/deliveries/{deliveryId}/redeliver:
+    post:
+      tags:
+      - Developer platform
+      operationId: redeliver
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: deliveryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryView"
   /api/v1/organizations/{orgId}/transactions/{id}/comments:
     post:
       tags:
@@ -906,6 +1038,52 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BudgetView"
+  /api/v1/organizations/{orgId}/api-keys:
+    get:
+      tags:
+      - Developer platform
+      operationId: listKeys
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApiKeyView"
+    post:
+      tags:
+      - Developer platform
+      summary: Create an API key. The secret is returned once and never again.
+      operationId: createKey
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiKeyRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedApiKey"
   /api/v1/organizations/{orgId}/accounts:
     get:
       tags:
@@ -1254,6 +1432,88 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/organizations/{orgId}/webhooks/{id}:
+    get:
+      tags:
+      - Developer platform
+      operationId: getWebhook
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookView"
+    delete:
+      tags:
+      - Developer platform
+      operationId: deleteWebhook
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+    patch:
+      tags:
+      - Developer platform
+      summary: "Change url, description, event types or status (ACTIVE/DISABLED);\
+        \ requires If-Match"
+      operationId: updateWebhook
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookPatchRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookView"
   /api/v1/organizations/{orgId}/transactions/{id}/reference:
     patch:
       tags:
@@ -1507,6 +1767,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OrganizationView"
+  /api/v1/organizations/{orgId}/webhooks/{id}/deliveries:
+    get:
+      tags:
+      - Developer platform
+      operationId: deliveries
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseDeliveryView"
   /api/v1/organizations/{orgId}/transactions:
     get:
       tags:
@@ -2340,6 +2642,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuditEventView"
+  /api/v1/organizations/{orgId}/api-keys/{id}:
+    get:
+      tags:
+      - Developer platform
+      operationId: getKey
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyView"
+    delete:
+      tags:
+      - Developer platform
+      summary: Revoke an API key (effective immediately)
+      operationId: revokeKey
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyView"
   /api/v1/organizations/{id}/invitations:
     get:
       tags:
@@ -2404,6 +2756,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
+  /api/v1/developer/catalog:
+    get:
+      tags:
+      - Developer platform
+      summary: Subscribable webhook event types and the permissions an API key may
+        carry
+      operationId: catalog
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventCatalog"
   /api/v1/auth/sessions:
     get:
       tags:
@@ -2637,6 +3003,121 @@ components:
           type:
           - string
           - "null"
+    WebhookRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          maxLength: 2048
+          minLength: 0
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+        eventTypes:
+          type: array
+          items:
+            type: string
+          maxItems: 20
+          minItems: 0
+      required:
+      - eventTypes
+      - url
+    CreatedWebhook:
+      type: object
+      properties:
+        webhook:
+          $ref: "#/components/schemas/WebhookView"
+        secret:
+          type: string
+    WebhookView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        description:
+          type:
+          - string
+          - "null"
+        eventTypes:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        disabledReason:
+          type:
+          - string
+          - "null"
+        consecutiveFailures:
+          type: integer
+          format: int32
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+    RotatedSecret:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        secret:
+          type: string
+    DeliveryView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        endpointId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+        status:
+          type: string
+        attempts:
+          type: integer
+          format: int32
+        lastStatusCode:
+          type:
+          - integer
+          - "null"
+          format: int32
+        lastError:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+          format: date-time
+        lastAttemptAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        deliveredAt:
+          type:
+          - string
+          - "null"
+          format: date-time
     CommentRequest:
       type: object
       properties:
@@ -3344,6 +3825,77 @@ components:
         createdAt:
           type: string
           format: date-time
+    ApiKeyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 0
+        scopes:
+          type: array
+          items:
+            type: string
+          maxItems: 60
+          minItems: 0
+        expiresInDays:
+          type:
+          - integer
+          - "null"
+          format: int32
+        rateLimitPerMinute:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - name
+      - scopes
+    ApiKeyView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        prefix:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        rateLimitPerMinute:
+          type: integer
+          format: int32
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        revokedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        status:
+          type: string
+    CreatedApiKey:
+      type: object
+      properties:
+        apiKey:
+          $ref: "#/components/schemas/ApiKeyView"
+        secret:
+          type: string
     CreateAccountRequest:
       type: object
       properties:
@@ -3656,6 +4208,33 @@ components:
           minLength: 0
       required:
       - token
+    WebhookPatchRequest:
+      type: object
+      properties:
+        url:
+          type:
+          - string
+          - "null"
+          maxLength: 2048
+          minLength: 0
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+        eventTypes:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+          maxItems: 20
+          minItems: 0
+        status:
+          type:
+          - string
+          - "null"
     ReferenceRequest:
       type: object
       properties:
@@ -3818,6 +4397,25 @@ components:
           type:
           - string
           - "null"
+    PageResponseDeliveryView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliveryView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
     PageResponseTransactionView:
       type: object
       properties:
@@ -4384,6 +4982,19 @@ components:
         createdAt:
           type: string
           format: date-time
+    EventCatalog:
+      type: object
+      properties:
+        apiVersion:
+          type: string
+        eventTypes:
+          type: array
+          items:
+            type: string
+        scopes:
+          type: array
+          items:
+            type: string
     SessionView:
       type: object
       properties:

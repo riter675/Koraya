@@ -2,7 +2,7 @@
 
 Multi-tenant backend for SME financial operations (Togo / UEMOA): identity with MFA, organizations and roles,
 CSV/XLSX statement import, a registry of imported transactions, bank reconciliation, suppliers/expenses/budgets, and reports (cash flow, spending and revenue by category,
-reconciliation status) with CSV/XLSX export.
+reconciliation status) with CSV/XLSX export, and a developer platform (scoped API keys, signed webhooks).
 
 **It does not move money.** Transactions are imported facts, not ledger entries (ADR-0002).
 
@@ -10,7 +10,7 @@ Kotlin 2.3 · Spring Boot 4.1 · JDK 21 · PostgreSQL 17 · Flyway · Testcontai
 
 ## Quick start
 ```bash
-./gradlew build                      # compile + 121 tests (requires Docker)
+./gradlew build                      # compile + 133 tests (requires Docker)
 cp .env.example .env                 # fill POSTGRES_PASSWORD and CRYPTO_KEY_K1
 ./gradlew bootJar && docker compose up -d --build
 open http://127.0.0.1:8080/swagger-ui.html   # API; emails at http://127.0.0.1:8025
@@ -22,7 +22,7 @@ open http://127.0.0.1:8080/swagger-ui.html   # API; emails at http://127.0.0.1:8
 | Status, test evidence, gaps | [docs/implementation/PROGRESS.md](docs/implementation/PROGRESS.md) |
 | Assessment and plan | [PROJECT_ASSESSMENT](docs/implementation/PROJECT_ASSESSMENT.md), [IMPLEMENTATION_PLAN](docs/implementation/IMPLEMENTATION_PLAN.md) |
 | Architecture and ADRs | [docs/architecture](docs/architecture/overview.md), [ADRs](docs/architecture/adr/README.md) |
-| API | [openapi.yaml](docs/api/openapi.yaml), [authentication](docs/api/authentication.md), [error catalog](docs/api/error-catalog.md) |
+| API | [openapi.yaml](docs/api/openapi.yaml), [authentication](docs/api/authentication.md), [webhooks and API keys](docs/api/webhooks.md), [error catalog](docs/api/error-catalog.md) |
 | Security | [threat model](docs/security/threat-model.md) |
 | Operations | [runbook](docs/operations/runbook.md) |
 | Testing | [strategy](docs/testing/strategy.md) |

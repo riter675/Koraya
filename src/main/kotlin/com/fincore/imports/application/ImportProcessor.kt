@@ -1,5 +1,6 @@
 package com.fincore.imports.application
 
+import com.fincore.shared.events.IntegrationEvents
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditOutcome
 import com.fincore.audit.application.AuditService
@@ -49,6 +50,7 @@ class ImportProcessor(
     private val props: ImportProperties,
     private val clock: Clock,
     private val meters: MeterRegistry,
+    private val events: IntegrationEvents,
 ) : OutboxHandler {
     private val log = LoggerFactory.getLogger(javaClass)
     override val eventType = EVENT_TYPE
@@ -202,6 +204,10 @@ class ImportProcessor(
             if (status == "REJECTED") AuditOutcome.FAILURE else AuditOutcome.SUCCESS,
             actorUserId = job.uploadedBy, organizationId = job.orgId, objectType = "import_job", objectId = job.id.toString(),
             metadata = mapOf("status" to status, "total" to total, "accepted" to accepted, "duplicates" to duplicates, "rejected" to rejected)))
+        events.publish(job.orgId, if (status == "REJECTED") "import.rejected" else "import.completed", mapOf(
+            "importJobId" to job.id.toString(), "accountId" to job.accountId.toString(), "status" to status,
+            "totalRows" to total, "acceptedRows" to accepted, "duplicateRows" to duplicates, "rejectedRows" to rejected,
+        ))
         meters.counter("fincore.import.rows", "outcome", "accepted").increment(accepted.toDouble())
         meters.counter("fincore.import.rows", "outcome", "duplicate").increment(duplicates.toDouble())
         meters.counter("fincore.import.rows", "outcome", "rejected").increment(rejected.toDouble())

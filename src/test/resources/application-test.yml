@@ -6,6 +6,9 @@ fincore:
       test: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
   outbox:
     scheduler-enabled: false
+  webhooks:
+    # Test-only: lets the suite deliver to a loopback HTTP server. Private ranges stay refused.
+    allow-loopback-http: true
   rate-limit:
     limits:
       auth: 10000

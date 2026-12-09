@@ -2,12 +2,23 @@ package com.fincore.authorization
 
 import com.fincore.shared.domain.ForbiddenException
 import com.fincore.shared.domain.NotFoundException
-import com.fincore.shared.security.CurrentUser
+import com.fincore.shared.security.ApiKeyPrincipal
+import com.fincore.shared.security.AuthenticatedUser
+import com.fincore.shared.security.CurrentPrincipal
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import java.util.UUID
 
-data class OrgAccess(val organizationId: UUID, val userId: UUID, val membershipId: UUID, val role: Role)
+/**
+ * [userId] is the person acting: the session user, or the owner of the API key [apiKeyId]. With a key,
+ * [scopes] further restricts the role: use [can] rather than `role.has` for every contextual check.
+ */
+data class OrgAccess(
+    val organizationId: UUID, val userId: UUID, val membershipId: UUID, val role: Role,
+    val apiKeyId: UUID? = null, val scopes: Set<Permission>? = null,
+) {
+    fun can(p: Permission): Boolean = role.has(p) && (scopes == null || p in scopes)
+}
 
 /**
  * Single enforcement point for tenant isolation + RBAC (deny by default).
@@ -18,9 +29,15 @@ data class OrgAccess(val organizationId: UUID, val userId: UUID, val membershipI
 @Component
 class AccessGuard(private val jdbc: JdbcClient) {
     fun require(organizationId: UUID, permission: Permission): OrgAccess {
-        val user = CurrentUser.get()
-        val access = membership(organizationId, user.userId) ?: throw NotFoundException("Organization not found")
-        if (!access.role.has(permission)) throw ForbiddenException()
+        val access = when (val p = CurrentPrincipal.get()) {
+            is AuthenticatedUser -> membership(organizationId, p.userId)
+            // A key exists in one organization only; anywhere else it behaves like a stranger (404).
+            is ApiKeyPrincipal -> if (p.organizationId != organizationId) null else membership(organizationId, p.ownerUserId)?.copy(
+                apiKeyId = p.keyId,
+                scopes = p.scopes.mapNotNull { s -> Permission.entries.firstOrNull { it.name == s && it.machineAllowed } }.toSet(),
+            )
+        } ?: throw NotFoundException("Organization not found")
+        if (!access.can(permission)) throw ForbiddenException()
         return access
     }
 

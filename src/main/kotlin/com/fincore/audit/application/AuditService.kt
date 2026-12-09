@@ -2,6 +2,7 @@ package com.fincore.audit.application
 
 import com.fincore.shared.infrastructure.RequestContext
 import com.fincore.shared.infrastructure.Json
+import com.fincore.shared.security.CurrentPrincipal
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
@@ -58,9 +59,13 @@ class AuditService(
             .param("outcome", e.outcome.name)
             .param("requestId", RequestContext.requestId())
             .param("ip", e.ipAddress)
-            .param("metadata", Json.write(sanitize(e.metadata)))
+            .param("metadata", Json.write(withCaller(sanitize(e.metadata))))
             .update()
     }
+
+    /** Actions taken with an API key name the key (added after sanitizing, whose key-name filter would redact it). */
+    private fun withCaller(meta: Map<String, Any?>): Map<String, Any?> =
+        CurrentPrincipal.apiKeyId()?.let { meta + ("viaApiKeyId" to it.toString()) } ?: meta
 
     companion object {
         private val SENSITIVE = Regex("(?i)(password|secret|token|otp|code|hash|authorization|cookie|key)")

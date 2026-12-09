@@ -42,6 +42,8 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | ROLE_ESCALATION | Granting or managing a role above your own, or Owner without being Owner |
 | SELF_ROLE_CHANGE | Changing your own role |
 | INVITATION_EMAIL_MISMATCH | Accepting an invitation addressed to another email |
+| USER_SESSION_REQUIRED | Endpoint about the person (profile, sessions, MFA, organization creation) called with an API key |
+| SCOPE_EXCEEDS_ROLE | Granting an API key a permission your role does not have |
 | FOUR_EYES_REQUIRED | Approving your own manual match that has an amount difference, or approving/rejecting an expense you created |
 
 ## 404 Not Found
@@ -74,6 +76,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | DUPLICATE_SUPPLIER | Active supplier with the same name or tax id |
 | SUPPLIER_ARCHIVED | Editing an archived supplier |
 | BUDGET_OVERLAP | An active budget already covers this category, currency and period |
+| INVALID_DELIVERY_STATE | Redelivering a webhook delivery that is not `DEAD` |
 | TRANSACTION_ALREADY_LINKED | The imported transaction already evidences another expense's payment |
 
 ## 422 Unprocessable Content
@@ -102,12 +105,17 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | INVALID_DATE | Expense date in the future / older than 10 years, due date before expense date, payment date in the future |
 | BUDGET_EXCEEDED | Approval would exceed the budget; resend with `acknowledgeBudgetOverrun: true` and a reason |
 | PAYMENT_AMOUNT_MISMATCH | Linked transaction is not a debit of exactly the expense amount |
+| INVALID_SCOPE | Unknown permission, or one an API key can never carry |
+| TOO_MANY_API_KEYS / TOO_MANY_WEBHOOKS | Per-organization limit reached (25 active keys, 10 endpoints) |
+| INVALID_WEBHOOK_URL | Not https, credentials or fragment in the URL, unresolvable host, or a non-public address (SSRF protection) |
+| INVALID_EVENT_TYPE | Event type not in the catalogue |
+| WEBHOOK_DISABLED | Ping or redelivery on a disabled endpoint |
 | EXPORT_TOO_LARGE / AGGREGATE_OVERFLOW | Export above the row cap, or a sum outside the 64-bit range |
 
 ## 429 Too Many Requests
 | Code | Meaning |
 |---|---|
-| RATE_LIMITED | Per-IP limit exceeded; honour `Retry-After` |
+| RATE_LIMITED | Per-IP limit or per-API-key limit exceeded; honour `Retry-After` |
 
 ## 500
 | Code | Meaning |

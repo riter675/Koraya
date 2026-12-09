@@ -39,6 +39,7 @@
 | reconciliation | `reconciliation_run`, `reconciliation_match`, `reconciliation_exception` | matching engine and workflow |
 | expenses | `supplier`, `expense`, `budget` | suppliers, expense approval workflow, recorded payments, budgets |
 | reports | — (reads the tables above) | read-only aggregate reports, CSV/XLSX export |
+| developer | `api_key`, `webhook_endpoint`, `webhook_delivery` | API keys and their authentication, webhook fan-out (`IntegrationEvents`), signed delivery, SSRF policy |
 
 ## Request lifecycle
 

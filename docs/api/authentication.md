@@ -63,4 +63,9 @@ Tenant resources: `/organizations/{orgId}/…`. Non-member → 404; member witho
 
 The authoritative mapping is `com.fincore.authorization.Role`.
 
-API keys for machine clients are **not implemented yet** (Phase 9).
+## API keys (machine clients)
+
+`Authorization: Bearer fck_…`. A key works in one organization only, with its scopes intersected with its creator's
+current role, never for administration or four-eyes approvals, and never on personal endpoints
+(`USER_SESSION_REQUIRED`). Only Owner and Administrator (`API_KEY_MANAGE`, `WEBHOOK_MANAGE`) manage keys and
+webhooks, with a user session. Details and webhook signature verification: [webhooks.md](webhooks.md), ADR-0013.

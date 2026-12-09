@@ -47,5 +47,8 @@ checksum pinned. CI secret scanning (gitleaks) is configured but has never run (
    Trivy before production.
 7. No penetration test, no load test, no TLS configuration (expected at the proxy).
 8. Email delivery depends on SMTP without DKIM/SPF configuration (infrastructure concern).
-9. Webhooks/API keys (Phase 9) do not exist yet, so their controls (HMAC, scope, SSRF protection) are not designed in
-   code.
+9. **Webhook SSRF residual risk**: addresses are checked at registration and before each attempt, but the JDK client
+   resolves the host again when connecting (DNS rebinding window). Route webhook egress through a proxy enforcing the
+   same deny list in production (ADR-0013).
+10. **API keys** are checked against the database on every request (immediate revocation) and rate limited per key
+    by the in-memory limiter (same multi-instance caveat as item 2). No sandbox organization or test-mode keys.

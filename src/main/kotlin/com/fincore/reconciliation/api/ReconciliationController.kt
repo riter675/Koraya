@@ -9,7 +9,7 @@ import com.fincore.shared.paging.PageResponse
 import com.fincore.shared.idempotency.IdempotencyService
 import com.fincore.shared.idempotency.StoredResponse
 import com.fincore.shared.infrastructure.Json
-import com.fincore.shared.security.CurrentUser
+import com.fincore.shared.security.CurrentPrincipal
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -59,7 +59,7 @@ class ReconciliationController(private val service: ReconciliationService, priva
     ): ResponseEntity<String> {
         val op = { StoredResponse(201, Json.write(service.createManualMatch(orgId, b.statementTransactionId!!, b.bookTransactionId!!, b.note))) }
         val r = if (key != null) {
-            idempotency.execute("reconciliation.match", CurrentUser.get().userId, key, "$orgId|${b.statementTransactionId}|${b.bookTransactionId}|${b.note}", op)
+            idempotency.execute("reconciliation.match", CurrentPrincipal.get().subjectId, key, "$orgId|${b.statementTransactionId}|${b.bookTransactionId}|${b.note}", op)
         } else {
             op()
         }

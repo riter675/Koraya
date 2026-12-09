@@ -1,18 +1,24 @@
 package com.fincore.authorization
 
-enum class Permission {
-    ORG_READ, ORG_UPDATE,
-    MEMBER_READ, MEMBER_MANAGE,
+/**
+ * [machineAllowed] = false marks permissions an API key can never carry: administration of members,
+ * the organization, keys and webhooks (a leaked key must not be able to entrench itself), and human
+ * decisions under the four-eyes rule (approvals, reversals).
+ */
+enum class Permission(val machineAllowed: Boolean = true) {
+    ORG_READ, ORG_UPDATE(false),
+    MEMBER_READ, MEMBER_MANAGE(false),
     SOURCE_READ, SOURCE_MANAGE,
     IMPORT_READ, IMPORT_CREATE,
     TRANSACTION_READ, TRANSACTION_ANNOTATE, TRANSACTION_EXPORT,
     CATEGORY_MANAGE,
-    RECONCILIATION_READ, RECONCILIATION_MATCH, RECONCILIATION_APPROVE, RECONCILIATION_REVERSE,
+    RECONCILIATION_READ, RECONCILIATION_MATCH, RECONCILIATION_APPROVE(false), RECONCILIATION_REVERSE(false),
     REPORT_READ, REPORT_EXPORT,
     AUDIT_READ,
     SUPPLIER_READ, SUPPLIER_MANAGE,
-    EXPENSE_READ, EXPENSE_CREATE, EXPENSE_APPROVE, EXPENSE_RECORD_PAYMENT,
+    EXPENSE_READ, EXPENSE_CREATE, EXPENSE_APPROVE(false), EXPENSE_RECORD_PAYMENT,
     BUDGET_READ, BUDGET_MANAGE,
+    API_KEY_MANAGE(false), WEBHOOK_MANAGE(false),
 }
 
 /**

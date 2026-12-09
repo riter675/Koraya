@@ -18,7 +18,7 @@ import com.fincore.shared.idempotency.StoredResponse
 import com.fincore.shared.infrastructure.Json
 import com.fincore.shared.paging.PageRequest
 import com.fincore.shared.paging.PageResponse
-import com.fincore.shared.security.CurrentUser
+import com.fincore.shared.security.CurrentPrincipal
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
@@ -137,7 +137,7 @@ class BusinessFinanceController(
         @RequestHeader("Idempotency-Key", required = false) key: String?,
     ): ResponseEntity<String> {
         val op = { StoredResponse(201, Json.write(expenses.create(orgId, b.toInput()))) }
-        val r = if (key != null) idempotency.execute("expense.create", CurrentUser.get().userId, key, "$orgId|${Json.write(b)}", op) else op()
+        val r = if (key != null) idempotency.execute("expense.create", CurrentPrincipal.get().subjectId, key, "$orgId|${Json.write(b)}", op) else op()
         val builder = ResponseEntity.status(r.status).contentType(MediaType.APPLICATION_JSON)
         if (r.replayed) builder.header("Idempotent-Replayed", "true")
         return builder.body(r.body)
