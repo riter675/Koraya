@@ -8,10 +8,11 @@ const C = 240;
 const MERIDIANS = [1, 0.84, 0.58, 0.25];
 const PARALLELS = [-65, -42, -20, 0, 20, 42, 65];
 
-interface Node { x: number; y: number; code: string | null }
+/** `above`: label centred over the node, for nodes that sit near the edge of a cropped frame. */
+interface Node { x: number; y: number; code: string | null; label?: "right" | "above" }
 const NODES: readonly Node[] = [
   { x: 168, y: 168, code: "XOF" },
-  { x: 318, y: 132, code: "EUR" },
+  { x: 318, y: 132, code: "EUR", label: "above" },
   { x: 352, y: 286, code: "USD" },
   { x: 196, y: 330, code: "GHS" },
   { x: 262, y: 236, code: null },
@@ -56,7 +57,7 @@ export function CapitalFlows({ className, labels = true }: { className?: string;
           <circle cx={n.x} cy={n.y} r={9} stroke="var(--color-gold)" strokeOpacity="0.35" />
           <circle cx={n.x} cy={n.y} r={3} fill="var(--color-gold)" />
           {labels && n.code ? (
-            <text x={n.x + 14} y={n.y - 10} fill="var(--color-mist)" fontSize="10" fontFamily="var(--font-mono)" letterSpacing="0.12em">{n.code}</text>
+            <text {...(n.label === "above" ? { x: n.x, y: n.y - 16, textAnchor: "middle" } : { x: n.x + 14, y: n.y - 10 })} fill="var(--color-mist)" fontSize="10" fontFamily="var(--font-mono)" letterSpacing="0.12em">{n.code}</text>
           ) : null}
         </g>
       ))}
