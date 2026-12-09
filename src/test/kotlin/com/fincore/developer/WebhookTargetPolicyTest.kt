@@ -13,7 +13,7 @@ import java.net.InetAddress
 class WebhookTargetPolicyTest {
     /** Resolves every host to fixed literals: no real DNS in unit tests. */
     private fun policy(vararg ips: String, loopback: Boolean = false) =
-        WebhookTargetPolicy(loopback) { ips.map { InetAddress.getByName(it) } }
+        WebhookTargetPolicy(loopback, setOf(443)) { ips.map { InetAddress.getByName(it) } }
 
     @Test
     fun `non-public addresses are refused, including cloud metadata and encodings of loopback`() {
@@ -46,7 +46,9 @@ class WebhookTargetPolicyTest {
                 "https:///nohost", "not a url", "")) {
             assertThat(assertThrows<ValidationException>(bad) { p.parse(bad) }.code).isEqualTo("INVALID_WEBHOOK_URL")
         }
-        assertThat(p.parse(" https://hooks.example.com:8443/a?b=c ").toString()).isEqualTo("https://hooks.example.com:8443/a?b=c")
+        assertThat(p.parse(" https://hooks.example.com/a?b=c ").toString()).isEqualTo("https://hooks.example.com/a?b=c")
+        // Outbound ports are restricted (443 by default, configurable through fincore.webhooks.allowed-ports).
+        assertThat(assertThrows<ValidationException> { p.parse("https://hooks.example.com:8443/a") }.code).isEqualTo("INVALID_WEBHOOK_URL")
     }
 
     @Test

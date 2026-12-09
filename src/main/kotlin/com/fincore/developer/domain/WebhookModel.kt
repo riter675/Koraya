@@ -43,7 +43,12 @@ class BlockedTargetException(message: String) : RuntimeException(message)
  * before each delivery (DNS can change). [allowLoopbackHttp] exists for local development and tests only:
  * it admits http:// and loopback addresses, nothing else.
  */
-class WebhookTargetPolicy(private val allowLoopbackHttp: Boolean, private val resolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() }) {
+class WebhookTargetPolicy(
+    private val allowLoopbackHttp: Boolean,
+    /** Allowed destination ports; empty means any. Loopback development targets are exempt. */
+    private val allowedPorts: Set<Int> = setOf(443),
+    private val resolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
+) {
 
     fun parse(raw: String): URI {
         val url = raw.trim()
@@ -55,6 +60,8 @@ class WebhookTargetPolicy(private val allowLoopbackHttp: Boolean, private val re
         if (uri.rawFragment != null) throw invalid("url must not contain a fragment")
         if (uri.host.isNullOrBlank()) throw invalid("url must have a host")
         if (uri.port != -1 && uri.port !in 1..65535) throw invalid("url port is invalid")
+        val port = if (uri.port != -1) uri.port else if (scheme == "https") 443 else 80
+        if (scheme == "https" && allowedPorts.isNotEmpty() && port !in allowedPorts) throw invalid("url port is not allowed")
         return uri
     }
 

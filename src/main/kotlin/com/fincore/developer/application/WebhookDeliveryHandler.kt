@@ -26,9 +26,12 @@ data class SendResult(val statusCode: Int?, val error: String?) {
     val success: Boolean get() = statusCode != null && statusCode in 200..299
 }
 
-/** Port for the HTTP call, replaceable in tests. Implementations must not follow redirects. */
+/**
+ * Port for the HTTP call. Implementations connect only to [addresses], the ones the SSRF policy has just checked
+ * (never resolving [url]'s host again), and must not follow redirects.
+ */
 interface WebhookSender {
-    fun send(url: URI, headers: Map<String, String>, body: String): SendResult
+    fun send(url: URI, addresses: List<java.net.InetAddress>, headers: Map<String, String>, body: String): SendResult
 }
 
 /**
@@ -51,7 +54,7 @@ class WebhookDeliveryHandler(
     private val meters: MeterRegistry,
 ) : OutboxHandler {
     override val eventType = WebhookService.DELIVERY_EVENT
-    private val policy = WebhookTargetPolicy(props.allowLoopbackHttp)
+    private val policy = WebhookTargetPolicy(props.allowLoopbackHttp, props.allowedPorts.toSet())
 
     private data class Target(
         val deliveryId: UUID, val orgId: UUID, val endpointId: UUID, val eventId: UUID, val eventType: String, val body: String,
@@ -77,8 +80,11 @@ class WebhookDeliveryHandler(
         }
 
         val uri = URI(t.url)
-        try {
-            policy.check(uri)
+        val addresses = try {
+            policy.check(policy.parse(t.url))
+        } catch (e: com.fincore.shared.domain.ValidationException) {
+            finishDead(t, null, "Target refused: ${e.message}")
+            throw NonRetryableEventException("webhook target refused")
         } catch (e: BlockedTargetException) {
             finishDead(t, null, "Target refused: ${e.message}")
             throw NonRetryableEventException("webhook target refused")
@@ -94,7 +100,7 @@ class WebhookDeliveryHandler(
             "Fincore-Delivery-Id" to t.deliveryId.toString(),
             "Fincore-Signature" to WebhookSignature.header(secret, timestamp, t.body),
         )
-        val result = try { sender.send(uri, headers, t.body) } catch (e: Exception) { SendResult(null, e.javaClass.simpleName) }
+        val result = try { sender.send(uri, addresses, headers, t.body) } catch (e: Exception) { SendResult(null, e.javaClass.simpleName) }
 
         if (result.success) {
             tx.executeWithoutResult {

@@ -71,6 +71,12 @@ def verify(secret: str, raw_body: bytes, header: str, tolerance: int = 300) -> b
   `POST …/deliveries/{deliveryId}/redeliver` re-queues a `DEAD` one.
 * After 50 consecutive failed attempts the endpoint is `DISABLED`; re-enable with `PATCH` `{"status": "ACTIVE"}`
   (`If-Match` required).
-* Targets must be public https addresses: private, loopback, link-local and similar ranges are refused at
-  registration and before each attempt.
+* Targets must be public https addresses on an allowed port (443 by default; operators may extend the list with
+  `FINCORE_WEBHOOKS_ALLOWED_PORTS`): private, loopback, link-local (cloud metadata), CGNAT and other reserved ranges
+  are refused at registration and before each attempt.
+* Each attempt connects to the exact address that was just checked; the host name is not resolved a second time, so
+  a DNS answer that changes between the check and the connection (DNS rebinding) cannot reach an internal address.
+  The certificate is still verified against the host name.
+* Redirects are never followed (a `3xx` counts as a failed attempt). Only the status line of the response is read;
+  the body is ignored. Connect, TLS handshake, sending and reading share one 10-second deadline.
 * `POST …/rotate-secret` returns a new secret; the old one stops working immediately.

@@ -37,7 +37,10 @@ data class WebhookProperties(
     /** Consecutive failed attempts (all deliveries) after which an endpoint is disabled. */
     val disableAfterFailures: Int = 50,
     val connectTimeoutMillis: Long = 5_000,
+    /** One deadline for connect, TLS handshake, sending and reading the status line. */
     val requestTimeoutMillis: Long = 10_000,
+    /** Destination ports a webhook URL may use (outbound port restriction). Loopback targets in development are exempt. */
+    val allowedPorts: List<Int> = listOf(443),
 )
 
 data class WebhookView(
@@ -70,7 +73,7 @@ class WebhookService(
     private val outbox: OutboxPublisher,
     private val props: WebhookProperties,
 ) : IntegrationEvents {
-    private val policy = WebhookTargetPolicy(props.allowLoopbackHttp)
+    private val policy = WebhookTargetPolicy(props.allowLoopbackHttp, props.allowedPorts.toSet())
 
     @Transactional
     fun create(orgId: UUID, input: WebhookInput): CreatedWebhook {
