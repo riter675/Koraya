@@ -7,59 +7,167 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Third-party actions are pinned to the commit of a reviewed release (tag in the comment); tools run from images
+# pinned by digest. Bump deliberately: resolve the new release's commit, read its changelog, update both.
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.28.0@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854
+
 jobs:
   build-test:
+    name: backend (compile, unit + integration tests, image)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
       - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v4
-      - uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Compile, unit + integration tests (Testcontainers PostgreSQL)
         run: ./gradlew build --no-daemon
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-reports
+          name: backend-test-reports
           path: build/reports/tests/
+          retention-days: 7
       - name: Build Docker image
         run: docker build -t fintech-core:${{ github.sha }} .
 
-  secrets-scan:
+  migrations:
+    name: migrations (released files immutable, naming)
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Every migration is also applied to an empty PostgreSQL by the integration tests (backend job).
+      - name: Compare with the previous state of the branch
+        run: bash scripts/ci/check-migrations.sh "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
 
-  dependency-scan:
-    # Known-vulnerability scan of the locked Gradle dependencies (gradle.lockfile) and of the runtime image.
-    # Trivy runs from its image pinned by digest (no third-party action); bump deliberately after review.
+  frontend:
+    name: frontend (lint, types, unit tests, build)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - name: Scan locked dependencies (fail on HIGH/CRITICAL with a fix available)
-        run: >
-          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" fs --scanners vuln --pkg-types library
-          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --ignorefile /src/.trivyignore /src
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - name: Production build
+        run: |
+          export KORAYA_SESSION_SECRET="$(openssl rand -base64 48)"
+          npm run build
+        env:
+          KORAYA_API_URL: http://localhost:8080
+
+  e2e:
+    name: end-to-end (Playwright, real backend stack)
+    needs: [build-test, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      KORAYA_API_URL: http://localhost:8080
+      E2E_PORT: "3100"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Build the backend jar (tested in the backend job)
+        run: ./gradlew bootJar --no-daemon
+      - name: Throwaway secrets for this run only
+        run: |
+          umask 077
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "DB_RUNTIME_PASSWORD=$(openssl rand -hex 24)"
+            echo "CRYPTO_KEY_K1=$(openssl rand -base64 32)"
+          } > .env
+          s="$(openssl rand -base64 48)"
+          echo "::add-mask::$s"
+          echo "KORAYA_SESSION_SECRET=$s" >> "$GITHUB_ENV"
+      - name: Start PostgreSQL, roles, Mailpit and the API
+        run: docker compose up -d --build --wait app
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and build the frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Playwright (Google Chrome is preinstalled on the runner)
+        working-directory: frontend
+        run: npx playwright test
+      - name: API logs on failure
+        if: failure()
+        run: docker compose logs app --tail 300
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/**/trace.zip
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  secrets-scan:
+    name: secrets (Gitleaks, full history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # Same uid as the checkout, so git does not refuse the repository as "dubious ownership".
+      - name: Gitleaks
+        run: >
+          docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/repo" "$GITLEAKS_IMAGE"
+          git /repo --redact --no-banner --exit-code 1 --gitleaks-ignore-path /repo/.gitleaksignore
+
+  dependency-scan:
+    # Known-vulnerability scan of the locked dependencies (gradle.lockfile, frontend/package-lock.json) and of the
+    # runtime image. Fails on HIGH/CRITICAL with a fix available.
+    name: dependencies and image (Trivy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Scan locked dependencies
+        run: >
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" fs --scanners vuln --pkg-types library
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --ignorefile /src/.trivyignore /src
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Build runtime image
         run: ./gradlew bootJar --no-daemon && docker build -t fintech-core:scan .
       - name: Scan runtime image (OS packages and JRE)
