@@ -9,6 +9,9 @@ reconciliation status) with CSV/XLSX export, and a developer platform (scoped AP
 Kotlin 2.3 · Spring Boot 4.1 · JDK 21 · PostgreSQL 17 · Flyway · Testcontainers · springdoc OpenAPI.
 
 ## Quick start
+Step-by-step local setup of the API and the web app (in French): [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Web frontend (Next.js, BFF): [frontend/README.md](frontend/README.md).
+
 ```bash
 ./gradlew build                      # compile + 160 tests (requires Docker)
 ./gradlew perfTest                   # optional: 1 M synthetic rows, plans + latencies -> build/perf/report.md (~4 min)
