@@ -1,0 +1,24 @@
+fincore:
+  crypto:
+    active-key-id: test
+    keys:
+      # Test-only key (all zero bytes). Never used outside the test profile.
+      test: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  outbox:
+    scheduler-enabled: false
+  rate-limit:
+    limits:
+      auth: 10000
+      register: 10000
+      password-reset: 10000
+      api: 100000
+  identity:
+    argon2:
+      memory-kib: 4096
+      iterations: 1
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    com.fincore: WARN

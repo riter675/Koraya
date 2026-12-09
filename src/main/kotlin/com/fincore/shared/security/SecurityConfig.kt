@@ -1,0 +1,87 @@
+package com.fincore.shared.security
+
+import com.fincore.shared.api.ProblemDetailsHandler
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
+import org.springframework.web.filter.OncePerRequestFilter
+import tools.jackson.databind.json.JsonMapper
+
+/**
+ * Stateless API security: opaque bearer access tokens resolved against the session store on
+ * every request (immediate revocation). CSRF protection is disabled because no ambient
+ * credential (cookie) is used: browsers cannot attach the Authorization header cross-site.
+ */
+@Configuration
+class SecurityConfig {
+    @Bean
+    fun securityFilterChain(http: HttpSecurity, authenticator: BearerTokenAuthenticator, mapper: JsonMapper): SecurityFilterChain {
+        http
+            .csrf { it.disable() }
+            .cors { it.disable() }
+            .httpBasic { it.disable() }
+            .formLogin { it.disable() }
+            .logout { it.disable() }
+            .requestCache { it.disable() }
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .headers { h ->
+                h.contentTypeOptions { }
+                h.frameOptions { it.deny() }
+                h.httpStrictTransportSecurity { it.includeSubDomains(true).maxAgeInSeconds(31_536_000) }
+                h.referrerPolicy { it.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER) }
+                h.contentSecurityPolicy { it.policyDirectives("default-src 'none'; frame-ancestors 'none'") }
+                h.cacheControl { }
+            }
+            .authorizeHttpRequests { a ->
+                a.requestMatchers(
+                    "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/mfa/verify",
+                    "/api/v1/auth/password/reset", "/api/v1/auth/password/reset/confirm",
+                    "/api/v1/auth/email/verify", "/api/v1/auth/email/verify/resend",
+                ).permitAll()
+                a.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                a.requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                a.requestMatchers("/error").permitAll()
+                a.anyRequest().authenticated()
+            }
+            .exceptionHandling { e ->
+                e.authenticationEntryPoint { req, res, _ -> writeProblem(mapper, req, res, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required.") }
+                e.accessDeniedHandler { req, res, _ -> writeProblem(mapper, req, res, HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied.") }
+            }
+            .addFilterBefore(BearerTokenFilter(authenticator), UsernamePasswordAuthenticationFilter::class.java)
+        return http.build()
+    }
+
+    private fun writeProblem(mapper: JsonMapper, req: HttpServletRequest, res: HttpServletResponse, status: HttpStatus, code: String, detail: String) {
+        res.status = status.value()
+        res.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
+        if (status == HttpStatus.UNAUTHORIZED) res.setHeader("WWW-Authenticate", "Bearer")
+        mapper.writeValue(res.outputStream, ProblemDetailsHandler.problem(status, code, detail, req))
+    }
+}
+
+class BearerTokenFilter(private val authenticator: BearerTokenAuthenticator) : OncePerRequestFilter() {
+    override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain) {
+        val header = request.getHeader("Authorization")
+        if (header != null && header.startsWith("Bearer ", ignoreCase = true)) {
+            val token = header.substring(7).trim()
+            if (token.length in 16..256) {
+                authenticator.authenticate(token)?.let { user ->
+                    SecurityContextHolder.getContext().authentication =
+                        UsernamePasswordAuthenticationToken.authenticated(user, null, emptyList())
+                }
+            }
+        }
+        chain.doFilter(request, response)
+    }
+}

@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: fintech-core
+  threads:
+    virtual:
+      enabled: false
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fincore}
+    username: ${DB_USER:fincore}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 2
+      connection-timeout: 5000
+      max-lifetime: 1800000
+      pool-name: fincore-pool
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+  servlet:
+    multipart:
+      max-file-size: ${IMPORT_MAX_FILE_SIZE:10MB}
+      max-request-size: ${IMPORT_MAX_REQUEST_SIZE:11MB}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+  shutdown: graceful
+  tomcat:
+    max-swallow-size: 12MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  health:
+    # Email is delivered asynchronously through the outbox: an SMTP outage must not mark the
+    # API unavailable. Delivery problems surface through outbox metrics instead.
+    mail:
+      enabled: false
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: fintech-core
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}
+  level:
+    root: INFO
+    com.fincore: INFO
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
+fincore:
+  crypto:
+    active-key-id: ${CRYPTO_ACTIVE_KEY_ID:k1}
+    keys:
+      k1: ${CRYPTO_KEY_K1:}
+  notifications:
+    from: ${MAIL_FROM:no-reply@fincore.local}
+    app-base-url: ${APP_BASE_URL:http://localhost:3000}
+  outbox:
+    scheduler-enabled: true
+    poll-interval-ms: 1000
+  rate-limit:
+    enabled: true
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+logging:
+  structured:
+    format:
+      console: ""
