@@ -43,6 +43,7 @@ Puis ouvrir `.env` et remplacer :
 |---|---|
 | `POSTGRES_PASSWORD` | un mot de passe local de votre choix |
 | `DB_PASSWORD` | le **même** mot de passe |
+| `DB_RUNTIME_PASSWORD` | une **autre** valeur générée par la même commande (mot de passe du compte restreint utilisé par l'API) |
 | `CRYPTO_KEY_K1` | la clé générée ci-dessus |
 
 Ne commitez jamais `.env` (il est ignoré par Git). Si vous perdez `CRYPTO_KEY_K1`, les champs chiffrés déjà
@@ -60,7 +61,7 @@ docker compose up -d --build
 Vérifier :
 
 ```powershell
-docker compose ps                  # postgres, mailpit et app doivent être "running"
+docker compose ps -a               # postgres, mailpit et app "running" ; db-roles "exited (0)"
 curl http://localhost:8080/actuator/health
 ```
 
@@ -145,7 +146,8 @@ docker compose down -v
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| `set POSTGRES_PASSWORD in .env` au lancement de Compose | `.env` absent ou incomplet | Refaire l'étape 3 |
+| `set POSTGRES_PASSWORD in .env` ou `set DB_RUNTIME_PASSWORD in .env` | `.env` absent ou incomplet | Refaire l'étape 3 |
+| L'API s'arrête avec « is not least-privilege » / « owns … table(s) » | L'API se connecte avec le compte propriétaire | Laisser Compose utiliser `fincore_runtime` (service `db-roles`) |
 | `port is already allocated` | Un autre service utilise 5432, 8080 ou 3000 | Arrêter ce service (ou un ancien PostgreSQL local) |
 | `COPY failed: ... fintech-core.jar` | Le jar n'a pas été construit | `.\gradlew.bat bootJar` avant `docker compose up --build` |
 | `Unsupported class file major version` ou erreur de toolchain | JDK autre que 21 | Installer le JDK 21 et le mettre dans `JAVA_HOME` |

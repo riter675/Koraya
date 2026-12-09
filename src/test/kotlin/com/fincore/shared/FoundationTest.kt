@@ -102,8 +102,10 @@ class FoundationTest : IntegrationTest() {
 
     @Test
     fun `all flyway migrations applied`() {
-        val failed = jdbc.sql("SELECT count(*) FROM flyway_schema_history WHERE success = false").query(Long::class.java).single()
+        val failed = adminJdbc.sql("SELECT count(*) FROM flyway_schema_history WHERE success = false").query(Long::class.java).single()
         assertThat(failed).isZero()
+        // The migration history is not application data: the runtime login cannot read or rewrite it (ADR-0020).
+        assertThrows<DataAccessException> { jdbc.sql("SELECT count(*) FROM flyway_schema_history").query(Long::class.java).single() }
     }
 
     @Test

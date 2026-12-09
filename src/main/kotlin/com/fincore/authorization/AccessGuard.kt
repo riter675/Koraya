@@ -30,8 +30,11 @@ data class OrgAccess(
  */
 @ConfigurationProperties(prefix = "fincore.tenancy")
 data class TenancyProperties(
-    /** Fail when a tenant check runs outside a transaction (row-level security could not be applied). */
-    val requireTransaction: Boolean = false,
+    /**
+     * Fail when a tenant check runs outside a transaction, where row-level security could not be applied. On by
+     * default so a non-transactional tenant path fails closed instead of silently losing the second barrier.
+     */
+    val requireTransaction: Boolean = true,
 )
 
 @Component

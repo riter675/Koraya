@@ -18,6 +18,26 @@ services:
       timeout: 3s
       retries: 20
 
+  db-roles:
+    # Creates (or updates) the least-privilege runtime login before the app starts (ADR-0020). Idempotent: runs on
+    # every `up`, also against an existing volume. The POSTGRES_USER above stays the schema owner, used by Flyway only.
+    image: postgres:17-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: fincore
+      PGUSER: ${DB_USER:-fincore}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?set DB_RUNTIME_PASSWORD in .env}
+    volumes:
+      - ./deploy/postgres/bootstrap-roles.sql:/bootstrap-roles.sql:ro
+    command: >
+      sh -c 'psql -q -v ON_ERROR_STOP=1 -v runtime_user=fincore_runtime -v runtime_password="$$DB_RUNTIME_PASSWORD"
+      -v migration_user="$$PGUSER" -f /bootstrap-roles.sql'
+    restart: "no"
+
   mailpit:
     # Development SMTP sink: captures verification, reset and invitation emails at http://localhost:8025
     image: axllent/mailpit:v1.27
@@ -38,12 +58,17 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
       mailpit:
         condition: service_started
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/fincore
-      DB_USER: ${DB_USER:-fincore}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Pool: least-privilege runtime login. Flyway: the schema owner (ADR-0020).
+      DB_USER: fincore_runtime
+      DB_PASSWORD: ${DB_RUNTIME_PASSWORD}
+      DB_MIGRATION_USER: ${DB_USER:-fincore}
+      DB_MIGRATION_PASSWORD: ${POSTGRES_PASSWORD}
       CRYPTO_ACTIVE_KEY_ID: ${CRYPTO_ACTIVE_KEY_ID:-k1}
       CRYPTO_KEY_K1: ${CRYPTO_KEY_K1:?set CRYPTO_KEY_K1 in .env}
       SMTP_HOST: mailpit

@@ -8,7 +8,7 @@ JDK 21, Docker (for PostgreSQL and Testcontainers). On Windows, also source `~/.
 
 ## Run locally with Docker Compose
 ```bash
-cp .env.example .env              # then set POSTGRES_PASSWORD and CRYPTO_KEY_K1 (openssl rand -base64 32)
+cp .env.example .env              # then set POSTGRES_PASSWORD, DB_RUNTIME_PASSWORD and CRYPTO_KEY_K1
 ./gradlew bootJar
 docker compose up -d --build      # postgres:5432, mailpit UI :8025, app :8080 (bound to 127.0.0.1)
 curl http://127.0.0.1:8080/actuator/health
@@ -19,7 +19,10 @@ Stop: `docker compose down` (keeps the `pgdata` volume; `down -v` deletes the da
 ## Configuration (environment variables)
 | Variable | Purpose |
 |---|---|
-| DB_URL, DB_USER, DB_PASSWORD | PostgreSQL connection |
+| DB_URL, DB_USER, DB_PASSWORD | PostgreSQL connection of the pool: the least-privilege runtime login (ADR-0020) |
+| DB_MIGRATION_USER, DB_MIGRATION_PASSWORD | Schema owner used by Flyway only (defaults to DB_USER / DB_PASSWORD) |
+| DB_RUNTIME_PASSWORD | Compose only: password given to the runtime login by the `db-roles` service |
+| DB_REQUIRE_LEAST_PRIVILEGE | `true` (default): refuse to start if the pool login is superuser, has BYPASSRLS or owns tables |
 | CRYPTO_ACTIVE_KEY_ID, CRYPTO_KEY_<ID> | AES-256-GCM key(s) for field encryption, base64 of 32 bytes |
 | SMTP_HOST, SMTP_PORT, MAIL_FROM | Outgoing mail |
 | APP_BASE_URL | Base URL put in email links |
@@ -80,10 +83,18 @@ on `audit_event` and `financial_transaction` must be dropped only through a revi
 Then set `CLAMAV_ENABLED=true`. While clamd is down, uploads answer 503 `SCAN_UNAVAILABLE` by design. Keep clamd's
 `StreamMaxLength` ≥ 10 MB. Check: `docker compose logs clamav`, and a test upload of the EICAR string must give 422.
 
+## Database roles (ADR-0020)
+Before the first start of a version ≥ V13, and after any runtime password change, an administrator runs:
+```bash
+psql -v ON_ERROR_STOP=1 -v runtime_user=fincore_runtime -v runtime_password="$DB_RUNTIME_PASSWORD"      -v migration_user=<schema owner> -f deploy/postgres/bootstrap-roles.sql
+```
+Then point `DB_USER`/`DB_PASSWORD` at the runtime login and `DB_MIGRATION_USER`/`DB_MIGRATION_PASSWORD` at the owner.
+At startup the log line `Database runtime login '…' is least-privilege` confirms the posture; otherwise the
+application stops with the reason. Docker Compose does all of this through its `db-roles` service.
+
 ## Row-level security (ADR-0014)
-Tenant requests run as role `fincore_app` under RLS. Before a shared environment: run migrations with an owner
-account, and run the application as a separate non-superuser login that is a member of `fincore_app` and owns no
-table (the local stack uses a single account). To inspect what a tenant sees:
+Tenant requests run as role `fincore_app` under RLS; other work runs as `fincore_system` (ADR-0020). To inspect what
+a tenant sees:
 `BEGIN; SELECT set_config('app.org_id','<org uuid>',true); SET LOCAL ROLE fincore_app; …; ROLLBACK;`
 
 ## Rate limiting

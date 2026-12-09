@@ -8,23 +8,56 @@ import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.web.servlet.MockMvc
 import org.testcontainers.postgresql.PostgreSQLContainer
 import tools.jackson.databind.json.JsonMapper
 import java.util.concurrent.CopyOnWriteArrayList
 
+/**
+ * One PostgreSQL container for the whole run, set up like production (ADR-0020): Flyway migrates as the owner
+ * (the container's administrator), while the application pool connects as the least-privilege runtime login created
+ * by the real bootstrap script. Every integration test therefore runs with the production privilege model, and
+ * [DatabasePrivilegeCheck] refuses to start if that ever regresses.
+ */
+object TestDatabase {
+    const val RUNTIME_USER = "fincore_runtime"
+    /** Synthetic, generated per run. */
+    val runtimePassword: String = "rt-" + java.util.UUID.randomUUID()
+
+    val container: PostgreSQLContainer by lazy {
+        PostgreSQLContainer("postgres:17-alpine").also { c ->
+            c.start()
+            val script = java.io.File("deploy/postgres/bootstrap-roles.sql").readText()
+                .replace(":'runtime_user'", "'$RUNTIME_USER'")
+                .replace(":'runtime_password'", "'$runtimePassword'")
+                .replace(":'migration_user'", "'${c.username}'")
+            java.sql.DriverManager.getConnection(c.jdbcUrl, c.username, c.password).use { conn -> conn.createStatement().use { it.execute(script) } }
+        }
+    }
+
+    /** Owner-level access for test set-up that the runtime login is (rightly) not allowed to do. */
+    val admin: JdbcClient by lazy {
+        JdbcClient.create(org.springframework.jdbc.datasource.DriverManagerDataSource(container.jdbcUrl, container.username, container.password))
+    }
+
+    fun register(registry: DynamicPropertyRegistry) {
+        registry.add("spring.datasource.url") { container.jdbcUrl }
+        registry.add("spring.datasource.username") { RUNTIME_USER }
+        registry.add("spring.datasource.password") { runtimePassword }
+        registry.add("spring.flyway.user") { container.username }
+        registry.add("spring.flyway.password") { container.password }
+    }
+}
+
 @TestConfiguration(proxyBeanMethods = false)
 class TestInfrastructure {
-    @Bean
-    @ServiceConnection
-    fun postgres(): PostgreSQLContainer = PostgreSQLContainer("postgres:17-alpine")
-
     @Bean
     @Primary
     fun recordingEmailSender() = RecordingEmailSender()
@@ -73,6 +106,15 @@ abstract class IntegrationTest {
     @Autowired lateinit var rateLimiter: RateLimiter
 
     val api: Api by lazy { Api(mvc, mapper, mail, outbox) }
+
+    /** Schema owner, for set-up the runtime login cannot do (back-dating audit rows, calling operator functions). */
+    val adminJdbc: JdbcClient get() = TestDatabase.admin
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun database(registry: DynamicPropertyRegistry) = TestDatabase.register(registry)
+    }
 
     @BeforeEach
     fun resetSharedState() {

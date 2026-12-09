@@ -204,7 +204,9 @@ class RetentionIT : IntegrationTest() {
         val veryOld = oldAuditEvent(3)
         val recentish = oldAuditEvent(1) // 366 days: older than the floor but newer than the cutoff used below
 
-        // The runtime role cannot call it.
+        // Neither the runtime login nor the tenant role can call it (ADR-0020).
+        assertThatThrownBy { jdbc.sql("SELECT audit_purge_before(now() - interval '2 years')").query(Long::class.java).single() }
+            .rootCause().hasMessageContaining("permission denied")
         assertThatThrownBy {
             transactionTemplate.executeWithoutResult {
                 jdbc.sql("SET LOCAL ROLE fincore_app").update()
@@ -212,20 +214,21 @@ class RetentionIT : IntegrationTest() {
             }
         }.rootCause().hasMessageContaining("permission denied")
 
-        // A cutoff younger than one year is refused.
-        assertThatThrownBy { jdbc.sql("SELECT audit_purge_before(now() - interval '6 months')").query(Long::class.java).single() }
+        // The operator (schema owner here) can; a cutoff younger than one year is still refused.
+        assertThatThrownBy { adminJdbc.sql("SELECT audit_purge_before(now() - interval '6 months')").query(Long::class.java).single() }
             .rootCause().hasMessageContaining("at least one year")
 
-        val purged = transactionTemplate.execute {
-            jdbc.sql("SELECT audit_purge_before(now() - interval '2 years')").query(Long::class.java).single()
-        }
+        val purged = adminJdbc.sql("SELECT audit_purge_before(now() - interval '2 years')").query(Long::class.java).single()
         assertThat(purged).isGreaterThanOrEqualTo(1)
         assertThat(exists("audit_event", "id = :id", "id" to veryOld)).isFalse()
         assertThat(exists("audit_event", "id = :id", "id" to recentish)).isTrue()
         assertThat(exists("audit_event", "action = 'audit.purged' AND metadata->>'purged' = :n", "n" to purged.toString())).isTrue()
 
-        // The trigger is back: ordinary deletes and updates are still rejected.
-        assertThatThrownBy { jdbc.sql("DELETE FROM audit_event WHERE id = :id").param("id", recentish).update() }.rootCause().hasMessageContaining("append-only")
-        assertThatThrownBy { jdbc.sql("UPDATE audit_event SET action = 'x' WHERE id = :id").param("id", recentish).update() }.rootCause().hasMessageContaining("append-only")
+        // Two barriers remain: the runtime login has no UPDATE/DELETE right on the audit table, and even the owner
+        // hits the append-only trigger, which the purge re-enabled.
+        assertThatThrownBy { jdbc.sql("DELETE FROM audit_event WHERE id = :id").param("id", recentish).update() }.rootCause().hasMessageContaining("permission denied")
+        assertThatThrownBy { jdbc.sql("UPDATE audit_event SET action = 'x' WHERE id = :id").param("id", recentish).update() }.rootCause().hasMessageContaining("permission denied")
+        assertThatThrownBy { adminJdbc.sql("DELETE FROM audit_event WHERE id = :id").param("id", recentish).update() }.rootCause().hasMessageContaining("append-only")
+        assertThatThrownBy { adminJdbc.sql("UPDATE audit_event SET action = 'x' WHERE id = :id").param("id", recentish).update() }.rootCause().hasMessageContaining("append-only")
     }
 }

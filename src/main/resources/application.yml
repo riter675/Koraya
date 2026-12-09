@@ -16,6 +16,9 @@ spring:
       pool-name: fincore-pool
   flyway:
     enabled: true
+    # Migrations run as the schema owner; the pool above uses the least-privilege runtime login (ADR-0020).
+    user: ${DB_MIGRATION_USER:${DB_USER:fincore}}
+    password: ${DB_MIGRATION_PASSWORD:${DB_PASSWORD:}}
     locations: classpath:db/migration
     validate-on-migrate: true
     clean-disabled: true
@@ -113,6 +116,9 @@ springdoc:
   default-produces-media-type: application/json
 
 fincore:
+  database:
+    # Refuse to start when the pool login could bypass row-level security (ADR-0020).
+    require-least-privilege: ${DB_REQUIRE_LEAST_PRIVILEGE:true}
   crypto:
     active-key-id: ${CRYPTO_ACTIVE_KEY_ID:k1}
     keys:
