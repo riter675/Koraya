@@ -109,8 +109,9 @@ class TransactionService(
         f.reference?.let { clauses += "(t.external_ref = :ref OR t.internal_reference = :ref)"; p.addValue("ref", it) }
         f.importJobId?.let { clauses += "t.import_job_id = :job"; p.addValue("job", it) }
         f.q?.takeIf { it.isNotBlank() }?.let {
-            // Parameterized ILIKE with escaped wildcards; served by the trigram index.
-            clauses += "t.description ILIKE :q ESCAPE '\\'"
+            // Parameterized ILIKE with escaped wildcards, through a tenant-bound function so the trigram index is
+            // usable under row-level security (V10, ADR-0017). Requires the tenant context set by AccessGuard.
+            clauses += "t.id IN (SELECT transaction_ids_matching(:q))"
             p.addValue("q", "%" + it.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
         }
         f.reconciliation?.let {

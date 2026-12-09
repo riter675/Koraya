@@ -6,6 +6,9 @@ fincore:
       test: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
   outbox:
     scheduler-enabled: false
+  tenancy:
+    # Strict in tests: any tenant check outside a transaction fails, so no endpoint silently escapes RLS.
+    require-transaction: true
   webhooks:
     # Test-only: lets the suite deliver to a loopback HTTP server. Private ranges stay refused.
     allow-loopback-http: true

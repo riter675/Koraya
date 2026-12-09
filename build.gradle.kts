@@ -5,6 +5,12 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
+// Exact resolved versions are recorded in gradle.lockfile (reproducible builds, input of the CI dependency scan).
+// After changing a dependency: ./gradlew dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 group = "com.fincore"
 version = "0.1.0-SNAPSHOT"
 
@@ -13,6 +19,11 @@ java {
 }
 
 repositories { mavenCentral() }
+
+// Security override of the Boot 4.1.3 BOM: OpenTelemetry 1.62.0 has CVE-2026-118259 (quadratic CPU in W3C
+// tracestate parsing; the header comes from callers). Remove once the Boot BOM ships >= 1.67.0.
+extra["opentelemetry.version"] = "1.67.0"
+
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -24,6 +35,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("io.micrometer:micrometer-registry-prometheus")
+    implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
@@ -58,6 +70,22 @@ tasks.withType<Test> {
         showStandardStreams = false
     }
     systemProperty("spring.profiles.active", "test")
+}
+
+tasks.named<Test>("test") {
+    useJUnitPlatform { excludeTags("perf") }
+}
+
+// Measurements on synthetic volume (ADR-0017): ./gradlew perfTest [-Pperf.rows=500000]; report in build/perf/report.md
+tasks.register<Test>("perfTest") {
+    description = "Seeds synthetic volume and records query plans and latencies."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform { includeTags("perf") }
+    systemProperty("perf.rows", (findProperty("perf.rows") ?: "500000").toString())
+    maxHeapSize = "2g"
+    outputs.upToDateWhen { false }
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {

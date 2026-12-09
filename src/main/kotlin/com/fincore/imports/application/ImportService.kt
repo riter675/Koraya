@@ -12,6 +12,7 @@ import com.fincore.imports.infrastructure.ScanStatus
 import com.fincore.shared.paging.PageRequest
 import com.fincore.shared.paging.PageResponse
 import com.fincore.shared.domain.BusinessRuleException
+import com.fincore.shared.domain.ServiceUnavailableException
 import com.fincore.shared.domain.ConflictException
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.domain.ValidationException
@@ -70,7 +71,8 @@ class ImportService(
     private val transactionTemplate: TransactionTemplate,
 ) {
     fun create(cmd: ImportCommand): StoredResponse {
-        val access = guard.require(cmd.orgId, Permission.IMPORT_CREATE)
+        // Early check (no transaction yet): reject before reading the file or reserving the idempotency key.
+        val access = guard.authorize(cmd.orgId, Permission.IMPORT_CREATE)
         if (cmd.bytes.size > props.maxFileBytes) throw ValidationException("The file exceeds ${props.maxFileBytes} bytes", code = "FILE_TOO_LARGE")
         val fileName = FileInspector.sanitizeFileName(cmd.fileName)
         val format = FileInspector.detect(fileName, cmd.bytes)
@@ -88,12 +90,15 @@ class ImportService(
     }
 
     private fun createInTransaction(cmd: ImportCommand, userId: UUID, fileName: String, format: String, sha: String): ImportJobView {
+        guard.require(cmd.orgId, Permission.IMPORT_CREATE) // re-checked in the transaction, which also enters the RLS context
         accounts.findAccount(cmd.orgId, cmd.accountId)
         existingActiveImport(cmd.accountId, sha)?.let {
             throw ConflictException("This file was already imported into this account (import $it)", "DUPLICATE_FILE")
         }
         val scan = scanner.scan(cmd.bytes)
         if (scan == ScanStatus.INFECTED) throw BusinessRuleException("The file was rejected by the malware scanner", "FILE_INFECTED")
+        // Fail closed: when a scanner is configured but cannot give a verdict, the file is not accepted.
+        if (scan == ScanStatus.ERROR) throw ServiceUnavailableException("The malware scanner is unavailable; retry later", "SCAN_UNAVAILABLE")
         val id = UUID.randomUUID()
         try {
             jdbc.sql(

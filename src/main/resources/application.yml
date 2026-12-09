@@ -60,6 +60,32 @@ management:
       probes:
         enabled: true
       show-details: never
+      group:
+        # The API cannot serve anything without PostgreSQL: take the instance out of rotation when it is unreachable.
+        # Liveness stays independent of the DB so an outage does not trigger restart loops.
+        readiness:
+          include: readinessState,db
+  # OpenTelemetry tracing (ADR-0016). Spans are always created (trace ids in logs, W3C propagation);
+  # export to an OTLP collector is off until an endpoint is provided.
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
+    export:
+      enabled: ${TRACING_EXPORT_ENABLED:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  otlp:
+    metrics:
+      export:
+        # Metrics are scraped through Prometheus; the OTLP metrics push is not used.
+        enabled: false
+  logging:
+    export:
+      otlp:
+        enabled: false
   metrics:
     tags:
       application: fintech-core

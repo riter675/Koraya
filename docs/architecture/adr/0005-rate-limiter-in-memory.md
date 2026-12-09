@@ -1,6 +1,6 @@
 # ADR-0005 In-memory rate limiter (temporary)
 
-**Status.** Accepted for single-instance deployment; to be superseded in Phase 10.
+**Status.** Superseded by ADR-0015 (Phase 10).
 
 **Context.** Login, registration, reset and MFA endpoints need throttling. A distributed limiter needs Redis or a DB
 table with high write rates.

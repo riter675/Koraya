@@ -25,6 +25,14 @@ services:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
 
+  clamav:
+    # Optional malware scanner: `docker compose --profile scan up -d`, then set CLAMAV_ENABLED=true for the app.
+    # First start downloads the signature database (several minutes); clamd listens on 3310 inside the network only.
+    image: clamav/clamav:1.4
+    profiles: ["scan"]
+    environment:
+      CLAMAV_NO_FRESHCLAMD: "false"
+
   app:
     build: .
     depends_on:
@@ -41,6 +49,9 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      FINCORE_CLAMAV_ENABLED: ${CLAMAV_ENABLED:-false}
+      FINCORE_CLAMAV_HOST: clamav
+      TRACING_EXPORT_ENABLED: ${TRACING_EXPORT_ENABLED:-false}
     ports:
       - "127.0.0.1:8080:8080"
 

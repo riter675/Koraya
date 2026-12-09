@@ -1,7 +1,8 @@
 # Runtime image. The jar is built (and tested) beforehand by `./gradlew bootJar` (locally or in CI),
 # so the image contains no build tooling and no source code.
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S fincore && adduser -S -G fincore -H -s /sbin/nologin fincore
+# Apply Alpine security fixes published after the base image was built (the CI image scan fails on fixable HIGH/CRITICAL).
+RUN apk upgrade --no-cache && addgroup -S fincore && adduser -S -G fincore -H -s /sbin/nologin fincore
 WORKDIR /app
 COPY --chown=fincore:fincore build/libs/fintech-core.jar /app/app.jar
 USER fincore

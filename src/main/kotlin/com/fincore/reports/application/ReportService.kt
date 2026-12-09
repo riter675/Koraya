@@ -216,12 +216,18 @@ class ReportService(
             FROM financial_transaction t
             JOIN financial_account a ON a.id = t.account_id
             JOIN financial_source s ON s.id = a.source_id
-            CROSS JOIN LATERAL (
-                SELECT EXISTS (SELECT 1 FROM reconciliation_match m WHERE m.status = 'CONFIRMED'
-                               AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id)) AS reconciled,
-                       EXISTS (SELECT 1 FROM reconciliation_match m WHERE m.status = 'PROPOSED'
-                               AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id)) AS pending
-            ) st
+            -- Match status per transaction computed once as a set and hash-joined (ADR-0017): a correlated
+            -- EXISTS with an OR per row cost 2.6 s for one year at 500 000 transactions.
+            LEFT JOIN (
+                SELECT tx, bool_or(status = 'CONFIRMED') AS reconciled, bool_or(status = 'PROPOSED') AS pending
+                FROM (SELECT statement_transaction_id AS tx, status FROM reconciliation_match
+                      WHERE organization_id = :org AND status IN ('CONFIRMED', 'PROPOSED')
+                      UNION ALL
+                      SELECT book_transaction_id, status FROM reconciliation_match
+                      WHERE organization_id = :org AND status IN ('CONFIRMED', 'PROPOSED')) both_sides
+                GROUP BY tx
+            ) st0 ON st0.tx = t.id
+            CROSS JOIN LATERAL (SELECT coalesce(st0.reconciled, false) AS reconciled, coalesce(st0.pending, false) AS pending) st
             WHERE $filter
             GROUP BY t.account_id, a.name, s.type, t.currency
             ORDER BY a.name, t.account_id, t.currency

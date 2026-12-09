@@ -23,6 +23,9 @@ Stop: `docker compose down` (keeps the `pgdata` volume; `down -v` deletes the da
 | CRYPTO_ACTIVE_KEY_ID, CRYPTO_KEY_<ID> | AES-256-GCM key(s) for field encryption, base64 of 32 bytes |
 | SMTP_HOST, SMTP_PORT, MAIL_FROM | Outgoing mail |
 | APP_BASE_URL | Base URL put in email links |
+| CLAMAV_ENABLED (`FINCORE_CLAMAV_ENABLED`), `FINCORE_CLAMAV_HOST`/`_PORT` | Malware scanning of uploads through clamd (fails closed: 503 when clamd is unreachable) |
+| TRACING_EXPORT_ENABLED, TRACING_SAMPLING_PROBABILITY, OTEL_EXPORTER_OTLP_TRACES_ENDPOINT | OpenTelemetry trace export (OTLP/HTTP), off by default |
+| `FINCORE_RATELIMIT_STORE` | `postgres` (default, shared by all instances) or `memory` (single instance only) |
 
 Never log or commit these values. The application refuses to encrypt with a blank key.
 
@@ -31,9 +34,11 @@ Add `CRYPTO_KEY_K2`, set `CRYPTO_ACTIVE_KEY_ID=k2`, restart. New values are writ
 remain readable while `k1` is configured. A re-encryption job is **not** implemented yet; keep `k1` until it is.
 
 ## Health and metrics
-* `/actuator/health` (aggregate, includes the database), `/actuator/health/liveness`, `/actuator/health/readiness`
-  (Spring Boot defaults: readiness reflects application state only — adding `db` to the readiness group is a
-  Phase 10 item).
+* `/actuator/health` (aggregate), `/actuator/health/liveness` (process only: never restart a pod because the
+  database is down) and `/actuator/health/readiness` (application state **and** the database: take the instance out
+  of the load balancer when PostgreSQL is unreachable).
+* Traces: W3C `traceparent` is continued; spans are exported only when `TRACING_EXPORT_ENABLED=true` and a collector
+  listens at `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`.
 * `/actuator/prometheus` and `/actuator/metrics` answer only to clients whose **socket address** is in
   `FINCORE_MANAGEMENT_METRICS_ALLOWED_CIDRS` (default `127.0.0.1/32,::1/128`); `X-Forwarded-For` is ignored. In
   Docker, set it to the scraper's network (e.g. the compose subnet). Do not route `/actuator/*` through the public
@@ -57,3 +62,23 @@ The `audit_event` table must be included and retained per the compliance policy.
 ## Database migrations
 Flyway runs at startup. Migrations are forward-only; never edit an applied migration. The immutability triggers
 on `audit_event` and `financial_transaction` must be dropped only through a reviewed migration.
+
+## Malware scanning (ClamAV)
+`docker compose --profile scan up -d` starts `clamav/clamav:1.4`; the first start downloads signatures (minutes).
+Then set `CLAMAV_ENABLED=true`. While clamd is down, uploads answer 503 `SCAN_UNAVAILABLE` by design. Keep clamd's
+`StreamMaxLength` ≥ 10 MB. Check: `docker compose logs clamav`, and a test upload of the EICAR string must give 422.
+
+## Row-level security (ADR-0014)
+Tenant requests run as role `fincore_app` under RLS. Before a shared environment: run migrations with an owner
+account, and run the application as a separate non-superuser login that is a member of `fincore_app` and owns no
+table (the local stack uses a single account). To inspect what a tenant sees:
+`BEGIN; SELECT set_config('app.org_id','<org uuid>',true); SET LOCAL ROLE fincore_app; …; ROLLBACK;`
+
+## Rate limiting
+Counters live in the UNLOGGED table `rate_limit_window` (lost on crash, which only relaxes limits briefly). To lift a
+limit for one subject: `DELETE FROM rate_limit_window WHERE bucket_key LIKE 'auth|<ip>%';`
+
+## Dependency and image scanning
+CI job `dependency-scan` runs Trivy (image pinned by digest) on `gradle.lockfile` and on the runtime image, failing on
+fixable HIGH/CRITICAL. After changing a dependency: `./gradlew dependencies --write-locks`. Accepted findings go in
+`.trivyignore` with a reason and an expiry date.

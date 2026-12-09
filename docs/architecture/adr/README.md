@@ -8,7 +8,7 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0002](0002-registry-not-ledger.md) | Transactions are an imported registry, not a ledger; no money movement |
 | [0003](0003-opaque-sessions.md) | Opaque, DB-validated access tokens instead of JWT |
 | [0004](0004-jdbc-not-jpa.md) | Spring JDBC (`JdbcClient`) instead of JPA/Hibernate |
-| [0005](0005-rate-limiter-in-memory.md) | In-memory rate limiter for now; DB lockout is the durable control |
+| [0005](0005-rate-limiter-in-memory.md) | *Superseded by 0015.* In-memory rate limiter; DB lockout is the durable control |
 | [0006](0006-import-file-storage.md) | Import files stored in PostgreSQL `bytea`, bounded at 10 MB |
 | [0007](0007-four-eyes-reconciliation.md) | Four-eyes rule for manual matches with an amount difference |
 | [0008](0008-tenant-in-path.md) | Tenant carried in the URL path, checked by `AccessGuard` |
@@ -17,3 +17,7 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0011](0011-expense-approval-and-budgets.md) | Expense four-eyes approval, recorded (never executed) payments, budget override |
 | [0012](0012-reporting.md) | Reports computed on read, labelled as unverified, per currency, export audited |
 | [0013](0013-api-keys-and-webhooks.md) | API keys bound to a person and an organization; signed webhooks through the outbox with SSRF checks |
+| [0014](0014-row-level-security.md) | PostgreSQL row-level security entered by `AccessGuard` as a second tenant barrier |
+| [0015](0015-shared-rate-limiter.md) | Rate limits shared by all instances through an UNLOGGED PostgreSQL table |
+| [0016](0016-malware-scanning-and-tracing.md) | ClamAV INSTREAM scanning that fails closed; OpenTelemetry tracing, export opt-in |
+| [0017](0017-performance-baseline.md) | Performance measured on synthetic volume; findings and fixes recorded |

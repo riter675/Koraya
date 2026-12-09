@@ -5,6 +5,7 @@ import com.fincore.shared.domain.ConflictException
 import com.fincore.shared.domain.DomainException
 import com.fincore.shared.domain.ForbiddenException
 import com.fincore.shared.domain.NotFoundException
+import com.fincore.shared.domain.ServiceUnavailableException
 import com.fincore.shared.domain.TooManyRequestsException
 import com.fincore.shared.domain.UnauthorizedException
 import com.fincore.shared.domain.ValidationException
@@ -51,6 +52,7 @@ class ProblemDetailsHandler {
             is ForbiddenException -> HttpStatus.FORBIDDEN
             is UnauthorizedException -> HttpStatus.UNAUTHORIZED
             is TooManyRequestsException -> HttpStatus.TOO_MANY_REQUESTS
+            is ServiceUnavailableException -> HttpStatus.SERVICE_UNAVAILABLE
         }
         val pd = problem(status, ex.code, ex.message, req)
         if (ex is ValidationException && ex.fieldErrors.isNotEmpty()) pd.setProperty("errors", ex.fieldErrors)

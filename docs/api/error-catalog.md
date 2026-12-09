@@ -96,7 +96,8 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | INVALID_PERIOD / PERIOD_TOO_LARGE | Date range missing (reports require `from` and `to`), inverted, or above the allowed span |
 | INVALID_MAPPING | Column mapping incomplete or inconsistent |
 | EMPTY_FILE / FILE_TOO_LARGE / FILE_TYPE_MISMATCH / UNSUPPORTED_FORMAT | Upload rejected before processing |
-| FILE_INFECTED | Rejected by the malware scanner (no scanner configured yet: see ADR-0006) |
+| FILE_INFECTED | 422. Rejected by the ClamAV scanner (ADR-0016) |
+| SCAN_UNAVAILABLE | 503. Scanning is enabled but clamd gave no verdict (down, timeout, error); nothing was stored, retry later |
 | REASON_REQUIRED | Reject / reverse / resolve without a reason |
 | CURRENCY_MISMATCH | Matching transactions in different currencies |
 | INVALID_MATCH_SIDE | Statement and book sides not from the expected accounts |

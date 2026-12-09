@@ -41,3 +41,28 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-scan:
+    # Known-vulnerability scan of the locked Gradle dependencies (gradle.lockfile) and of the runtime image.
+    # Trivy runs from its image pinned by digest (no third-party action); bump deliberately after review.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan locked dependencies (fail on HIGH/CRITICAL with a fix available)
+        run: >
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" fs --scanners vuln --pkg-types library
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --ignorefile /src/.trivyignore /src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build runtime image
+        run: ./gradlew bootJar --no-daemon && docker build -t fintech-core:scan .
+      - name: Scan runtime image (OS packages and JRE)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fintech-core:scan

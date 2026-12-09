@@ -5,7 +5,9 @@ import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.security.ApiKeyPrincipal
 import com.fincore.shared.security.AuthenticatedUser
 import com.fincore.shared.security.CurrentPrincipal
+import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -26,9 +28,22 @@ data class OrgAccess(
  * a member lacking the permission gets 403. Every organization-scoped query must additionally
  * filter on organization_id (defence in depth).
  */
+@ConfigurationProperties(prefix = "fincore.tenancy")
+data class TenancyProperties(
+    /** Fail when a tenant check runs outside a transaction (row-level security could not be applied). */
+    val requireTransaction: Boolean = false,
+)
+
 @Component
-class AccessGuard(private val jdbc: JdbcClient) {
-    fun require(organizationId: UUID, permission: Permission): OrgAccess {
+class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProperties) {
+    /** Checks membership and permission and enters the tenant context (RLS) for the current transaction. */
+    fun require(organizationId: UUID, permission: Permission): OrgAccess = authorize(organizationId, permission).also { enterTenantContext(organizationId) }
+
+    /**
+     * Check only, for early rejection before a transaction is opened. The work itself must still call
+     * [require] inside its transaction.
+     */
+    fun authorize(organizationId: UUID, permission: Permission): OrgAccess {
         val access = when (val p = CurrentPrincipal.get()) {
             is AuthenticatedUser -> membership(organizationId, p.userId)
             // A key exists in one organization only; anywhere else it behaves like a stranger (404).
@@ -39,6 +54,22 @@ class AccessGuard(private val jdbc: JdbcClient) {
         } ?: throw NotFoundException("Organization not found")
         if (!access.can(permission)) throw ForbiddenException()
         return access
+    }
+
+    /**
+     * Defence in depth (ADR-0014): for the rest of the transaction, queries run as the non-owner role
+     * `fincore_app` with `app.org_id` set, so PostgreSQL row-level security hides and refuses other
+     * tenants' rows even if a query forgets its organization filter. Both settings are transaction-local
+     * and vanish at commit/rollback, before the connection returns to the pool.
+     */
+    private fun enterTenantContext(organizationId: UUID) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            // Without a transaction SET LOCAL would not hold. Tests run strict so every tenant path is covered.
+            check(!props.requireTransaction) { "AccessGuard.require must run inside a transaction (row-level security)" }
+            return
+        }
+        jdbc.sql("SELECT set_config('app.org_id', :org, true)").param("org", organizationId.toString()).query(String::class.java).single()
+        jdbc.sql("SET LOCAL ROLE fincore_app").update()
     }
 
     fun membership(organizationId: UUID, userId: UUID): OrgAccess? = jdbc.sql(

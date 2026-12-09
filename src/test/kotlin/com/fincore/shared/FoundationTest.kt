@@ -16,6 +16,15 @@ class FoundationTest : IntegrationTest() {
         assertThat(api.get("/actuator/health/readiness").status).isEqualTo(200)
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    lateinit var healthGroups: org.springframework.boot.health.actuate.endpoint.HealthEndpointGroups
+
+    @Test
+    fun `readiness depends on the database, liveness does not`() {
+        assertThat(healthGroups.get("readiness")!!.isMember("db")).isTrue()
+        assertThat(healthGroups.get("liveness")!!.isMember("db")).isFalse()
+    }
+
     @Test
     fun `openapi document is served`() {
         val r = api.get("/v3/api-docs")

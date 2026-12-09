@@ -95,8 +95,8 @@ class SecurityConfig {
 }
 
 /**
- * Resolves `Authorization: Bearer …`: API keys (prefix `fck_`) or session access tokens. API keys are
- * rate limited per key here, before any controller work; a refusal is answered as Problem Details.
+ * Resolves `Authorization: Bearer …`: API keys (prefix `fck_`) or session access tokens. Calls are rate
+ * limited per key or per user here, before any controller work; a refusal is answered as Problem Details.
  */
 class BearerTokenFilter(
     private val authenticator: BearerTokenAuthenticator,
@@ -111,13 +111,16 @@ class BearerTokenFilter(
             if (token.length in 16..256) {
                 val principal: Principal? =
                     if (token.startsWith(ApiKeyAuthenticator.API_KEY_PREFIX)) apiKeys.authenticate(token) else authenticator.authenticate(token)
-                if (principal is ApiKeyPrincipal) {
-                    try {
-                        rateLimiter.check("api-key", principal.keyId.toString(), principal.rateLimitPerMinute)
-                    } catch (e: TooManyRequestsException) {
-                        tooManyRequests(request, response, e)
-                        return
+                try {
+                    when (principal) {
+                        is ApiKeyPrincipal -> rateLimiter.check("api-key", principal.keyId.toString(), principal.rateLimitPerMinute)
+                        // General per-person budget for session calls (bucket `api`, configurable).
+                        is AuthenticatedUser -> rateLimiter.check("api", principal.userId.toString())
+                        null -> {}
                     }
+                } catch (e: TooManyRequestsException) {
+                    tooManyRequests(request, response, e)
+                    return
                 }
                 if (principal != null) {
                     SecurityContextHolder.getContext().authentication =
