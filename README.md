@@ -1,0 +1,30 @@
+# Fintech Core
+
+Multi-tenant backend for SME financial operations (Togo / UEMOA): identity with MFA, organizations and roles,
+CSV/XLSX statement import, a registry of imported transactions, and bank reconciliation.
+
+**It does not move money.** Transactions are imported facts, not ledger entries (ADR-0002).
+
+Kotlin 2.3 · Spring Boot 4.1 · JDK 21 · PostgreSQL 17 · Flyway · Testcontainers · springdoc OpenAPI.
+
+## Quick start
+```bash
+./gradlew build                      # compile + 97 tests (requires Docker)
+cp .env.example .env                 # fill POSTGRES_PASSWORD and CRYPTO_KEY_K1
+./gradlew bootJar && docker compose up -d --build
+open http://127.0.0.1:8080/swagger-ui.html   # API; emails at http://127.0.0.1:8025
+```
+
+## Documentation
+| Topic | File |
+|---|---|
+| Status, test evidence, gaps | [docs/implementation/PROGRESS.md](docs/implementation/PROGRESS.md) |
+| Assessment and plan | [PROJECT_ASSESSMENT](docs/implementation/PROJECT_ASSESSMENT.md), [IMPLEMENTATION_PLAN](docs/implementation/IMPLEMENTATION_PLAN.md) |
+| Architecture and ADRs | [docs/architecture](docs/architecture/overview.md), [ADRs](docs/architecture/adr/README.md) |
+| API | [openapi.yaml](docs/api/openapi.yaml), [authentication](docs/api/authentication.md), [error catalog](docs/api/error-catalog.md) |
+| Security | [threat model](docs/security/threat-model.md) |
+| Operations | [runbook](docs/operations/runbook.md) |
+| Testing | [strategy](docs/testing/strategy.md) |
+| Compliance | [data protection](docs/compliance/data-protection.md) |
+
+Not production-ready: see the open items in PROGRESS.md.

@@ -1,0 +1,2949 @@
+openapi: 3.1.0
+info:
+  title: Fintech Core API
+  description: "Financial operations platform: identity, organizations, imports, transaction\
+    \ registry and reconciliation. Errors follow RFC 9457 (application/problem+json)\
+    \ with a stable `code`. Transactions are an imported registry, not a ledger: no\
+    \ endpoint moves money."
+  version: v1
+servers:
+- url: http://localhost
+  description: Generated server url
+security:
+- bearerAuth: []
+paths:
+  /api/v1/organizations/{id}/members/{userId}/role:
+    put:
+      tags:
+      - Organizations
+      operationId: changeRole
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRoleRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+  /api/v1/organizations:
+    get:
+      tags:
+      - Organizations
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrganizationView"
+    post:
+      tags:
+      - Organizations
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganizationRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationView"
+  /api/v1/organizations/{orgId}/transactions/{id}/comments:
+    post:
+      tags:
+      - Transactions
+      operationId: comment
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentView"
+  /api/v1/organizations/{orgId}/sources:
+    get:
+      tags:
+      - Financial data
+      operationId: sources
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SourceView"
+    post:
+      tags:
+      - Financial data
+      operationId: createSource
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSourceRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceView"
+  /api/v1/organizations/{orgId}/reconciliation/matches:
+    get:
+      tags:
+      - Reconciliation
+      operationId: matches
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: level
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: transactionId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseMatchView"
+    post:
+      tags:
+      - Reconciliation
+      operationId: manual
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ManualMatchRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/v1/organizations/{orgId}/reconciliation/matches/{id}/reverse:
+    post:
+      tags:
+      - Reconciliation
+      operationId: reverse
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchView"
+  /api/v1/organizations/{orgId}/reconciliation/matches/{id}/reject:
+    post:
+      tags:
+      - Reconciliation
+      operationId: reject
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptionalReasonRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchView"
+  /api/v1/organizations/{orgId}/reconciliation/matches/{id}/approve:
+    post:
+      tags:
+      - Reconciliation
+      operationId: approve
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchView"
+  /api/v1/organizations/{orgId}/reconciliation/exceptions/{id}/resolve:
+    post:
+      tags:
+      - Reconciliation
+      operationId: resolve
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionView"
+  /api/v1/organizations/{orgId}/reconciliation/automatic:
+    post:
+      tags:
+      - Reconciliation
+      operationId: automatic
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomaticRunRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunView"
+  /api/v1/organizations/{orgId}/imports:
+    get:
+      tags:
+      - Imports
+      operationId: list_1
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseImportJobView"
+    post:
+      tags:
+      - Imports
+      summary: Upload a CSV/XLSX statement. Processing is asynchronous (202). Idempotency-Key
+        is recommended.
+      operationId: create_1
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: mapping
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: allowPartial
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/v1/organizations/{orgId}/imports/{id}/retry:
+    post:
+      tags:
+      - Imports
+      operationId: retry
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportJobView"
+  /api/v1/organizations/{orgId}/categories:
+    get:
+      tags:
+      - Transactions
+      operationId: categories
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryView"
+    post:
+      tags:
+      - Transactions
+      operationId: createCategory
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+  /api/v1/organizations/{orgId}/accounts:
+    get:
+      tags:
+      - Financial data
+      operationId: accounts
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccountView"
+    post:
+      tags:
+      - Financial data
+      operationId: createAccount
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccountRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountView"
+  /api/v1/organizations/{id}/members:
+    get:
+      tags:
+      - Organizations
+      operationId: members
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: includeRevoked
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemberView"
+    post:
+      tags:
+      - Organizations
+      operationId: invite
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvitationCreated"
+  /api/v1/invitations/accept:
+    post:
+      tags:
+      - Organizations
+      operationId: accept
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedInvitation"
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: Register. The response is identical whether or not the email is already
+        registered.
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Authentication
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+  /api/v1/auth/password/reset:
+    post:
+      tags:
+      - Authentication
+      operationId: requestReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/auth/password/reset/confirm:
+    post:
+      tags:
+      - Authentication
+      operationId: confirmReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetConfirmRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/auth/password/change:
+    post:
+      tags:
+      - Authentication
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/auth/mfa/verify:
+    post:
+      tags:
+      - Authentication
+      operationId: verifyMfa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaVerifyRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+  /api/v1/auth/mfa/totp/enroll:
+    post:
+      tags:
+      - Authentication
+      operationId: enrollTotp
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TotpEnrollment"
+  /api/v1/auth/mfa/totp/disable:
+    post:
+      tags:
+      - Authentication
+      operationId: disableTotp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DisableMfaRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+  /api/v1/auth/mfa/totp/activate:
+    post:
+      tags:
+      - Authentication
+      operationId: activateTotp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryCodesResponse"
+  /api/v1/auth/mfa/recovery-codes:
+    post:
+      tags:
+      - Authentication
+      operationId: regenerateCodes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryCodesResponse"
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Authentication
+      operationId: logout
+      responses:
+        "200":
+          description: OK
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Authentication
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+  /api/v1/auth/email/verify:
+    post:
+      tags:
+      - Authentication
+      operationId: verifyEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/auth/email/verify/resend:
+    post:
+      tags:
+      - Authentication
+      operationId: resend
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+  /api/v1/organizations/{orgId}/transactions/{id}/reference:
+    patch:
+      tags:
+      - Transactions
+      operationId: reference
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferenceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
+  /api/v1/organizations/{orgId}/transactions/{id}/category:
+    patch:
+      tags:
+      - Transactions
+      operationId: categorize
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategorizeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
+  /api/v1/organizations/{id}:
+    get:
+      tags:
+      - Organizations
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationView"
+    patch:
+      tags:
+      - Organizations
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationPatch"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationView"
+  /api/v1/organizations/{orgId}/transactions:
+    get:
+      tags:
+      - Transactions
+      operationId: list_2
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: minAmount
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: maxAmount
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: sourceId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: uncategorized
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - CREDIT
+          - DEBIT
+      - name: reference
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: importJobId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: reconciliation
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - RECONCILED
+          - UNRECONCILED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseTransactionView"
+  /api/v1/organizations/{orgId}/transactions/{id}:
+    get:
+      tags:
+      - Transactions
+      operationId: detail
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionDetail"
+  /api/v1/organizations/{orgId}/transactions/summary:
+    get:
+      tags:
+      - Transactions
+      operationId: summary
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: sourceId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowSummary"
+  /api/v1/organizations/{orgId}/transactions/export:
+    get:
+      tags:
+      - Transactions
+      operationId: export
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: reconciliation
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - RECONCILED
+          - UNRECONCILED
+      responses:
+        "200":
+          description: OK
+  /api/v1/organizations/{orgId}/reconciliation/runs/{id}:
+    get:
+      tags:
+      - Reconciliation
+      operationId: run
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunView"
+  /api/v1/organizations/{orgId}/reconciliation/matches/{id}:
+    get:
+      tags:
+      - Reconciliation
+      operationId: match
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchView"
+  /api/v1/organizations/{orgId}/reconciliation/exceptions:
+    get:
+      tags:
+      - Reconciliation
+      operationId: exceptions
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseExceptionView"
+  /api/v1/organizations/{orgId}/imports/{id}:
+    get:
+      tags:
+      - Imports
+      operationId: get_1
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportJobView"
+  /api/v1/organizations/{orgId}/imports/{id}/errors:
+    get:
+      tags:
+      - Imports
+      operationId: errors
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseImportErrorView"
+  /api/v1/organizations/{orgId}/audit/events:
+    get:
+      tags:
+      - Audit
+      operationId: search
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: actorUserId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: objectType
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: objectId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: outcome
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseAuditEventView"
+  /api/v1/organizations/{orgId}/audit/events/{id}:
+    get:
+      tags:
+      - Audit
+      operationId: get_2
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventView"
+  /api/v1/organizations/{id}/invitations:
+    get:
+      tags:
+      - Organizations
+      operationId: invitations
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InvitationView"
+  /api/v1/organizations/{id}/history:
+    get:
+      tags:
+      - Organizations
+      operationId: history
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseAuditEventView"
+  /api/v1/me:
+    get:
+      tags:
+      - Authentication
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+  /api/v1/auth/sessions:
+    get:
+      tags:
+      - Authentication
+      operationId: listSessions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SessionView"
+  /api/v1/organizations/{id}/members/{userId}:
+    delete:
+      tags:
+      - Organizations
+      operationId: revoke
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+  /api/v1/organizations/{id}/invitations/{invitationId}:
+    delete:
+      tags:
+      - Organizations
+      operationId: revokeInvitation
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+  /api/v1/auth/sessions/{id}:
+    delete:
+      tags:
+      - Authentication
+      operationId: revokeSession
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+components:
+  schemas:
+    ChangeRoleRequest:
+      type: object
+      properties:
+        role:
+          type:
+          - string
+          - "null"
+          enum:
+          - OWNER
+          - ADMINISTRATOR
+          - FINANCE_MANAGER
+          - ACCOUNTANT
+          - OPERATOR
+          - AUDITOR
+          - VIEWER
+      required:
+      - role
+    CreateOrganizationRequest:
+      type: object
+      properties:
+        legalName:
+          type: string
+          maxLength: 200
+          minLength: 0
+        tradeName:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+        rccm:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        taxId:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        country:
+          type: string
+          maxLength: 2
+          minLength: 2
+        address:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        sector:
+          type:
+          - string
+          - "null"
+          maxLength: 100
+          minLength: 0
+        phone:
+          type:
+          - string
+          - "null"
+          maxLength: 20
+          minLength: 0
+        email:
+          type:
+          - string
+          - "null"
+          maxLength: 254
+          minLength: 0
+        legalRepresentative:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+        defaultCurrency:
+          type:
+          - string
+          - "null"
+          maxLength: 3
+          minLength: 3
+        timezone:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        locale:
+          type:
+          - string
+          - "null"
+          maxLength: 10
+          minLength: 0
+      required:
+      - country
+      - legalName
+    OrganizationView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+        tradeName:
+          type:
+          - string
+          - "null"
+        rccm:
+          type:
+          - string
+          - "null"
+        taxId:
+          type:
+          - string
+          - "null"
+        country:
+          type: string
+        address:
+          type:
+          - string
+          - "null"
+        sector:
+          type:
+          - string
+          - "null"
+        phone:
+          type:
+          - string
+          - "null"
+        email:
+          type:
+          - string
+          - "null"
+        legalRepresentative:
+          type:
+          - string
+          - "null"
+        verificationStatus:
+          type: string
+        defaultCurrency:
+          type: string
+        timezone:
+          type: string
+        locale:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+        myRole:
+          type:
+          - string
+          - "null"
+    CommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - body
+    CommentView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CreateSourceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        type:
+          type:
+          - string
+          - "null"
+          enum:
+          - BANK
+          - MOBILE_MONEY
+          - PAYMENT_PROVIDER
+          - INTERNAL_BOOKS
+          - OTHER
+      required:
+      - name
+      - type
+    SourceView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+          - BANK
+          - MOBILE_MONEY
+          - PAYMENT_PROVIDER
+          - INTERNAL_BOOKS
+          - OTHER
+        createdAt:
+          type: string
+          format: date-time
+    ManualMatchRequest:
+      type: object
+      properties:
+        statementTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        bookTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        note:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+      required:
+      - bookTransactionId
+      - statementTransactionId
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - reason
+    MatchView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        statementTransactionId:
+          type: string
+          format: uuid
+        bookTransactionId:
+          type: string
+          format: uuid
+        level:
+          type: string
+        confidence:
+          type: integer
+          format: int32
+        status:
+          type: string
+        amountDifferenceMinor:
+          type: integer
+          format: int64
+        dateDifferenceDays:
+          type: integer
+          format: int32
+        runId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        createdBy:
+          type:
+          - string
+          - "null"
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        note:
+          type:
+          - string
+          - "null"
+        decidedBy:
+          type:
+          - string
+          - "null"
+          format: uuid
+        decidedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        reversedBy:
+          type:
+          - string
+          - "null"
+          format: uuid
+        reversedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        reversalReason:
+          type:
+          - string
+          - "null"
+        version:
+          type: integer
+          format: int64
+    OptionalReasonRequest:
+      type: object
+      properties:
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+    ApproveRequest:
+      type: object
+      properties:
+        version:
+          type:
+          - integer
+          - "null"
+          format: int64
+    ResolveRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - note
+    ExceptionView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        transactionId:
+          type: string
+          format: uuid
+        type:
+          type: string
+        status:
+          type: string
+        details:
+          type: object
+          additionalProperties: {}
+        runId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        resolvedBy:
+          type:
+          - string
+          - "null"
+          format: uuid
+        resolutionNote:
+          type:
+          - string
+          - "null"
+    AutomaticRunRequest:
+      type: object
+      properties:
+        statementAccountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        bookAccountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        from:
+          type:
+          - string
+          - "null"
+          format: date
+        to:
+          type:
+          - string
+          - "null"
+          format: date
+      required:
+      - bookAccountId
+      - from
+      - statementAccountId
+      - to
+    RunView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        statementAccountId:
+          type: string
+          format: uuid
+        bookAccountId:
+          type: string
+          format: uuid
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        status:
+          type: string
+        stats:
+          type: object
+          additionalProperties: {}
+        createdAt:
+          type: string
+          format: date-time
+    ImportJobView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        fileSha256:
+          type: string
+        format:
+          type: string
+        allowPartial:
+          type: boolean
+        scanStatus:
+          type: string
+        status:
+          type: string
+        totalRows:
+          type:
+          - integer
+          - "null"
+          format: int32
+        acceptedRows:
+          type:
+          - integer
+          - "null"
+          format: int32
+        duplicateRows:
+          type:
+          - integer
+          - "null"
+          format: int32
+        rejectedRows:
+          type:
+          - integer
+          - "null"
+          format: int32
+        failureReason:
+          type:
+          - string
+          - "null"
+        attempts:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        completedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        uploadedBy:
+          type: string
+          format: uuid
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        kind:
+          type: string
+          minLength: 1
+      required:
+      - kind
+      - name
+    CategoryView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+    CreateAccountRequest:
+      type: object
+      properties:
+        sourceId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        currency:
+          type: string
+          maxLength: 3
+          minLength: 3
+        identifier:
+          type:
+          - string
+          - "null"
+          maxLength: 64
+          minLength: 0
+      required:
+      - currency
+      - name
+      - sourceId
+    AccountView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceId:
+          type: string
+          format: uuid
+        sourceType:
+          type: string
+          enum:
+          - BANK
+          - MOBILE_MONEY
+          - PAYMENT_PROVIDER
+          - INTERNAL_BOOKS
+          - OTHER
+        name:
+          type: string
+        currency:
+          type: string
+        identifierLast4:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+          format: date-time
+    InviteRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+        role:
+          type:
+          - string
+          - "null"
+          enum:
+          - OWNER
+          - ADMINISTRATOR
+          - FINANCE_MANAGER
+          - ACCOUNTANT
+          - OPERATOR
+          - AUDITOR
+          - VIEWER
+      required:
+      - email
+      - role
+    InvitationCreated:
+      type: object
+      properties:
+        invitation:
+          $ref: "#/components/schemas/InvitationView"
+    InvitationView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    AcceptInvitationRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          minLength: 0
+      required:
+      - token
+    AcceptedInvitation:
+      type: object
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 0
+        firstName:
+          type: string
+          maxLength: 100
+          minLength: 0
+        lastName:
+          type: string
+          maxLength: 100
+          minLength: 0
+        phone:
+          type:
+          - string
+          - "null"
+          maxLength: 20
+          minLength: 0
+      required:
+      - email
+      - firstName
+      - lastName
+      - password
+    AcceptedResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 256
+          minLength: 0
+      required:
+      - refreshToken
+    TokenResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        accessToken:
+          type:
+          - string
+          - "null"
+        refreshToken:
+          type:
+          - string
+          - "null"
+        tokenType:
+          type:
+          - string
+          - "null"
+        expiresIn:
+          type:
+          - integer
+          - "null"
+          format: int64
+        sessionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        mfaToken:
+          type:
+          - string
+          - "null"
+        mfaTokenExpiresAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+      required:
+      - email
+    ResetConfirmRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - newPassword
+      - token
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - currentPassword
+      - newPassword
+    MfaVerifyRequest:
+      type: object
+      properties:
+        mfaToken:
+          type: string
+          maxLength: 256
+          minLength: 0
+        code:
+          type:
+          - string
+          - "null"
+          maxLength: 10
+          minLength: 0
+        recoveryCode:
+          type:
+          - string
+          - "null"
+          maxLength: 20
+          minLength: 0
+      required:
+      - mfaToken
+    TotpEnrollment:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauthUri:
+          type: string
+    DisableMfaRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          maxLength: 128
+          minLength: 0
+        code:
+          type: string
+          maxLength: 10
+          minLength: 0
+      required:
+      - code
+      - password
+    CodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 10
+          minLength: 0
+      required:
+      - code
+    RecoveryCodesResponse:
+      type: object
+      properties:
+        recoveryCodes:
+          type: array
+          items:
+            type: string
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - email
+      - password
+    TokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          minLength: 0
+      required:
+      - token
+    ReferenceRequest:
+      type: object
+      properties:
+        internalReference:
+          type:
+          - string
+          - "null"
+          maxLength: 140
+          minLength: 0
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        version:
+          type:
+          - integer
+          - "null"
+          format: int64
+    TransactionView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        accountName:
+          type: string
+        sourceType:
+          type: string
+        importJobId:
+          type: string
+          format: uuid
+        sourceRowNumber:
+          type: integer
+          format: int32
+        externalRef:
+          type:
+          - string
+          - "null"
+        bookingDate:
+          type: string
+          format: date
+        valueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        amountMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        direction:
+          type: string
+          enum:
+          - CREDIT
+          - DEBIT
+        description:
+          type: string
+        transactionType:
+          type:
+          - string
+          - "null"
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - "null"
+        internalReference:
+          type:
+          - string
+          - "null"
+        reconciled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+    CategorizeRequest:
+      type: object
+      properties:
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        version:
+          type:
+          - integer
+          - "null"
+          format: int64
+    OrganizationPatch:
+      type: object
+      properties:
+        legalName:
+          type:
+          - string
+          - "null"
+        tradeName:
+          type:
+          - string
+          - "null"
+        rccm:
+          type:
+          - string
+          - "null"
+        taxId:
+          type:
+          - string
+          - "null"
+        country:
+          type:
+          - string
+          - "null"
+        address:
+          type:
+          - string
+          - "null"
+        sector:
+          type:
+          - string
+          - "null"
+        phone:
+          type:
+          - string
+          - "null"
+        email:
+          type:
+          - string
+          - "null"
+        legalRepresentative:
+          type:
+          - string
+          - "null"
+        defaultCurrency:
+          type:
+          - string
+          - "null"
+        timezone:
+          type:
+          - string
+          - "null"
+        locale:
+          type:
+          - string
+          - "null"
+    PageResponseTransactionView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ChangeView:
+      type: object
+      properties:
+        field:
+          type: string
+        oldValue:
+          type:
+          - string
+          - "null"
+        newValue:
+          type:
+          - string
+          - "null"
+        reason:
+          type:
+          - string
+          - "null"
+        actorUserId:
+          type: string
+          format: uuid
+        changedAt:
+          type: string
+          format: date-time
+    TransactionDetail:
+      type: object
+      properties:
+        transaction:
+          $ref: "#/components/schemas/TransactionView"
+        originalData:
+          type: object
+          additionalProperties: {}
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommentView"
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChangeView"
+    CurrencySummary:
+      type: object
+      properties:
+        currency:
+          type: string
+        transactionCount:
+          type: integer
+          format: int64
+        creditsMinor:
+          type: integer
+          format: int64
+        debitsMinor:
+          type: integer
+          format: int64
+        netFlowMinor:
+          type: integer
+          format: int64
+    FlowSummary:
+      type: object
+      properties:
+        nature:
+          type: string
+        byCurrency:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurrencySummary"
+    PageResponseMatchView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseExceptionView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExceptionView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseImportJobView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportJobView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    ImportErrorView:
+      type: object
+      properties:
+        rowNumber:
+          type: integer
+          format: int32
+        code:
+          type: string
+        message:
+          type: string
+        rawRow:
+          type:
+          - object
+          - "null"
+          additionalProperties: {}
+    PageResponseImportErrorView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportErrorView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    AuditEventView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        actorUserId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        organizationId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        action:
+          type: string
+        objectType:
+          type:
+          - string
+          - "null"
+        objectId:
+          type:
+          - string
+          - "null"
+        outcome:
+          type: string
+        requestId:
+          type:
+          - string
+          - "null"
+        metadata:
+          type: object
+          additionalProperties: {}
+    PageResponseAuditEventView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEventView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    MemberView:
+      type: object
+      properties:
+        membershipId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        joinedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type:
+          - string
+          - "null"
+        emailVerified:
+          type: boolean
+        mfaEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    SessionView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        ipAddress:
+          type:
+          - string
+          - "null"
+        userAgent:
+          type:
+          - string
+          - "null"
+        mfaVerified:
+          type: boolean
+        current:
+          type: boolean
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: Opaque access token from POST /api/v1/auth/login (15 min). Not
+        a JWT.
+      scheme: bearer

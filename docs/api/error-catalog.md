@@ -1,0 +1,107 @@
+# Error catalog
+
+Every error is `application/problem+json` (RFC 9457):
+
+```json
+{
+  "type": "https://docs.fincore.local/errors/weak-password",
+  "title": "Unprocessable Content",
+  "status": 422,
+  "detail": "Password must contain at least 12 characters",
+  "instance": "/api/v1/auth/register",
+  "code": "WEAK_PASSWORD",
+  "traceId": "5b0b3c1e-…",
+  "errors": { "email": "must not be blank" }
+}
+```
+
+Clients must branch on `code`, never on `detail` (wording may change). `traceId` equals the `X-Request-Id` response
+header and appears in server logs. `errors` is present only for field validation. Responses never contain stack
+traces, SQL, or internal class names (`FoundationTest` checks this for malformed JSON).
+
+Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP errors: they are listed by
+`GET /imports/{id}/errors` with the row number, column and code.
+
+## 400 Bad Request
+| Code | Meaning |
+|---|---|
+| MALFORMED_REQUEST | Unparseable JSON, wrong types, missing parameter/header/part, invalid multipart |
+
+## 401 Unauthorized
+| Code | Meaning |
+|---|---|
+| UNAUTHORIZED | Missing, expired or revoked access token |
+| INVALID_CREDENTIALS | Wrong email or password, unknown email, or account temporarily locked (indistinguishable on purpose) |
+| INVALID_REFRESH_TOKEN | Unknown, expired or already-used refresh token (reuse revokes the session) |
+
+## 403 Forbidden
+| Code | Meaning |
+|---|---|
+| FORBIDDEN | Member lacks the required permission |
+| EMAIL_NOT_VERIFIED | Login before email verification |
+| ROLE_ESCALATION | Granting or managing a role above your own, or Owner without being Owner |
+| SELF_ROLE_CHANGE | Changing your own role |
+| INVITATION_EMAIL_MISMATCH | Accepting an invitation addressed to another email |
+| FOUR_EYES_REQUIRED | Approving your own manual match that has an amount difference |
+
+## 404 Not Found
+| Code | Meaning |
+|---|---|
+| NOT_FOUND | Resource does not exist **or** caller is not a member of the organization (deliberately indistinguishable) |
+
+## 405 / 413 / 415
+| Status | Code | Meaning |
+|---|---|---|
+| 405 | METHOD_NOT_ALLOWED | HTTP method not supported |
+| 413 | FILE_TOO_LARGE | Multipart above 10 MB |
+| 415 | UNSUPPORTED_MEDIA_TYPE | Wrong `Content-Type` |
+
+## 409 Conflict
+| Code | Meaning |
+|---|---|
+| CONFLICT | Generic state conflict |
+| CONCURRENT_MODIFICATION | `If-Match` version is stale, or optimistic lock lost — reload and retry |
+| INTEGRITY_CONFLICT | A database constraint rejected the change (e.g. concurrent duplicate) |
+| ALREADY_MEMBER | Invitee is already an active member |
+| DUPLICATE_NAME | Name already used in this organization (source, account, category) |
+| DUPLICATE_FILE | Same file already imported or being imported into this account |
+| IMPORT_NOT_RETRYABLE | Retry requested on an import that is not `FAILED` |
+| IDEMPOTENCY_REQUEST_IN_PROGRESS | Same `Idempotency-Key` is still being processed |
+| MFA_ALREADY_ENABLED / MFA_NOT_PENDING | MFA enrolment state does not allow the action |
+| ALREADY_RECONCILED | A transaction already has a confirmed match |
+| MATCH_ALREADY_PROPOSED | The same pair is already proposed |
+| INVALID_MATCH_STATE / INVALID_EXCEPTION_STATE | Workflow transition not allowed from the current state |
+
+## 422 Unprocessable Content
+| Code | Meaning |
+|---|---|
+| VALIDATION_ERROR | Field validation failed (`errors` map present) |
+| WEAK_PASSWORD | Password policy not met |
+| INVALID_EMAIL / INVALID_PHONE | Format invalid |
+| INVALID_CREDENTIALS | Current password wrong on password change or MFA disable |
+| INVALID_TOKEN | Verification / reset / invitation token invalid or expired |
+| INVALID_MFA_CODE | Wrong TOTP or recovery code |
+| INVALID_IF_MATCH | `If-Match` header is not a version number |
+| INVALID_IDEMPOTENCY_KEY | Key not 8–128 safe characters |
+| IDEMPOTENCY_KEY_REUSED | Same key sent with a different request |
+| INVALID_CURRENCY | Not an ISO 4217 code supported by the platform |
+| INVALID_AMOUNT / INVALID_AMOUNT_PRECISION | Amount not parseable, or more decimals than the currency allows |
+| INVALID_PERIOD / PERIOD_TOO_LARGE | Date range inverted or above the allowed span |
+| INVALID_MAPPING | Column mapping incomplete or inconsistent |
+| EMPTY_FILE / FILE_TOO_LARGE / FILE_TYPE_MISMATCH / UNSUPPORTED_FORMAT | Upload rejected before processing |
+| FILE_INFECTED | Rejected by the malware scanner (no scanner configured yet: see ADR-0006) |
+| REASON_REQUIRED | Reject / reverse / resolve without a reason |
+| CURRENCY_MISMATCH | Matching transactions in different currencies |
+| INVALID_MATCH_SIDE | Statement and book sides not from the expected accounts |
+| LAST_OWNER | Removing or demoting the last active Owner |
+| EXPORT_TOO_LARGE / AGGREGATE_OVERFLOW | Export above the row cap, or a sum outside the 64-bit range |
+
+## 429 Too Many Requests
+| Code | Meaning |
+|---|---|
+| RATE_LIMITED | Per-IP limit exceeded; honour `Retry-After` |
+
+## 500
+| Code | Meaning |
+|---|---|
+| INTERNAL_ERROR | Unexpected failure; details only in server logs under the `traceId` |

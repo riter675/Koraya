@@ -4,17 +4,20 @@ import com.fincore.shared.api.ProblemDetailsHandler
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.authorization.AuthorizationDecision
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
+import org.springframework.security.web.util.matcher.IpAddressMatcher
 import org.springframework.web.filter.OncePerRequestFilter
 import tools.jackson.databind.json.JsonMapper
 
@@ -26,7 +29,15 @@ import tools.jackson.databind.json.JsonMapper
 @Configuration
 class SecurityConfig {
     @Bean
-    fun securityFilterChain(http: HttpSecurity, authenticator: BearerTokenAuthenticator, mapper: JsonMapper): SecurityFilterChain {
+    fun securityFilterChain(
+        http: HttpSecurity,
+        authenticator: BearerTokenAuthenticator,
+        mapper: JsonMapper,
+        @Value("\${fincore.management.metrics-allowed-cidrs:127.0.0.1/32,::1/128}") metricsCidrs: List<String>,
+    ): SecurityFilterChain {
+        // Operational metrics are not tenant data and must not be readable by any signed-up user:
+        // only scrapers from the allowed networks (socket address; forwarded headers are not trusted).
+        val metricsNetworks = metricsCidrs.map(String::trim).filter(String::isNotEmpty).map(::IpAddressMatcher)
         http
             .csrf { it.disable() }
             .cors { it.disable() }
@@ -50,7 +61,11 @@ class SecurityConfig {
                     "/api/v1/auth/email/verify", "/api/v1/auth/email/verify/resend",
                 ).permitAll()
                 a.requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
-                a.requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                a.requestMatchers("/actuator/prometheus", "/actuator/metrics", "/actuator/metrics/**").access { _, ctx ->
+                    AuthorizationDecision(metricsNetworks.any { it.matches(ctx.request) })
+                }
+                a.requestMatchers("/actuator/**").denyAll()
+                a.requestMatchers("/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                 a.requestMatchers("/error").permitAll()
                 a.anyRequest().authenticated()
             }

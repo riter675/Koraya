@@ -21,6 +21,37 @@ class FoundationTest : IntegrationTest() {
         val r = api.get("/v3/api-docs")
         assertThat(r.status).isEqualTo(200)
         assertThat(r.json("paths").has("/api/v1/auth/login")).isTrue()
+        val yaml = api.get("/v3/api-docs.yaml")
+        assertThat(yaml.status).isEqualTo(200)
+        assertThat(yaml.raw).startsWith("openapi:")
+        // Exported so docs/api/openapi.yaml can be refreshed from the tested application.
+        java.io.File("build/openapi").mkdirs()
+        java.io.File("build/openapi/openapi.yaml").writeText(yaml.raw)
+    }
+
+    @Test
+    fun `metrics are readable only from allowed networks and other actuator endpoints are closed`() {
+        fun status(path: String, remote: String, token: String? = null): Int =
+            mvc.perform(
+                org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(path).with {
+                    it.remoteAddr = remote
+                    if (token != null) it.addHeader("Authorization", "Bearer $token")
+                    it
+                },
+            ).andReturn().response.status
+
+        assertThat(status("/actuator/prometheus", "127.0.0.1")).isEqualTo(200)
+        // A signed-up user on the internet must not read operational metrics.
+        val user = api.signUp()
+        assertThat(status("/actuator/prometheus", "203.0.113.9", user.accessToken)).isIn(401, 403)
+        assertThat(status("/actuator/metrics", "203.0.113.9", user.accessToken)).isIn(401, 403)
+        // Forwarded headers are not trusted for this decision.
+        val spoofed = mvc.perform(
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/actuator/prometheus")
+                .header("X-Forwarded-For", "127.0.0.1").with { it.remoteAddr = "203.0.113.9"; it },
+        ).andReturn().response.status
+        assertThat(spoofed).isIn(401, 403)
+        assertThat(status("/actuator/env", "127.0.0.1", user.accessToken)).isIn(401, 403, 404)
     }
 
     @Test
