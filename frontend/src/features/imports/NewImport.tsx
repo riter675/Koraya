@@ -139,7 +139,7 @@ export function NewImport() {
         <div className="flex flex-col gap-6">
           <FormError error={error} />
           <Panel className="grid gap-5 p-5 md:grid-cols-2">
-            <p className="font-mono text-xs text-electric-ink md:col-span-2">01 · Compte et fichier</p>
+            <p className="font-mono text-xs text-forest md:col-span-2">01 · Compte et fichier</p>
             <SelectField label="Compte" required value={accountId} error={fieldErrors.accountId} onChange={(e) => setAccountId(e.target.value)}
               hint={account ? `Devise du compte : ${account.currency}. Toutes les lignes doivent être dans cette devise.` : undefined}>
               <option value="">Choisir un compte…</option>
@@ -153,7 +153,7 @@ export function NewImport() {
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
                 onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files[0]); }}
                 className={cx("flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed px-6 py-8 text-center transition-colors",
-                  dragging ? "border-electric bg-electric-soft" : "border-field bg-ice/50 hover:bg-ice")}>
+                  dragging ? "border-forest bg-forest-soft" : "border-field bg-canvas/50 hover:bg-canvas")}>
                 {file ? <FileSpreadsheet aria-hidden className="size-7 text-navy" /> : <UploadCloud aria-hidden className="size-7 text-muted" />}
                 <span className="text-sm font-medium text-navy">{file ? file.name : "Déposez un fichier ou cliquez pour le choisir"}</span>
                 <span className="text-xs text-muted">{file ? `${(file.size / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} Ko` : "CSV ou XLSX · 10 Mo et 100 000 lignes maximum"}</span>
@@ -166,7 +166,7 @@ export function NewImport() {
 
           {file ? (
             <Panel className="grid gap-5 p-5 md:grid-cols-2">
-              <p className="font-mono text-xs text-electric-ink md:col-span-2">02 · Correspondance des colonnes</p>
+              <p className="font-mono text-xs text-forest md:col-span-2">02 · Correspondance des colonnes</p>
               {isXlsx ? <p className="text-sm text-muted md:col-span-2">Pour un fichier XLSX, saisissez les noms exacts des colonnes de la première ligne de la feuille (l&apos;aperçu n&apos;est disponible que pour les CSV).</p> : null}
               {fieldErrors.amount ? <p role="alert" className="text-sm font-medium text-danger md:col-span-2">{fieldErrors.amount}</p> : null}
               {FIELDS.map(select)}
@@ -177,7 +177,7 @@ export function NewImport() {
                 <option value=".">Point (1234.50)</option><option value=",">Virgule (1234,50)</option>
               </SelectField>
               <label className="flex items-start gap-3 text-sm md:col-span-2">
-                <input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} className="mt-0.5 size-4 accent-electric-ink" />
+                <input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} className="mt-0.5 size-4 accent-forest" />
                 <span><span className="font-medium">Importer les lignes valides même si certaines sont rejetées</span><span className="block text-xs text-muted">Sinon, une seule ligne invalide fait rejeter tout le fichier.</span></span>
               </label>
             </Panel>
@@ -191,7 +191,7 @@ export function NewImport() {
               <div className="max-h-80 overflow-auto">
                 <table className="w-full text-xs">
                   <caption className="sr-only">Premières lignes du fichier</caption>
-                  <thead className="bg-ice/60"><tr>{preview.headers.map((h) => <th key={h} scope="col" className="px-3 py-2 text-left font-mono font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
+                  <thead className="bg-canvas/60"><tr>{preview.headers.map((h) => <th key={h} scope="col" className="px-3 py-2 text-left font-mono font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
                   <tbody className="divide-y divide-line">{preview.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="px-3 py-1.5 font-mono whitespace-nowrap text-muted">{c}</td>)}</tr>)}</tbody>
                 </table>
               </div>

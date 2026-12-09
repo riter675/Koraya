@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/ErrorPanel";
-import { TextField } from "@/components/ui/Field";
+import { PasswordField, TextField } from "@/components/ui/Field";
 import { AuthFrame } from "./AuthFrame";
 import { postAuth, safeNext } from "./authCalls";
 
@@ -41,18 +41,19 @@ export function LoginForm() {
 
   return (
     <AuthFrame
+      eyebrow="Espace client"
       title="Connexion"
       intro={expired ? <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-warning">Votre session a expiré. Reconnectez-vous pour continuer.</p> : "Accédez à l'espace financier de votre organisation."}
-      footer={<p>Pas encore de compte ? <Link href="/register" className="font-medium text-electric-ink hover:underline">Créer un compte</Link></p>}
+      footer={<p>Pas encore de compte ? <Link href="/register" className="font-semibold text-forest underline-offset-4 hover:underline">Créer un compte</Link></p>}
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError error={error} />
-        <TextField label="Adresse e-mail" type="email" autoComplete="username" required error={errors.email?.message} {...register("email")} />
-        <TextField label="Mot de passe" type="password" autoComplete="current-password" required error={errors.password?.message} {...register("password")} />
-        <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-sm text-electric-ink hover:underline">Mot de passe oublié ?</Link>
+        <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="username" placeholder="nom@entreprise.com" required error={errors.email?.message} {...register("email")} />
+        <PasswordField label="Mot de passe" autoComplete="current-password" required error={errors.password?.message} {...register("password")} />
+        <div className="-mt-2 flex justify-end">
+          <Link href="/forgot-password" className="text-sm font-medium text-forest underline-offset-4 hover:underline">Mot de passe oublié ?</Link>
         </div>
-        <Button type="submit" loading={isSubmitting} className="w-full">Se connecter</Button>
+        <Button type="submit" size="lg" loading={isSubmitting} className="w-full">Se connecter</Button>
       </form>
     </AuthFrame>
   );

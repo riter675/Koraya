@@ -23,7 +23,7 @@ function Section({ index, title, description, children }: { index: string; title
   return (
     <section className="grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
       <div>
-        <p className="font-mono text-xs text-electric-ink">{index}</p>
+        <p className="font-mono text-xs text-forest">{index}</p>
         <h2 className="mt-1 text-base font-semibold text-navy">{title}</h2>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
@@ -77,7 +77,7 @@ function Sessions() {
   if (q.isPending) return <TableSkeleton rows={2} cols={3} />;
   if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-md border border-line bg-white">
+    <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface shadow-raised">
       {q.data.map((s) => (
         <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
           <Laptop aria-hidden className="size-5 text-muted" />
@@ -130,7 +130,7 @@ function RecoveryCodesList({ codes }: { codes: string[] }) {
       <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-sm text-warning">
         Conservez ces codes hors ligne. Ils ne seront plus affichés. Chaque code permet une connexion si vous perdez votre téléphone.
       </p>
-      <ul className="grid grid-cols-2 gap-2 rounded-md border border-line bg-white p-4 font-mono text-sm sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2 rounded-lg border border-line bg-surface shadow-raised p-4 font-mono text-sm sm:grid-cols-3">
         {codes.map((c) => <li key={c}>{c}</li>)}
       </ul>
       <div><Button variant="secondary" size="sm" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))}>Copier les codes</Button></div>
@@ -192,7 +192,7 @@ function Mfa({ enabled }: { enabled: boolean }) {
         <li>Dans votre application d&apos;authentification, ajoutez un compte avec la clé ci-dessous (saisie manuelle, type « basé sur le temps »).</li>
         <li>Saisissez le code à 6 chiffres qu&apos;elle affiche.</li>
       </ol>
-      <div className="rounded-md border border-line bg-white p-4">
+      <div className="rounded-lg border border-line bg-surface shadow-raised p-4">
         <p className="text-xs text-muted">Clé secrète</p>
         <p className="mt-1 font-mono text-base tracking-wider break-all text-navy">{grouped}</p>
         {enrollment.otpauthUri ? <div className="mt-2"><TransactionReference value={enrollment.otpauthUri} label="Lien otpauth" truncate={40} /></div> : null}

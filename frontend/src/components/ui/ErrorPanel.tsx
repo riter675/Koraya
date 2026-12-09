@@ -10,14 +10,14 @@ export function ErrorPanel({ error, onRetry, title = "Impossible de charger ces 
   const traceId = isApiError(error) ? error.traceId : undefined;
   const [copied, setCopied] = useState(false);
   return (
-    <div role="alert" className="flex gap-3 rounded-md border border-danger/30 bg-danger-soft/60 p-4 text-sm">
+    <div role="alert" className="flex gap-3 rounded-lg border border-danger/30 bg-danger-soft/60 p-4 text-sm">
       <AlertOctagon aria-hidden className="mt-0.5 size-5 shrink-0 text-danger" />
       <div className="flex min-w-0 flex-col gap-2">
         <p className="font-semibold text-navy">{title}</p>
-        <p className="text-graphite">{errorMessage(error)}</p>
+        <p className="text-ink">{errorMessage(error)}</p>
         {traceId ? (
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
-            Référence support <code className="font-mono text-graphite">{traceId}</code>
+            Référence support <code className="font-mono text-ink">{traceId}</code>
             <button type="button" className="inline-flex items-center gap-1 rounded-xs px-1 underline-offset-2 hover:underline"
               onClick={() => { void navigator.clipboard?.writeText(traceId).then(() => setCopied(true)); }}>
               {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}

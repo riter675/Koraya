@@ -20,10 +20,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" role="status" className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100%-2rem))] flex-col gap-2">
         {items.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex items-start gap-3 rounded-md border border-line bg-white p-3 text-sm shadow-overlay">
+          <div key={t.id} className="pointer-events-auto flex items-start gap-3 rounded-lg border border-line bg-surface p-3 text-sm shadow-overlay">
             {t.kind === "success" ? <CheckCircle2 aria-hidden className="size-5 text-success" /> : <XCircle aria-hidden className="size-5 text-danger" />}
             <div className="min-w-0 flex-1">
-              <p className="text-graphite">{t.text}</p>
+              <p className="text-ink">{t.text}</p>
               {t.traceId ? <p className="mt-1 font-mono text-xs text-muted">Réf. {t.traceId}</p> : null}
             </div>
             <button type="button" onClick={() => dismiss(t.id)} aria-label="Fermer la notification" className="text-muted hover:text-navy">

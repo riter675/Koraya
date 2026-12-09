@@ -5,7 +5,7 @@ import { cx } from "@/lib/cx";
 export function Amount({ amountMinor, currency, className }: { amountMinor?: number | null; currency?: string | null; className?: string }) {
   if (amountMinor == null || !currency) return <span className="text-muted">—</span>;
   return (
-    <span className={cx("font-medium tabular whitespace-nowrap", amountMinor < 0 ? "text-graphite" : "text-success", className)}>
+    <span className={cx("font-medium tabular whitespace-nowrap", amountMinor < 0 ? "text-ink" : "text-success", className)}>
       {formatMoney(amountMinor, currency, { signed: true })}
     </span>
   );

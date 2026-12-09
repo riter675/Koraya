@@ -65,7 +65,7 @@ export function ExpenseDetail() {
       <ArchitecturalSectionHeader index="E1" eyebrow="Dépense" title={x.description ?? "Dépense"}
         description={<span className="inline-flex flex-wrap items-center gap-2"><Badge tone={s.tone}>{s.label}</Badge>{x.supplierName ? <span>· {x.supplierName}</span> : null}{author ? <span className="text-muted">· Vous en êtes l&apos;auteur</span> : null}</span>}
         actions={<>
-          {x.status === "DRAFT" && author ? <Link href={`/app/${orgId}/expenses/${expenseId}/edit`} className="inline-flex h-10 items-center gap-2 rounded-sm border border-field bg-white px-4 text-sm font-medium text-navy hover:bg-ice"><Pencil aria-hidden className="size-4" />Modifier</Link> : null}
+          {x.status === "DRAFT" && author ? <Link href={`/app/${orgId}/expenses/${expenseId}/edit`} className="inline-flex h-10 items-center gap-2 rounded-sm border border-field bg-surface px-4 text-sm font-medium text-navy hover:bg-canvas"><Pencil aria-hidden className="size-4" />Modifier</Link> : null}
           {x.status === "DRAFT" && author ? <Button loading={busy === "submit"} onClick={() => act("submit", () => unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/submit", { params: { path } })), "Dépense soumise pour approbation.")}><Send aria-hidden className="size-4" />Soumettre</Button> : null}
           {x.status === "SUBMITTED" && permissions.has("EXPENSE_APPROVE") && !author ? <>
             <Button loading={busy === "approve"} onClick={() => act("approve", () => unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/approve", { params: { path }, body: {} })), "Dépense approuvée.")}><Check aria-hidden className="size-4" />Approuver</Button>
@@ -83,7 +83,7 @@ export function ExpenseDetail() {
       <div className="mt-2 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Panel className="p-5">
           <p className="text-xs text-muted uppercase">Montant</p>
-          <p className="font-display text-3xl font-bold text-navy tabular">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</p>
+          <p className="text-3xl font-bold tracking-tight text-navy tabular">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</p>
           <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <div><dt className="text-muted">Date de la dépense</dt><dd className="tabular">{formatDate(x.expenseDate)}</dd></div>
             <div><dt className="text-muted">Échéance</dt><dd className="tabular">{formatDate(x.dueDate)}</dd></div>

@@ -105,7 +105,7 @@ function CreateKeyDialog({ open, orgId, onClose, onCreated }: { open: boolean; o
             <div className="grid max-h-64 gap-1 overflow-y-auto rounded-sm border border-line p-3 sm:grid-cols-2">
               {grantable.map((s) => (
                 <label key={s} className="flex items-center gap-2 font-mono text-xs">
-                  <input type="checkbox" className="size-4 accent-electric-ink" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} />{s}
+                  <input type="checkbox" className="size-4 accent-forest" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} />{s}
                 </label>
               ))}
             </div>

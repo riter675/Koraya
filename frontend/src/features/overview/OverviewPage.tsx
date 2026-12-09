@@ -19,10 +19,10 @@ import { IMPORT_STATUS, statusOf } from "@/lib/formatting/status";
 /** A count that leads to the place where the work is done. Counts come from the API's totalItems, never estimated. */
 function WorkItem({ href, label, count, loading, hint }: { href: string; label: string; count?: number; loading: boolean; hint: string }) {
   return (
-    <Link href={href} className="group flex flex-col gap-1 border-l-2 border-silver py-1 pl-4 hover:border-electric">
+    <Link href={href} className="group flex flex-col gap-1 border-l-2 border-sand py-1 pl-4 hover:border-forest">
       <span className="text-xs text-muted">{label}</span>
-      {loading ? <Skeleton className="h-8 w-12" /> : <span className="font-display text-3xl font-bold text-navy tabular">{(count ?? 0).toLocaleString("fr-FR")}</span>}
-      <span className="inline-flex items-center gap-1 text-xs text-electric-ink">{hint}<ArrowRight aria-hidden className="size-3 transition-transform group-hover:translate-x-0.5" /></span>
+      {loading ? <Skeleton className="h-8 w-12" /> : <span className="text-3xl font-bold tracking-tight text-navy tabular">{(count ?? 0).toLocaleString("fr-FR")}</span>}
+      <span className="inline-flex items-center gap-1 text-xs text-forest">{hint}<ArrowRight aria-hidden className="size-3 transition-transform group-hover:translate-x-0.5" /></span>
     </Link>
   );
 }
@@ -68,7 +68,7 @@ export function OverviewPage() {
       {work.length > 0 ? <Panel className="mb-6 grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">{work}</Panel> : null}
       {can("TRANSACTION_READ") ? (
         <section aria-labelledby="flows" className="mb-6">
-          <h2 id="flows" className="mb-3 font-display text-lg font-bold text-navy">Flux importés · mois en cours</h2>
+          <h2 id="flows" className="mb-3 text-lg font-bold text-navy">Flux importés · mois en cours</h2>
           <p className="mb-3 text-xs text-muted">Relevés bancaires et opérateurs uniquement (les livres internes sont exclus pour ne pas compter deux fois les mêmes flux). Ce n&apos;est pas un solde bancaire vérifié.</p>
           <MonthFlows orgId={orgId} from={month.from} to={month.to} />
         </section>
@@ -76,8 +76,8 @@ export function OverviewPage() {
       {can("IMPORT_READ") ? (
         <section aria-labelledby="imports">
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 id="imports" className="font-display text-lg font-bold text-navy">Derniers imports</h2>
-            <Link href={`${base}/imports`} className="text-sm text-electric-ink hover:underline">Tous les imports</Link>
+            <h2 id="imports" className="text-lg font-bold text-navy">Derniers imports</h2>
+            <Link href={`${base}/imports`} className="text-sm text-forest hover:underline">Tous les imports</Link>
           </div>
           <Panel>
             {imports.isPending ? <div className="p-4"><Skeleton className="h-20" /></div> : (imports.data?.items ?? []).length === 0 ? (
@@ -88,7 +88,7 @@ export function OverviewPage() {
                   const s = statusOf(IMPORT_STATUS, i.status);
                   return (
                     <li key={i.id}>
-                      <Link href={`${base}/imports/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-ice">
+                      <Link href={`${base}/imports/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-canvas">
                         <span className="min-w-0"><span className="block truncate font-medium text-navy">{i.fileName}</span><span className="text-xs text-muted">{accounts.data?.find((a) => a.id === i.accountId)?.name ?? "Compte"} · {formatRelative(i.createdAt)}</span></span>
                         <Badge tone={s.tone}>{s.label}</Badge>
                       </Link>

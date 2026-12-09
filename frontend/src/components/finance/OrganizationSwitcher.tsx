@@ -55,23 +55,23 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
         <ChevronsUpDown aria-hidden className="size-4 text-mist" />
       </button>
       {open ? (
-        <div id={menuId} className="absolute top-full right-0 left-0 z-40 mt-1 overflow-hidden rounded-md border border-line bg-white shadow-overlay">
+        <div id={menuId} className="absolute top-full right-0 left-0 z-40 mt-1 overflow-hidden k-light rounded-lg border border-line bg-surface shadow-overlay">
           <p className="px-3 pt-2.5 pb-1 text-xs font-medium tracking-wide text-muted uppercase">Vos organisations</p>
           <ul className="max-h-72 overflow-y-auto py-1">
             {(orgs ?? []).map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => select(o.id!)} aria-current={o.id === currentId ? "true" : undefined}
-                  className={cx("flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-ice", o.id === currentId && "bg-electric-soft/60")}>
+                  className={cx("flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-canvas", o.id === currentId && "bg-forest-soft/60")}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-graphite">{o.tradeName || o.legalName}</span>
+                    <span className="block truncate font-medium text-ink">{o.tradeName || o.legalName}</span>
                     <span className="block text-xs text-muted">{o.myRole ? ROLE_LABELS[o.myRole] ?? o.myRole : ""} · {o.defaultCurrency}</span>
                   </span>
-                  {o.id === currentId ? <Check aria-hidden className="size-4 text-electric-ink" /> : null}
+                  {o.id === currentId ? <Check aria-hidden className="size-4 text-forest" /> : null}
                 </button>
               </li>
             ))}
           </ul>
-          <Link href="/app/organizations/new" onClick={() => setOpen(false)} className="flex items-center gap-2 border-t border-line px-3 py-2.5 text-sm font-medium text-electric-ink hover:bg-ice">
+          <Link href="/app/organizations/new" onClick={() => setOpen(false)} className="flex items-center gap-2 border-t border-line px-3 py-2.5 text-sm font-medium text-forest hover:bg-canvas">
             <Plus aria-hidden className="size-4" />Créer une organisation
           </Link>
         </div>

@@ -65,7 +65,7 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
             <div>
               <p className="text-xs text-muted uppercase">Montant importé</p>
-              <p className="font-display text-3xl font-bold"><Amount amountMinor={t.amountMinor} currency={t.currency} /></p>
+              <p className="text-3xl font-bold tracking-tight"><Amount amountMinor={t.amountMinor} currency={t.currency} /></p>
             </div>
             <ReconciliationStatus reconciled={Boolean(t.reconciled)} />
           </div>
@@ -96,7 +96,7 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
             <h3 className="mb-2 text-sm font-semibold text-navy">Commentaires</h3>
             {(q.data.comments ?? []).length === 0 ? <p className="text-sm text-muted">Aucun commentaire.</p> : (
               <ul className="flex flex-col gap-2">
-                {q.data.comments!.map((c) => <li key={c.id} className="rounded-sm bg-ice px-3 py-2 text-sm"><p className="whitespace-pre-wrap">{c.body}</p><p className="mt-1 text-xs text-muted tabular">{formatDateTime(c.createdAt)}</p></li>)}
+                {q.data.comments!.map((c) => <li key={c.id} className="rounded-sm bg-canvas px-3 py-2 text-sm"><p className="whitespace-pre-wrap">{c.body}</p><p className="mt-1 text-xs text-muted tabular">{formatDateTime(c.createdAt)}</p></li>)}
               </ul>
             )}
             {canAnnotate ? (
@@ -124,8 +124,8 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
 
           {q.data.originalData && Object.keys(q.data.originalData).length > 0 ? (
             <details className="text-sm">
-              <summary className="cursor-pointer font-medium text-electric-ink">Données d&apos;origine du fichier</summary>
-              <dl className="mt-2 grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1 rounded-sm bg-ice p-3 font-mono text-xs">
+              <summary className="cursor-pointer font-medium text-forest">Données d&apos;origine du fichier</summary>
+              <dl className="mt-2 grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1 rounded-sm bg-canvas p-3 font-mono text-xs">
                 {Object.entries(q.data.originalData).map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="break-all">{String(v ?? "")}</dd></div>)}
               </dl>
             </details>

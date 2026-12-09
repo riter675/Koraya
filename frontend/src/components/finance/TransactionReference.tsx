@@ -8,12 +8,12 @@ export function TransactionReference({ value, label = "Référence", truncate = 
   if (!value) return <span className="text-muted">—</span>;
   const short = value.length > truncate ? `${value.slice(0, truncate - 6)}…${value.slice(-5)}` : value;
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-xs text-graphite">
+    <span className="inline-flex items-center gap-1 font-mono text-xs text-ink">
       <span title={value}>{short}</span>
       <button
         type="button"
         onClick={() => { void navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}
-        className="inline-flex size-6 items-center justify-center rounded-xs text-muted hover:bg-ice hover:text-navy" /* 24px: WCAG 2.5.8 target size */
+        className="inline-flex size-6 items-center justify-center rounded-xs text-muted hover:bg-canvas hover:text-navy" /* 24px: WCAG 2.5.8 target size */
         aria-label={copied ? `${label} copiée` : `Copier ${label.toLowerCase()} ${value}`}
       >
         {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}

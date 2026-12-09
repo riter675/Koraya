@@ -25,14 +25,14 @@ export function KorayaLogo({ layout = "horizontal", tone = "light", size = 28, c
       <ModularCubeMark theme={THEME[tone]} size={vertical ? size * 1.8 : size} />
       <span className={`flex flex-col ${vertical ? "items-center" : ""}`}>
         <span
-          className={`font-display font-bold ${ink} leading-none`}
+          className={`font-sans font-bold ${ink} leading-none`}
           style={{ fontSize: size * 0.62, letterSpacing: "0.22em", marginRight: "-0.22em" }}
         >
           KORAYA
         </span>
         {withSignature ? (
-          <span className={`mt-2 font-statement text-[0.7rem] tracking-[0.08em] ${tone === "light" ? "text-muted" : "text-mist"}`}>
-            Finance. Connected. Controlled.
+          <span className={`mt-2 font-display text-[0.8rem] italic ${tone === "light" ? "text-muted" : "text-mist"}`}>
+            Finance conçue pour vos ambitions.
           </span>
         ) : null}
       </span>

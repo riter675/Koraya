@@ -15,7 +15,7 @@ const TONES: Record<Tone, { cls: string; Icon: typeof Info }> = {
 export function Badge({ tone, children, icon = true, className }: { tone: Tone; children: React.ReactNode; icon?: boolean; className?: string }) {
   const { cls, Icon } = TONES[tone];
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", cls, className)}>
+    <span className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap", cls, className)}>
       {icon ? <Icon aria-hidden className="size-3.5" /> : null}
       {children}
     </span>

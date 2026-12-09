@@ -32,7 +32,7 @@ export function VerifyEmail() {
         <div className="flex flex-col gap-4 text-sm">
           <CheckCircle2 aria-hidden className="size-8 text-success" />
           <p role="status">Votre adresse e-mail est confirmée. Vous pouvez vous connecter.</p>
-          <Link href="/login" className="font-medium text-electric-ink hover:underline">Se connecter</Link>
+          <Link href="/login" className="font-medium text-forest hover:underline">Se connecter</Link>
         </div>
       </AuthFrame>
     );
@@ -63,7 +63,7 @@ function ResendForm() {
       setSent(true);
     } catch (err) { setError(err); } finally { setBusy(false); }
   }
-  if (sent) return <p role="status" className="text-sm text-graphite">Si un compte non confirmé existe pour cette adresse, un nouveau lien vient d&apos;être envoyé.</p>;
+  if (sent) return <p role="status" className="text-sm text-ink">Si un compte non confirmé existe pour cette adresse, un nouveau lien vient d&apos;être envoyé.</p>;
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <p className="text-sm font-medium text-navy">Recevoir un nouveau lien</p>

@@ -39,7 +39,7 @@ export function ExpensesPage() {
     <>
       <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Dépenses"
         description="Déclaration, approbation par une autre personne, puis enregistrement du paiement. KORAYA n'exécute aucun paiement : il en garde la trace et, si possible, la preuve dans un relevé importé."
-        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-electric-ink px-4 text-sm font-medium text-white hover:bg-electric-ink-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
+        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-white hover:bg-forest-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <SelectField label="Statut" className="w-56" value={state.status} onChange={(e) => set({ status: e.target.value })}>
           <option value="">Tous</option>
@@ -50,11 +50,11 @@ export function ExpensesPage() {
           {suppliers.data?.items?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </SelectField>
         <label className="flex h-10 items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-electric-ink" checked={state.mine === "true"} onChange={(e) => set({ mine: e.target.checked ? "true" : null })} />
+          <input type="checkbox" className="size-4 accent-forest" checked={state.mine === "true"} onChange={(e) => set({ mine: e.target.checked ? "true" : null })} />
           Mes dépenses uniquement
         </label>
         {permissions.has("EXPENSE_APPROVE") ? (
-          <button type="button" className="h-10 text-sm font-medium text-electric-ink hover:underline" onClick={() => set({ status: "SUBMITTED", mine: null })}>À approuver</button>
+          <button type="button" className="h-10 text-sm font-medium text-forest hover:underline" onClick={() => set({ status: "SUBMITTED", mine: null })}>À approuver</button>
         ) : null}
       </div>
       <Panel>

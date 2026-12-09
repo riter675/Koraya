@@ -24,7 +24,7 @@ export function Tabs<K extends string>({ tabs, value, onChange, label, idPrefix 
         <button key={t.key} ref={(el) => { refs.current[i] = el; }} role="tab" type="button" id={`${idPrefix}-tab-${t.key}`}
           aria-selected={value === t.key} aria-controls={`${idPrefix}-panel`} tabIndex={value === t.key ? 0 : -1}
           onClick={() => onChange(t.key)} onKeyDown={(e) => onKey(e, i)}
-          className={cx("-mb-px border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap", value === t.key ? "border-electric text-navy" : "border-transparent text-muted hover:text-navy")}>
+          className={cx("-mb-px border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap", value === t.key ? "border-forest text-navy" : "border-transparent text-muted hover:text-navy")}>
           {t.label}
         </button>
       ))}

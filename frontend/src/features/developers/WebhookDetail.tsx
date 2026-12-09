@@ -58,7 +58,7 @@ export function WebhookDetail() {
   const toggle = () => run(() => unwrap(api.PATCH("/api/v1/organizations/{orgId}/webhooks/{id}", { params: { path, header: { "If-Match": String(hook.version ?? "") } }, body: { status: active ? "DISABLED" : "ACTIVE" } })), active ? "Webhook désactivé." : "Webhook réactivé.");
   return (
     <>
-      <Link href={`/app/${orgId}/developers/webhooks`} className="mb-4 inline-flex items-center gap-1 text-sm text-electric-ink hover:underline"><ArrowLeft aria-hidden className="size-4" />Webhooks</Link>
+      <Link href={`/app/${orgId}/developers/webhooks`} className="mb-4 inline-flex items-center gap-1 text-sm text-forest hover:underline"><ArrowLeft aria-hidden className="size-4" />Webhooks</Link>
       <ArchitecturalSectionHeader index="D2" eyebrow="Webhook" title={hook.url ?? "Webhook"}
         description={<span className="inline-flex flex-wrap items-center gap-2"><WebhookStatus w={hook} />{hook.description ? <span>{hook.description}</span> : null}{hook.disabledReason ? <span className="text-warning">{disabledReasonLabel(hook.disabledReason)}</span> : null}</span>}
         actions={<>
@@ -74,7 +74,7 @@ export function WebhookDetail() {
         <p className="mt-3 text-xs text-muted">{hook.consecutiveFailures ?? 0} échec(s) consécutif(s) · créé le {formatDateTime(hook.createdAt)}</p>
       </Panel>
       <div className="mb-3 flex items-end justify-between gap-3">
-        <h2 className="font-display text-lg font-bold text-navy">Envois</h2>
+        <h2 className="text-lg font-bold text-navy">Envois</h2>
         <div className="flex items-end gap-2">
           <SelectField label="État" className="w-44" value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}>
             <option value="">Tous</option>

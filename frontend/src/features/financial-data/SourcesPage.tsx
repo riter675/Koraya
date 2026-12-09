@@ -65,8 +65,8 @@ export function SourcesPage() {
                           <span className="block truncate font-medium">{a.name}</span>
                           <span className="font-mono text-xs text-muted">{a.identifierLast4 ? `•••• ${a.identifierLast4}` : "Sans identifiant"}</span>
                         </span>
-                        <span className="rounded-xs bg-ice px-1.5 py-0.5 font-mono text-xs">{a.currency}</span>
-                        <Link className="text-xs font-medium text-electric-ink hover:underline" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
+                        <span className="rounded-xs bg-canvas px-1.5 py-0.5 font-mono text-xs">{a.currency}</span>
+                        <Link className="text-xs font-medium text-forest hover:underline" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
                       </li>
                     ))}
                   </ul>

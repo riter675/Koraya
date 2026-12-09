@@ -70,7 +70,7 @@ export function ImportDetail() {
             <dt className="text-muted">Empreinte</dt><dd><TransactionReference value={j.fileSha256} label="Empreinte SHA-256" /></dd>
           </dl>
           {done && (j.acceptedRows ?? 0) > 0 ? (
-            <Link className="text-sm font-medium text-electric-ink hover:underline" href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</Link>
+            <Link className="text-sm font-medium text-forest hover:underline" href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</Link>
           ) : null}
         </Panel>
         <Panel>

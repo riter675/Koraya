@@ -62,10 +62,10 @@ export function MembersPage() {
         description="Chaque membre a un rôle ; le rôle fixe ce qu'il peut voir et faire. Vous ne pouvez pas attribuer un rôle supérieur au vôtre."
         actions={canManage ? <Button onClick={() => setInviteOpen(true)}><MailPlus aria-hidden className="size-4" />Inviter</Button> : null} />
       {members.isPending ? <TableSkeleton /> : members.isError ? <ErrorPanel error={members.error} onRetry={() => void members.refetch()} /> : (
-        <div className="overflow-x-auto rounded-md border border-line bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-raised">
           <table className="w-full text-sm">
             <caption className="sr-only">Membres de {org?.legalName}</caption>
-            <thead className="border-b border-line bg-ice/60 text-left text-xs text-muted uppercase">
+            <thead className="border-b border-line bg-canvas/60 text-left text-xs text-muted uppercase">
               <tr><th scope="col" className="px-4 py-2.5 font-medium">Membre</th><th scope="col" className="px-4 py-2.5 font-medium">Rôle</th><th scope="col" className="px-4 py-2.5 font-medium">Depuis</th>{canManage ? <th scope="col" className="px-4 py-2.5"><span className="sr-only">Actions</span></th> : null}</tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -82,7 +82,7 @@ export function MembersPage() {
                       {canManage && !self ? (
                         <select id={`role-${m.userId}`} value={m.role} disabled={changeRole.isPending}
                           onChange={(e) => changeRole.mutate({ userId: m.userId!, role: e.target.value as Role })}
-                          className="h-8 rounded-sm border border-field bg-white px-2 text-sm">
+                          className="h-8 rounded-sm border border-field bg-surface px-2 text-sm">
                           {ROLES_BY_RANK.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                         </select>
                       ) : <span>{ROLE_LABELS[m.role ?? ""] ?? m.role}</span>}
@@ -107,7 +107,7 @@ export function MembersPage() {
           {invitations.isPending ? <TableSkeleton rows={2} cols={3} /> : invitations.isError ? <ErrorPanel error={invitations.error} /> : pending.length === 0 ? (
             <ModularEmptyState title="Aucune invitation en attente" description="Invitez un membre de votre équipe avec son adresse e-mail professionnelle." />
           ) : (
-            <ul className="divide-y divide-line rounded-md border border-line bg-white">
+            <ul className="divide-y divide-line rounded-lg border border-line bg-surface shadow-raised">
               {pending.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                   <span className="min-w-0 flex-1"><span className="font-medium">{i.email}</span> <Badge tone="pending">{ROLE_LABELS[i.role ?? ""] ?? i.role}</Badge></span>

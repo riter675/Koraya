@@ -36,20 +36,20 @@ export function AcceptInvitation() {
 
   const here = typeof window === "undefined" ? "/invitations/accept" : window.location.pathname + window.location.search;
   return (
-    <AuthFrame title="Rejoindre une organisation" intro="Une organisation vous invite à rejoindre son espace KORAYA.">
+    <AuthFrame eyebrow="Invitation" title="Rejoindre une organisation" intro="Une organisation vous invite à rejoindre son espace KORAYA.">
       {token === null ? <p className="text-sm text-muted">Ce lien d&apos;invitation est incomplet.</p>
         : session.isPending ? <p role="status" className="text-sm text-muted">Chargement…</p>
         : !session.data?.authenticated ? (
           <div className="flex flex-col gap-3 text-sm">
             <p>Connectez-vous avec l&apos;adresse e-mail qui a reçu l&apos;invitation, ou créez un compte avec cette adresse.</p>
-            <Link href={`/login?next=${encodeURIComponent(here)}`} className="inline-flex h-10 items-center justify-center rounded-sm bg-electric-ink px-4 font-medium text-white hover:bg-electric-ink-hover">Se connecter pour accepter</Link>
-            <Link href="/register" className="text-center text-electric-ink hover:underline">Créer un compte</Link>
+            <Link href={`/login?next=${encodeURIComponent(here)}`} className="inline-flex h-10 items-center justify-center rounded-sm bg-forest px-4 font-medium text-white hover:bg-forest-hover">Se connecter pour accepter</Link>
+            <Link href="/register" className="text-center font-semibold text-forest underline-offset-4 hover:underline">Créer un compte</Link>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             <FormError error={error} />
             <p className="text-sm">Connecté en tant que <strong>{session.data.user?.email}</strong>.</p>
-            <Button onClick={accept} loading={busy} className="w-full">Accepter l&apos;invitation</Button>
+            <Button onClick={accept} size="lg" loading={busy} className="w-full">Accepter l&apos;invitation</Button>
           </div>
         )}
     </AuthFrame>

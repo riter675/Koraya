@@ -36,7 +36,7 @@ function Side({ orgId, title, accountId, period, selected, onSelect }: { orgId: 
           {(list.data.items ?? []).length === 0 ? <li className="p-4 text-sm text-muted">Aucune transaction non rapprochée sur la période.</li> : list.data.items!.map((t) => (
             <li key={t.id} role="option" aria-selected={selected === t.id}>
               <button type="button" onClick={() => onSelect(t)}
-                className={cx("grid w-full grid-cols-[1fr_auto] gap-2 px-3 py-2 text-left text-sm hover:bg-ice", selected === t.id && "bg-electric-soft ring-1 ring-electric ring-inset")}>
+                className={cx("grid w-full grid-cols-[1fr_auto] gap-2 px-3 py-2 text-left text-sm hover:bg-canvas", selected === t.id && "bg-forest-soft ring-1 ring-forest ring-inset")}>
                 <span className="min-w-0"><span className="block truncate font-medium">{t.description}</span><span className="text-xs text-muted tabular">{formatDate(t.bookingDate)}{t.externalRef ? ` · ${t.externalRef}` : ""}</span></span>
                 <Amount amountMinor={t.amountMinor} currency={t.currency} />
               </button>

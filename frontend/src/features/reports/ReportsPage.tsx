@@ -97,7 +97,7 @@ export function ReportsPage() {
         ) : null}
         {report !== "reconciliation" ? (
           <label className="flex h-10 items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-electric-ink" checked={f.includeInternalBooks} onChange={(e) => setF({ ...f, includeInternalBooks: e.target.checked })} />
+            <input type="checkbox" className="size-4 accent-forest" checked={f.includeInternalBooks} onChange={(e) => setF({ ...f, includeInternalBooks: e.target.checked })} />
             Inclure les livres internes
           </label>
         ) : null}
@@ -152,7 +152,7 @@ function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
         return (
           <Panel key={cur} className="mb-6 p-5">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-              <h2 className="font-display text-lg font-bold text-navy">{cur}</h2>
+              <h2 className="text-lg font-bold text-navy">{cur}</h2>
               <ViewToggle table={table} onChange={setTable} />
             </div>
             <div className="mb-5 grid gap-4 sm:grid-cols-4">
@@ -182,9 +182,9 @@ function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data} barGap={2} barCategoryGap="24%" margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="var(--color-line)" />
-                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-silver)" }} tick={{ fontSize: 11, fill: "var(--color-muted)" }} interval="preserveStartEnd" minTickGap={16} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-sand)" }} tick={{ fontSize: 11, fill: "var(--color-muted)" }} interval="preserveStartEnd" minTickGap={16} />
                     <YAxis tickLine={false} axisLine={false} width={56} tick={{ fontSize: 11, fill: "var(--color-muted)" }} tickFormatter={(v: number) => axisValue(v, cur)} />
-                    <Tooltip cursor={{ fill: "var(--color-electric-soft)" }} content={(p) => <FlowTooltip active={p.active} payload={p.payload} currency={cur} />} />
+                    <Tooltip cursor={{ fill: "var(--color-forest-soft)" }} content={(p) => <FlowTooltip active={p.active} payload={p.payload} currency={cur} />} />
                     <Legend verticalAlign="top" align="right" iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingBottom: 8 }} />
                     <Bar dataKey="in" name="Entrées" fill="var(--color-chart-in)" radius={[4, 4, 0, 0]} maxBarSize={28} />
                     <Bar dataKey="out" name="Sorties" fill="var(--color-chart-out)" radius={[4, 4, 0, 0]} maxBarSize={28} />
@@ -203,7 +203,7 @@ function FlowTooltip({ active, payload, currency }: { active?: boolean; payload?
   const b = (payload?.[0]?.payload as { b?: Schemas["CashFlowBucket"] } | undefined)?.b;
   if (!active || !b) return null;
   return (
-    <div className="rounded-sm border border-line bg-white px-3 py-2 text-xs shadow-overlay tabular">
+    <div className="rounded-sm border border-line bg-surface px-3 py-2 text-xs shadow-overlay tabular">
       <p className="mb-1 font-medium text-navy">{formatDate(b.periodStart)} → {formatDate(b.periodEnd)}</p>
       <p><span className="mr-1.5 inline-block size-2 bg-chart-in" aria-hidden />Entrées {formatMoney(b.inflowMinor ?? 0, currency)}</p>
       <p><span className="mr-1.5 inline-block size-2 bg-chart-out" aria-hidden />Sorties {formatMoney(b.outflowMinor ?? 0, currency)}</p>
@@ -232,7 +232,7 @@ function Breakdown({ orgId, kind, query }: { orgId: string; kind: "expenses-by-c
         return (
           <Panel key={cur} className="mb-6 p-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-navy">{cur}</h2>
+              <h2 className="text-lg font-bold text-navy">{cur}</h2>
               <p className="text-sm text-muted tabular">Total {formatMoney(s.totalMinor ?? 0, cur)} · {s.count} élément(s)</p>
             </div>
             {/* Ranked horizontal bars drawn in HTML: exact labels, readable on mobile, a table by construction. */}

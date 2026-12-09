@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpenCheck, FileUp, KeyRound, LineChart, Lock, Receipt, ScrollText, ShieldCheck, Users, Webhook } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CapitalFlows } from "@/components/brand/CapitalFlows";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
 
 export const metadata: Metadata = {
@@ -36,12 +37,12 @@ function LedgerSchematic() {
   const rows = [
     { s: "VIR-0001 Alpha", a: "+1 250 000", b: "F-101 Alpha", state: "Confirmé", tone: "text-[#6fd3a0]" },
     { s: "PRL-0002 Loyer", a: "−350 000", b: "Loyer déc.", state: "Confirmé", tone: "text-[#6fd3a0]" },
-    { s: "MM-0003 Beta", a: "−48 500", b: "−48 000", state: "À valider", tone: "text-electric-on-navy" },
+    { s: "MM-0003 Beta", a: "−48 500", b: "−48 000", state: "À valider", tone: "text-gold" },
     { s: "FRS-0004 Frais", a: "−2 500", b: "—", state: "Exception", tone: "text-[#f3b46a]" },
   ];
   return (
-    <figure className="relative border border-white/15 bg-white/[0.03]">
-      <div className="grid grid-cols-[1fr_auto_1fr] border-b border-white/15 font-mono text-[11px] tracking-wide text-silver uppercase">
+    <figure className="relative overflow-hidden rounded-xl border border-white/15 bg-deep/60 backdrop-blur-[1px]">
+      <div className="grid grid-cols-[1fr_auto_1fr] border-b border-white/15 font-mono text-[11px] tracking-wide text-gold uppercase">
         <span className="px-4 py-2.5">Relevé importé</span>
         <span className="border-x border-white/15 px-3 py-2.5">F CFA</span>
         <span className="px-4 py-2.5">Livres</span>
@@ -58,7 +59,7 @@ function LedgerSchematic() {
           </li>
         ))}
       </ul>
-      <figcaption className="border-t border-white/15 px-4 py-2 font-mono text-[11px] text-silver">Exemple illustratif — données fictives</figcaption>
+      <figcaption className="border-t border-white/15 px-4 py-2 font-mono text-[11px] text-sand">Exemple illustratif — données fictives</figcaption>
     </figure>
   );
 }
@@ -67,37 +68,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const closed = (await searchParams).account === "closed";
   return (
     <>
-      <header className="bg-navy">
+      <header className="k-dark bg-navy">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
           <Link href="/" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={26} /></Link>
           <nav aria-label="Site" className="flex items-center gap-1 text-sm sm:gap-4">
-            <a href="#produit" className="hidden px-2 py-1 text-silver hover:text-white sm:inline">Produit</a>
-            <a href="#securite" className="hidden px-2 py-1 text-silver hover:text-white sm:inline">Sécurité</a>
-            <Link href="/login" className="px-2 py-1 font-medium text-white hover:text-electric-on-navy">Se connecter</Link>
-            <Link href="/register" className="rounded-sm bg-electric-ink px-3 py-2 font-medium text-white hover:bg-electric-ink-hover">Créer un compte</Link>
+            <a href="#produit" className="hidden px-2 py-1 text-sand hover:text-white sm:inline">Produit</a>
+            <a href="#securite" className="hidden px-2 py-1 text-sand hover:text-white sm:inline">Sécurité</a>
+            <Link href="/login" className="px-2 py-1 font-medium text-white hover:text-gold">Se connecter</Link>
+            <Link href="/register" className="rounded-sm bg-ivory px-3.5 py-2 font-semibold text-navy hover:bg-white">Créer un compte</Link>
           </nav>
         </div>
       </header>
 
       <main id="main">
         {closed ? (
-          <p role="status" className="bg-ice px-6 py-3 text-center text-sm text-navy">Votre compte a été fermé et vos sessions ont été terminées. Merci d&apos;avoir utilisé KORAYA.</p>
+          <p role="status" className="bg-canvas px-6 py-3 text-center text-sm text-navy">Votre compte a été fermé et vos sessions ont été terminées. Merci d&apos;avoir utilisé KORAYA.</p>
         ) : null}
 
-        <section className="relative overflow-hidden bg-navy text-white">
-          {/* Architectural grid: thin construction lines, not decoration for its own sake. */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:72px_72px]" />
+        <section className="k-dark relative overflow-hidden bg-navy text-white">
+          {/* Brand illustration, cropped and faint: capital flows behind the statement. */}
+          <CapitalFlows labels={false} className="pointer-events-none absolute -bottom-[38%] -left-[12%] w-[46rem] opacity-60 select-none" />
           <div className="relative mx-auto grid max-w-6xl gap-12 px-6 pt-16 pb-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:pt-24 lg:pb-28">
             <div>
-              <p className="mb-6 font-mono text-xs tracking-[0.2em] text-electric-on-navy uppercase">Finance. Connected. Controlled.</p>
-              <h1 className="font-statement text-4xl leading-[1.1] font-semibold tracking-tight sm:text-5xl">
+              <p className="k-eyebrow mb-6 text-gold">African roots · Global financial standards</p>
+              <h1 className="font-display text-4xl leading-[1.08] font-medium tracking-[-0.015em] sm:text-[3.5rem]">
                 Vos relevés, vos livres et vos dépenses, enfin d&apos;accord.
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-silver">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand">
                 KORAYA rapproche ce que disent votre banque et vos opérateurs mobile money de ce que disent vos livres, fait approuver chaque dépense par une seconde personne et garde la trace de chaque décision.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
-                <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-sm bg-electric-ink px-6 font-medium text-white hover:bg-electric-ink-hover">
+                <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy shadow-[inset_0_-2px_0_var(--color-gold)] hover:bg-white">
                   Créer un espace <ArrowRight aria-hidden className="size-4" />
                 </Link>
                 <Link href="/login" className="inline-flex h-12 items-center px-2 font-medium text-white underline-offset-4 hover:underline">J&apos;ai déjà un compte</Link>
@@ -109,66 +110,66 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
         <section id="produit" aria-labelledby="produit-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
           <div className="k-signature mb-6 max-w-xs" aria-hidden />
-          <h2 id="produit-title" className="max-w-2xl font-statement text-3xl font-semibold tracking-tight text-navy">Quatre étapes, un seul enchaînement vérifiable.</h2>
-          <ol className="mt-12 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <h2 id="produit-title" className="max-w-2xl font-display text-3xl font-semibold tracking-tight text-navy">Quatre étapes, un seul enchaînement vérifiable.</h2>
+          <ol className="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {MODULES.map((m) => (
-              <li key={m.n} className="flex flex-col gap-4 bg-white p-6">
+              <li key={m.n} className="flex flex-col gap-4 bg-surface p-6">
                 <span className="flex items-center justify-between">
-                  <m.Icon aria-hidden className="size-5 text-electric-ink" />
+                  <m.Icon aria-hidden className="size-5 text-forest" />
                   <span className="font-mono text-xs text-muted">{m.n}</span>
                 </span>
-                <h3 className="font-display text-lg font-bold text-navy">{m.title}</h3>
-                <p className="text-sm leading-relaxed text-graphite">{m.text}</p>
+                <h3 className="text-lg font-bold text-navy">{m.title}</h3>
+                <p className="text-sm leading-relaxed text-ink">{m.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section aria-labelledby="limites-title" className="border-y border-line bg-ice">
+        <section aria-labelledby="limites-title" className="border-y border-line bg-canvas">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1fr_1.4fr]">
             <div>
-              <p className="font-mono text-xs tracking-[0.16em] text-electric-ink uppercase">Périmètre</p>
-              <h2 id="limites-title" className="mt-3 font-statement text-2xl font-semibold tracking-tight text-navy">Ce que KORAYA ne fait pas, volontairement.</h2>
-              <p className="mt-4 text-sm leading-relaxed text-graphite">Un outil de contrôle doit dire exactement ce qu&apos;il montre. Ces limites sont des choix de conception.</p>
+              <p className="k-eyebrow text-gold-ink">Périmètre</p>
+              <h2 id="limites-title" className="mt-3 font-display text-2xl font-semibold tracking-tight text-navy">Ce que KORAYA ne fait pas, volontairement.</h2>
+              <p className="mt-4 text-sm leading-relaxed text-ink">Un outil de contrôle doit dire exactement ce qu&apos;il montre. Ces limites sont des choix de conception.</p>
             </div>
-            <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">
-              {NOT_DONE.map((t) => <li key={t} className="bg-white p-5 text-sm leading-relaxed text-navy">{t}</li>)}
+            <ul className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+              {NOT_DONE.map((t) => <li key={t} className="bg-surface p-5 text-sm leading-relaxed text-navy">{t}</li>)}
             </ul>
           </div>
         </section>
 
         <section id="securite" aria-labelledby="securite-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
           <div className="k-signature mb-6 max-w-xs" aria-hidden />
-          <h2 id="securite-title" className="max-w-2xl font-statement text-3xl font-semibold tracking-tight text-navy">Des contrôles intégrés, pas ajoutés après coup.</h2>
+          <h2 id="securite-title" className="max-w-2xl font-display text-3xl font-semibold tracking-tight text-navy">Des contrôles intégrés, pas ajoutés après coup.</h2>
           <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {CONTROLS.map((c) => (
-              <li key={c.title} className="border-l-2 border-silver pl-5">
+              <li key={c.title} className="border-l-2 border-sand pl-5">
                 <c.Icon aria-hidden className="mb-3 size-5 text-navy" />
-                <h3 className="font-display font-bold text-navy">{c.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-graphite">{c.text}</p>
+                <h3 className="font-bold text-navy">{c.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink">{c.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="cta-title" className="bg-deep text-white">
+        <section aria-labelledby="cta-title" className="k-dark bg-deep text-white">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 id="cta-title" className="font-statement text-2xl font-semibold tracking-tight">Pensé pour les entreprises d&apos;Afrique de l&apos;Ouest.</h2>
-              <p className="mt-2 max-w-xl text-silver">Franc CFA sans décimales, mobile money et plusieurs devises tenues séparément.</p>
+              <h2 id="cta-title" className="font-display text-2xl font-semibold tracking-tight">Pensé pour les entreprises d&apos;Afrique de l&apos;Ouest.</h2>
+              <p className="mt-2 max-w-xl text-sand">Franc CFA sans décimales, mobile money et plusieurs devises tenues séparément.</p>
             </div>
-            <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-sm bg-white px-6 font-medium text-navy hover:bg-ice">
+            <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy hover:bg-white">
               Créer un espace <ArrowRight aria-hidden className="size-4" />
             </Link>
           </div>
         </section>
       </main>
 
-      <footer className="bg-navy text-silver">
+      <footer className="k-dark bg-navy text-sand">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <KorayaLogo tone="dark" size={22} />
-            <p className="mt-3 font-mono text-xs">Finance. Connected. Controlled.</p>
+            <p className="mt-3 font-display text-sm italic">Finance conçue pour vos ambitions.</p>
           </div>
           <p className="text-xs">© {new Date().getUTCFullYear()} KORAYA</p>
         </div>

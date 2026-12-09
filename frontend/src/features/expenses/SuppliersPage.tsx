@@ -53,7 +53,7 @@ export function SuppliersPage() {
           <TextField label="Rechercher" placeholder="Nom ou identifiant fiscal" value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
         </form>
         <label className="flex h-10 items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-electric-ink" checked={state.archived === "true"} onChange={(e) => set({ archived: e.target.checked ? "true" : null })} />Inclure les archivés
+          <input type="checkbox" className="size-4 accent-forest" checked={state.archived === "true"} onChange={(e) => set({ archived: e.target.checked ? "true" : null })} />Inclure les archivés
         </label>
       </div>
       <Panel>

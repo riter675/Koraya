@@ -98,7 +98,7 @@ function History({ orgId }: { orgId: string }) {
     <>
       <ArchitecturalSectionHeader as="h2" title="Historique des modifications" description="Événements d'audit concernant l'organisation elle-même." />
       {q.isPending ? <TableSkeleton rows={4} cols={2} /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
-        <div className="rounded-md border border-line bg-white px-4">
+        <div className="rounded-lg border border-line bg-surface shadow-raised px-4">
           <AuditEventTimeline events={q.data.items ?? []} />
           <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 20} onPage={setPage} />
         </div>

@@ -76,7 +76,7 @@ function RunPanel({ orgId }: { orgId: string }) {
   return (
     <Panel className="p-5">
       <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); run.mutate(); }}>
-        <p className="font-mono text-xs text-electric-ink">Rapprochement automatique</p>
+        <p className="font-mono text-xs text-forest">Rapprochement automatique</p>
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField label="Relevé (côté banque / opérateur)" required value={statement} onChange={(e) => setStatement(e.target.value)}>
             <option value="">Choisir un compte…</option>
@@ -95,7 +95,7 @@ function RunPanel({ orgId }: { orgId: string }) {
       {stats ? (
         <div role="status" className="mt-5 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
           {[["statementItems", "Lignes de relevé"], ["bookItems", "Écritures"], ["autoConfirmed", "Confirmés automatiquement"], ["proposed", "Propositions"], ["exceptionsDetected", "Exceptions détectées"], ["newExceptions", "Nouvelles exceptions"]].map(([k, l]) => (
-            <div key={k}><p className="text-xs text-muted">{l}</p><p className="font-display text-xl font-bold text-navy tabular">{(stats[k!] ?? 0).toLocaleString("fr-FR")}</p></div>
+            <div key={k}><p className="text-xs text-muted">{l}</p><p className="text-xl font-bold tracking-tight text-navy tabular">{(stats[k!] ?? 0).toLocaleString("fr-FR")}</p></div>
           ))}
           <p className="text-xs text-muted sm:col-span-3 lg:col-span-6">Exécuté le {formatDateTime(run.data?.createdAt)}. Seules les correspondances exactes sont confirmées automatiquement ; les autres attendent une validation.</p>
         </div>

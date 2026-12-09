@@ -20,13 +20,13 @@ export function ArchitecturalSectionHeader({ index, eyebrow, title, description,
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           {(index || eyebrow) && (
-            <p className="mb-2 flex items-center gap-2 text-xs font-medium tracking-[0.14em] text-muted uppercase">
-              {index ? <span className="font-mono text-electric-ink">{index}</span> : null}
-              {index && eyebrow ? <span aria-hidden className="h-px w-4 bg-silver" /> : null}
+            <p className="k-eyebrow mb-2.5 flex items-center gap-2 text-muted">
+              {index ? <span className="text-gold-ink tabular">{index}</span> : null}
+              {index && eyebrow ? <span aria-hidden className="h-px w-4 bg-sand" /> : null}
               {eyebrow}
             </p>
           )}
-          <H className={H === "h1" ? "text-2xl font-bold text-navy md:text-[1.75rem]" : "text-lg font-semibold text-navy"}>{title}</H>
+          <H className={H === "h1" ? "text-[1.75rem] leading-tight font-semibold text-navy md:text-[2rem]" : "text-lg font-semibold text-navy"}>{title}</H>
           {description ? <p className="mt-1.5 max-w-3xl text-sm text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

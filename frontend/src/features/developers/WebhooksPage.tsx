@@ -47,7 +47,7 @@ export function WebhooksPage() {
           <ul className="divide-y divide-line">
             {q.data.map((w) => (
               <li key={w.id}>
-                <Link href={`/app/${orgId}/developers/webhooks/${w.id}`} className="grid gap-2 px-5 py-4 hover:bg-ice sm:grid-cols-[1fr_auto] sm:items-center">
+                <Link href={`/app/${orgId}/developers/webhooks/${w.id}`} className="grid gap-2 px-5 py-4 hover:bg-canvas sm:grid-cols-[1fr_auto] sm:items-center">
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 font-mono text-sm text-navy"><Webhook aria-hidden className="size-4 shrink-0 text-muted" /><span className="truncate">{w.url}</span></span>
                     <span className="mt-1 block text-xs text-muted">{w.description ? `${w.description} · ` : ""}{w.eventTypes?.length ?? 0} événement(s){(w.consecutiveFailures ?? 0) > 0 ? ` · ${w.consecutiveFailures} échec(s) consécutif(s)` : ""}</span>
@@ -73,7 +73,7 @@ export function EventPicker({ value, onChange }: { value: string[]; onChange: (v
       <div className="grid gap-1.5 sm:grid-cols-2">
         {(catalog.data?.eventTypes ?? []).map((t) => (
           <label key={t} className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-0.5 size-4 accent-electric-ink" checked={value.includes(t)} onChange={(e) => onChange(e.target.checked ? [...value, t] : value.filter((x) => x !== t))} />
+            <input type="checkbox" className="mt-0.5 size-4 accent-forest" checked={value.includes(t)} onChange={(e) => onChange(e.target.checked ? [...value, t] : value.filter((x) => x !== t))} />
             <span>{EVENT_LABELS[t] ?? t}<code className="block font-mono text-[11px] text-muted">{t}</code></span>
           </label>
         ))}

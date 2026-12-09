@@ -27,18 +27,18 @@ export function ImportProgress({ job }: { job: Job }) {
       </div>
       {running ? (
         <div role="progressbar" aria-label="Import en cours" aria-busy="true" className="relative h-1.5 overflow-hidden rounded-full bg-line">
-          <span className="absolute inset-y-0 w-1/3 animate-[k-indeterminate_1.4s_var(--ease-architect)_infinite] rounded-full bg-electric" />
+          <span className="absolute inset-y-0 w-1/3 animate-[k-indeterminate_1.4s_var(--ease-architect)_infinite] rounded-full bg-forest" />
         </div>
       ) : total > 0 ? (
         <>
           <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-line">
             <span className="bg-success" style={{ width: seg(job.acceptedRows) }} />
-            <span className="bg-silver" style={{ width: seg(job.duplicateRows) }} />
+            <span className="bg-sand" style={{ width: seg(job.duplicateRows) }} />
             <span className="bg-danger" style={{ width: seg(job.rejectedRows) }} />
           </div>
           <dl className="grid grid-cols-3 gap-2 text-xs">
             <div><dt className="text-muted">Acceptées</dt><dd className="font-semibold text-success tabular">{(job.acceptedRows ?? 0).toLocaleString("fr-FR")}</dd></div>
-            <div><dt className="text-muted">Doublons</dt><dd className="font-semibold text-graphite tabular">{(job.duplicateRows ?? 0).toLocaleString("fr-FR")}</dd></div>
+            <div><dt className="text-muted">Doublons</dt><dd className="font-semibold text-ink tabular">{(job.duplicateRows ?? 0).toLocaleString("fr-FR")}</dd></div>
             <div><dt className="text-muted">Rejetées</dt><dd className="font-semibold text-danger tabular">{(job.rejectedRows ?? 0).toLocaleString("fr-FR")}</dd></div>
           </dl>
         </>

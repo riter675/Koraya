@@ -37,8 +37,8 @@ export function AuditEventTimeline({ events, actorName }: { events: AuditEvent[]
               </p>
               {meta ? (
                 <details className="text-xs">
-                  <summary className="inline-flex min-h-6 cursor-pointer items-center text-electric-ink">Détails</summary>
-                  <pre className="mt-1 overflow-x-auto rounded-sm bg-ice p-2 font-mono text-[0.7rem] text-graphite">{JSON.stringify(meta, null, 2)}</pre>
+                  <summary className="inline-flex min-h-6 cursor-pointer items-center text-forest">Détails</summary>
+                  <pre className="mt-1 overflow-x-auto rounded-sm bg-canvas p-2 font-mono text-[0.7rem] text-ink">{JSON.stringify(meta, null, 2)}</pre>
                 </details>
               ) : null}
               {e.requestId ? <p className="text-[0.7rem] text-muted">Requête <span className="font-mono">{e.requestId}</span></p> : null}

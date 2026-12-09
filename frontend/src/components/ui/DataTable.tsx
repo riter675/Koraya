@@ -20,18 +20,18 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-line bg-ice/60 text-xs text-muted uppercase">
+        <thead className="border-b border-line bg-canvas/70 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cx("px-4 py-2.5 font-medium whitespace-nowrap", c.align === "right" ? "text-right" : "text-left", c.secondary && "max-md:hidden", c.className)}>{c.header}</th>
+              <th key={c.key} scope="col" className={cx("px-4 py-3 font-semibold whitespace-nowrap", c.align === "right" ? "text-right" : "text-left", c.secondary && "max-md:hidden", c.className)}>{c.header}</th>
             ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
           {rows.map((r) => (
-            <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer hover:bg-ice/70")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
+            <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-ivory/50")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
               {columns.map((c, i) => (
-                <td key={c.key} className={cx("px-4 py-2.5 align-top", c.align === "right" && "text-right tabular whitespace-nowrap", c.secondary && "max-md:hidden", c.className)}>
+                <td key={c.key} className={cx("px-4 py-3 align-top", c.align === "right" && "text-right tabular whitespace-nowrap", c.secondary && "max-md:hidden", c.className)}>
                   {i === 0 && onRowClick ? (
                     <button type="button" className="text-left hover:underline focus-visible:underline" onClick={(e) => { e.stopPropagation(); onRowClick(r); }} aria-label={rowLabel?.(r)}>
                       {c.cell(r)}
@@ -48,5 +48,5 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-md border border-line bg-white", className)}>{children}</div>;
+  return <div className={cx("rounded-lg border border-line bg-surface shadow-raised", className)}>{children}</div>;
 }

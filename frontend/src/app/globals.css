@@ -2,68 +2,74 @@
 
 /*
  * KORAYA design tokens (docs/frontend/DESIGN_SYSTEM.md).
- * Brand palette from the brand guidelines v1.0. Derived shades exist only where accessibility requires them
- * (contrast values measured, see the design system document).
+ * Direction: quiet luxury × financial intelligence × contemporary African finance.
+ * Official palette as given; "-ink" variants are darker steps of the same hue, used only where text needs 4.5:1
+ * (ratios measured against ivory #F1EBDD, canvas #F7F3EA and surface #FFFDF8, see the design system document).
  */
 @theme {
-  /* Brand palette */
-  --color-navy: #0b1f33;          /* Midnight Navy: institution, navigation */
-  --color-deep: #123b5d;          /* Deep Blue: secondary surfaces */
-  --color-electric: #2f7bff;      /* Electric Blue: accent, focus, active indicators (3.89:1 on white, graphics only) */
-  --color-silver: #c7ccd6;        /* Brushed Silver: structural lines, metal details */
-  --color-ice: #f4f6f8;           /* Ice Gray: workspace */
+  /* Official palette */
+  --color-navy: #0b1720;          /* Midnight Navy: dark grounds, navigation (18.1:1 with white) */
+  --color-deep: #142b37;          /* Deep Navy: raised surfaces on dark */
+  --color-forest: #174b3b;        /* Forest Green: primary actions, links, focus on light (8.4:1 on ivory) */
+  --color-gold: #c7a46a;          /* Champagne Gold: accent on dark only (7.7:1 on navy, 1.97:1 on ivory) */
+  --color-ivory: #f1ebdd;         /* Warm Ivory: brand ground */
+  --color-sand: #d9cbb5;          /* Soft Sand: structural lines, decorative borders */
+  --color-ink: #19242b;           /* body text (13.3:1 on ivory, 15.6:1 on surface) */
   --color-white: #ffffff;
-  --color-graphite: #17212d;      /* body text (15:1 on ice) */
 
-  /* Derived for accessibility */
-  --color-electric-ink: #1f63e0;  /* links, primary buttons: 5.36:1 with white */
-  --color-electric-ink-hover: #1a5bd6;
-  --color-electric-soft: #e8f0ff; /* selected rows, subtle highlights */
-  --color-electric-on-navy: #6ea2ff; /* active text on navy: 6.58:1 */
-  --color-mist: #8fa3bd;          /* secondary text on navy: 6.47:1 */
-  --color-muted: #5b6776;         /* secondary text: 5.76:1 white, 5.32:1 ice */
-  --color-line: #dde2e8;          /* hairlines inside surfaces (decorative) */
-  --color-field: #848e9d;         /* input boundaries: 3.31:1 white (WCAG 1.4.11) */
-  --color-navy-raised: #112a43;   /* hover on navy */
+  /* Derived, documented */
+  --color-canvas: #f7f3ea;        /* workspace ground: ivory lifted for long sessions */
+  --color-surface: #fffdf8;       /* cards, panels, inputs */
+  --color-forest-hover: #123d30;
+  --color-forest-soft: #e4eee8;   /* selected rows, subtle highlights */
+  --color-gold-ink: #7d5f2c;      /* gold as text on light grounds: 5.0:1 ivory */
+  --color-gold-soft: #f3ead8;
+  --color-mist: #a9b4b8;          /* secondary text on navy: 8.6:1, 6.9:1 on deep */
+  --color-muted: #5e686e;         /* secondary text: official #69747A is 4.03:1 on ivory, this is 4.8:1 */
+  --color-line: #e5dccb;          /* hairlines inside surfaces (decorative) */
+  --color-field: #857a68;         /* input boundaries: 3.55:1 ivory, 4.15:1 surface (WCAG 1.4.11) */
+  --color-navy-raised: #18323f;   /* hover on navy */
 
-  /* Semantic status (each also carries a text label and an icon; never color alone) */
-  /* Chart series, validated (dataviz validator, light surface): lightness band, chroma, CVD ΔE 18.1, contrast ≥ 3:1.
-     Distinct from the reserved status hues. Inflow/outflow are always also named in legend, tooltip and table. */
-  --color-chart-in: #2f7bff;
-  --color-chart-out: #c04a8c;
-  --color-chart-single: #1f63e0;
-  --color-success: #1f7a4d;
-  --color-success-soft: #e7f4ed;
-  --color-warning: #a15c00;
-  --color-warning-soft: #fdf1e1;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
-  --color-info: #1f63e0;
-  --color-info-soft: #e8f0ff;
-  --color-pending: #123b5d;
-  --color-pending-soft: #e6edf4;
-  --color-neutral: #5b6776;
-  --color-neutral-soft: #eef1f4;
+  /* Chart series (validated: lightness band, chroma, CVD ΔE 18.8, ≥3:1 on surface). Distinct from status hues.
+     Inflow/outflow are always also named in legend, tooltip and table. */
+  --color-chart-in: #1a73a8;
+  --color-chart-out: #a2487f;
+  --color-chart-single: #174b3b;
 
-  /* Typography */
-  --font-display: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-statement: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Semantic status (always with a text label and an icon; never color alone). Ink steps of the official values. */
+  --color-success: #1e7751;       /* official #21845A: 4.58 surface / 3.91 ivory → 4.6+ everywhere */
+  --color-success-soft: #e4f0e8;
+  --color-warning: #876128;       /* official #A97932: 3.23 ivory → 4.7 */
+  --color-warning-soft: #f6ecd9;
+  --color-danger: #af4743;        /* official #B84B47: 4.27 ivory → 4.6 */
+  --color-danger-soft: #f7e6e2;
+  --color-info: #1d5f80;
+  --color-info-soft: #e3edf1;
+  --color-pending: #142b37;
+  --color-pending-soft: #e6eaec;
+  --color-neutral: #5e686e;
+  --color-neutral-soft: #efeae0;
+
+  /* Typography: Playfair Display for editorial statements, Manrope for every interface element and amount.
+     IBM Plex Mono stays for machine identifiers only (references, keys, hashes). */
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-figure-space), var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Type scale (rem): restrained, editorial headings carried by weight and tracking, not by size alone */
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
-  /* Radius: moderate. Structure comes from lines, not rounded cards. */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* Shape: soft, never bubbly. Controls 10–12 px, cards 16–20 px, dialogs 20 px. */
+  --radius-xs: 4px;
+  --radius-sm: 10px;              /* inputs, buttons (the most used radius) */
+  --radius-md: 12px;
+  --radius-lg: 16px;              /* cards */
+  --radius-xl: 20px;              /* dialogs, hero panels */
 
-  /* Elevation: rare */
-  --shadow-raised: 0 1px 0 rgb(11 31 51 / 0.04), 0 1px 2px rgb(11 31 51 / 0.06);
-  --shadow-overlay: 0 12px 32px -8px rgb(11 31 51 / 0.28), 0 2px 6px rgb(11 31 51 / 0.12);
+  /* Elevation: warm-tinted, low */
+  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03), 0 1px 3px rgb(25 36 43 / 0.06);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 24px -12px rgb(25 36 43 / 0.12);
+  --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
 
   /* Motion (brand guidelines §08) */
   --ease-architect: cubic-bezier(0.2, 0, 0, 1);
@@ -81,29 +87,42 @@
 
 @layer base {
   html {
-    color: var(--color-graphite);
-    background: var(--color-ice);
+    color: var(--color-ink);
+    background: var(--color-canvas);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
   }
-  h1, h2, h3 {
+  /* Page titles carry the editorial voice; section titles stay in the interface face. */
+  h1 {
     font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h2, h3 {
+    font-family: var(--font-sans);
     letter-spacing: -0.01em;
   }
   /* Amounts, counters and dates align in columns */
   .tabular, td, th {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums lining-nums;
   }
   :focus-visible {
-    outline: 2px solid var(--color-electric);
+    outline: 2px solid var(--color-forest);
     outline-offset: 2px;
   }
+  /* On dark grounds the focus ring turns champagne (7.7:1 on navy). */
+  .k-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+  /* A light surface nested in a dark one (menus, popovers) returns to the light-ground ring. */
+  .k-dark .k-light :focus-visible {
+    outline-color: var(--color-forest);
+  }
   ::selection {
-    background: var(--color-electric-soft);
+    background: var(--color-forest-soft);
     color: var(--color-navy);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -117,32 +136,48 @@
 }
 
 @layer components {
-  /* The KORAYA signature line: a silver hairline led by an electric segment that rises at 30° — the edge of the
-     cube's top face (brand guidelines §5.5). */
+  /* The KORAYA signature: a sand hairline opened by a short champagne rule and a diamond, the meeting point of two
+     flows. Purely decorative. */
   .k-signature {
     position: relative;
-    height: 12px;
+    height: 9px;
   }
   .k-signature::before {
     content: "";
     position: absolute;
-    inset: auto 0 0 42px;
-    border-top: 1px solid var(--color-silver);
+    inset: 4px 0 auto 0;
+    height: 1px;
+    background: linear-gradient(to right, var(--color-gold) 0 24px, transparent 24px 40px, var(--color-sand) 40px);
   }
   .k-signature::after {
     content: "";
     position: absolute;
-    left: 0;
-    bottom: -0.5px;
-    width: 42px;
-    height: 8px;
-    background:
-      linear-gradient(var(--color-electric), var(--color-electric)) left bottom / 28px 2px no-repeat,
-      linear-gradient(to top right, transparent calc(50% - 0.9px), var(--color-electric) calc(50% - 0.9px), var(--color-electric) calc(50% + 0.9px), transparent calc(50% + 0.9px)) 28px 0 / 14px 8px no-repeat;
+    left: 29px;
+    top: 1.5px;
+    width: 6px;
+    height: 6px;
+    background: var(--color-gold);
+    transform: rotate(45deg);
+  }
+  /* Eyebrow: small, tracked, the label above an editorial title. */
+  .k-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
 }
 
 @keyframes k-indeterminate {
   0% { left: -35%; }
   100% { left: 100%; }
+}
+
+/* Brand illustration: the dashed capital flows drift slowly (stopped by prefers-reduced-motion above). */
+.k-flow {
+  animation: k-flow 18s linear infinite;
+}
+@keyframes k-flow {
+  to { stroke-dashoffset: -160; }
 }

@@ -16,7 +16,7 @@ export function SecretReveal({ secret, title, onClose }: { secret: string | null
       <div className="flex flex-col gap-3">
         <p className="flex gap-2 rounded-sm bg-warning-soft px-3 py-2 text-sm text-warning"><TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />Ce secret ne sera plus jamais affiché. Conservez-le dans un coffre-fort de secrets, jamais dans le code source.</p>
         <div className="flex items-stretch gap-2">
-          <code className="min-w-0 flex-1 rounded-sm border border-line bg-ice px-3 py-2 font-mono text-xs break-all select-all" aria-label="Secret">{secret}</code>
+          <code className="min-w-0 flex-1 rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-xs break-all select-all" aria-label="Secret">{secret}</code>
           <Button variant="secondary" aria-label="Copier le secret" onClick={async () => { if (secret) { await navigator.clipboard.writeText(secret); setCopied(true); } }}>
             {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
           </Button>

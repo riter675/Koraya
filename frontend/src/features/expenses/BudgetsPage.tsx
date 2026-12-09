@@ -33,8 +33,8 @@ function Gauge({ b }: { b: Budget }) {
   return (
     <div className="relative h-2 overflow-hidden rounded-full bg-line" aria-hidden>
       <span className={cx("absolute inset-y-0 left-0", b.health === "EXCEEDED" ? "bg-danger" : b.health === "WARNING" ? "bg-warning" : "bg-navy")} style={{ width: `${used}%` }} />
-      <span className="absolute inset-y-0 bg-electric/40" style={{ left: `${used}%`, width: `${committed}%` }} />
-      <span className="absolute inset-y-0 w-px bg-graphite" style={{ left: `${threshold}%` }} />
+      <span className="absolute inset-y-0 bg-forest/40" style={{ left: `${used}%`, width: `${committed}%` }} />
+      <span className="absolute inset-y-0 w-px bg-ink" style={{ left: `${threshold}%` }} />
     </div>
   );
 }
@@ -80,7 +80,7 @@ export function BudgetsPage() {
                   <Badge tone={h.tone}>{h.label}</Badge>
                 </div>
                 <div>
-                  <p className="font-display text-xl font-bold text-navy tabular">{formatMoney(Number(b.consumedMinor ?? 0), cur)}<span className="text-sm font-normal text-muted"> / {formatMoney(b.amountMinor ?? 0, cur)}</span></p>
+                  <p className="text-xl font-bold tracking-tight text-navy tabular">{formatMoney(Number(b.consumedMinor ?? 0), cur)}<span className="text-sm font-normal text-muted"> / {formatMoney(b.amountMinor ?? 0, cur)}</span></p>
                   <p className="text-xs text-muted tabular">{((b.utilisationBasisPoints ?? 0) / 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % consommé · seuil d&apos;alerte {b.warningThresholdPct} %</p>
                 </div>
                 <Gauge b={b} />

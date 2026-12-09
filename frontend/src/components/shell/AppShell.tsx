@@ -59,10 +59,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 return (
                   <li key={i.href}>
                     <Link href={href} aria-current={active ? "page" : undefined}
-                      className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-[var(--duration-micro)]",
+                      className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm transition-colors duration-[var(--duration-micro)]",
                         active ? "bg-white/10 font-medium text-white" : "text-mist hover:bg-white/5 hover:text-white")}>
-                      {active ? <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-electric" /> : null}
-                      <i.Icon aria-hidden className={cx("size-4", active ? "text-electric-on-navy" : "")} />
+                      {active ? <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-gold" /> : null}
+                      <i.Icon aria-hidden className={cx("size-4", active ? "text-gold" : "")} />
                       {i.label}
                     </Link>
                   </li>
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-6 bg-navy px-3 py-5">
+    <div className="k-dark flex h-full flex-col gap-6 bg-navy px-3 py-5">
       <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="dark" size={24} /></Link></div>
       <OrganizationSwitcher currentId={orgId} />
       <div className="min-h-0 flex-1 overflow-y-auto">{nav}</div>
@@ -99,14 +99,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Fermer la navigation" className="absolute inset-0 bg-navy/50" onClick={() => setMobileOpen(false)} />
           <div className="relative h-full w-72 max-w-[85%]">{sidebar}</div>
-          <button type="button" aria-label="Fermer la navigation" onClick={() => setMobileOpen(false)} className="absolute top-4 right-4 rounded-sm bg-white p-1.5 text-navy">
+          <button type="button" aria-label="Fermer la navigation" onClick={() => setMobileOpen(false)} className="absolute top-4 right-4 rounded-sm bg-surface p-1.5 text-navy">
             <X aria-hidden className="size-5" />
           </button>
         </div>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
-          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation" className="rounded-sm p-1.5 text-navy hover:bg-ice">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 lg:hidden">
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation" className="rounded-sm p-1.5 text-navy hover:bg-canvas">
             <Menu aria-hidden className="size-5" />
           </button>
           <KorayaLogo size={20} />

@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/ErrorPanel";
-import { TextField } from "@/components/ui/Field";
+import { PasswordField, TextField } from "@/components/ui/Field";
 import { api, unwrap } from "@/lib/api/client";
 import { isApiError } from "@/lib/errors/api-error";
 import { AuthFrame } from "./AuthFrame";
@@ -43,31 +43,32 @@ export function RegisterForm() {
 
   if (done) {
     return (
-      <AuthFrame title="Vérifiez votre boîte de réception">
-        <div className="flex flex-col gap-4 text-sm text-graphite">
-          <MailCheck aria-hidden className="size-8 text-electric-ink" />
+      <AuthFrame eyebrow="Inscription" title="Vérifiez votre boîte de réception">
+        <div className="flex flex-col gap-5 text-sm leading-relaxed text-ink">
+          <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-forest-soft text-forest"><MailCheck className="size-6" /></span>
           {/* Same message whether or not the address already had an account (the backend does not reveal it). */}
           <p>Si l&apos;adresse <strong>{done}</strong> peut être utilisée, un e-mail de confirmation vient d&apos;y être envoyé. Le lien est valable 24 heures.</p>
-          <Link href="/login" className="font-medium text-electric-ink hover:underline">Aller à la connexion</Link>
+          <Link href="/login" className="w-fit font-semibold text-forest underline-offset-4 hover:underline">Aller à la connexion</Link>
         </div>
       </AuthFrame>
     );
   }
 
   return (
-    <AuthFrame title="Créer un compte" intro="Vous pourrez ensuite créer votre organisation ou rejoindre celle qui vous a invité."
-      footer={<p>Déjà inscrit ? <Link href="/login" className="font-medium text-electric-ink hover:underline">Se connecter</Link></p>}>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+    <AuthFrame wide eyebrow="Inscription" title="Créer un compte" intro="Vous pourrez ensuite créer votre organisation ou rejoindre celle qui vous a invité."
+      footer={<p>Déjà inscrit ? <Link href="/login" className="font-semibold text-forest underline-offset-4 hover:underline">Se connecter</Link></p>}>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+        <p className="-mt-2 text-xs text-muted">Les champs marqués <span aria-hidden className="text-danger">*</span><span className="sr-only">d&apos;un astérisque</span> sont obligatoires.</p>
         <FormError error={error} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
           <TextField label="Prénom" autoComplete="given-name" required error={errors.firstName?.message} {...register("firstName")} />
           <TextField label="Nom" autoComplete="family-name" required error={errors.lastName?.message} {...register("lastName")} />
         </div>
-        <TextField label="Adresse e-mail professionnelle" type="email" autoComplete="email" required error={errors.email?.message} {...register("email")} />
-        <TextField label="Téléphone" type="tel" autoComplete="tel" hint="Facultatif. Format international, ex. +228 90 00 00 00" error={errors.phone?.message} {...register("phone")} />
-        <TextField label="Mot de passe" type="password" autoComplete="new-password" required hint={`${PASSWORD_MIN} caractères minimum. Une phrase de passe est idéale.`} error={errors.password?.message} {...register("password")} />
-        <TextField label="Confirmer le mot de passe" type="password" autoComplete="new-password" required error={errors.confirm?.message} {...register("confirm")} />
-        <Button type="submit" loading={isSubmitting} className="w-full">Créer le compte</Button>
+        <TextField label="Adresse e-mail professionnelle" type="email" inputMode="email" autoComplete="email" placeholder="nom@entreprise.com" required error={errors.email?.message} {...register("email")} />
+        <TextField label="Téléphone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+228 90 00 00 00" hint="Facultatif. Format international, ex. +228 90 00 00 00" error={errors.phone?.message} {...register("phone")} />
+        <PasswordField label="Mot de passe" autoComplete="new-password" required hint={`${PASSWORD_MIN} caractères minimum. Une phrase de passe est idéale.`} error={errors.password?.message} {...register("password")} />
+        <PasswordField label="Confirmer le mot de passe" autoComplete="new-password" required error={errors.confirm?.message} {...register("confirm")} />
+        <Button type="submit" size="lg" loading={isSubmitting} className="mt-1 w-full">{isSubmitting ? "Création du compte…" : "Créer le compte"}</Button>
       </form>
     </AuthFrame>
   );
