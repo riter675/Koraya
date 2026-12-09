@@ -26,6 +26,7 @@ Stop: `docker compose down` (keeps the `pgdata` volume; `down -v` deletes the da
 | CLAMAV_ENABLED (`FINCORE_CLAMAV_ENABLED`), `FINCORE_CLAMAV_HOST`/`_PORT` | Malware scanning of uploads through clamd (fails closed: 503 when clamd is unreachable) |
 | TRACING_EXPORT_ENABLED, TRACING_SAMPLING_PROBABILITY, OTEL_EXPORTER_OTLP_TRACES_ENDPOINT | OpenTelemetry trace export (OTLP/HTTP), off by default |
 | `FINCORE_RATELIMIT_STORE` | `postgres` (default, shared by all instances) or `memory` (single instance only) |
+| `FORWARD_HEADERS_STRATEGY` | `none` (default) or `native`. Set `native` when the app sits behind the KORAYA BFF or a reverse proxy, so rate limits and audit use the client address from `X-Forwarded-For` (Tomcat trusts it only from internal proxy addresses). `docker-compose.yml` sets `native`. |
 
 Never log or commit these values. The application refuses to encrypt with a blank key.
 

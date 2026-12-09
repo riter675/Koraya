@@ -934,7 +934,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ApproveRequest"
+              $ref: "#/components/schemas/ExpenseApproveRequest"
       responses:
         "200":
           description: OK
@@ -3037,6 +3037,12 @@ components:
           type:
           - string
           - "null"
+        myPermissions:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
     WebhookRequest:
       type: object
       properties:
@@ -3745,6 +3751,17 @@ components:
           format: uuid
       required:
       - paidOn
+    ExpenseApproveRequest:
+      type: object
+      properties:
+        acknowledgeBudgetOverrun:
+          type: boolean
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
     CategoryRequest:
       type: object
       properties:

@@ -68,7 +68,7 @@ data class ExpenseRequest(
     fun toInput() = ExpenseInput(description, amount, currency, expenseDate, dueDate, invoiceReference, supplierId, categoryId)
 }
 
-data class ApproveRequest(val acknowledgeBudgetOverrun: Boolean = false, @field:Size(max = 500) val reason: String? = null)
+data class ExpenseApproveRequest(val acknowledgeBudgetOverrun: Boolean = false, @field:Size(max = 500) val reason: String? = null)
 data class RejectRequest(@field:NotBlank @field:Size(max = 500) val reason: String?)
 data class PaymentRequest(
     @field:NotNull val paidOn: LocalDate?,
@@ -171,7 +171,7 @@ class BusinessFinanceController(
 
     @Operation(summary = "Approve (not by the author). If a budget would be exceeded, requires acknowledgeBudgetOverrun=true and a reason.")
     @PostMapping("/expenses/{id}/approve")
-    fun approve(@PathVariable orgId: UUID, @PathVariable id: UUID, @Valid @RequestBody(required = false) b: ApproveRequest?): ExpenseView =
+    fun approve(@PathVariable orgId: UUID, @PathVariable id: UUID, @Valid @RequestBody(required = false) b: ExpenseApproveRequest?): ExpenseView =
         expenses.approve(orgId, id, b?.acknowledgeBudgetOverrun ?: false, b?.reason)
 
     @PostMapping("/expenses/{id}/reject")

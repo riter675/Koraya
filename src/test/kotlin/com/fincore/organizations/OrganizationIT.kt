@@ -90,7 +90,13 @@ class OrganizationIT : IntegrationTest() {
         assertThat(wrongUser.code).isEqualTo("INVITATION_EMAIL_MISMATCH")
         assertThat(api.post("/api/v1/invitations/accept", mapOf("token" to token), accountant.accessToken).status).isEqualTo(200)
         assertThat(api.post("/api/v1/invitations/accept", mapOf("token" to token), accountant.accessToken).code).isEqualTo("INVALID_TOKEN")
-        assertThat(api.get("/api/v1/organizations/$org", accountant.accessToken).text("myRole")).isEqualTo("ACCOUNTANT")
+        val asAccountant = api.get("/api/v1/organizations/$org", accountant.accessToken)
+        assertThat(asAccountant.text("myRole")).isEqualTo("ACCOUNTANT")
+        // Clients adapt their interface from the authoritative matrix: accountants match but never approve.
+        val perms = asAccountant.json("myPermissions").items().map { it.asString() }
+        assertThat(perms).contains("RECONCILIATION_MATCH", "IMPORT_CREATE").doesNotContain("RECONCILIATION_APPROVE", "MEMBER_MANAGE")
+        assertThat(api.get("/api/v1/organizations", accountant.accessToken).body!!.items().single { it.get("id").asString() == org.toString() }
+            .get("myPermissions").size()).isEqualTo(perms.size)
     }
 
     @Test

@@ -37,6 +37,10 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Behind the KORAYA web BFF (or any reverse proxy), set FORWARD_HEADERS_STRATEGY=native so the client address
+  # comes from X-Forwarded-For. Tomcat only trusts that header from internal proxy addresses (loopback and private
+  # ranges); keep it "none" when clients reach this service directly, otherwise they could spoof their address.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
   error:
     include-stacktrace: never
     include-message: never

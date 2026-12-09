@@ -63,6 +63,10 @@ Tenant resources: `/organizations/{orgId}/…`. Non-member → 404; member witho
 
 The authoritative mapping is `com.fincore.authorization.Role`.
 
+`GET /organizations/{id}` (and the organization list) returns `myPermissions`: the caller's effective permissions in
+that organization, computed by the backend from the membership role. Clients use it to show or hide controls; it
+grants nothing, and every call is still authorized server-side.
+
 ## API keys (machine clients)
 
 `Authorization: Bearer fck_…`. A key works in one organization only, with its scopes intersected with its creator's

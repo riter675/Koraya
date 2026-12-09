@@ -73,7 +73,14 @@ data class OrganizationView(
     val updatedAt: Instant,
     val version: Long,
     val myRole: String? = null,
-)
+) {
+    /**
+     * Permissions of [myRole], from the authoritative role matrix. Lets clients adapt their interface without
+     * duplicating the matrix; the server still checks every request.
+     */
+    val myPermissions: List<String>?
+        get() = myRole?.let { r -> Role.valueOf(r).permissions.map { it.name }.sorted() }
+}
 
 @Service
 class OrganizationService(private val jdbc: JdbcClient, private val guard: AccessGuard, private val audit: AuditService) {
