@@ -1,0 +1,4 @@
+# Synthetic test passwords committed before they were generated at runtime (see Api.kt and bff-smoke.mjs).
+# They never protected anything; history is not rewritten, so the two historical findings are acknowledged here.
+ebb1ee1185fef6c30ec3dec4ad0957d8b5f4f209:frontend/tests/integration/bff-smoke.mjs:generic-api-key:67
+bbb9db66fab0ad3837614d0e70718d8f79ccb17c:src/test/kotlin/com/fincore/support/Api.kt:generic-api-key:27

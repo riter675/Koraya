@@ -24,7 +24,8 @@ data class Session(val userId: UUID, val email: String, val accessToken: String,
 class Api(private val mvc: MockMvc, private val mapper: JsonMapper, private val mail: RecordingEmailSender, private val outbox: OutboxProcessor) {
     companion object {
         val seq = AtomicInteger()
-        const val PASSWORD = "Correct-Horse-Battery-42"
+        /** Generated per run: a synthetic test password, never a fixed secret-shaped literal in the repository. */
+        val PASSWORD: String = "Test-" + java.util.UUID.randomUUID().toString().take(13) + "-Ledger"
     }
 
     fun uniqueEmail(prefix: String = "user") = "$prefix.${System.nanoTime()}.${seq.incrementAndGet()}@example.test"

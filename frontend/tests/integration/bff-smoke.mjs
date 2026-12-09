@@ -64,7 +64,8 @@ async function mailToken(email, path) {
 }
 
 const email = `smoke+${Date.now()}@example.test`;
-const password = "Correct-horse-battery-staple-42";
+// Generated per run: synthetic, and no secret-shaped literal in the repository.
+const password = `Smoke-${randomBytes(9).toString("base64url")}-Ledger`;
 
 let r = await call("GET", "/bff/auth/session");
 check("anonymous session reports unauthenticated", r.status === 200 && r.json?.authenticated === false, r.text);
