@@ -135,6 +135,14 @@ fincore:
       k3: ${CRYPTO_KEY_K3:}
     data-key-max-age: ${CRYPTO_DATA_KEY_MAX_AGE:365d}
     reencrypt-enabled: ${CRYPTO_REENCRYPT_ENABLED:true}
+    # local (keys above, in process memory) or transit (OpenBao/Vault Transit, ADR-0022).
+    provider: ${CRYPTO_PROVIDER:local}
+    transit:
+      address: ${CRYPTO_TRANSIT_ADDRESS:}
+      mount: ${CRYPTO_TRANSIT_MOUNT:transit}
+      key-name: ${CRYPTO_TRANSIT_KEY:koraya}
+      token-file: ${CRYPTO_TRANSIT_TOKEN_FILE:}
+      namespace: ${CRYPTO_TRANSIT_NAMESPACE:}
   notifications:
     from: ${MAIL_FROM:no-reply@fincore.local}
     app-base-url: ${APP_BASE_URL:http://localhost:3000}

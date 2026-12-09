@@ -16,7 +16,7 @@ Last updated: 2026-12-09. **Not production-ready.**
 | 8 Reporting | Done | cash-flow (day/week/month, empty buckets), expenses by category (imported debits or approved expenses), revenue by category, reconciliation status per account; CSV/XLSX export with `REPORT_EXPORT` permission, audit and nature label; totals tested against the registry. Query cost measured in Phase 10 |
 | 9 Developer platform | Done (no sandbox) | org-bound API keys (hashed, scoped ∩ creator's role, expiry, revocation, per-key rate limit, admin/approval permissions never grantable), HMAC-SHA256 signed webhooks through the outbox (retries, DEAD, redelivery, delivery log, auto-disable), SSRF checks at registration and delivery. No sandbox organization |
 | 10 Hardening | Done (partial evidence) | PostgreSQL RLS entered by `AccessGuard` (strict mode in tests), rate limits shared via PostgreSQL + per-user `api` limit, ClamAV INSTREAM adapter failing closed, OpenTelemetry tracing (export opt-in), readiness includes the DB, Trivy scan in CI + lockfile, query plans and in-process latencies measured on 1 M rows with two hot spots fixed. **No HTTP load test executed** (k6 script only); ClamAV not tested against a real engine; CI never run |
-| Data subject rights | Done (self-service) | `GET /me/data-export`, `POST /me/close` (anonymisation, sole-owner guard, MFA step-up), ADR-0019. No profile edit endpoint, no support procedure yet |
+| Data subject rights | Done (self-service) | `GET /me/data-export`, `POST /me/close` (anonymisation, sole-owner guard, MFA step-up), ADR-0019. `PUT /me` rectifies name and phone (no screen yet) endpoint, no support procedure yet |
 | In-app notifications | **Not started** | only email notifications exist |
 
 ## Migrations
@@ -28,6 +28,14 @@ Details and scoring: `docs/engineering/FINAL_ENGINEERING_REPORT.md`. Summary:
   RLS added on `outbox_event` (it had none).
 * Webhooks pinned to the checked address (no DNS rebinding), port 443 only.
 * Envelope encryption with row-bound values, online rotation and re-encryption (ADR-0021, V14). No KMS configured.
+
+Remediation plan, items done without the owner (2026-12-09, after 68692d3):
+* Bounded Argon2 gate against sign-in bursts (503 `AUTH_BUSY`), cost unchanged.
+* `PUT /api/v1/me`: rectification of name and phone, audited (no screen yet).
+* OpenBao/Vault Transit provider for the key-encryption keys (ADR-0022), tested against a real OpenBao; not operated.
+* ClamAV tested against the real engine (`./gradlew engineTest`).
+* All images pinned by digest.
+* INCIDENT_RESPONSE.md and DATA_SUBJECT_REQUESTS.md (engineering procedures; legal parts for counsel).
 * Exact amounts end to end (2^53 − 1 cap, exact XLSX export); import hardening tests (encoding, zip bomb).
 * Outbox lease fencing (a stale worker could overwrite a newer outcome), resilience tests, backlog metrics.
 * Encrypted pgBackRest backups with point-in-time restore, rehearsed locally (DISASTER_RECOVERY.md).
@@ -88,8 +96,7 @@ The CI workflow runs on GitHub (riter675/Koraya) on every push; see the producti
 
 ## Known defects and limits
 See `docs/security/threat-model.md` § Known gaps and `docs/engineering/REMEDIATION_PLAN.md`. Main items: nothing is
-hosted yet, no KMS, remote backup storage untested, alerts not routed, ClamAV untested against a real engine,
-retention periods and hosting location awaiting legal review, no external penetration test.
+hosted yet, no KMS or Transit server operated, remote backup storage untested, alerts not routed, retention periods and hosting location awaiting legal review, no external penetration test.
 
 ## Next steps (in order)
 See `docs/engineering/REMEDIATION_PLAN.md` (P0: legal review, staging/prod provisioning, remote backups, alert

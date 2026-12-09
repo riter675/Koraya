@@ -52,7 +52,8 @@ Latencies are in milliseconds, measured by k6 per request (`http_req_duration`).
 | stress | 150→300→500→800 VU, 2 min per step | 94,032 | 173.7/s | 0 % | 5.1 | 15.1 | 34.4 | 104 | ok |
 | soak (run 1) | 40 VU, 30 min | 36,001 | 20.0/s | 0.11 % (see § 4.2) | 8.9 | 25.9 | 36.2 | 399 | ok |
 | soak (run 2) | 40 VU, 17 min | 20,421 | 20.0/s | **0 %** | 6.8 | 22.3 | 33.1 | 524 | ok |
-| recovery | see § 4.1 | 19,459 | 53.7/s | 0 % | 6.3 | 1,474 | 6,507 | 8,469 | **read threshold crossed** |
+| recovery, no gate | see § 4.1 | 19,459 | 53.7/s | 0 % | 6.3 | 1,474 | 6,507 | 8,469 | **read threshold crossed** |
+| recovery, with gate | see § 4.1 | 20,784 | 57.3/s | 2.78 % (503 by design) | 6.0 | 66.6 | 554 | 1,371 | reads ok; error threshold crossed by the 503s |
 
 Latency falls as the load rises: with more concurrent users, the caches (JVM JIT, PostgreSQL buffers, connection
 pool) stay warm. Even at 800 users, no error occurred and p99 stayed at 34 ms. Sustained throughput (174 req/s)
@@ -81,10 +82,22 @@ waiting behind them had a p99 of 4–5 s during that minute. Their p95 stayed at
 latency returned to normal right after the spike (after-phase p95 25 ms).
 
 Conclusion: the bottleneck under a sign-in burst is password hashing, and that is by design. Lowering the Argon2
-cost would weaken the protection of stored passwords; it was rejected. Mitigations (REMEDIATION_PLAN.md item 11):
-- size API instances on the target hardware;
-- cap concurrent hash computations per instance, so a burst queues sign-ins instead of slowing every other request;
-- keep sessions long-lived (30 days with refresh), so real users rarely sign in again.
+cost would weaken the protection of stored passwords; it was rejected.
+
+**Fix, measured.** A bounded gate now lets at most half the CPUs hash at once (6 here), with a short bounded queue;
+beyond that the API answers 503 `AUTH_BUSY` with `Retry-After: 5`, and the k6 client waits and retries as a real
+client should (REMEDIATION_PLAN.md item 11). Same profile, fresh stack and seed:
+
+| | Without the gate | With the gate |
+|---|---|---|
+| Spike phase p95 / p99 | 2,500 / 6,758 ms | **128 / 587 ms** |
+| Reads (all phases) p99 / max | 4–5 s during the spike / 7 s | **36.8 ms / 755 ms** |
+| Sign-in p95 per request | 7,789 ms | 779 ms (577 requests refused with 503, then retried; all 620 users signed in) |
+| API CPU, max | 1,016 % | 766 % |
+| Errors | 0 % | 2.78 %: the 577 refusals, counted on purpose (k6's `http_req_failed` threshold is crossed for that reason) |
+
+Each refused sign-in waited 2.5–7.5 s before its retry, so the slowest users waited a few seconds to sign in, instead
+of every user of the platform waiting. Sizing on the target hardware remains (item 10).
 
 600 users signing in within the same second is far beyond the expected SME traffic.
 
@@ -129,6 +142,9 @@ bash deploy/load/run-all.sh                     # normal peak stress recovery so
 docker compose -f deploy/load/docker-compose.load.yml run --rm k6 run /scripts/pagination.js
 docker compose -f deploy/load/docker-compose.load.yml --profile obs down -v   # removes the data
 ```
+
+On Windows Git Bash, set `MSYS_NO_PATHCONV=1` first; otherwise `/scripts/...` is rewritten to a Windows path and k6
+does not find the script.
 
 Outputs go to `deploy/load/results/` (gitignored, because `seed.json` holds the synthetic credentials). Never point
 these scripts at an environment that holds real data.

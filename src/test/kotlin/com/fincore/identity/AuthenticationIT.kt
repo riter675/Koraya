@@ -268,4 +268,42 @@ class AuthenticationIT : IntegrationTest() {
         val stored = jdbc.sql("SELECT encode(code_hash, 'escape') FROM mfa_recovery_code WHERE user_id = :u").param("u", s.userId).query(String::class.java).list().filterNotNull()
         assertThat(stored).noneMatch { st -> codes.any { st.contains(it) } }
     }
+
+    @Test
+    fun `user rectifies own name and phone, audit names the fields only, email cannot change, other users are untouched`() {
+        val email = api.uniqueEmail()
+        val s = api.signUp(email)
+        val other = api.signUp()
+        val otherBefore = api.get("/api/v1/me", other.accessToken).raw
+
+        val ok = api.put("/api/v1/me", mapOf("firstName" to "  Aïcha ", "lastName" to "Koné-Traoré", "phone" to "+2250700000001",
+            "email" to "attacker@example.test"), s.accessToken)
+        assertThat(ok.status).isEqualTo(200)
+        assertThat(ok.text("firstName")).isEqualTo("Aïcha")
+        assertThat(ok.text("lastName")).isEqualTo("Koné-Traoré")
+        assertThat(ok.text("phone")).isEqualTo("+2250700000001")
+        assertThat(ok.text("email")).isEqualTo(email) // unknown fields are ignored: the email is not editable here
+
+        val audit = jdbc.sql("SELECT metadata::text FROM audit_event WHERE action = 'auth.profile.updated' AND actor_user_id = :u")
+            .param("u", s.userId).query(String::class.java).list()
+        assertThat(audit).hasSize(1)
+        assertThat(audit.single()).contains("firstName", "lastName", "phone").doesNotContain("Aïcha", "Koné", "2250700000001")
+
+        // No change: no new audit entry. A blank phone removes it.
+        assertThat(api.put("/api/v1/me", mapOf("firstName" to "Aïcha", "lastName" to "Koné-Traoré", "phone" to "+2250700000001"), s.accessToken).status).isEqualTo(200)
+        val removed = api.put("/api/v1/me", mapOf("firstName" to "Aïcha", "lastName" to "Koné-Traoré", "phone" to " "), s.accessToken)
+        assertThat(removed.status).isEqualTo(200)
+        assertThat(removed.raw).doesNotContain("2250700000001") // null fields are omitted from the JSON
+        assertThat(jdbc.sql("SELECT count(*) FROM audit_event WHERE action = 'auth.profile.updated' AND actor_user_id = :u")
+            .param("u", s.userId).query(Long::class.java).single()).isEqualTo(2L)
+
+        // Validation, and authentication required.
+        assertThat(api.put("/api/v1/me", mapOf("firstName" to " ", "lastName" to "X"), s.accessToken).status).isEqualTo(422)
+        assertThat(api.put("/api/v1/me", mapOf("firstName" to "A", "lastName" to "B", "phone" to "12ab"), s.accessToken).status).isEqualTo(422)
+        assertThat(api.put("/api/v1/me", mapOf("firstName" to "A\u0000", "lastName" to "B"), s.accessToken).status).isEqualTo(422)
+        assertThat(api.put("/api/v1/me", mapOf("firstName" to "A".repeat(101), "lastName" to "B"), s.accessToken).status).isEqualTo(422)
+        assertThat(api.put("/api/v1/me", mapOf("firstName" to "A", "lastName" to "B"), null).status).isEqualTo(401)
+
+        assertThat(api.get("/api/v1/me", other.accessToken).raw).isEqualTo(otherBefore)
+    }
 }

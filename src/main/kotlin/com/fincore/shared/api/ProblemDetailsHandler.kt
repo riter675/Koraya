@@ -58,6 +58,7 @@ class ProblemDetailsHandler {
         if (ex is ValidationException && ex.fieldErrors.isNotEmpty()) pd.setProperty("errors", ex.fieldErrors)
         val builder = ResponseEntity.status(status)
         if (ex is TooManyRequestsException) builder.header("Retry-After", ex.retryAfterSeconds.toString())
+        if (ex is ServiceUnavailableException && ex.retryAfterSeconds != null) builder.header("Retry-After", ex.retryAfterSeconds.toString())
         return builder.body(pd)
     }
 

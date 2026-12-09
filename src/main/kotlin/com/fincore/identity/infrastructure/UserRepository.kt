@@ -62,6 +62,11 @@ class UserRepository(private val jdbc: JdbcClient) {
         ).param("h", hash).param("id", id).update()
     }
 
+    fun updateProfile(id: UUID, first: String, last: String, phone: String?) {
+        jdbc.sql("UPDATE app_user SET first_name = :first, last_name = :last, phone = :phone, updated_at = now() WHERE id = :id")
+            .param("first", first).param("last", last).param("phone", phone).param("id", id).update()
+    }
+
     fun markEmailVerified(id: UUID): Boolean =
         jdbc.sql(
             "UPDATE app_user SET status = 'ACTIVE', email_verified_at = now(), updated_at = now() WHERE id = :id AND status = 'PENDING_VERIFICATION'",

@@ -28,10 +28,10 @@ Status scale:
 | Minimization | **Implemented** | No ID document, birth date or address is collected. |
 | Security of processing | **Partial** | Implemented: tenant isolation at 3 levels with tests (TENANT_ISOLATION.md), encryption of secrets with key rotation (ADR-0021), hashed tokens and passwords, append-only audit, least-privilege database login (ADR-0020), MFA. Missing: a hosted environment with operational controls, and an external penetration test. |
 | Retention limits | **Partial** | Automated purges (ADR-0018). The periods are proposals awaiting counsel. |
-| Data subject rights (access, rectification, erasure, objection) | **Partial** | Export and account closure are implemented (ADR-0019). Rectification of name and phone through the API is missing, as is a support procedure. |
+| Data subject rights (access, rectification, erasure, objection) | **Partial** | Export, account closure (ADR-0019) and rectification of name and phone (`PUT /api/v1/me`) are implemented; support procedure in DATA_SUBJECT_REQUESTS.md. Missing: a screen for rectification, a verified email change, counsel's validation. |
 | Transfers outside Togo / hosting location | **Counsel** | The hosting region cannot be chosen until this is settled (PRODUCTION_ARCHITECTURE.md § 6). |
 | Processor obligations (DPA, sub-processors) | **Missing** | No DPA template and no published sub-processor list. |
-| Breach notification | **Missing** | No procedure. Detection inputs exist: audit trail, alerts (OBSERVABILITY.md). |
+| Breach notification | **Partial** | Engineering procedure in INCIDENT_RESPONSE.md (detection, containment, investigation, register). Deadlines, regulator form and templates: counsel. |
 
 ## 3. OHADA (SYSCOHADA accounting uniform act)
 
@@ -84,5 +84,5 @@ Status scale:
 2. Privacy notice and terms in the product; DPA template; sub-processor list.
 3. Breach-notification and incident-response procedure, using the existing alerts and audit trail.
 4. Records of processing; DPIA.
-5. Name and phone rectification endpoint; support procedure for data requests.
+5. Screen for the rectification endpoint (the API and the support procedure exist).
 6. External penetration test on staging before the first customer.

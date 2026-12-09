@@ -63,12 +63,8 @@ class AuthService(
         val email = EmailAddress.requireValid(cmd.email)
         val normalized = EmailAddress.normalize(email)
         PasswordPolicy.validate(cmd.password, normalized)
-        val first = cmd.firstName.trim()
-        val last = cmd.lastName.trim()
-        if (first.isEmpty() || last.isEmpty()) throw ValidationException("First and last name are required")
-        val phone = cmd.phone?.trim()?.takeIf { it.isNotEmpty() }?.also {
-            if (!Regex("^\\+?[0-9]{8,15}$").matches(it)) throw ValidationException("Invalid phone number", code = "INVALID_PHONE")
-        }
+        val (first, last) = validNames(cmd.firstName, cmd.lastName)
+        val phone = validPhone(cmd.phone)
         val hash = hasher.hash(cmd.password) // hashed before the existence check: equal timing on both paths
         transactionTemplate.executeWithoutResult {
             val id = UUID.randomUUID()
@@ -139,9 +135,11 @@ class AuthService(
             // The password was correct: disclosing this state does not enable enumeration.
             throw ForbiddenException("Email address not verified", "EMAIL_NOT_VERIFIED")
         }
+        // Rehash before the transaction: a hash must never hold a database connection while it waits for the gate.
+        val upgradedHash = if (hasher.needsRehash(user.passwordHash)) hasher.hash(password) else null
         return transactionTemplate.execute {
             users.resetFailedLogins(user.id)
-            if (hasher.needsRehash(user.passwordHash)) users.updatePassword(user.id, hasher.hash(password))
+            if (upgradedHash != null) users.updatePassword(user.id, upgradedHash)
             if (mfa.isActive(user.id)) {
                 val challenge = mfa.createChallenge(user.id, client)
                 audit.record(AuditEntry("auth.login.mfa_required", actorUserId = user.id, objectType = "user", objectId = user.id.toString(), ipAddress = client.ip))
@@ -216,6 +214,40 @@ class AuthService(
         emails.enqueue(user.email, EmailTemplate.PASSWORD_CHANGED)
         audit.record(AuditEntry("auth.password.changed", actorUserId = userId, objectType = "user", objectId = userId.toString(),
             metadata = mapOf("revokedSessions" to revoked), ipAddress = client.ip))
+    }
+
+    /**
+     * Rectification of the user's own name and phone (data subject right). The email address is not changed here:
+     * it is the sign-in identifier and needs a verified change flow. The audit entry names the fields, never the values.
+     */
+    @Transactional
+    fun updateProfile(userId: UUID, firstName: String, lastName: String, phone: String?, client: ClientInfo): UserProfile {
+        val (first, last) = validNames(firstName, lastName)
+        val newPhone = validPhone(phone)
+        val current = users.findById(userId) ?: throw NotFoundException()
+        val changed = buildList {
+            if (current.firstName != first) add("firstName")
+            if (current.lastName != last) add("lastName")
+            if (current.phone != newPhone) add("phone")
+        }
+        if (changed.isNotEmpty()) {
+            users.updateProfile(userId, first, last, newPhone)
+            audit.record(AuditEntry("auth.profile.updated", actorUserId = userId, objectType = "user", objectId = userId.toString(),
+                metadata = mapOf("fields" to changed), ipAddress = client.ip))
+        }
+        return profile(userId)
+    }
+
+    private fun validNames(firstName: String, lastName: String): Pair<String, String> {
+        val first = firstName.trim()
+        val last = lastName.trim()
+        if (first.isEmpty() || last.isEmpty()) throw ValidationException("First and last name are required")
+        if ((first + last).any { Character.isISOControl(it) }) throw ValidationException("Names must not contain control characters")
+        return first to last
+    }
+
+    private fun validPhone(phone: String?): String? = phone?.trim()?.takeIf { it.isNotEmpty() }?.also {
+        if (!Regex("^\\+?[0-9]{8,15}$").matches(it)) throw ValidationException("Invalid phone number", code = "INVALID_PHONE")
     }
 
     @Transactional(readOnly = true)

@@ -13,19 +13,19 @@ cost or legal advice.
 | 2 | Provision staging and prod (PRODUCTION_ARCHITECTURE.md): private network, managed PostgreSQL with a standby, secret manager, registry, TLS edge with cookie affinity | Nothing is hosted yet. | Owner (cloud account, cost) | 1–2 weeks |
 | 3 | pgBackRest to remote object storage, cron schedule, `backup-metrics.sh`, first restore drill in staging | The backup chain is proven locally only; the RPO/RTO targets need remote storage. | Item 2 | 2–3 days |
 | 4 | Alertmanager routing, node_exporter, external uptime probe | The alerts exist but reach nobody. | Item 2 | 1–2 days |
-| 5 | Privacy notice and terms, DPA template, breach-notification procedure | Legal obligations of a processor and controller. | Item 1 | External + 2 days |
+| 5 | Privacy notice and terms, DPA template; legal parts of the breach procedure (deadlines, regulator form, templates) | Legal obligations of a processor and controller. **Engineering part done**: INCIDENT_RESPONSE.md and DATA_SUBJECT_REQUESTS.md. | Item 1 | External |
 | 6 | External penetration test on staging | Independent check of authentication, isolation and SSRF. | Item 2, owner (cost) | External |
 
 ## P1: soon after
 
 | # | Item | Why | Blocked by | Effort |
 |---|---|---|---|---|
-| 7 | KMS (or Vault/OpenBao Transit) adapter for the key-encryption keys | The keys are currently in process memory (ADR-0021). The port exists. | Item 2 (choice of provider) | 2–3 days |
-| 8 | ClamAV with a real engine in staging (`CLAMAV_ENABLED=true`) | Only the protocol client is tested. | Item 2 | 0.5 day |
-| 9 | Pin the runtime base image by digest; dependency bot (Renovate or Dependabot) | Supply chain. | — | 0.5 day |
+| 7 | Operate the key-encryption keys outside the application | **Adapter done** (ADR-0022): OpenBao/Vault Transit, tested against a real OpenBao. Remaining: run an OpenBao/Vault cluster or pick a cloud KMS, and switch `CRYPTO_PROVIDER`. | Item 2 | 1–2 days of platform work |
+| 8 | ClamAV in staging (`CLAMAV_ENABLED=true`) | **Engine tested** (`./gradlew engineTest`: EICAR, archive, 10 MB, engine down). Remaining: deploy clamd next to the API. | Item 2 | 0.5 day |
+| 9 | Dependency bot (Renovate or Dependabot) | **Images pinned by digest** (runtime, compose, Testcontainers). Remaining: a bot opens PRs under its own bot account, which you have excluded so far. | Owner (decision) | 0.5 day |
 | 10 | Re-run the load profiles in staging on the target machines | Workstation numbers do not transfer (LOAD_TESTING.md). | Item 2 | 1 day |
-| 11 | Sign-in bursts: cap concurrent Argon2 computations per API instance (sign-ins queue instead of slowing every request) and size instances on the target hardware. Do not lower the Argon2 cost. | Measured: 620 simultaneous sign-ins took the API to 1,016 % CPU, sign-in p95 7.8 s and read p99 4–5 s for one minute; no errors, back to normal right after (LOAD_TESTING.md § 4.1). | Item 10 for sizing; the concurrency cap is a backend change | 1 day |
-| 12 | Name and phone rectification endpoint; support procedure for data requests | Data subject rights. | — | 1 day |
+| 11 | Size API instances for sign-in bursts on the target hardware | **Gate done**: at most half the CPUs hash at once, bounded queue, 503 `AUTH_BUSY` beyond it (LOAD_TESTING.md § 4.1). Remaining: choose the instance size. | Item 10 | — |
+| 12 | Screen for the rectification endpoint; verified email change | **API done**: `PUT /api/v1/me` (name, phone), audited; support procedure written. | Frontend work | 1 day |
 
 ## P2: improvements with a trigger
 

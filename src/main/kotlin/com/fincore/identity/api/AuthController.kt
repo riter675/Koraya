@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -177,4 +178,15 @@ class AuthController(private val auth: AuthService, private val sessions: Sessio
 class MeController(private val auth: AuthService) {
     @GetMapping
     fun me(): UserProfile = auth.profile(CurrentUser.get().userId)
+
+    /** Replaces the name and phone; an absent or blank phone removes it. The email address is not editable here. */
+    @PutMapping
+    fun update(@Valid @RequestBody body: UpdateProfileRequest, req: HttpServletRequest): UserProfile =
+        auth.updateProfile(CurrentUser.get().userId, body.firstName, body.lastName, body.phone, ClientInfo.from(req))
 }
+
+data class UpdateProfileRequest(
+    @field:NotBlank @field:Size(max = 100) val firstName: String,
+    @field:NotBlank @field:Size(max = 100) val lastName: String,
+    @field:Size(max = 20) val phone: String? = null,
+)

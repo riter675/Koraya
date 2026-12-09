@@ -73,7 +73,17 @@ tasks.withType<Test> {
 }
 
 tasks.named<Test>("test") {
-    useJUnitPlatform { excludeTags("perf") }
+    useJUnitPlatform { excludeTags("perf", "engine") }
+}
+
+// Tests against real external engines (ClamAV): ./gradlew engineTest. Pulls a ~400 MB image, so not in `test`.
+tasks.register<Test>("engineTest") {
+    description = "Runs the scanner against a real ClamAV engine in a container."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform { includeTags("engine") }
+    outputs.upToDateWhen { false }
 }
 
 // Measurements on synthetic volume (ADR-0017): ./gradlew perfTest [-Pperf.rows=500000]; report in build/perf/report.md

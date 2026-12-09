@@ -20,8 +20,8 @@ from one row into another still decrypted.
 - Key events (`crypto.data_key.created|retired|rewrapped|destroyed`) are written to the audit trail as system events.
 - `data_encryption_key` is global (no tenant data) and not readable by the tenant role.
 
-**Not done.** No KMS or HSM adapter is implemented or tested: the KEKs are in process memory, read from the
-environment. A KMS adapter (AWS KMS, Google Cloud KMS, Azure Key Vault, Vault/OpenBao Transit) only has to implement
+**Not done.** (Update: a Transit adapter now exists, ADR-0022; no managed KMS or HSM is operated.) With the local
+provider, the KEKs are in process memory, read from the environment. A KMS adapter (AWS KMS, Google Cloud KMS, Azure Key Vault, Vault/OpenBao Transit) only has to implement
 `wrap`/`unwrap`; it is called at startup and on rotation, not per field. Until one is configured, the protection of
 the KEKs is that of the environment that injects them.
 

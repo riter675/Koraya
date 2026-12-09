@@ -5,7 +5,7 @@
 name: koraya-load
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
     environment:
       POSTGRES_DB: fincore
       POSTGRES_USER: fincore
@@ -18,7 +18,7 @@ services:
       retries: 30
 
   db-roles:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,7 +36,7 @@ services:
     restart: "no"
 
   mailpit:
-    image: axllent/mailpit:v1.27
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
     environment:
       MP_MAX_MESSAGES: "5000"
 

@@ -1,6 +1,10 @@
 // Shared helpers for the Koraya load tests. Synthetic data only.
 import http from "k6/http";
 import { check, fail, sleep } from "k6";
+import { Counter } from "k6/metrics";
+
+/** Sign-ins refused by the server's hashing gate (503 AUTH_BUSY), retried after Retry-After. */
+export const authBusy = new Counter("auth_busy");
 
 export const BASE = __ENV.BASE_URL || "http://app:8080";
 export const MAILPIT = __ENV.MAILPIT_URL || "http://mailpit:8025";
@@ -35,7 +39,14 @@ function tokens(r) {
 }
 
 export function login(email, password) {
-  return tokens(mustJson(post("/api/v1/auth/login", { email, password }, null, {}, { name: "auth.login" }), "login"));
+  // Under a burst the API refuses sign-ins it cannot hash soon (503 AUTH_BUSY, Retry-After): wait and retry, as a
+  // real client should. Each refusal still counts in http_req_failed.
+  for (let attempt = 1; ; attempt++) {
+    const res = post("/api/v1/auth/login", { email, password }, null, {}, { name: "auth.login" });
+    if (res.status !== 503 || attempt >= 10) return tokens(mustJson(res, "login"));
+    authBusy.add(1);
+    sleep(Number(res.headers["Retry-After"] || 5) * (0.5 + Math.random()));
+  }
 }
 
 /**

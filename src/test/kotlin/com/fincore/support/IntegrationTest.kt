@@ -32,7 +32,10 @@ object TestDatabase {
     val runtimePassword: String = "rt-" + java.util.UUID.randomUUID()
 
     val container: PostgreSQLContainer by lazy {
-        PostgreSQLContainer("postgres:17-alpine").also { c ->
+        PostgreSQLContainer(
+            // Pinned by digest, like docker-compose.yml; same official image, so declared compatible.
+            org.testcontainers.utility.DockerImageName.parse("postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0").asCompatibleSubstituteFor("postgres"),
+        ).also { c ->
             c.start()
             val script = java.io.File("deploy/postgres/bootstrap-roles.sql").readText()
                 .replace(":'runtime_user'", "'$RUNTIME_USER'")

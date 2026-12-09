@@ -22,7 +22,12 @@ Everything below was run or read on 2026-12-09; anything not run is marked as su
 the earlier assessment, because that assessment did not know about H1 (application connected as the schema owner),
 the outbox without RLS, or the DNS rebinding window.
 
-What keeps the score from 90+: no hosted environment, no KMS, backups never sent to remote storage, alerts that
+**Update after the remediation work (same day, after 68692d3): 86 / 100.** Sign-in bursts are contained by a measured
+gate (+1, performance); the key-encryption keys can be held by OpenBao/Vault Transit and ClamAV is tested against the
+real engine (+1, security); rectification and the incident and data-request procedures exist (compliance unchanged:
+counsel has not validated them). Full suite: 204 tests, 0 failures.
+
+What keeps the score from 90+: no hosted environment, no KMS or Transit server operated, backups never sent to remote storage, alerts that
 reach nobody, no third-party penetration test, and no legal validation. All are listed with what blocks them in
 [REMEDIATION_PLAN.md](REMEDIATION_PLAN.md). **KORAYA is not production-ready until the P0 items there are done.**
 

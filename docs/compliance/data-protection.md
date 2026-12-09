@@ -49,10 +49,12 @@ below are **engineering proposals to be validated by counsel**; all are configur
 * **Erasure**: `POST /api/v1/me/close` anonymises the account (identity, sessions, MFA, tokens, invitations) and ends
   memberships; refused while the person is an organization's only owner. Records created inside organizations stay
   with them (the organization is controller of its accounting records).
-* **Rectification**: name and phone are not yet editable through the API (open item).
-* Requests that cannot be served self-service (the person lost access, or asks an organization to remove free-text
-  content) need a support procedure: not defined yet.
+* **Rectification**: `PUT /api/v1/me` replaces the first name, last name and phone (audited `auth.profile.updated`
+  with the names of the changed fields, never the values). The email address is the sign-in identifier and is not
+  editable yet (needs a verified change flow). No screen uses the endpoint yet.
+* Requests that cannot be served self-service follow [DATA_SUBJECT_REQUESTS.md](DATA_SUBJECT_REQUESTS.md).
 
 ## Not implemented yet
 * Records of processing activities, DPA template for clients, data location statement.
-* Breach-notification procedure.
+* Breach notification: the engineering procedure exists ([INCIDENT_RESPONSE.md](../security/INCIDENT_RESPONSE.md));
+  the legal deadlines and recipients are to be confirmed by counsel.

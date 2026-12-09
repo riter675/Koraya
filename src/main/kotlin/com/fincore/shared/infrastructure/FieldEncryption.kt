@@ -3,6 +3,7 @@ package com.fincore.shared.infrastructure
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.SmartInitializingSingleton
 import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
@@ -24,12 +25,14 @@ data class CryptoProperties(
     val activeKeyId: String = "",
     /** A data key older than this is retired at startup and replaced; the re-encryption job then migrates values. */
     val dataKeyMaxAge: Duration = Duration.ofDays(365),
+    /** Who holds the key-encryption keys: `local` (process memory, from [keys]) or `transit` (OpenBao/Vault, ADR-0022). */
+    val provider: String = "local",
 )
 
 /**
  * Port to whatever holds the key-encryption keys (ADR-0021). [LocalKeyEncryptionProvider] keeps them in process
- * memory from configuration; a KMS or HSM adapter would implement the same three calls (wrap/unwrap never expose
- * the KEK itself). Wrapping binds the data key id as associated data, so a wrapped key cannot be swapped for another.
+ * memory from configuration; [TransitKeyEncryptionProvider] delegates to OpenBao/Vault Transit (wrap/unwrap never
+ * expose the KEK itself). Wrapping binds the data key id as associated data, so a wrapped key cannot be swapped for another.
  */
 interface KeyEncryptionProvider {
     val activeKekId: String
@@ -40,25 +43,30 @@ interface KeyEncryptionProvider {
     fun legacyKey(keyId: String): SecretKeySpec?
 }
 
+/** Configured local key-encryption keys. Blank entries are unconfigured placeholders (e.g. an unset environment variable). */
+internal fun localKeks(props: CryptoProperties): Map<String, SecretKeySpec> =
+    props.keys.filterValues { it.isNotBlank() }.mapValues { (id, b64) ->
+        val raw = Base64.getDecoder().decode(b64)
+        require(raw.size == 32) { "Encryption key '$id' must be 32 bytes (base64 of 256 bits)" }
+        SecretKeySpec(raw, "AES")
+    }
+
+/** Associated data binding a wrapped data key to its id (local AES-GCM AAD, Transit derivation context). */
+internal fun dekBinding(dekId: String): ByteArray = "koraya-dek:$dekId".toByteArray()
+
 @Component
+@ConditionalOnProperty(prefix = "fincore.crypto", name = ["provider"], havingValue = "local", matchIfMissing = true)
 class LocalKeyEncryptionProvider(props: CryptoProperties) : KeyEncryptionProvider {
-    private val keks: Map<String, SecretKeySpec>
+    private val keks: Map<String, SecretKeySpec> = localKeks(props)
     override val activeKekId: String = props.activeKeyId
 
     init {
-        // Blank entries are unconfigured placeholders (e.g. an unset environment variable).
-        val configured = props.keys.filterValues { it.isNotBlank() }
-        require(activeKekId in configured) { "fincore.crypto.keys must define a non-empty value for the active key '${props.activeKeyId}'" }
-        keks = configured.mapValues { (id, b64) ->
-            val raw = Base64.getDecoder().decode(b64)
-            require(raw.size == 32) { "Encryption key '$id' must be 32 bytes (base64 of 256 bits)" }
-            SecretKeySpec(raw, "AES")
-        }
+        require(activeKekId in keks) { "fincore.crypto.keys must define a non-empty value for the active key '${props.activeKeyId}'" }
     }
 
-    override fun wrap(dek: ByteArray, dekId: String): ByteArray = Aead.seal(keks.getValue(activeKekId), dek, "koraya-dek:$dekId".toByteArray())
+    override fun wrap(dek: ByteArray, dekId: String): ByteArray = Aead.seal(keks.getValue(activeKekId), dek, dekBinding(dekId))
     override fun unwrap(kekId: String, wrapped: ByteArray, dekId: String): ByteArray =
-        Aead.open(keks[kekId] ?: error("key-encryption key '$kekId' is not configured"), wrapped, "koraya-dek:$dekId".toByteArray())
+        Aead.open(keks[kekId] ?: error("key-encryption key '$kekId' is not configured"), wrapped, dekBinding(dekId))
     override fun has(kekId: String) = kekId in keks
     override fun legacyKey(keyId: String): SecretKeySpec? = keks[keyId]
 }

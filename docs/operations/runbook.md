@@ -52,6 +52,21 @@ values are encrypted with data keys and bound to their row. Both rotations are o
 * **Backups**: a database backup is unreadable without the KEKs. Store the KEKs in the secret manager, separately from
   the backups, and keep retired KEKs as long as backups wrapped by them are retained (see DISASTER_RECOVERY.md).
 
+### KEKs in OpenBao/Vault Transit (ADR-0022)
+* **Key** (once, by the platform team): `bao secrets enable transit`, then
+  `bao write transit/keys/koraya type=aes256-gcm96 derived=true` (never `exportable=true`). Policy for the application:
+  `path "transit/encrypt/koraya" { capabilities = ["update"] }`, the same for `transit/decrypt/koraya`, and
+  `path "transit/keys/koraya" { capabilities = ["read"] }`. Nothing else.
+* **Switch**: `CRYPTO_PROVIDER=transit`, `CRYPTO_TRANSIT_ADDRESS=https://…`, `CRYPTO_TRANSIT_TOKEN_FILE` (written and
+  renewed by an agent), keep `CRYPTO_KEY_K1`, restart. Startup re-wraps every data key (`crypto.data_key.rewrapped`,
+  `toKek=transit:koraya:v1`). Once all instances run on Transit, remove `CRYPTO_KEY_*`. Keep the old KEKs with the
+  backups made before the switch.
+* **Rotate**: `bao write -f transit/keys/koraya/rotate`, restart the instances (each start re-wraps to the new
+  version), check that `SELECT DISTINCT kek_id FROM data_encryption_key WHERE status <> 'DESTROYED'` shows only the
+  new version, then `bao write transit/keys/koraya/config min_decryption_version=<new>`.
+* **Transit down**: running instances keep working (data keys are cached); a starting instance fails and must wait.
+  Startup also fails if the key is exportable, not derived, or of another type.
+
 ## Backups and recovery
 Procedures, targets (RPO 15 min, RTO 4 h) and drill results: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
 * Before any migration deployment: `pg_dump -Fc` of the database, kept apart from the hosts.
@@ -98,7 +113,8 @@ Flyway runs at startup. Migrations are forward-only; never edit an applied migra
 on `audit_event` and `financial_transaction` must be dropped only through a reviewed migration.
 
 ## Malware scanning (ClamAV)
-`docker compose --profile scan up -d` starts `clamav/clamav:1.4`; the first start downloads signatures (minutes).
+`docker compose --profile scan up -d` starts `clamav/clamav:1.4` (pinned by digest); the first start updates signatures
+(minutes). `./gradlew engineTest` runs the scanner against this real engine (EICAR, archive, 10 MB limit, engine down).
 Then set `CLAMAV_ENABLED=true`. While clamd is down, uploads answer 503 `SCAN_UNAVAILABLE` by design. Keep clamd's
 `StreamMaxLength` ≥ 10 MB. Check: `docker compose logs clamav`, and a test upload of the EICAR string must give 422.
 
@@ -119,6 +135,13 @@ a tenant sees:
 ## Rate limiting
 Counters live in the UNLOGGED table `rate_limit_window` (lost on crash, which only relaxes limits briefly). To lift a
 limit for one subject: `DELETE FROM rate_limit_window WHERE bucket_key LIKE 'auth|<ip>%';`
+
+## Password hashing gate (sign-in bursts)
+At most `FINCORE_IDENTITY_ARGON2_MAXCONCURRENT` Argon2 computations run at once (default: half the CPUs), at most
+`…_MAXWAITING` requests wait (default 4×), each for `…_MAXWAIT` (5 s); beyond that sign-in, sign-up and password
+changes answer 503 `AUTH_BUSY` with `Retry-After: 5`. Metrics: `fincore_auth_hashing_active`, `_waiting`,
+`fincore_auth_hashing_rejected_total`. Sustained rejections mean the instance is too small for the sign-in rate: add
+instances. Never lower the Argon2 cost to absorb load.
 
 ## Dependency and image scanning
 CI job `dependency-scan` runs Trivy (image pinned by digest) on `gradle.lockfile` and on the runtime image, failing on

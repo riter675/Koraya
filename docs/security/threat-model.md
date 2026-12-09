@@ -11,7 +11,7 @@ membership/roles (they gate everything else).
 
 | Threat | Control | Evidence |
 |---|---|---|
-| **S**poofing — credential stuffing | Argon2id; per-account escalating lockout in DB; per-IP limiter; uniform 401 for unknown/locked | `AuthenticationIT` lockout, rate-limit tests |
+| **S**poofing — credential stuffing | Argon2id behind a bounded hashing gate (503 `AUTH_BUSY` under bursts); per-account escalating lockout in DB; per-IP limiter; uniform 401 for unknown/locked | `AuthenticationIT` lockout, rate-limit tests |
 | Spoofing — stolen access token | 15-min opaque tokens validated against DB; logout/password change revoke immediately | `AuthenticationIT` logout/revocation tests |
 | Spoofing — stolen refresh token | Single-use rotation; reuse revokes the session | `AuthenticationIT` reuse test, concurrent refresh test |
 | Spoofing — phished password | TOTP MFA, replay-protected; recovery codes hashed, single use | RFC 6238 vectors in `UnitTests`, MFA ITs |
@@ -44,13 +44,14 @@ checksum pinned. CI secret scanning (gitleaks) is configured but has never run (
 2. **Rate limiting** is shared through PostgreSQL (ADR-0015) with fixed windows: up to 2× the limit can pass across
    a window boundary.
 3. **Malware scanning is opt-in** (ADR-0016). Without `CLAMAV_ENABLED`, files are recorded `NOT_CONFIGURED`. The
-   adapter is tested against a fake clamd only. XLSX is still parsed by Apache POI in-process.
+   adapter is tested against a fake clamd and against the real engine (`./gradlew engineTest`). XLSX is still parsed by Apache POI in-process.
 4. **No breached-password check** (HIBP k-anonymity); common-password list is short.
 5. **Key management** (ADR-0021): envelope encryption with online rotation and re-encryption is in place, but the
-   key-encryption keys come from the environment: **no KMS or HSM is configured**.
+   key-encryption keys come from the environment unless `CRYPTO_PROVIDER=transit` (ADR-0022, tested against OpenBao):
+   **no KMS, HSM or Transit server is operated yet**. Running data keys stay in process memory either way.
 6. **Dependency scanning** (Trivy, pinned) runs in CI on both lockfiles and the runtime image and fails on fixable
-   HIGH/CRITICAL. Unfixed findings are not reported by the gate (`--ignore-unfixed`). The runtime base image is pinned
-   by tag, not digest.
+   HIGH/CRITICAL. Unfixed findings are not reported by the gate (`--ignore-unfixed`). All images are pinned
+   by digest; their updates are manual (no dependency bot).
 7. No penetration test and no TLS configuration (expected at the edge). HTTP load tests exist
    (`docs/operations/LOAD_TESTING.md`), measured on a workstation only.
 8. Email delivery depends on SMTP without DKIM/SPF configuration (infrastructure concern).

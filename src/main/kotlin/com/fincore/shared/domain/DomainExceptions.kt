@@ -34,4 +34,4 @@ class TooManyRequestsException(message: String = "Too many requests", val retryA
 class BusinessRuleException(message: String, code: String) : DomainException(code, message)
 
 /** A dependency needed to complete the request safely is unavailable (HTTP 503); the client may retry later. */
-class ServiceUnavailableException(message: String, code: String) : DomainException(code, message)
+class ServiceUnavailableException(message: String, code: String, val retryAfterSeconds: Long? = null) : DomainException(code, message)

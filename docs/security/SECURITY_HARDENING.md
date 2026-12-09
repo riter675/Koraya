@@ -21,6 +21,9 @@ weaker alternative.
 | L2 | BFF refresh coordination is local to each process. | Decision: cookie affinity at the load balancer; no shared store and no weakening of replay detection (PRODUCTION_ARCHITECTURE.md § 3). | Design decision. Nothing to test until a deployment exists. | — |
 | — | Outbox: a worker whose lease had expired could overwrite the outcome recorded by the newer worker. | Outcome updates are fenced on the claim's attempt number; the metric `fincore_outbox_lease_lost_total` counts the cases. | `OutboxResilienceIT`. The fencing test fails without the fix. | d59cada |
 | — | Import pipeline: protections were partly untested. | Tests added for strict encoding, UTF-16 and binary content refused, file names, and an XLSX zip bomb (with a control case). The import screen states whether the file was scanned. | `FileReadersTest` | a1abc94 |
+| — | Sign-in bursts: 620 simultaneous Argon2 computations saturated the CPU and slowed every request (measured). | Bounded hashing gate: at most half the CPUs hash at once, bounded queue, then 503 `AUTH_BUSY` with `Retry-After`; same path for unknown accounts, so timing stays equal. Argon2 cost unchanged. | `PasswordHashingGateTest` (4) | after 68692d3 |
+| — | Key-encryption keys only in process memory. | OpenBao/Vault Transit adapter (ADR-0022): derived, non-exportable key checked at startup, wraps bound to the data key id, migration and rotation through the existing re-wrap. Local stays the default. | `TransitKeyEncryptionIT` (5) against a real OpenBao 2.4.1 | after 68692d3 |
+| — | Malware scanning tested against a fake clamd only. | Test against the real ClamAV engine, same pinned image. | `ClamavEngineIT` (6) via `./gradlew engineTest`: EICAR, EICAR in a zip, real XLSX, 10 MB, engine down → ERROR | after 68692d3 |
 | M3 | The CI did not cover the frontend; actions were pinned by tag. | Frontend, E2E and migration jobs added; actions pinned by commit; Gitleaks and Trivy run from images pinned by digest. | Run on f1cf291: 6/6 jobs green. | f1cf291 |
 
 ## 2. Supply chain
@@ -30,9 +33,10 @@ weaker alternative.
 - Trivy (0.77.0, pinned) scans both lockfiles and the runtime image, and fails the build on any fixable HIGH or
   CRITICAL. Local result on 2026-12-09: 0 for both lockfiles.
 - Gitleaks (8.28.0, pinned) scans the full history: no leaks.
-- Base images are pinned by digest in the backup image and in the load and observability stacks. The runtime image
-  `eclipse-temurin:21-jre-alpine` is pinned by tag and upgraded with `apk upgrade` at build time. **Open:** pin it by
-  digest and update it through a dependency bot.
+- Every base and service image is pinned by digest: runtime (`eclipse-temurin:21-jre-alpine`, still upgraded with
+  `apk upgrade` at build time), compose, backup, load, observability stacks and Testcontainers. **Open:** an automated
+  update flow. Renovate or Dependabot would open pull requests under a bot account, which the owner has excluded so
+  far; until decided, digests are bumped by hand when Trivy reports a fixable finding.
 
 ## 3. Secrets handling
 
@@ -41,14 +45,15 @@ weaker alternative.
 - CI generates a fresh, throwaway secret on every run (E2E job), and masks the session secret in the logs.
 - Key-encryption keys, database passwords, the session secret and the backup passphrase belong in a secret manager,
   kept separately from the backups (DISASTER_RECOVERY.md § 2).
-- **No KMS or HSM is configured.** The `KeyEncryptionProvider` port is ready for one, but the key-encryption keys
-  currently live in process memory, read from the environment.
+- **No KMS or HSM is operated.** An OpenBao/Vault Transit adapter exists and is tested (ADR-0022), but no Transit
+  server runs anywhere yet; with the default `local` provider the key-encryption keys live in process memory, read
+  from the environment.
 
 ## 4. Remaining security work
 
-1. A KMS adapter (or Vault/OpenBao Transit) for the key-encryption keys, with its own tests.
+1. Run OpenBao/Vault (or a cloud KMS) and switch `CRYPTO_PROVIDER=transit` (ADR-0022).
 2. An external penetration test on staging.
-3. Pin the runtime base image by digest, and add an automated dependency update flow (Renovate or Dependabot).
+3. An automated dependency update flow (owner decision on a bot account).
 4. A WAF and request-size limits at the edge (PRODUCTION_ARCHITECTURE.md).
-5. Incident response and breach notification procedures (COMPLIANCE_READINESS.md).
-6. ClamAV against a real engine in staging. The protocol client is unit-tested, but no real engine has been tried.
+5. Legal parts of the breach procedure (INCIDENT_RESPONSE.md, marked *Counsel*).
+6. Deploy clamd next to the API in staging (the engine itself is tested).

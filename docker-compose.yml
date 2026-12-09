@@ -3,7 +3,7 @@
 name: fintech-core
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
     environment:
       POSTGRES_DB: fincore
       POSTGRES_USER: ${DB_USER:-fincore}
@@ -21,7 +21,7 @@ services:
   db-roles:
     # Creates (or updates) the least-privilege runtime login before the app starts (ADR-0020). Idempotent: runs on
     # every `up`, also against an existing volume. The POSTGRES_USER above stays the schema owner, used by Flyway only.
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
     depends_on:
       postgres:
         condition: service_healthy
@@ -40,7 +40,7 @@ services:
 
   mailpit:
     # Development SMTP sink: captures verification, reset and invitation emails at http://localhost:8025
-    image: axllent/mailpit:v1.27
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
@@ -48,7 +48,7 @@ services:
   clamav:
     # Optional malware scanner: `docker compose --profile scan up -d`, then set CLAMAV_ENABLED=true for the app.
     # First start downloads the signature database (several minutes); clamd listens on 3310 inside the network only.
-    image: clamav/clamav:1.4
+    image: clamav/clamav:1.4@sha256:918b668d446b43590ab99ed418b987b38dd8785a938a8d6e15f6836961458a83
     profiles: ["scan"]
     environment:
       CLAMAV_NO_FRESHCLAMD: "false"
