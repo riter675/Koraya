@@ -37,6 +37,8 @@
 | imports | `import_job`, `import_file`, `import_error` | CSV/XLSX ingestion |
 | transactions | `financial_transaction`, `transaction_category`, `transaction_comment`, `transaction_change` | registry, annotations, export |
 | reconciliation | `reconciliation_run`, `reconciliation_match`, `reconciliation_exception` | matching engine and workflow |
+| expenses | `supplier`, `expense`, `budget` | suppliers, expense approval workflow, recorded payments, budgets |
+| reports | — (reads the tables above) | read-only aggregate reports, CSV/XLSX export |
 
 ## Request lifecycle
 

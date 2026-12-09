@@ -14,6 +14,9 @@ security:
 tags:
 - name: Business finance
   description: "Suppliers, expense approval and budgets. No payment is ever executed."
+- name: Reports
+  description: "Aggregates of imported and recorded data. Not verified balances, not\
+    \ accounting statements."
 paths:
   /api/v1/organizations/{id}/members/{userId}/role:
     put:
@@ -1756,6 +1759,295 @@ paths:
       responses:
         "200":
           description: OK
+  /api/v1/organizations/{orgId}/reports/{report}/export:
+    get:
+      tags:
+      - Reports
+      summary: Download a report as CSV or XLSX (requires REPORT_EXPORT; audited)
+      operationId: export_1
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: report
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          default: CSV
+          enum:
+          - CSV
+          - XLSX
+      - name: granularity
+        in: query
+        required: false
+        schema:
+          type: string
+          default: MONTH
+          enum:
+          - DAY
+          - WEEK
+          - MONTH
+      - name: basis
+        in: query
+        required: false
+        schema:
+          type: string
+          default: IMPORTED_DEBITS
+          enum:
+          - IMPORTED_DEBITS
+          - APPROVED_EXPENSES
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: includeInternalBooks
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          description: OK
+  /api/v1/organizations/{orgId}/reports/revenue-by-category:
+    get:
+      tags:
+      - Reports
+      summary: Imported credits per category
+      operationId: revenue
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: includeInternalBooks
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryBreakdownReport"
+  /api/v1/organizations/{orgId}/reports/reconciliation:
+    get:
+      tags:
+      - Reports
+      summary: Reconciliation state per account for transactions booked in the period
+      operationId: reconciliation
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationReport"
+  /api/v1/organizations/{orgId}/reports/expenses-by-category:
+    get:
+      tags:
+      - Reports
+      summary: "Spending per category, from imported debits or from approved/paid\
+        \ expenses"
+      operationId: expenses
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: basis
+        in: query
+        required: false
+        schema:
+          type: string
+          default: IMPORTED_DEBITS
+          enum:
+          - IMPORTED_DEBITS
+          - APPROVED_EXPENSES
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: includeInternalBooks
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryBreakdownReport"
+  /api/v1/organizations/{orgId}/reports/cash-flow:
+    get:
+      tags:
+      - Reports
+      summary: "Imported inflows and outflows per period and currency, empty periods\
+        \ included"
+      operationId: cashFlow
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: granularity
+        in: query
+        required: false
+        schema:
+          type: string
+          default: MONTH
+          enum:
+          - DAY
+          - WEEK
+          - MONTH
+      - name: currency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: includeInternalBooks
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashFlowReport"
   /api/v1/organizations/{orgId}/reconciliation/runs/{id}:
     get:
       tags:
@@ -3629,6 +3921,252 @@ components:
         totalPages:
           type: integer
           format: int32
+    CategoryBreakdownReport:
+      type: object
+      properties:
+        nature:
+          type: string
+          enum:
+          - IMPORTED_FLOWS_NOT_A_VERIFIED_BALANCE
+          - RECORDED_EXPENSES_NOT_AUDITED
+          - RECONCILIATION_STATE_AT_GENERATION_TIME
+        basis:
+          type: string
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        accountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        includeInternalBooks:
+          type: boolean
+        generatedAt:
+          type: string
+          format: date-time
+        currencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategorySeries"
+    CategoryLine:
+      type: object
+      properties:
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - "null"
+        uncategorized:
+          type: boolean
+        count:
+          type: integer
+          format: int64
+        amountMinor:
+          type: integer
+          format: int64
+        shareBasisPoints:
+          type: integer
+          format: int32
+    CategorySeries:
+      type: object
+      properties:
+        currency:
+          type: string
+        count:
+          type: integer
+          format: int64
+        totalMinor:
+          type: integer
+          format: int64
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryLine"
+    AccountReconciliation:
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        accountName:
+          type: string
+        sourceType:
+          type: string
+        currency:
+          type: string
+        transactionCount:
+          type: integer
+          format: int64
+        reconciledCount:
+          type: integer
+          format: int64
+        unreconciledCount:
+          type: integer
+          format: int64
+        reconciledAmountMinor:
+          type: integer
+          format: int64
+        unreconciledAmountMinor:
+          type: integer
+          format: int64
+        pendingProposalCount:
+          type: integer
+          format: int64
+        openExceptions:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        reconciliationRateBasisPoints:
+          type: integer
+          format: int32
+    ReconciliationReport:
+      type: object
+      properties:
+        nature:
+          type: string
+          enum:
+          - IMPORTED_FLOWS_NOT_A_VERIFIED_BALANCE
+          - RECORDED_EXPENSES_NOT_AUDITED
+          - RECONCILIATION_STATE_AT_GENERATION_TIME
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        accountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        generatedAt:
+          type: string
+          format: date-time
+        totals:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReconciliationTotals"
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountReconciliation"
+    ReconciliationTotals:
+      type: object
+      properties:
+        currency:
+          type: string
+        transactionCount:
+          type: integer
+          format: int64
+        reconciledCount:
+          type: integer
+          format: int64
+        unreconciledCount:
+          type: integer
+          format: int64
+        reconciledAmountMinor:
+          type: integer
+          format: int64
+        unreconciledAmountMinor:
+          type: integer
+          format: int64
+        openExceptionCount:
+          type: integer
+          format: int64
+        reconciliationRateBasisPoints:
+          type: integer
+          format: int32
+    CashFlowBucket:
+      type: object
+      properties:
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        transactionCount:
+          type: integer
+          format: int64
+        inflowMinor:
+          type: integer
+          format: int64
+        outflowMinor:
+          type: integer
+          format: int64
+        netMinor:
+          type: integer
+          format: int64
+    CashFlowReport:
+      type: object
+      properties:
+        nature:
+          type: string
+          enum:
+          - IMPORTED_FLOWS_NOT_A_VERIFIED_BALANCE
+          - RECORDED_EXPENSES_NOT_AUDITED
+          - RECONCILIATION_STATE_AT_GENERATION_TIME
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        granularity:
+          type: string
+          enum:
+          - DAY
+          - WEEK
+          - MONTH
+        accountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        includeInternalBooks:
+          type: boolean
+        generatedAt:
+          type: string
+          format: date-time
+        currencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashFlowSeries"
+    CashFlowSeries:
+      type: object
+      properties:
+        currency:
+          type: string
+        totals:
+          $ref: "#/components/schemas/CashFlowTotals"
+        buckets:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashFlowBucket"
+    CashFlowTotals:
+      type: object
+      properties:
+        transactionCount:
+          type: integer
+          format: int64
+        inflowMinor:
+          type: integer
+          format: int64
+        outflowMinor:
+          type: integer
+          format: int64
+        netMinor:
+          type: integer
+          format: int64
     PageResponseMatchView:
       type: object
       properties:

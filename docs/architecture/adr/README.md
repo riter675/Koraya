@@ -15,3 +15,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0009](0009-invitation-based-membership.md) | Members join through invitations, never by direct insertion |
 | [0010](0010-outbox-and-idempotency.md) | Transactional outbox and database idempotency keys |
 | [0011](0011-expense-approval-and-budgets.md) | Expense four-eyes approval, recorded (never executed) payments, budget override |
+| [0012](0012-reporting.md) | Reports computed on read, labelled as unverified, per currency, export audited |

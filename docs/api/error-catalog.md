@@ -90,7 +90,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | IDEMPOTENCY_KEY_REUSED | Same key sent with a different request |
 | INVALID_CURRENCY | Not an ISO 4217 code supported by the platform |
 | INVALID_AMOUNT / INVALID_AMOUNT_PRECISION | Amount not parseable, or more decimals than the currency allows |
-| INVALID_PERIOD / PERIOD_TOO_LARGE | Date range inverted or above the allowed span |
+| INVALID_PERIOD / PERIOD_TOO_LARGE | Date range missing (reports require `from` and `to`), inverted, or above the allowed span |
 | INVALID_MAPPING | Column mapping incomplete or inconsistent |
 | EMPTY_FILE / FILE_TOO_LARGE / FILE_TYPE_MISMATCH / UNSUPPORTED_FORMAT | Upload rejected before processing |
 | FILE_INFECTED | Rejected by the malware scanner (no scanner configured yet: see ADR-0006) |

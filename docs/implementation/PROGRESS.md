@@ -13,7 +13,7 @@ Last updated: 2026-12-09. **Not production-ready.**
 | 5 Reconciliation | Done | exact/strong/approximate, manual, approve/reject/reverse, exceptions, four-eyes |
 | 6 Business finance | Done | suppliers (If-Match, archive), expense workflow DRAFT→SUBMITTED→APPROVED/REJECTED→PAID (payment only recorded, optionally evidenced by an imported debit), four-eyes in code and DB, budgets with live consumption, overlap exclusion constraint, overrun override with reason |
 | 7 Audit completeness | Partial | audit written by all implemented mutating flows and queryable; no automated endpoint-coverage test, no retention |
-| 8 Reporting | Partial | only `transactions/summary` and CSV export; no cash-flow/expense/reconciliation reports |
+| 8 Reporting | Done | cash-flow (day/week/month, empty buckets), expenses by category (imported debits or approved expenses), revenue by category, reconciliation status per account; CSV/XLSX export with `REPORT_EXPORT` permission, audit and nature label; totals tested against the registry. Query cost not measured |
 | 9 Developer platform | **Not started** | API keys, webhooks, per-key limits, sandbox |
 | 10 Hardening | **Not started** | RLS, distributed limiter, ClamAV, OTel, EXPLAIN, load tests |
 | In-app notifications | **Not started** | only email notifications exist |
@@ -23,8 +23,8 @@ Last updated: 2026-12-09. **Not production-ready.**
 
 ## Test evidence
 Command: `./gradlew build --rerun-tasks` on Windows 11, JDK 21.0.13, Docker Desktop, Testcontainers
-`postgres:17-alpine`. Result on 2026-12-09: **exit 0, 108 tests, 0 failures, 0 errors, 0 skipped**. Phase 6 tests
-re-run twice more (`--rerun-tasks`): green both times.
+`postgres:17-alpine`. Result on 2026-12-09 after Phase 8: **exit 0, 121 tests, 0 failures, 0 errors, 0 skipped**. Phase 6 tests
+were re-run twice more earlier the same day: green both times.
 
 | Class | Tests |
 |---|---|
@@ -32,6 +32,8 @@ re-run twice more (`--rerun-tasks`): green both times.
 | ImportIT | 12 |
 | OrganizationIT | 12 |
 | BusinessFinanceIT | 9 |
+| ReportsIT | 9 |
+| ReportModelTest | 4 |
 | FoundationTest | 10 |
 | MatchingEngineTest | 7 |
 | ReconciliationIT | 7 |
@@ -56,7 +58,7 @@ no dependency vulnerability scan executed, no retention/erasure jobs, readiness 
 no load test.
 
 ## Next steps (in order)
-1. Phase 8: reports (cash-flow by period, expenses by category, reconciliation status) + XLSX export.
-2. Phase 9: API keys (hashed, scoped), webhooks with HMAC-SHA256 via the outbox, SSRF-safe URL validation.
-3. Phase 10: RLS policies with `SET LOCAL app.org_id`, shared rate limiter, ClamAV adapter, OTel, k6 load test,
-   dependency scan in CI.
+1. Phase 9: API keys (hashed, scoped), webhooks with HMAC-SHA256 via the outbox, SSRF-safe URL validation.
+2. Phase 10: RLS policies with `SET LOCAL app.org_id`, shared rate limiter, ClamAV adapter, OTel, k6 load test,
+   dependency scan in CI, EXPLAIN ANALYZE of the report queries on a realistic volume.
+3. Phase 7 completion: endpoint-vs-audit coverage test, retention policy.

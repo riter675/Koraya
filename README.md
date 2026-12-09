@@ -1,7 +1,8 @@
 # Fintech Core
 
 Multi-tenant backend for SME financial operations (Togo / UEMOA): identity with MFA, organizations and roles,
-CSV/XLSX statement import, a registry of imported transactions, bank reconciliation, and suppliers/expenses/budgets.
+CSV/XLSX statement import, a registry of imported transactions, bank reconciliation, suppliers/expenses/budgets, and reports (cash flow, spending and revenue by category,
+reconciliation status) with CSV/XLSX export.
 
 **It does not move money.** Transactions are imported facts, not ledger entries (ADR-0002).
 
@@ -9,7 +10,7 @@ Kotlin 2.3 · Spring Boot 4.1 · JDK 21 · PostgreSQL 17 · Flyway · Testcontai
 
 ## Quick start
 ```bash
-./gradlew build                      # compile + 108 tests (requires Docker)
+./gradlew build                      # compile + 121 tests (requires Docker)
 cp .env.example .env                 # fill POSTGRES_PASSWORD and CRYPTO_KEY_K1
 ./gradlew bootJar && docker compose up -d --build
 open http://127.0.0.1:8080/swagger-ui.html   # API; emails at http://127.0.0.1:8025

@@ -32,7 +32,7 @@ class ArchitectureTest {
         noClasses().that().resideInAPackage("com.fincore.shared..")
             .should().dependOnClassesThat().resideInAnyPackage(
                 "com.fincore.identity..", "com.fincore.organizations..", "com.fincore.imports..", "com.fincore.transactions..",
-                "com.fincore.reconciliation..", "com.fincore.financialdata..", "com.fincore.audit..", "com.fincore.expenses..",
+                "com.fincore.reconciliation..", "com.fincore.financialdata..", "com.fincore.audit..", "com.fincore.expenses..", "com.fincore.reports..",
             ).check(classes)
     }
 }
