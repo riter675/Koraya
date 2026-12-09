@@ -94,7 +94,7 @@ class WebhookService(
             VALUES (:id, :org, :url, :d, CAST(:types AS text[]), :secret, 'ACTIVE', :by)
             """.trimIndent(),
         ).param("id", id).param("org", orgId).param("url", url).param("d", description).param("types", pgArray(types))
-            .param("secret", encryptor.encrypt(secret.toByteArray(Charsets.UTF_8))).param("by", access.userId).update()
+            .param("secret", encryptor.encrypt(secret.toByteArray(Charsets.UTF_8), secretContext(id))).param("by", access.userId).update()
         audit.record(AuditEntry("webhook.created", actorUserId = access.userId, organizationId = orgId, objectType = "webhook", objectId = id.toString(),
             metadata = mapOf("host" to java.net.URI(url).host, "eventTypes" to types)))
         return CreatedWebhook(load(orgId, id), secret)
@@ -159,7 +159,7 @@ class WebhookService(
         load(orgId, id)
         val secret = tokens.token("whsec_")
         jdbc.sql("UPDATE webhook_endpoint SET secret_encrypted = :s, updated_at = now(), version = version + 1 WHERE id = :id AND organization_id = :org")
-            .param("s", encryptor.encrypt(secret.toByteArray(Charsets.UTF_8))).param("id", id).param("org", orgId).update()
+            .param("s", encryptor.encrypt(secret.toByteArray(Charsets.UTF_8), secretContext(id))).param("id", id).param("org", orgId).update()
         audit.record(AuditEntry("webhook.secret_rotated", actorUserId = access.userId, organizationId = orgId, objectType = "webhook", objectId = id.toString()))
         return RotatedSecret(id, secret)
     }
@@ -239,6 +239,9 @@ class WebhookService(
 
     // ---------------- helpers ----------------
 
+    /** Encryption context of a signing secret: the ciphertext is valid only in this endpoint's row (ADR-0021). */
+    private fun secretContext(id: UUID) = Companion.secretContext(id)
+
     private fun checkedUrl(raw: String): String {
         val uri = policy.parse(raw)
         try {
@@ -290,5 +293,6 @@ class WebhookService(
 
     companion object {
         const val DELIVERY_EVENT = "webhook.delivery"
+        fun secretContext(endpointId: UUID) = "webhook_endpoint.secret_encrypted:$endpointId"
     }
 }

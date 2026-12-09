@@ -61,7 +61,7 @@ class MfaService(
             ON CONFLICT (user_id) DO UPDATE SET secret_encrypted = EXCLUDED.secret_encrypted, created_at = now(), last_used_step = 0
             WHERE mfa_totp_factor.status = 'PENDING'
             """.trimIndent(),
-        ).param("u", userId).param("s", encryptor.encrypt(secret)).update()
+        ).param("u", userId).param("s", encryptor.encrypt(secret, secretContext(userId))).update()
         // The secret itself never reaches the audit log; only the fact that a (pending) factor was (re)issued.
         audit.record(AuditEntry("auth.mfa.enrollment_started", actorUserId = userId, objectType = "user", objectId = userId.toString()))
         val b32 = Base32.encode(secret)
@@ -200,5 +200,10 @@ class MfaService(
 
     private fun loadFactor(userId: UUID, forUpdate: Boolean): Factor? = jdbc.sql(
         "SELECT secret_encrypted, status, last_used_step FROM mfa_totp_factor WHERE user_id = :u" + if (forUpdate) " FOR UPDATE" else "",
-    ).param("u", userId).query { rs, _ -> Factor(encryptor.decrypt(rs.getBytes(1)), rs.getString(2), rs.getLong(3)) }.optional().orElse(null)
+    ).param("u", userId).query { rs, _ -> Factor(encryptor.decrypt(rs.getBytes(1), secretContext(userId)), rs.getString(2), rs.getLong(3)) }.optional().orElse(null)
+
+    companion object {
+        /** Encryption context of a TOTP seed: the ciphertext is valid only in this user's row (ADR-0021). */
+        fun secretContext(userId: UUID) = "mfa_totp_factor.secret_encrypted:$userId"
+    }
 }

@@ -1,5 +1,7 @@
 fincore:
   crypto:
+    # Tests run the re-encryption job explicitly.
+    reencrypt-enabled: false
     active-key-id: test
     keys:
       # Test-only key (all zero bytes). Never used outside the test profile.

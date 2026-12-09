@@ -91,7 +91,7 @@ class WebhookDeliveryHandler(
         }
 
         val timestamp = clock.instant().epochSecond
-        val secret = String(encryptor.decrypt(t.secret), Charsets.UTF_8)
+        val secret = String(encryptor.decrypt(t.secret, WebhookService.secretContext(t.endpointId)), Charsets.UTF_8)
         val headers = mapOf(
             "Content-Type" to "application/json",
             "User-Agent" to "Fincore-Webhooks/1",

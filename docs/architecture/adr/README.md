@@ -24,3 +24,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0018](0018-audit-coverage-and-retention.md) | Audit coverage checked against every state-changing endpoint; daily retention purge; guarded audit purge |
 | [0019](0019-data-subject-rights.md) | Self-service personal data export; account closure by anonymisation, refused for a sole owner |
 | [0020](0020-least-privilege-database-runtime.md) | Schema owner for migrations only; the pool uses a non-owner login acting as tenant or system role; outbox under RLS |
+| [0021](0021-envelope-encryption.md) | Envelope encryption: KEKs from the secret manager wrap stored data keys; values bound to their row; online rotation and re-encryption |

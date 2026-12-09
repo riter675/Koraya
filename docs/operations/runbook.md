@@ -33,9 +33,24 @@ Stop: `docker compose down` (keeps the `pgdata` volume; `down -v` deletes the da
 
 Never log or commit these values. The application refuses to encrypt with a blank key.
 
-### Rotating the encryption key
-Add `CRYPTO_KEY_K2`, set `CRYPTO_ACTIVE_KEY_ID=k2`, restart. New values are written with `k2:`; old `k1:` values
-remain readable while `k1` is configured. A re-encryption job is **not** implemented yet; keep `k1` until it is.
+### Encryption keys (ADR-0021)
+`CRYPTO_KEY_<ID>` are **key-encryption keys** (KEKs). They wrap the data keys stored in `data_encryption_key`; field
+values are encrypted with data keys and bound to their row. Both rotations are online:
+
+* **Data key** (yearly by default, `CRYPTO_DATA_KEY_MAX_AGE`): at startup an expired data key is retired and a
+  new one created. The re-encryption job (hourly, `CRYPTO_REENCRYPT_ENABLED`) moves every value to the active
+  key, then destroys retired keys that protect nothing (wrapped material erased, audited).
+* **KEK**: set `CRYPTO_KEY_K2` (32 random bytes, base64; slots `k1`–`k3` exist) and `CRYPTO_ACTIVE_KEY_ID=k2`, keep `CRYPTO_KEY_K1`, restart.
+  Startup re-wraps every data key with `k2` (audited as `crypto.data_key.rewrapped`). Once every instance runs with
+  `k2` active, remove `CRYPTO_KEY_K1`. While format-1 values exist (`legacy:k1` in the metric below), keep `k1`.
+* **Check before removing a key**: `fincore_crypto_encrypted_values{key=…}` (Prometheus) gives the number of values
+  per key; `legacy:<id>` means values written before ADR-0021.
+* **Revocation** of a compromised data key: create a new one (set its `created_at` past the max age or lower the
+  max age, restart), let the job re-encrypt, and it is destroyed automatically. A compromised KEK: rotate the KEK as
+  above; the data keys it wrapped are re-wrapped, the old KEK is then removed everywhere.
+* The application refuses to start if a data key is wrapped by a KEK that is not configured.
+* **Backups**: a database backup is unreadable without the KEKs. Store the KEKs in the secret manager, separately from
+  the backups, and keep retired KEKs as long as backups wrapped by them are retained (see DISASTER_RECOVERY.md).
 
 ## Health and metrics
 * `/actuator/health` (aggregate), `/actuator/health/liveness` (process only: never restart a pod because the

@@ -99,7 +99,7 @@ class TenantIsolationIT : IntegrationTest() {
     /** Tables without tenant data. Adding a table to the schema forces a decision here (RLS or justified exception). */
     private val globalTables = setOf(
         "flyway_schema_history", "app_user", "user_session", "access_token", "refresh_token", "mfa_challenge", "mfa_recovery_code",
-        "one_time_token", "idempotency_record", "rate_limit_window", "mfa_totp_factor",
+        "one_time_token", "idempotency_record", "rate_limit_window", "mfa_totp_factor", "data_encryption_key",
     )
 
     private fun tables(where: String): List<String> = adminJdbc.sql(
