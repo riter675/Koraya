@@ -10,6 +10,9 @@ enum class Permission {
     RECONCILIATION_READ, RECONCILIATION_MATCH, RECONCILIATION_APPROVE, RECONCILIATION_REVERSE,
     REPORT_READ,
     AUDIT_READ,
+    SUPPLIER_READ, SUPPLIER_MANAGE,
+    EXPENSE_READ, EXPENSE_CREATE, EXPENSE_APPROVE, EXPENSE_RECORD_PAYMENT,
+    BUDGET_READ, BUDGET_MANAGE,
 }
 
 /**
@@ -25,23 +28,30 @@ enum class Role(val rank: Int, val permissions: Set<Permission>) {
         Permission.TRANSACTION_EXPORT, Permission.CATEGORY_MANAGE, Permission.RECONCILIATION_READ,
         Permission.RECONCILIATION_MATCH, Permission.RECONCILIATION_APPROVE, Permission.RECONCILIATION_REVERSE,
         Permission.REPORT_READ,
+        Permission.SUPPLIER_READ, Permission.SUPPLIER_MANAGE, Permission.EXPENSE_READ, Permission.EXPENSE_CREATE,
+        Permission.EXPENSE_APPROVE, Permission.EXPENSE_RECORD_PAYMENT, Permission.BUDGET_READ, Permission.BUDGET_MANAGE,
     )),
     ACCOUNTANT(50, setOf(
         Permission.ORG_READ, Permission.MEMBER_READ, Permission.SOURCE_READ, Permission.IMPORT_READ, Permission.IMPORT_CREATE,
         Permission.TRANSACTION_READ, Permission.TRANSACTION_ANNOTATE, Permission.TRANSACTION_EXPORT,
         Permission.RECONCILIATION_READ, Permission.RECONCILIATION_MATCH, Permission.REPORT_READ,
+        Permission.SUPPLIER_READ, Permission.SUPPLIER_MANAGE, Permission.EXPENSE_READ, Permission.EXPENSE_CREATE,
+        Permission.EXPENSE_RECORD_PAYMENT, Permission.BUDGET_READ,
     )),
     OPERATOR(30, setOf(
         Permission.ORG_READ, Permission.SOURCE_READ, Permission.IMPORT_READ, Permission.IMPORT_CREATE,
         Permission.TRANSACTION_READ, Permission.TRANSACTION_ANNOTATE, Permission.RECONCILIATION_READ,
+        Permission.SUPPLIER_READ, Permission.EXPENSE_READ, Permission.EXPENSE_CREATE,
     )),
     AUDITOR(20, setOf(
         Permission.ORG_READ, Permission.MEMBER_READ, Permission.SOURCE_READ, Permission.IMPORT_READ,
         Permission.TRANSACTION_READ, Permission.TRANSACTION_EXPORT, Permission.RECONCILIATION_READ,
         Permission.REPORT_READ, Permission.AUDIT_READ,
+        Permission.SUPPLIER_READ, Permission.EXPENSE_READ, Permission.BUDGET_READ,
     )),
     VIEWER(10, setOf(
         Permission.ORG_READ, Permission.SOURCE_READ, Permission.TRANSACTION_READ, Permission.RECONCILIATION_READ, Permission.REPORT_READ,
+        Permission.SUPPLIER_READ, Permission.EXPENSE_READ, Permission.BUDGET_READ,
     )),
     ;
 

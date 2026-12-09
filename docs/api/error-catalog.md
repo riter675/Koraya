@@ -42,7 +42,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | ROLE_ESCALATION | Granting or managing a role above your own, or Owner without being Owner |
 | SELF_ROLE_CHANGE | Changing your own role |
 | INVITATION_EMAIL_MISMATCH | Accepting an invitation addressed to another email |
-| FOUR_EYES_REQUIRED | Approving your own manual match that has an amount difference |
+| FOUR_EYES_REQUIRED | Approving your own manual match that has an amount difference, or approving/rejecting an expense you created |
 
 ## 404 Not Found
 | Code | Meaning |
@@ -70,7 +70,11 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | MFA_ALREADY_ENABLED / MFA_NOT_PENDING | MFA enrolment state does not allow the action |
 | ALREADY_RECONCILED | A transaction already has a confirmed match |
 | MATCH_ALREADY_PROPOSED | The same pair is already proposed |
-| INVALID_MATCH_STATE / INVALID_EXCEPTION_STATE | Workflow transition not allowed from the current state |
+| INVALID_MATCH_STATE / INVALID_EXCEPTION_STATE / INVALID_EXPENSE_STATE | Workflow transition not allowed from the current state |
+| DUPLICATE_SUPPLIER | Active supplier with the same name or tax id |
+| SUPPLIER_ARCHIVED | Editing an archived supplier |
+| BUDGET_OVERLAP | An active budget already covers this category, currency and period |
+| TRANSACTION_ALREADY_LINKED | The imported transaction already evidences another expense's payment |
 
 ## 422 Unprocessable Content
 | Code | Meaning |
@@ -94,6 +98,10 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | CURRENCY_MISMATCH | Matching transactions in different currencies |
 | INVALID_MATCH_SIDE | Statement and book sides not from the expected accounts |
 | LAST_OWNER | Removing or demoting the last active Owner |
+| INVALID_SUPPLIER / INVALID_CATEGORY / INVALID_TRANSACTION | Referenced supplier, category (or an INCOME category used for an expense) or transaction not found in this organization |
+| INVALID_DATE | Expense date in the future / older than 10 years, due date before expense date, payment date in the future |
+| BUDGET_EXCEEDED | Approval would exceed the budget; resend with `acknowledgeBudgetOverrun: true` and a reason |
+| PAYMENT_AMOUNT_MISMATCH | Linked transaction is not a debit of exactly the expense amount |
 | EXPORT_TOO_LARGE / AGGREGATE_OVERFLOW | Export above the row cap, or a sum outside the 64-bit range |
 
 ## 429 Too Many Requests

@@ -11,7 +11,7 @@ Last updated: 2026-12-09. **Not production-ready.**
 | 3 Import | Done | CSV/XLSX, magic bytes, mapping, exact amounts, row errors, duplicate file/row detection, retry. Malware scan port only (no ClamAV) |
 | 4 Transactions | Done | filters, pagination, annotations with history, comments, summary, streaming CSV export with injection guard |
 | 5 Reconciliation | Done | exact/strong/approximate, manual, approve/reject/reverse, exceptions, four-eyes |
-| 6 Business finance | **Not started** | expenses, budgets, suppliers |
+| 6 Business finance | Done | suppliers (If-Match, archive), expense workflow DRAFT→SUBMITTED→APPROVED/REJECTED→PAID (payment only recorded, optionally evidenced by an imported debit), four-eyes in code and DB, budgets with live consumption, overlap exclusion constraint, overrun override with reason |
 | 7 Audit completeness | Partial | audit written by all implemented mutating flows and queryable; no automated endpoint-coverage test, no retention |
 | 8 Reporting | Partial | only `transactions/summary` and CSV export; no cash-flow/expense/reconciliation reports |
 | 9 Developer platform | **Not started** | API keys, webhooks, per-key limits, sandbox |
@@ -19,21 +19,24 @@ Last updated: 2026-12-09. **Not production-ready.**
 | In-app notifications | **Not started** | only email notifications exist |
 
 ## Migrations
-`V1__foundation` · `V2__identity` · `V3__organizations` · `V4__financial_data` · `V5__reconciliation`
+`V1__foundation` · `V2__identity` · `V3__organizations` · `V4__financial_data` · `V5__reconciliation` · `V6__business_finance`
 
 ## Test evidence
 Command: `./gradlew build --rerun-tasks` on Windows 11, JDK 21.0.13, Docker Desktop, Testcontainers
-`postgres:17-alpine`. Result on 2026-12-09: **exit 0, 97 tests, 0 failures, 0 errors, 0 skipped**.
+`postgres:17-alpine`. Result on 2026-12-09: **exit 0, 108 tests, 0 failures, 0 errors, 0 skipped**. Phase 6 tests
+re-run twice more (`--rerun-tasks`): green both times.
 
 | Class | Tests |
 |---|---|
 | AuthenticationIT | 20 |
 | ImportIT | 12 |
 | OrganizationIT | 12 |
+| BusinessFinanceIT | 9 |
 | FoundationTest | 10 |
 | MatchingEngineTest | 7 |
 | ReconciliationIT | 7 |
 | TransactionIT | 7 |
+| ExpenseModelTest | 2 |
 | OutboxAndIdempotencyIT | 6 |
 | ArchitectureTest | 4 |
 | MoneyTest | 4 |
@@ -53,8 +56,7 @@ no dependency vulnerability scan executed, no retention/erasure jobs, readiness 
 no load test.
 
 ## Next steps (in order)
-1. Phase 6: suppliers, expenses workflow (record payment only), budgets.
-2. Phase 8: reports (cash-flow by period, expenses by category, reconciliation status) + XLSX export.
-3. Phase 9: API keys (hashed, scoped), webhooks with HMAC-SHA256 via the outbox, SSRF-safe URL validation.
-4. Phase 10: RLS policies with `SET LOCAL app.org_id`, shared rate limiter, ClamAV adapter, OTel, k6 load test,
+1. Phase 8: reports (cash-flow by period, expenses by category, reconciliation status) + XLSX export.
+2. Phase 9: API keys (hashed, scoped), webhooks with HMAC-SHA256 via the outbox, SSRF-safe URL validation.
+3. Phase 10: RLS policies with `SET LOCAL app.org_id`, shared rate limiter, ClamAV adapter, OTel, k6 load test,
    dependency scan in CI.

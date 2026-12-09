@@ -11,6 +11,9 @@ servers:
   description: Generated server url
 security:
 - bearerAuth: []
+tags:
+- name: Business finance
+  description: "Suppliers, expense approval and budgets. No payment is ever executed."
 paths:
   /api/v1/organizations/{id}/members/{userId}/role:
     put:
@@ -101,6 +104,72 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CommentView"
+  /api/v1/organizations/{orgId}/suppliers:
+    get:
+      tags:
+      - Business finance
+      operationId: listSuppliers
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: includeArchived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseSupplierView"
+    post:
+      tags:
+      - Business finance
+      operationId: createSupplier
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierView"
   /api/v1/organizations/{orgId}/sources:
     get:
       tags:
@@ -489,6 +558,255 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ImportJobView"
+  /api/v1/organizations/{orgId}/expenses:
+    get:
+      tags:
+      - Business finance
+      operationId: listExpenses
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - SUBMITTED
+          - APPROVED
+          - REJECTED
+          - PAID
+          - CANCELLED
+      - name: supplierId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: mine
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageResponseExpenseView"
+    post:
+      tags:
+      - Business finance
+      summary: Create a DRAFT expense. Supports Idempotency-Key.
+      operationId: createExpense
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/v1/organizations/{orgId}/expenses/{id}/submit:
+    post:
+      tags:
+      - Business finance
+      operationId: submit
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
+  /api/v1/organizations/{orgId}/expenses/{id}/reject:
+    post:
+      tags:
+      - Business finance
+      operationId: reject_1
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
+  /api/v1/organizations/{orgId}/expenses/{id}/payment:
+    post:
+      tags:
+      - Business finance
+      summary: Record that the expense was paid outside the platform (no payment is
+        executed).
+      operationId: recordPayment
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
+  /api/v1/organizations/{orgId}/expenses/{id}/cancel:
+    post:
+      tags:
+      - Business finance
+      operationId: cancel
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
+  /api/v1/organizations/{orgId}/expenses/{id}/approve:
+    post:
+      tags:
+      - Business finance
+      summary: "Approve (not by the author). If a budget would be exceeded, requires\
+        \ acknowledgeBudgetOverrun=true and a reason."
+      operationId: approve_1
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
   /api/v1/organizations/{orgId}/categories:
     get:
       tags:
@@ -534,6 +852,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CategoryView"
+  /api/v1/organizations/{orgId}/budgets:
+    get:
+      tags:
+      - Business finance
+      operationId: listBudgets
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: activeOn
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BudgetView"
+    post:
+      tags:
+      - Business finance
+      operationId: createBudget
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
   /api/v1/organizations/{orgId}/accounts:
     get:
       tags:
@@ -944,6 +1313,149 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TransactionView"
+  /api/v1/organizations/{orgId}/suppliers/{id}:
+    get:
+      tags:
+      - Business finance
+      operationId: supplier
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierView"
+    delete:
+      tags:
+      - Business finance
+      operationId: archiveSupplier
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+    patch:
+      tags:
+      - Business finance
+      summary: Partial update; requires If-Match with the version. Send an empty string
+        to clear an optional field.
+      operationId: updateSupplier
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierView"
+  /api/v1/organizations/{orgId}/expenses/{id}:
+    get:
+      tags:
+      - Business finance
+      operationId: expense
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
+    patch:
+      tags:
+      - Business finance
+      summary: Edit a DRAFT expense (author only); requires If-Match with the version.
+      operationId: updateExpense
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpenseView"
   /api/v1/organizations/{id}:
     get:
       tags:
@@ -1397,6 +1909,51 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseImportErrorView"
+  /api/v1/organizations/{orgId}/budgets/{id}:
+    get:
+      tags:
+      - Business finance
+      operationId: budget
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+    delete:
+      tags:
+      - Business finance
+      operationId: archiveBudget
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
   /api/v1/organizations/{orgId}/audit/events:
     get:
       tags:
@@ -1811,6 +2368,74 @@ components:
         createdAt:
           type: string
           format: date-time
+    SupplierRequest:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 160
+          minLength: 0
+        taxId:
+          type:
+          - string
+          - "null"
+          maxLength: 40
+          minLength: 0
+        email:
+          type:
+          - string
+          - "null"
+          maxLength: 254
+          minLength: 0
+        phone:
+          type:
+          - string
+          - "null"
+          maxLength: 20
+          minLength: 0
+        notes:
+          type:
+          - string
+          - "null"
+          maxLength: 1000
+          minLength: 0
+    SupplierView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        taxId:
+          type:
+          - string
+          - "null"
+        email:
+          type:
+          - string
+          - "null"
+        phone:
+          type:
+          - string
+          - "null"
+        notes:
+          type:
+          - string
+          - "null"
+        archived:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
     CreateSourceRequest:
       type: object
       properties:
@@ -2135,6 +2760,184 @@ components:
         uploadedBy:
           type: string
           format: uuid
+    ExpenseRequest:
+      type: object
+      properties:
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        amount:
+          type:
+          - number
+          - "null"
+        currency:
+          type:
+          - string
+          - "null"
+          maxLength: 3
+          minLength: 3
+        expenseDate:
+          type:
+          - string
+          - "null"
+          format: date
+        dueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        invoiceReference:
+          type:
+          - string
+          - "null"
+          maxLength: 100
+          minLength: 0
+        supplierId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+    ExpenseView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - SUBMITTED
+          - APPROVED
+          - REJECTED
+          - PAID
+          - CANCELLED
+        description:
+          type: string
+        amountMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        expenseDate:
+          type: string
+          format: date
+        dueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        invoiceReference:
+          type:
+          - string
+          - "null"
+        supplierId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        supplierName:
+          type:
+          - string
+          - "null"
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - "null"
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        submittedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        decidedBy:
+          type:
+          - string
+          - "null"
+          format: uuid
+        decidedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        decisionReason:
+          type:
+          - string
+          - "null"
+        budgetOverride:
+          type: boolean
+        paidOn:
+          type:
+          - string
+          - "null"
+          format: date
+        paymentReference:
+          type:
+          - string
+          - "null"
+        paymentTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        paymentRecordedBy:
+          type:
+          - string
+          - "null"
+          format: uuid
+        version:
+          type: integer
+          format: int64
+    RejectRequest:
+      type: object
+      properties:
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+      required:
+      - reason
+    PaymentRequest:
+      type: object
+      properties:
+        paidOn:
+          type:
+          - string
+          - "null"
+          format: date
+        paymentReference:
+          type:
+          - string
+          - "null"
+          maxLength: 140
+          minLength: 0
+        transactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - paidOn
     CategoryRequest:
       type: object
       properties:
@@ -2158,6 +2961,97 @@ components:
           type: string
         kind:
           type: string
+    BudgetRequest:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 120
+          minLength: 0
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        currency:
+          type:
+          - string
+          - "null"
+          maxLength: 3
+          minLength: 3
+        amount:
+          type:
+          - number
+          - "null"
+        periodStart:
+          type:
+          - string
+          - "null"
+          format: date
+        periodEnd:
+          type:
+          - string
+          - "null"
+          format: date
+        warningThresholdPct:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - amount
+      - categoryId
+      - currency
+      - name
+      - periodEnd
+      - periodStart
+    BudgetView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        currency:
+          type: string
+        amountMinor:
+          type: integer
+          format: int64
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        warningThresholdPct:
+          type: integer
+          format: int32
+        consumedMinor:
+          type: number
+        committedMinor:
+          type: number
+        remainingMinor:
+          type: number
+        utilisationBasisPoints:
+          type: integer
+          format: int64
+        health:
+          type: string
+          enum:
+          - OK
+          - WARNING
+          - EXCEEDED
+        createdAt:
+          type: string
+          format: date-time
     CreateAccountRequest:
       type: object
       properties:
@@ -2716,6 +3610,25 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CurrencySummary"
+    PageResponseSupplierView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupplierView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
     PageResponseMatchView:
       type: object
       properties:
@@ -2795,6 +3708,25 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ImportErrorView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+    PageResponseExpenseView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExpenseView"
         page:
           type: integer
           format: int32

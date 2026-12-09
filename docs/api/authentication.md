@@ -55,11 +55,11 @@ Tenant resources: `/organizations/{orgId}/…`. Non-member → 404; member witho
 |---|---|---|
 | OWNER | 100 | all; only Owners grant or manage Owner |
 | ADMINISTRATOR | 90 | all permissions (cannot grant Owner) |
-| FINANCE_MANAGER | 70 | sources, imports, annotate, export, categories, reconciliation incl. approve and reverse, reports |
-| ACCOUNTANT | 50 | imports, annotate, export, reconciliation matching (no approval), reports |
-| OPERATOR | 30 | imports, annotate, read reconciliation |
-| AUDITOR | 20 | read-only incl. members, export, reports and **audit log** |
-| VIEWER | 10 | read organization, sources, transactions, reconciliation, reports |
+| FINANCE_MANAGER | 70 | sources, imports, annotate, export, categories, reconciliation incl. approve and reverse, reports, suppliers, expenses incl. approval and payment recording, budgets |
+| ACCOUNTANT | 50 | imports, annotate, export, reconciliation matching (no approval), reports, suppliers, create expenses, record payments, read budgets |
+| OPERATOR | 30 | imports, annotate, read reconciliation, read suppliers, create expenses |
+| AUDITOR | 20 | read-only incl. members, export, reports, suppliers, expenses, budgets and **audit log** |
+| VIEWER | 10 | read organization, sources, transactions, reconciliation, reports, suppliers, expenses, budgets |
 
 The authoritative mapping is `com.fincore.authorization.Role`.
 

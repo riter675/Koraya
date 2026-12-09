@@ -14,3 +14,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0008](0008-tenant-in-path.md) | Tenant carried in the URL path, checked by `AccessGuard` |
 | [0009](0009-invitation-based-membership.md) | Members join through invitations, never by direct insertion |
 | [0010](0010-outbox-and-idempotency.md) | Transactional outbox and database idempotency keys |
+| [0011](0011-expense-approval-and-budgets.md) | Expense four-eyes approval, recorded (never executed) payments, budget override |
