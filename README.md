@@ -10,7 +10,7 @@ Kotlin 2.3 · Spring Boot 4.1 · JDK 21 · PostgreSQL 17 · Flyway · Testcontai
 
 ## Quick start
 ```bash
-./gradlew build                      # compile + 155 tests (requires Docker)
+./gradlew build                      # compile + 160 tests (requires Docker)
 ./gradlew perfTest                   # optional: 1 M synthetic rows, plans + latencies -> build/perf/report.md (~4 min)
 cp .env.example .env                 # fill POSTGRES_PASSWORD and CRYPTO_KEY_K1
 ./gradlew bootJar && docker compose up -d --build

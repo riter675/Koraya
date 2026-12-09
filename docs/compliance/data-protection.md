@@ -44,7 +44,15 @@ below are **engineering proposals to be validated by counsel**; all are configur
 | Booked transactions, matches, expenses | kept | accounting records of the client (controller); period set by the client's obligations |
 | Audit events | kept; deletable only by an operator through `audit_purge_before()` (cutoff ≥ 1 year) | **legal period to decide** (proposal: 10 years, aligned with accounting records) |
 
+## Data subject rights (ADR-0019)
+* **Access / portability**: `GET /api/v1/me/data-export` (JSON, session only, audited).
+* **Erasure**: `POST /api/v1/me/close` anonymises the account (identity, sessions, MFA, tokens, invitations) and ends
+  memberships; refused while the person is an organization's only owner. Records created inside organizations stay
+  with them (the organization is controller of its accounting records).
+* **Rectification**: name and phone are not yet editable through the API (open item).
+* Requests that cannot be served self-service (the person lost access, or asks an organization to remove free-text
+  content) need a support procedure: not defined yet.
+
 ## Not implemented yet
-* Data subject rights endpoints (export of a user's data, account closure, anonymisation of a closed account).
 * Records of processing activities, DPA template for clients, data location statement.
 * Breach-notification procedure.
