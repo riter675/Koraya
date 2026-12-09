@@ -34,8 +34,15 @@ class TestInfrastructure {
 class RecordingEmailSender : EmailSender {
     val sent = CopyOnWriteArrayList<EmailMessage>()
     @Volatile var failNext = 0
+    /** address -> remaining simulated failures (targeted, unaffected by other queued emails) */
+    val failFor = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     override fun send(message: EmailMessage) {
+        val remaining = failFor[message.to.lowercase()] ?: 0
+        if (remaining > 0) {
+            failFor[message.to.lowercase()] = remaining - 1
+            throw IllegalStateException("simulated SMTP outage")
+        }
         if (failNext > 0) {
             failNext--
             throw IllegalStateException("simulated SMTP outage")
@@ -68,6 +75,7 @@ abstract class IntegrationTest {
     fun resetSharedState() {
         mail.sent.clear()
         mail.failNext = 0
+        mail.failFor.clear()
         rateLimiter.reset()
         outbox.drain()
     }

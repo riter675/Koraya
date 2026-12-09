@@ -2,8 +2,8 @@ package com.fincore.audit.application
 
 import com.fincore.authorization.AccessGuard
 import com.fincore.authorization.Permission
-import com.fincore.shared.api.PageRequest
-import com.fincore.shared.api.PageResponse
+import com.fincore.shared.paging.PageRequest
+import com.fincore.shared.paging.PageResponse
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.infrastructure.Json
 import org.springframework.jdbc.core.simple.JdbcClient

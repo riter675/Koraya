@@ -11,8 +11,8 @@ import com.fincore.organizations.application.OrganizationData
 import com.fincore.organizations.application.OrganizationPatch
 import com.fincore.organizations.application.OrganizationService
 import com.fincore.organizations.application.OrganizationView
-import com.fincore.shared.api.PageRequest
-import com.fincore.shared.api.PageResponse
+import com.fincore.shared.paging.PageRequest
+import com.fincore.shared.paging.PageResponse
 import com.fincore.shared.domain.ValidationException
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid

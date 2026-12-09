@@ -32,7 +32,7 @@ class CorrelationIdFilter : OncePerRequestFilter() {
 
     companion object {
         const val HEADER = "X-Request-Id"
-        const val MDC_KEY = "requestId"
+        const val MDC_KEY = com.fincore.shared.infrastructure.RequestContext.REQUEST_ID_KEY
         private val SAFE = Regex("^[A-Za-z0-9._-]{8,64}$")
 
         fun current(): String? = MDC.get(MDC_KEY)

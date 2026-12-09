@@ -1,4 +1,4 @@
-package com.fincore.shared.api
+package com.fincore.shared.paging
 
 data class PageResponse<T>(
     val items: List<T>,

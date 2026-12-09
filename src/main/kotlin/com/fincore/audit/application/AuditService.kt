@@ -1,6 +1,6 @@
 package com.fincore.audit.application
 
-import com.fincore.shared.api.CorrelationIdFilter
+import com.fincore.shared.infrastructure.RequestContext
 import com.fincore.shared.infrastructure.Json
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -56,7 +56,7 @@ class AuditService(
             .param("objectType", e.objectType)
             .param("objectId", e.objectId)
             .param("outcome", e.outcome.name)
-            .param("requestId", CorrelationIdFilter.current())
+            .param("requestId", RequestContext.requestId())
             .param("ip", e.ipAddress)
             .param("metadata", Json.write(sanitize(e.metadata)))
             .update()

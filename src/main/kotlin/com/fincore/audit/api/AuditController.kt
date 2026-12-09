@@ -3,8 +3,8 @@ package com.fincore.audit.api
 import com.fincore.audit.application.AuditEventView
 import com.fincore.audit.application.AuditFilter
 import com.fincore.audit.application.AuditQueryService
-import com.fincore.shared.api.PageRequest
-import com.fincore.shared.api.PageResponse
+import com.fincore.shared.paging.PageRequest
+import com.fincore.shared.paging.PageResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
