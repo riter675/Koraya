@@ -6,6 +6,8 @@ import com.fincore.reports.domain.ReportPeriod
 import com.fincore.reports.domain.breakdown
 import com.fincore.reports.domain.share
 import com.fincore.reports.infrastructure.ReportFileWriter
+import com.fincore.reports.domain.ReportTable
+import com.fincore.reports.domain.ExportFormat
 import com.fincore.shared.domain.BusinessRuleException
 import com.fincore.shared.domain.ValidationException
 import org.assertj.core.api.Assertions.assertThat
@@ -58,5 +60,23 @@ class ReportModelTest {
         assertThat(ReportFileWriter.csvCell(-126_500L)).isEqualTo("-126500")
         assertThat(ReportFileWriter.csvCell(BigDecimal("1E+3"))).isEqualTo("1000")
         assertThat(ReportFileWriter.csvCell(null)).isEmpty()
+    }
+
+    @Test
+    fun `XLSX numbers are written as numbers only when exact, as full text otherwise`() {
+        assertThat(ReportFileWriter.exactDouble(126_500L)).isEqualTo(126_500.0)
+        assertThat(ReportFileWriter.exactDouble(9_007_199_254_740_991L)).isEqualTo(9_007_199_254_740_991.0)
+        assertThat(ReportFileWriter.exactDouble(9_007_199_254_740_993L)).`as`("2^53 + 1 has no double").isNull()
+        assertThat(ReportFileWriter.exactDouble(BigDecimal("1234.56"))).isEqualTo(1234.56)
+        assertThat(ReportFileWriter.exactDouble(BigDecimal("12345678901234567890"))).isNull()
+        assertThat(ReportFileWriter.exactDouble(BigDecimal("0.1234567890123456789"))).isNull()
+
+        val table = ReportTable("t", listOf("a", "b"), listOf(listOf(9_007_199_254_740_993L, BigDecimal("1234.56"))), emptyList())
+        val bytes = java.io.ByteArrayOutputStream().also { ReportFileWriter.write(table, ExportFormat.XLSX, it) }.toByteArray()
+        org.apache.poi.xssf.usermodel.XSSFWorkbook(bytes.inputStream()).use { wb ->
+            val row = wb.getSheetAt(0).getRow(1)
+            assertThat(row.getCell(0).stringCellValue).isEqualTo("9007199254740993")
+            assertThat(row.getCell(1).numericCellValue).isEqualTo(1234.56)
+        }
     }
 }

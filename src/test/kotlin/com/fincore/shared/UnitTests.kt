@@ -36,6 +36,17 @@ class MoneyTest {
         assertThrows<IllegalArgumentException> { Money(1, "ABC") }
         assertThrows<ValidationException> { Money.fromDecimal(BigDecimal("1"), "XXX") }
     }
+
+    @Test
+    fun `amounts stay within the range every JSON client reads exactly`() {
+        assertThat(Money.fromDecimal(BigDecimal("9007199254740991"), "XOF").amountMinor).isEqualTo(9_007_199_254_740_991L)
+        assertThat(Money.fromDecimal(BigDecimal("-9007199254740991"), "XOF").amountMinor).isEqualTo(-9_007_199_254_740_991L)
+        assertThat(Money.fromDecimal(BigDecimal("90071992547409.91"), "EUR").amountMinor).isEqualTo(9_007_199_254_740_991L)
+        for (tooLarge in listOf("9007199254740992", "-9007199254740992", "9223372036854775807")) {
+            assertThat(assertThrows<ValidationException>(tooLarge) { Money.fromDecimal(BigDecimal(tooLarge), "XOF") }.code).isEqualTo("INVALID_AMOUNT")
+        }
+        assertThat(assertThrows<ValidationException> { Money.fromDecimal(BigDecimal("90071992547409.92"), "EUR") }.code).isEqualTo("INVALID_AMOUNT")
+    }
 }
 
 class TotpTest {

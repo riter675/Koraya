@@ -66,6 +66,7 @@ export function ImportDetail() {
             <dt className="text-muted">Terminé</dt><dd className="tabular">{formatDateTime(j.completedAt)}</dd>
             <dt className="text-muted">Tentatives</dt><dd className="tabular">{j.attempts ?? 0}</dd>
             <dt className="text-muted">Lignes partielles</dt><dd>{j.allowPartial ? "Acceptées (lignes valides importées)" : "Refusées (tout ou rien)"}</dd>
+            <dt className="text-muted">Analyse antivirus</dt><dd>{scanLabel(j.scanStatus)}</dd>
             <dt className="text-muted">Empreinte</dt><dd><TransactionReference value={j.fileSha256} label="Empreinte SHA-256" /></dd>
           </dl>
           {done && (j.acceptedRows ?? 0) > 0 ? (
@@ -92,4 +93,13 @@ export function ImportDetail() {
       </div>
     </>
   );
+}
+
+/** Says exactly what was checked: a file is never presented as scanned when no engine is configured. */
+function scanLabel(status: string | undefined): string {
+  switch (status) {
+    case "CLEAN": return "Analysé, aucune menace détectée";
+    case "NOT_CONFIGURED": return "Non analysé (aucun antivirus configuré)";
+    default: return status ?? "—";
+  }
 }

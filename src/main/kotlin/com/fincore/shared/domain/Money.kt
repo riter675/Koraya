@@ -13,6 +13,9 @@ data class Money(val amountMinor: Long, val currency: String) {
     }
 
     companion object {
+        /** 2^53 - 1: largest integer every JSON client represents exactly. */
+        const val MAX_EXACT_MINOR = 9_007_199_254_740_991L
+
         /**
          * Converts a decimal amount to minor units. Rejects amounts carrying more precision
          * than the currency allows instead of rounding silently.
@@ -29,6 +32,11 @@ data class Money(val amountMinor: Long, val currency: String) {
             val minor = try {
                 amount.movePointRight(digits).setScale(0).longValueExact()
             } catch (e: ArithmeticException) {
+                throw ValidationException("Amount is out of range", code = "INVALID_AMOUNT")
+            }
+            // Every amount must travel through JSON exactly: clients parsing JSON numbers as IEEE doubles (browsers)
+            // are exact only up to 2^53 - 1. 90 000 billion XOF or 90 billion EUR per line is far beyond SME scale.
+            if (minor > MAX_EXACT_MINOR || minor < -MAX_EXACT_MINOR) {
                 throw ValidationException("Amount is out of range", code = "INVALID_AMOUNT")
             }
             return Money(minor, currency)

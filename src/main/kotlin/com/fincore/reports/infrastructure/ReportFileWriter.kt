@@ -39,6 +39,17 @@ object ReportFileWriter {
         }
     }
 
+    /** The double equal to [n], or null when no double represents it exactly (beyond 2^53 or 15+ significant digits). */
+    internal fun exactDouble(n: Number): Double? {
+        val exact = when (n) { is BigDecimal -> n; is Long -> BigDecimal.valueOf(n); else -> BigDecimal(n.toString()) }
+        val d = exact.toDouble()
+        if (!d.isFinite()) return null
+        // Exact binary value of d, and the shortest decimal Excel will display: both must equal the source figure.
+        return d.takeIf { BigDecimal(d).compareTo(exact) == 0 || (BigDecimal(d.toString()).compareTo(exact) == 0 && exact.precision() <= 15) }
+    }
+
+    private fun plain(n: Any): String = if (n is BigDecimal) n.toPlainString() else n.toString()
+
     private fun xlsx(table: ReportTable, out: OutputStream) {
         XSSFWorkbook().use { wb ->
             val sheet = wb.createSheet("Report")
@@ -52,11 +63,12 @@ object ReportFileWriter {
                     val cell = line.createCell(i)
                     when (v) {
                         null -> cell.setBlank()
-                        // Spreadsheet numbers are IEEE doubles: integers stay exact up to 2^53 minor units.
-                        // The CSV export keeps every digit for larger figures.
-                        is Long -> cell.setCellValue(v.toDouble())
-                        is Int -> cell.setCellValue(v.toDouble())
-                        is BigDecimal -> cell.setCellValue(v.toDouble())
+                        // Spreadsheet numbers are IEEE doubles. A figure is written as a number only when the double
+                        // holds it exactly; otherwise as text with every digit (never silently rounded).
+                        is Long, is Int, is BigDecimal -> when (val d = exactDouble(v as Number)) {
+                            null -> cell.setCellValue(plain(v))
+                            else -> cell.setCellValue(d)
+                        }
                         is Boolean -> cell.setCellValue(v)
                         is LocalDate -> { cell.setCellValue(v); cell.cellStyle = dateStyle }
                         else -> cell.setCellValue(v.toString())
