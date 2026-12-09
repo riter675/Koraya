@@ -101,6 +101,7 @@ class AuthService(
             if (user != null && user.status == "PENDING_VERIFICATION") {
                 val token = oneTime.issue(user.id, TokenPurpose.EMAIL_VERIFICATION, props.emailVerificationTtl)
                 emails.enqueue(user.email, EmailTemplate.VERIFY_EMAIL, mapOf("token" to token))
+                audit.record(AuditEntry("auth.email.verification_resent", actorUserId = user.id, objectType = "user", objectId = user.id.toString(), ipAddress = client.ip))
             }
         }
     }

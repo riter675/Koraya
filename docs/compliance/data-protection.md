@@ -29,8 +29,22 @@
 * Integrity: immutable imported facts, append-only audit.
 * Confidentiality: tenant isolation (3 levels), encrypted secrets, tokens hashed.
 
+## Retention (ADR-0018)
+A daily job (`RetentionService`) deletes data whose period is over; each run is audited with its counts. Periods
+below are **engineering proposals to be validated by counsel**; all are configurable (`fincore.retention.*`).
+
+| Data | Period | Status |
+|---|---|---|
+| Sessions (IP address, user agent) | 90 days after expiry/revocation | automated |
+| Expired token hashes, MFA challenges, one-time tokens | 7 days after expiry | automated |
+| Finished outbox events | 30 days (DEAD: 180 days) | automated |
+| Finished webhook deliveries | 90 days | automated |
+| Raw files and raw rows of rejected/failed imports | 90 days | automated |
+| Raw files of completed imports | kept | **legal period to decide** (OHADA: 10 years usually cited for supporting documents) |
+| Booked transactions, matches, expenses | kept | accounting records of the client (controller); period set by the client's obligations |
+| Audit events | kept; deletable only by an operator through `audit_purge_before()` (cutoff ≥ 1 year) | **legal period to decide** (proposal: 10 years, aligned with accounting records) |
+
 ## Not implemented yet
-* Data subject rights endpoints (export of a user's data, account deletion/anonymisation).
-* Retention jobs (purge import file contents, sessions, expired tokens; anonymise users after closure).
+* Data subject rights endpoints (export of a user's data, account closure, anonymisation of a closed account).
 * Records of processing activities, DPA template for clients, data location statement.
 * Breach-notification procedure.

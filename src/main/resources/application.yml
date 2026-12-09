@@ -121,6 +121,17 @@ fincore:
     poll-interval-ms: 1000
   rate-limit:
     enabled: true
+  # Data retention (ADR-0018). Periods are engineering proposals pending legal review (docs/compliance).
+  retention:
+    enabled: ${RETENTION_ENABLED:true}
+    cron: ${RETENTION_CRON:0 30 3 * * *}
+    sessions: ${RETENTION_SESSIONS:90d}
+    expired-credentials: 7d
+    outbox-done: 30d
+    outbox-dead: 180d
+    webhook-deliveries: ${RETENTION_WEBHOOK_DELIVERIES:90d}
+    unused-import-files: ${RETENTION_UNUSED_IMPORT_FILES:90d}
+    # completed-import-files: unset = kept (accounting evidence) until a legal period is decided.
 ---
 spring:
   config:

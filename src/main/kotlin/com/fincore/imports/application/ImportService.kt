@@ -166,6 +166,10 @@ class ImportService(
             load(orgId, id) // 404 if absent
             throw ConflictException("Only failed imports can be retried", "IMPORT_NOT_RETRYABLE")
         }
+        // The original file of a failed import is deleted once its retention period is over (ADR-0018); the
+        // exception rolls the status change back.
+        val fileKept = jdbc.sql("SELECT count(*) FROM import_file WHERE import_job_id = :id").param("id", id).query(Long::class.java).single() > 0
+        if (!fileKept) throw ConflictException("The original file is no longer retained; upload it again", "IMPORT_FILE_PURGED")
         outbox.publish(ImportProcessor.EVENT_TYPE, "import_job", id.toString(), orgId, mapOf("importJobId" to id.toString()))
         audit.record(AuditEntry("import.retried", actorUserId = access.userId, organizationId = orgId, objectType = "import_job", objectId = id.toString()))
         return load(orgId, id)

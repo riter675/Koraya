@@ -62,6 +62,8 @@ class MfaService(
             WHERE mfa_totp_factor.status = 'PENDING'
             """.trimIndent(),
         ).param("u", userId).param("s", encryptor.encrypt(secret)).update()
+        // The secret itself never reaches the audit log; only the fact that a (pending) factor was (re)issued.
+        audit.record(AuditEntry("auth.mfa.enrollment_started", actorUserId = userId, objectType = "user", objectId = userId.toString()))
         val b32 = Base32.encode(secret)
         val issuer = URLEncoder.encode(props.totpIssuer, Charsets.UTF_8)
         val label = URLEncoder.encode("${props.totpIssuer}:${user.email}", Charsets.UTF_8)

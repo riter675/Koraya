@@ -6,6 +6,9 @@ fincore:
       test: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
   outbox:
     scheduler-enabled: false
+  retention:
+    # Tests call RetentionService.purge() directly.
+    enabled: false
   tenancy:
     # Strict in tests: any tenant check outside a transaction fails, so no endpoint silently escapes RLS.
     require-transaction: true

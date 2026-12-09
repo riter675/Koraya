@@ -19,7 +19,8 @@ membership/roles (they gate everything else).
 | **T**ampering — audit log | `audit_event` UPDATE/DELETE/TRUNCATE blocked by trigger | `FoundationTest` |
 | Tampering — imported facts | Trigger forbids changing date/amount/currency/description/ref; annotations versioned in `transaction_change` | `TransactionIT` |
 | Tampering — cross-tenant references | Composite FKs `(organization_id, id)` | schema V4/V5 |
-| **R**epudiation | Audit events with actor, org, object, IP, user agent, request id; sensitive fields sanitized | `AuditSanitizer` unit tests, audit ITs |
+| **R**epudiation | Audit events with actor, org, object, IP, user agent, request id; sensitive fields sanitized; every state-changing endpoint declared and checked against the audit rows of the whole suite | `AuditSanitizer` unit tests, `AuditCoverageIT` |
+| **T**ampering — audit retention | Audit rows deletable only through `audit_purge_before()` (not executable by the runtime role, cutoff ≥ 1 year, self-audited) | `RetentionIT` |
 | **I**nformation disclosure — other tenants | `AccessGuard` (404 for non-members), `organization_id` in every query | cross-tenant tests in every IT class |
 | Information disclosure — errors | RFC 9457 with generic detail; stack traces only in logs | `FoundationTest` |
 | Information disclosure — DB leak | Token hashes only; TOTP seeds AES-256-GCM with key id (rotation-ready); emails' tokens scrubbed from outbox after delivery | `OutboxAndIdempotencyIT` scrub test |

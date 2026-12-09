@@ -59,6 +59,17 @@ After 3 failed processing attempts the job becomes `FAILED` and can be retried v
 Not automated yet. For any shared environment: daily `pg_dump -Fc`, WAL archiving for PITR, and a tested restore.
 The `audit_event` table must be included and retained per the compliance policy.
 
+## Data retention (ADR-0018)
+The purge runs daily at 03:30 UTC (`RETENTION_CRON`); disable with `RETENTION_ENABLED=false`. Check a run:
+`SELECT occurred_at, metadata FROM audit_event WHERE action = 'retention.purge.completed' ORDER BY occurred_at DESC LIMIT 5;`
+and the metric `fincore_retention_purged_total{rule=…}`. A failed run logs `Retention purge failed` and resumes the
+next day (each batch commits on its own). With several instances every instance runs it; this is safe.
+
+Deleting audit history is a manual, reviewed operation, never scheduled. Use a dedicated role that has been granted
+`EXECUTE ON FUNCTION audit_purge_before(timestamptz, int)` and call it in a loop until it returns 0:
+`SELECT audit_purge_before(now() - interval '10 years', 10000);` (each call holds a short lock that delays audit
+writes; run it off-peak). Back up first. Cutoffs younger than one year are refused.
+
 ## Database migrations
 Flyway runs at startup. Migrations are forward-only; never edit an applied migration. The immutability triggers
 on `audit_event` and `financial_transaction` must be dropped only through a reviewed migration.

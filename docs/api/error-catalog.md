@@ -68,6 +68,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | DUPLICATE_NAME | Name already used in this organization (source, account, category) |
 | DUPLICATE_FILE | Same file already imported or being imported into this account |
 | IMPORT_NOT_RETRYABLE | Retry requested on an import that is not `FAILED` |
+| IMPORT_FILE_PURGED | Retry requested on a failed import whose original file was deleted by the retention policy (409) |
 | IDEMPOTENCY_REQUEST_IN_PROGRESS | Same `Idempotency-Key` is still being processed |
 | MFA_ALREADY_ENABLED / MFA_NOT_PENDING | MFA enrolment state does not allow the action |
 | ALREADY_RECONCILED | A transaction already has a confirmed match |

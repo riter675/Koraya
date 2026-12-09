@@ -28,6 +28,9 @@ class TestInfrastructure {
     @Bean
     @Primary
     fun recordingEmailSender() = RecordingEmailSender()
+
+    @Bean
+    fun auditCoverageWebConfig(jdbc: JdbcClient) = AuditCoverageRecorder.WebConfig(jdbc)
 }
 
 /** Captures outgoing emails instead of using SMTP (tokens are read from the captured body). */
