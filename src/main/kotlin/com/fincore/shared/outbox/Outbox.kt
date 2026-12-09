@@ -88,6 +88,11 @@ class OutboxProcessor(
     private val log = LoggerFactory.getLogger(javaClass)
     private val handlersByType = handlers.associateBy { it.eventType }
 
+    private companion object {
+        /** Only the worker holding the current claim may record the outcome. */
+        const val FENCE = " AND status = 'PROCESSING' AND attempts = :attempts"
+    }
+
     fun processBatch(): Int {
         val claimed = claim()
         claimed.forEach(::dispatch)
@@ -136,31 +141,42 @@ class OutboxProcessor(
         try {
             if (handler == null) throw NonRetryableEventException("No handler for event type ${event.eventType}")
             handler.handle(event)
-            tx.executeWithoutResult {
+            val recorded = tx.execute {
                 val scrub = if (handler.scrubPayloadOnSuccess) ", payload='{}'::jsonb" else ""
-                jdbc.sql("UPDATE outbox_event SET status='DONE', processed_at=now(), locked_until=NULL, last_error=NULL$scrub WHERE id=:id")
-                    .param("id", event.id).update()
-            }
+                jdbc.sql("UPDATE outbox_event SET status='DONE', processed_at=now(), locked_until=NULL, last_error=NULL$scrub WHERE id=:id$FENCE")
+                    .param("id", event.id).param("attempts", event.attempts).update()
+            } ?: 0
+            if (recorded == 0) leaseLost(event)
             meters.counter("fincore.outbox.processed", "type", event.eventType, "result", "success").increment()
         } catch (e: Exception) {
             val dead = e is NonRetryableEventException || event.attempts >= props.maxAttempts
             val delay = backoffMillis(event.attempts)
             log.warn("Outbox event {} ({}) failed attempt {}: {}", event.eventId, event.eventType, event.attempts, e.javaClass.simpleName)
-            tx.executeWithoutResult {
+            val recorded = tx.execute {
                 jdbc.sql(
                     """
                     UPDATE outbox_event SET status = :status, locked_until = NULL, last_error = :err,
                            available_at = now() + make_interval(secs => :delay)
-                    WHERE id = :id
+                    WHERE id = :id$FENCE
                     """.trimIndent(),
                 )
                     .param("status", if (dead) "DEAD" else "PENDING")
                     .param("err", (e.javaClass.simpleName + ": " + (e.message ?: "")).take(500))
                     .param("delay", delay / 1000.0)
-                    .param("id", event.id).update()
-            }
+                    .param("id", event.id).param("attempts", event.attempts).update()
+            } ?: 0
+            if (recorded == 0) { leaseLost(event); return }
             meters.counter("fincore.outbox.processed", "type", event.eventType, "result", if (dead) "dead" else "retry").increment()
         }
+    }
+
+    /**
+     * The lease expired while this worker was still handling the event and another worker claimed it again: its
+     * outcome is no longer this worker's to record (the claim's attempt number acts as a fencing token).
+     */
+    private fun leaseLost(event: OutboxEvent) {
+        log.warn("Outbox event {} ({}): lease lost during attempt {}, outcome left to the newer claim", event.eventId, event.eventType, event.attempts)
+        meters.counter("fincore.outbox.lease_lost", "type", event.eventType).increment()
     }
 
     /** Full jitter: random in [0, min(max, base * 2^(attempt-1))]. */

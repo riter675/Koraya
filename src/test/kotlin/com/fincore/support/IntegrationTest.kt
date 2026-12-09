@@ -63,7 +63,35 @@ class TestInfrastructure {
     fun recordingEmailSender() = RecordingEmailSender()
 
     @Bean
+    fun scriptedOutboxHandler() = ScriptedOutboxHandler()
+
+    @Bean
     fun auditCoverageWebConfig(jdbc: JdbcClient) = AuditCoverageRecorder.WebConfig(jdbc)
+}
+
+/**
+ * Outbox handler driven by the event's aggregate id: `ok`, `poison` (non-retryable), `fail` (retryable) or
+ * `block:<n>` (waits on [gates] n, then fails, to play a worker that outlives its lease). Counts deliveries per event.
+ */
+class ScriptedOutboxHandler : com.fincore.shared.outbox.OutboxHandler {
+    override val eventType = "test.scripted"
+    val deliveries = java.util.concurrent.ConcurrentHashMap<java.util.UUID, java.util.concurrent.atomic.AtomicInteger>()
+    val gates = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+    val entered = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+
+    override fun handle(event: com.fincore.shared.outbox.OutboxEvent) {
+        val n = deliveries.computeIfAbsent(event.eventId) { java.util.concurrent.atomic.AtomicInteger() }.incrementAndGet()
+        val script = event.aggregateId
+        when {
+            script == "poison" -> throw com.fincore.shared.outbox.NonRetryableEventException("unprocessable payload")
+            script == "fail" -> throw IllegalStateException("downstream unavailable")
+            script.startsWith("block:") && n == 1 -> {
+                entered[script]?.countDown()
+                check(gates.getValue(script).await(30, java.util.concurrent.TimeUnit.SECONDS)) { "gate not released" }
+                throw IllegalStateException("slow worker failed after its lease expired")
+            }
+        }
+    }
 }
 
 /** Captures outgoing emails instead of using SMTP (tokens are read from the captured body). */

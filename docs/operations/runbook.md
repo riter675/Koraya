@@ -52,6 +52,14 @@ values are encrypted with data keys and bound to their row. Both rotations are o
 * **Backups**: a database backup is unreadable without the KEKs. Store the KEKs in the secret manager, separately from
   the backups, and keep retired KEKs as long as backups wrapped by them are retained (see DISASTER_RECOVERY.md).
 
+## Backups and recovery
+Procedures, targets (RPO 15 min, RTO 4 h) and drill results: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
+* Before any migration deployment: `pg_dump -Fc` of the database, kept apart from the hosts.
+* `deploy/backup/dr-drill.sh`: physical backup + point-in-time restore drill on throwaway containers.
+* `deploy/backup/verify-logical-dump.sh <dump>`: proves a dump restores (roles first, see the DR document).
+* After a point-in-time restore, revoke every session and expect outbox events to be delivered again.
+* Backups include `audit_event`; keep them as long as the compliance policy requires for the audit trail.
+
 ## Health and metrics
 * `/actuator/health` (aggregate), `/actuator/health/liveness` (process only: never restart a pod because the
   database is down) and `/actuator/health/readiness` (application state **and** the database: take the instance out
@@ -73,10 +81,6 @@ values are encrypted with data keys and bound to their row. Both rotations are o
 ## Imports stuck in PROCESSING
 A job is re-claimed after its outbox lease expires (processing is one transaction; a crash rolls it back).
 After 3 failed processing attempts the job becomes `FAILED` and can be retried via `POST /imports/{id}/retry`.
-
-## Backups
-Not automated yet. For any shared environment: daily `pg_dump -Fc`, WAL archiving for PITR, and a tested restore.
-The `audit_event` table must be included and retained per the compliance policy.
 
 ## Data retention (ADR-0018)
 The purge runs daily at 03:30 UTC (`RETENTION_CRON`); disable with `RETENTION_ENABLED=false`. Check a run:
