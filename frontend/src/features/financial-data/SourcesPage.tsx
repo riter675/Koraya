@@ -81,7 +81,7 @@ export function SourcesPage() {
             const Icon = ICONS[(s.type ?? "OTHER") as SourceType] ?? CircleHelp;
             const list = accounts.data!.filter((a) => a.sourceId === s.id);
             return (
-              <Panel key={s.id} className={cx("flex flex-col", s.archived && "opacity-75")}>
+              <Panel key={s.id} className={cx("flex flex-col", s.archived && "border-dashed")}>
                 <div className="flex items-start gap-3 border-b border-line px-5 py-4">
                   <span className={cx("flex size-9 items-center justify-center rounded-sm text-white", s.archived ? "bg-muted" : "bg-navy")}><Icon aria-hidden className="size-4" /></span>
                   <div className="min-w-0 flex-1">
