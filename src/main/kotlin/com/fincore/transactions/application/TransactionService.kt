@@ -65,7 +65,10 @@ data class FlowSummary(
     val byCurrency: List<CurrencySummary>,
 )
 
-data class CategoryView(val id: UUID, val name: String, val kind: String)
+data class CategoryView(val id: UUID, val name: String, val kind: String, val archived: Boolean = false, val version: Long = 0)
+
+/** Outcome of archiving a category: how many transactions were moved to [reassignedTo] (0 when they keep it). */
+data class CategoryArchiveResult(val reassignedTransactions: Int, val reassignedTo: UUID?)
 
 /**
  * Transaction registry (TRX-001..003). Imported facts are immutable (DB trigger); only annotations
@@ -261,6 +264,8 @@ class TransactionService(
 
     // ---------------- categories ----------------
 
+    private val CATEGORY_SELECT = "SELECT id, name, kind, archived_at, version FROM transaction_category"
+
     @Transactional
     fun createCategory(orgId: UUID, name: String, kind: String): CategoryView {
         val access = guard.require(orgId, Permission.CATEGORY_MANAGE)
@@ -279,11 +284,124 @@ class TransactionService(
     }
 
     @Transactional(readOnly = true)
-    fun categories(orgId: UUID): List<CategoryView> {
+    fun categories(orgId: UUID, includeArchived: Boolean = false): List<CategoryView> {
         guard.require(orgId, Permission.TRANSACTION_READ)
-        return jdbc.sql("SELECT id, name, kind FROM transaction_category WHERE organization_id = :org AND archived_at IS NULL ORDER BY name LIMIT 1000")
-            .param("org", orgId).query { rs, _ -> CategoryView(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3)) }.list()
+        val filter = if (includeArchived) "" else " AND archived_at IS NULL"
+        return jdbc.sql("$CATEGORY_SELECT WHERE organization_id = :org$filter ORDER BY archived_at NULLS FIRST, name LIMIT 1000")
+            .param("org", orgId).query { rs, _ -> mapCategory(rs) }.list()
     }
+
+    @Transactional(readOnly = true)
+    fun category(orgId: UUID, id: UUID): CategoryView {
+        guard.require(orgId, Permission.TRANSACTION_READ)
+        return loadCategory(orgId, id)
+    }
+
+    /**
+     * Renames a category or changes its kind. Becoming INCOME is refused while expenses or budgets use it (they only
+     * accept expense categories): CATEGORY_IN_USE.
+     */
+    @Transactional
+    fun updateCategory(orgId: UUID, id: UUID, expectedVersion: Long, name: String?, kind: String?): CategoryView {
+        val access = guard.require(orgId, Permission.CATEGORY_MANAGE)
+        val before = loadCategory(orgId, id)
+        if (before.archived) throw ConflictException("An archived category cannot be edited; restore it first", "ARCHIVED")
+        val newName = name?.trim()?.also { if (it.isEmpty() || it.length > 80) throw ValidationException("name must be 1-80 characters") } ?: before.name
+        val newKind = kind ?: before.kind
+        if (newKind !in setOf("INCOME", "EXPENSE", "ANY")) throw ValidationException("kind must be INCOME, EXPENSE or ANY")
+        if (newName == before.name && newKind == before.kind) return before
+        if (newKind == "INCOME" && before.kind != "INCOME") {
+            val usage = expenseUsage(orgId, id, openOnly = false)
+            if (usage.expenses + usage.budgets > 0) {
+                throw ConflictException("${usage.expenses} expense(s) and ${usage.budgets} budget(s) use this category as an expense category", "CATEGORY_IN_USE")
+            }
+        }
+        val n = try {
+            jdbc.sql("UPDATE transaction_category SET name = :n, kind = :k, updated_at = now(), version = version + 1 WHERE id = :id AND organization_id = :org AND version = :v AND archived_at IS NULL")
+                .param("n", newName).param("k", newKind).param("id", id).param("org", orgId).param("v", expectedVersion).update()
+        } catch (e: DuplicateKeyException) {
+            throw ConflictException("A category with this name already exists", "DUPLICATE_NAME")
+        }
+        if (n == 0) throw ConflictException("The category was modified concurrently. Reload and retry.", "CONCURRENT_MODIFICATION")
+        audit.record(AuditEntry("category.updated", actorUserId = access.userId, organizationId = orgId, objectType = "category", objectId = id.toString(),
+            metadata = mapOf("nameFrom" to before.name, "nameTo" to newName, "kindFrom" to before.kind, "kindTo" to newKind)))
+        return loadCategory(orgId, id)
+    }
+
+    /**
+     * Archives a category: it can no longer be chosen. Transactions keep it (history and reports unchanged) unless
+     * [reassignTo] names another active category: each moved transaction then gets its own change entry, like a manual
+     * recategorization. Refused while draft or submitted expenses, or active budgets, still use it (CATEGORY_IN_USE):
+     * approved and paid expenses keep their category.
+     */
+    @Transactional
+    fun archiveCategory(orgId: UUID, id: UUID, reassignTo: UUID?, reason: String?): CategoryArchiveResult {
+        val access = guard.require(orgId, Permission.CATEGORY_MANAGE)
+        if ((reason?.length ?: 0) > 500) throw ValidationException("Reason exceeds 500 characters")
+        val from = jdbc.sql("$CATEGORY_SELECT WHERE id = :id AND organization_id = :org AND archived_at IS NULL FOR UPDATE")
+            .param("id", id).param("org", orgId).query { rs, _ -> mapCategory(rs) }.optional().orElseThrow { NotFoundException("Category not found") }
+        if (reassignTo == id) throw ValidationException("A category cannot be reassigned to itself", code = "INVALID_CATEGORY")
+        val to = reassignTo?.let {
+            jdbc.sql("$CATEGORY_SELECT WHERE id = :id AND organization_id = :org AND archived_at IS NULL")
+                .param("id", it).param("org", orgId).query { rs, _ -> mapCategory(rs) }.optional()
+                .orElseThrow { ValidationException("Replacement category not found", code = "INVALID_CATEGORY") }
+        }
+        val usage = expenseUsage(orgId, id, openOnly = true)
+        if (usage.expenses + usage.budgets > 0) {
+            throw ConflictException("${usage.expenses} open expense(s) and ${usage.budgets} active budget(s) use this category", "CATEGORY_IN_USE")
+        }
+        val moved = if (to == null) 0 else jdbc.sql(
+            """
+            WITH moved AS (
+                UPDATE financial_transaction SET category_id = :to, updated_at = now(), version = version + 1
+                WHERE organization_id = :org AND category_id = :from RETURNING id
+            )
+            INSERT INTO transaction_change (organization_id, transaction_id, actor_user_id, field, old_value, new_value, reason)
+            SELECT :org, id, :actor, 'category', :fromName, :toName, :reason FROM moved
+            """.trimIndent(),
+        ).param("to", to.id).param("org", orgId).param("from", id).param("actor", access.userId)
+            .param("fromName", from.name.take(200)).param("toName", to.name.take(200))
+            .param("reason", reason ?: "Catégorie « ${from.name.take(80)} » archivée").update()
+        jdbc.sql("UPDATE transaction_category SET archived_at = now(), updated_at = now(), version = version + 1 WHERE id = :id AND organization_id = :org")
+            .param("id", id).param("org", orgId).update()
+        audit.record(AuditEntry("category.archived", actorUserId = access.userId, organizationId = orgId, objectType = "category", objectId = id.toString(),
+            metadata = mapOf("reassignedTo" to to?.id?.toString(), "reassignedTransactions" to moved, "reason" to reason)))
+        return CategoryArchiveResult(moved, to?.id)
+    }
+
+    @Transactional
+    fun restoreCategory(orgId: UUID, id: UUID): CategoryView {
+        val access = guard.require(orgId, Permission.CATEGORY_MANAGE)
+        val n = try {
+            jdbc.sql("UPDATE transaction_category SET archived_at = NULL, updated_at = now(), version = version + 1 WHERE id = :id AND organization_id = :org AND archived_at IS NOT NULL")
+                .param("id", id).param("org", orgId).update()
+        } catch (e: DuplicateKeyException) {
+            throw ConflictException("An active category already uses this name; rename it first", "DUPLICATE_NAME")
+        }
+        if (n == 0) throw NotFoundException("Archived category not found")
+        audit.record(AuditEntry("category.restored", actorUserId = access.userId, organizationId = orgId, objectType = "category", objectId = id.toString()))
+        return loadCategory(orgId, id)
+    }
+
+    private data class CategoryUsage(val expenses: Long, val budgets: Long)
+
+    /** Expenses and budgets on a category; [openOnly]: draft/submitted expenses and active budgets only. */
+    private fun expenseUsage(orgId: UUID, id: UUID, openOnly: Boolean): CategoryUsage {
+        val expenseFilter = if (openOnly) " AND status IN ('DRAFT', 'SUBMITTED')" else ""
+        val budgetFilter = if (openOnly) " AND archived_at IS NULL" else ""
+        return jdbc.sql(
+            """
+            SELECT (SELECT count(*) FROM expense WHERE organization_id = :org AND category_id = :id$expenseFilter),
+                   (SELECT count(*) FROM budget WHERE organization_id = :org AND category_id = :id$budgetFilter)
+            """.trimIndent(),
+        ).param("org", orgId).param("id", id).query { rs, _ -> CategoryUsage(rs.getLong(1), rs.getLong(2)) }.single()
+    }
+
+    private fun loadCategory(orgId: UUID, id: UUID): CategoryView = jdbc.sql("$CATEGORY_SELECT WHERE id = :id AND organization_id = :org")
+        .param("id", id).param("org", orgId).query { rs, _ -> mapCategory(rs) }.optional().orElseThrow { NotFoundException("Category not found") }
+
+    private fun mapCategory(rs: ResultSet) = CategoryView(rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("kind"),
+        rs.getTimestamp("archived_at") != null, rs.getLong("version"))
 
     private fun load(orgId: UUID, id: UUID): TransactionView =
         named.query("$select WHERE t.id = :id AND t.organization_id = :org", MapSqlParameterSource("id", id).addValue("org", orgId)) { rs, _ -> map(rs) }

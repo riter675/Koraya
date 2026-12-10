@@ -183,6 +183,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/sources/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/reconciliation/matches": {
         parameters: {
             query?: never;
@@ -444,6 +460,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/categories/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/categories/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a category, optionally moving its transactions to another one. Refused while open expenses or active budgets use it (CATEGORY_IN_USE). */
+        post: operations["archiveCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/budgets": {
         parameters: {
             query?: never;
@@ -487,6 +536,22 @@ export interface paths {
         get: operations["accounts"];
         put?: never;
         post: operations["createAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/accounts/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -850,6 +915,24 @@ export interface paths {
         patch: operations["updateSupplier"];
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["source"];
+        put?: never;
+        post?: never;
+        /** Archive a source (refused while it has active accounts: SOURCE_HAS_ACCOUNTS). Imported data is kept. */
+        delete: operations["archiveSource"];
+        options?: never;
+        head?: never;
+        /** Rename a source; requires If-Match with the version. */
+        patch: operations["updateSource"];
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/expenses/{id}": {
         parameters: {
             query?: never;
@@ -865,6 +948,58 @@ export interface paths {
         head?: never;
         /** Edit a DRAFT expense (author only); requires If-Match with the version. */
         patch: operations["updateExpense"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["category"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a category or change its kind; requires If-Match with the version. */
+        patch: operations["updateCategory"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["budget"];
+        put?: never;
+        post?: never;
+        delete: operations["archiveBudget"];
+        options?: never;
+        head?: never;
+        /** Revise a budget (name, amount, period, threshold); requires If-Match. Every revision is kept in its history. */
+        patch: operations["updateBudget"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["account"];
+        put?: never;
+        post?: never;
+        /** Archive an account: its transactions stay, new imports are refused (ACCOUNT_BUSY while an import runs). */
+        delete: operations["archiveAccount"];
+        options?: never;
+        head?: never;
+        /** Rename an account or change its displayed identifier; requires If-Match with the version. */
+        patch: operations["updateAccount"];
         trace?: never;
     };
     "/api/v1/organizations/{id}": {
@@ -1145,17 +1280,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{orgId}/budgets/{id}": {
+    "/api/v1/organizations/{orgId}/budgets/{id}/history": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["budget"];
+        get: operations["budgetHistory"];
         put?: never;
         post?: never;
-        delete: operations["archiveBudget"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1536,6 +1671,9 @@ export interface components {
             type?: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "OTHER";
             /** Format: date-time */
             createdAt?: string;
+            archived?: boolean;
+            /** Format: int64 */
+            version?: number;
         };
         ManualMatchRequest: {
             /** Format: uuid */
@@ -1769,6 +1907,20 @@ export interface components {
             id?: string;
             name?: string;
             kind?: string;
+            archived?: boolean;
+            /** Format: int64 */
+            version?: number;
+        };
+        ArchiveCategoryRequest: {
+            /** Format: uuid */
+            reassignTo?: string | null;
+            reason?: string | null;
+        };
+        CategoryArchiveResult: {
+            /** Format: int32 */
+            reassignedTransactions?: number;
+            /** Format: uuid */
+            reassignedTo?: string | null;
         };
         BudgetRequest: {
             name: string | null;
@@ -1808,6 +1960,8 @@ export interface components {
             health?: "OK" | "WARNING" | "EXCEEDED";
             /** Format: date-time */
             createdAt?: string;
+            /** Format: int64 */
+            version?: number;
         };
         ApiKeyRequest: {
             name: string;
@@ -1860,6 +2014,9 @@ export interface components {
             identifierLast4?: string | null;
             /** Format: date-time */
             createdAt?: string;
+            archived?: boolean;
+            /** Format: int64 */
+            version?: number;
         };
         InviteRequest: {
             email: string;
@@ -2017,6 +2174,29 @@ export interface components {
             reason?: string | null;
             /** Format: int64 */
             version?: number | null;
+        };
+        UpdateSourceRequest: {
+            name: string;
+        };
+        UpdateCategoryRequest: {
+            name?: string | null;
+            kind?: string | null;
+        };
+        UpdateBudgetRequest: {
+            name?: string | null;
+            amount?: number | null;
+            /** Format: date */
+            periodStart?: string | null;
+            /** Format: date */
+            periodEnd?: string | null;
+            /** Format: int32 */
+            warningThresholdPct?: number | null;
+            reason?: string | null;
+            allowBelowUsage?: boolean;
+        };
+        UpdateAccountRequest: {
+            name?: string | null;
+            identifier?: string | null;
         };
         OrganizationPatch: {
             legalName?: string | null;
@@ -2297,6 +2477,30 @@ export interface components {
             totalItems?: number;
             /** Format: int32 */
             totalPages?: number;
+        };
+        BudgetRevisionView: {
+            /** Format: int64 */
+            version?: number;
+            change?: string;
+            /** Format: date-time */
+            changedAt?: string;
+            /** Format: uuid */
+            changedBy?: string;
+            changedByName?: string;
+            reason?: string | null;
+            previous?: components["schemas"]["BudgetTerms"] | null;
+            current?: components["schemas"]["BudgetTerms"];
+        };
+        BudgetTerms: {
+            name?: string;
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: date */
+            periodStart?: string;
+            /** Format: date */
+            periodEnd?: string;
+            /** Format: int32 */
+            warningThresholdPct?: number;
         };
         AuditEventView: {
             /** Format: uuid */
@@ -2737,7 +2941,9 @@ export interface operations {
     };
     sources: {
         parameters: {
-            query?: never;
+            query?: {
+                includeArchived?: boolean;
+            };
             header?: never;
             path: {
                 orgId: string;
@@ -2774,6 +2980,29 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceView"];
+                };
+            };
+        };
+    };
+    restoreSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3299,7 +3528,9 @@ export interface operations {
     };
     categories: {
         parameters: {
-            query?: never;
+            query?: {
+                includeArchived?: boolean;
+            };
             header?: never;
             path: {
                 orgId: string;
@@ -3341,6 +3572,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryView"];
+                };
+            };
+        };
+    };
+    restoreCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryView"];
+                };
+            };
+        };
+    };
+    archiveCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ArchiveCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryArchiveResult"];
                 };
             };
         };
@@ -3445,7 +3726,9 @@ export interface operations {
     };
     accounts: {
         parameters: {
-            query?: never;
+            query?: {
+                includeArchived?: boolean;
+            };
             header?: never;
             path: {
                 orgId: string;
@@ -3482,6 +3765,29 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    restoreAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4135,6 +4441,79 @@ export interface operations {
             };
         };
     };
+    source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceView"];
+                };
+            };
+        };
+    };
+    archiveSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateSource: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceView"];
+                };
+            };
+        };
+    };
     expense: {
         parameters: {
             query?: never;
@@ -4183,6 +4562,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExpenseView"];
+                };
+            };
+        };
+    };
+    category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryView"];
+                };
+            };
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryView"];
+                };
+            };
+        };
+    };
+    budget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetView"];
+                };
+            };
+        };
+    };
+    archiveBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateBudget: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBudgetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetView"];
+                };
+            };
+        };
+    };
+    account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    archiveAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
                 };
             };
         };
@@ -4672,7 +5249,7 @@ export interface operations {
             };
         };
     };
-    budget: {
+    budgetHistory: {
         parameters: {
             query?: never;
             header?: never;
@@ -4690,29 +5267,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BudgetView"];
+                    "application/json": components["schemas"]["BudgetRevisionView"][];
                 };
-            };
-        };
-    };
-    archiveBudget: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

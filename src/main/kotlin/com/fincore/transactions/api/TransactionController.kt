@@ -3,6 +3,8 @@ package com.fincore.transactions.api
 import com.fincore.shared.paging.PageRequest
 import com.fincore.shared.paging.PageResponse
 import com.fincore.transactions.application.CategoryView
+import com.fincore.shared.api.ifMatchVersion
+import com.fincore.transactions.application.CategoryArchiveResult
 import com.fincore.transactions.application.CommentView
 import com.fincore.transactions.application.Direction
 import com.fincore.transactions.application.FlowSummary
@@ -12,17 +14,20 @@ import com.fincore.transactions.application.TransactionFilter
 import com.fincore.transactions.application.TransactionService
 import com.fincore.transactions.application.TransactionView
 import io.swagger.v3.oas.annotations.tags.Tag
+import io.swagger.v3.oas.annotations.Operation
 import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -34,6 +39,9 @@ data class CategorizeRequest(val categoryId: UUID?, @field:Size(max = 500) val r
 data class ReferenceRequest(@field:Size(max = 140) val internalReference: String?, @field:Size(max = 500) val reason: String? = null, val version: Long? = null)
 data class CommentRequest(@field:NotBlank @field:Size(max = 2000) val body: String)
 data class CategoryRequest(@field:NotBlank @field:Size(max = 80) val name: String, @field:NotBlank val kind: String = "ANY")
+data class UpdateCategoryRequest(@field:Size(min = 1, max = 80) val name: String? = null, val kind: String? = null)
+/** reassignTo: move the category's transactions to this active category (each move is recorded); absent: they keep it. */
+data class ArchiveCategoryRequest(val reassignTo: UUID? = null, @field:Size(max = 500) val reason: String? = null)
 
 @RestController
 @RequestMapping("/api/v1/organizations/{orgId}")
@@ -106,5 +114,26 @@ class TransactionController(private val service: TransactionService) {
     fun createCategory(@PathVariable orgId: UUID, @Valid @RequestBody b: CategoryRequest): CategoryView = service.createCategory(orgId, b.name, b.kind)
 
     @GetMapping("/categories")
-    fun categories(@PathVariable orgId: UUID): List<CategoryView> = service.categories(orgId)
+    fun categories(@PathVariable orgId: UUID, @RequestParam(defaultValue = "false") includeArchived: Boolean): List<CategoryView> =
+        service.categories(orgId, includeArchived)
+
+    @GetMapping("/categories/{id}")
+    fun category(@PathVariable orgId: UUID, @PathVariable id: UUID): ResponseEntity<CategoryView> =
+        service.category(orgId, id).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
+
+    @Operation(summary = "Rename a category or change its kind; requires If-Match with the version.")
+    @PatchMapping("/categories/{id}")
+    fun updateCategory(
+        @PathVariable orgId: UUID, @PathVariable id: UUID, @RequestHeader("If-Match") ifMatch: String, @Valid @RequestBody b: UpdateCategoryRequest,
+    ): ResponseEntity<CategoryView> = service.updateCategory(orgId, id, ifMatchVersion(ifMatch), b.name, b.kind)
+        .let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
+
+    @Operation(summary = "Archive a category, optionally moving its transactions to another one. Refused while open expenses or active budgets use it (CATEGORY_IN_USE).")
+    @PostMapping("/categories/{id}/archive")
+    fun archiveCategory(@PathVariable orgId: UUID, @PathVariable id: UUID, @Valid @RequestBody(required = false) b: ArchiveCategoryRequest?): CategoryArchiveResult =
+        service.archiveCategory(orgId, id, b?.reassignTo, b?.reason)
+
+    @PostMapping("/categories/{id}/restore")
+    fun restoreCategory(@PathVariable orgId: UUID, @PathVariable id: UUID): ResponseEntity<CategoryView> =
+        service.restoreCategory(orgId, id).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
 }

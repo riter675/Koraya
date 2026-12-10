@@ -13,7 +13,6 @@ import com.fincore.developer.application.WebhookPatch
 import com.fincore.developer.application.WebhookService
 import com.fincore.developer.application.WebhookView
 import com.fincore.developer.domain.WebhookEvents
-import com.fincore.shared.domain.ValidationException
 import com.fincore.shared.paging.PageRequest
 import com.fincore.shared.paging.PageResponse
 import io.swagger.v3.oas.annotations.Operation
@@ -35,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import com.fincore.shared.api.ifMatchVersion
 import java.util.UUID
 
 data class ApiKeyRequest(
@@ -59,8 +59,6 @@ data class WebhookPatchRequest(
 
 data class EventCatalog(val apiVersion: String, val eventTypes: List<String>, val scopes: List<String>)
 
-private fun version(ifMatch: String): Long = ifMatch.trim().removePrefix("W/").trim('"').toLongOrNull()
-    ?: throw ValidationException("If-Match must contain the resource version", code = "INVALID_IF_MATCH")
 
 @RestController
 @Tag(name = "Developer platform", description = "API keys and signed webhooks. Managing them requires a user session (Owner or Administrator).")
@@ -108,7 +106,7 @@ class DeveloperController(private val keys: ApiKeyService, private val webhooks:
     @Operation(summary = "Change url, description, event types or status (ACTIVE/DISABLED); requires If-Match")
     fun updateWebhook(
         @PathVariable orgId: UUID, @PathVariable id: UUID, @RequestHeader("If-Match") ifMatch: String, @Valid @RequestBody b: WebhookPatchRequest,
-    ): ResponseEntity<WebhookView> = webhooks.update(orgId, id, WebhookPatch(b.url, b.description, b.eventTypes, b.status), version(ifMatch))
+    ): ResponseEntity<WebhookView> = webhooks.update(orgId, id, WebhookPatch(b.url, b.description, b.eventTypes, b.status), ifMatchVersion(ifMatch))
         .let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
 
     @DeleteMapping("/api/v1/organizations/{orgId}/webhooks/{id}")

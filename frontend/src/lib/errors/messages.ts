@@ -43,6 +43,14 @@ const MESSAGES: Record<string, string> = {
   INVALID_PUSH_TOKEN: "Cet appareil ne peut pas recevoir de notifications.",
   SUPPLIER_ARCHIVED: "Ce fournisseur est archivé.",
   BUDGET_OVERLAP: "Un budget actif couvre déjà cette catégorie, cette devise et cette période.",
+  BUDGET_BELOW_USAGE:
+    "Des dépenses utilisent déjà plus que ce montant. Confirmez explicitement la réduction pour continuer.",
+  ARCHIVED: "Cet élément est archivé : restaurez-le avant de le modifier.",
+  SOURCE_HAS_ACCOUNTS: "Archivez d'abord les comptes actifs de cette source.",
+  SOURCE_ARCHIVED: "La source de ce compte est archivée : restaurez-la d'abord.",
+  ACCOUNT_BUSY: "Un import est en cours sur ce compte. Réessayez quand il sera terminé.",
+  CATEGORY_IN_USE:
+    "Des dépenses en cours ou des budgets actifs utilisent cette catégorie. Traitez-les avant de continuer.",
   INVALID_DELIVERY_STATE: "Seule une livraison abandonnée peut être relancée.",
   TRANSACTION_ALREADY_LINKED: "Cette transaction justifie déjà le paiement d'une autre dépense.",
   // 422

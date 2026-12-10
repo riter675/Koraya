@@ -1,6 +1,8 @@
 package com.fincore.expenses.api
 
+import com.fincore.expenses.application.BudgetChange
 import com.fincore.expenses.application.BudgetInput
+import com.fincore.expenses.application.BudgetRevisionView
 import com.fincore.expenses.application.BudgetService
 import com.fincore.expenses.application.BudgetView
 import com.fincore.expenses.application.ExpenseFilter
@@ -12,7 +14,6 @@ import com.fincore.expenses.application.SupplierInput
 import com.fincore.expenses.application.SupplierService
 import com.fincore.expenses.application.SupplierView
 import com.fincore.expenses.domain.ExpenseStatus
-import com.fincore.shared.domain.ValidationException
 import com.fincore.shared.idempotency.IdempotencyService
 import com.fincore.shared.idempotency.StoredResponse
 import com.fincore.shared.infrastructure.Json
@@ -42,6 +43,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
 import java.time.LocalDate
+import com.fincore.shared.api.ifMatchVersion
 import java.util.UUID
 
 data class SupplierRequest(
@@ -76,6 +78,18 @@ data class PaymentRequest(
     val transactionId: UUID? = null,
 )
 
+/** Category and currency are not editable. Changing amount or period needs a reason (REASON_REQUIRED). */
+data class UpdateBudgetRequest(
+    @field:Size(min = 1, max = 120) val name: String? = null,
+    @field:Digits(integer = 16, fraction = 4) val amount: BigDecimal? = null,
+    val periodStart: LocalDate? = null,
+    val periodEnd: LocalDate? = null,
+    val warningThresholdPct: Int? = null,
+    @field:Size(max = 500) val reason: String? = null,
+    /** Accept an amount below what expenses already use (otherwise BUDGET_BELOW_USAGE). */
+    val allowBelowUsage: Boolean = false,
+)
+
 data class BudgetRequest(
     @field:NotBlank @field:Size(max = 120) val name: String?,
     @field:NotNull val categoryId: UUID?,
@@ -86,8 +100,6 @@ data class BudgetRequest(
     val warningThresholdPct: Int? = null,
 )
 
-private fun version(ifMatch: String): Long = ifMatch.trim().removePrefix("W/").trim('"').toLongOrNull()
-    ?: throw ValidationException("If-Match must contain the resource version", code = "INVALID_IF_MATCH")
 
 @RestController
 @RequestMapping("/api/v1/organizations/{orgId}")
@@ -121,7 +133,7 @@ class BusinessFinanceController(
     @PatchMapping("/suppliers/{id}")
     fun updateSupplier(
         @PathVariable orgId: UUID, @PathVariable id: UUID, @RequestHeader("If-Match") ifMatch: String, @Valid @RequestBody b: SupplierRequest,
-    ): ResponseEntity<SupplierView> = suppliers.update(orgId, id, version(ifMatch), b.toInput()).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
+    ): ResponseEntity<SupplierView> = suppliers.update(orgId, id, ifMatchVersion(ifMatch), b.toInput()).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
 
     @DeleteMapping("/suppliers/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -164,7 +176,7 @@ class BusinessFinanceController(
     @PatchMapping("/expenses/{id}")
     fun updateExpense(
         @PathVariable orgId: UUID, @PathVariable id: UUID, @RequestHeader("If-Match") ifMatch: String, @Valid @RequestBody b: ExpenseRequest,
-    ): ResponseEntity<ExpenseView> = expenses.update(orgId, id, version(ifMatch), b.toInput()).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
+    ): ResponseEntity<ExpenseView> = expenses.update(orgId, id, ifMatchVersion(ifMatch), b.toInput()).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
 
     @PostMapping("/expenses/{id}/submit")
     fun submit(@PathVariable orgId: UUID, @PathVariable id: UUID): ExpenseView = expenses.submit(orgId, id)
@@ -196,7 +208,20 @@ class BusinessFinanceController(
     fun listBudgets(@PathVariable orgId: UUID, @RequestParam(required = false) activeOn: LocalDate?): List<BudgetView> = budgets.list(orgId, activeOn)
 
     @GetMapping("/budgets/{id}")
-    fun budget(@PathVariable orgId: UUID, @PathVariable id: UUID): BudgetView = budgets.get(orgId, id)
+    fun budget(@PathVariable orgId: UUID, @PathVariable id: UUID): ResponseEntity<BudgetView> =
+        budgets.get(orgId, id).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
+
+    @Operation(summary = "Revise a budget (name, amount, period, threshold); requires If-Match. Every revision is kept in its history.")
+    @PatchMapping("/budgets/{id}")
+    fun updateBudget(
+        @PathVariable orgId: UUID, @PathVariable id: UUID, @RequestHeader("If-Match") ifMatch: String, @Valid @RequestBody b: UpdateBudgetRequest,
+    ): ResponseEntity<BudgetView> = budgets.update(orgId, id, ifMatchVersion(ifMatch),
+        BudgetChange(b.name, b.amount, b.periodStart, b.periodEnd, b.warningThresholdPct, b.reason, b.allowBelowUsage),
+    ).let { ResponseEntity.ok().eTag("\"${it.version}\"").body(it) }
+
+    @GetMapping("/budgets/{id}/history")
+    fun budgetHistory(@PathVariable orgId: UUID, @PathVariable id: UUID): List<BudgetRevisionView> = budgets.history(orgId, id)
+
 
     @DeleteMapping("/budgets/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

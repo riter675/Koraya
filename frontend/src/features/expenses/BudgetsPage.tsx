@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Plus } from "lucide-react";
+import { Archive, History, Pencil, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
@@ -19,8 +19,8 @@ import { keys } from "@/lib/api/keys";
 import { cx } from "@/lib/cx";
 import { errorMessage } from "@/lib/errors/messages";
 import { isApiError } from "@/lib/errors/api-error";
-import { formatDate, isoDay, presetPeriod } from "@/lib/formatting/dates";
-import { decimalBodySerializer, decimalToken, formatMoney, MoneyParseError, parseMoney } from "@/lib/formatting/money";
+import { formatDate, formatDateTime, isoDay, presetPeriod } from "@/lib/formatting/dates";
+import { decimalBodySerializer, decimalToken, formatMoney, minorDigits, MoneyParseError, parseMoney, toDecimalString } from "@/lib/formatting/money";
 import { BUDGET_HEALTH, statusOf } from "@/lib/formatting/status";
 import { CURRENCIES } from "@/lib/reference-data";
 
@@ -44,6 +44,8 @@ export function BudgetsPage() {
   const qc = useQueryClient();
   const notify = useToast();
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Budget | null>(null);
+  const [historyOf, setHistoryOf] = useState<Budget | null>(null);
   const [activeOn, setActiveOn] = useState(isoDay(new Date()));
   const q = useQuery({
     queryKey: keys.scoped(orgId, "budgets", activeOn),
@@ -62,7 +64,7 @@ export function BudgetsPage() {
         description="Plafonds par catégorie, devise et période. Consommé = dépenses approuvées ou payées ; engagé = dépenses soumises en attente d'approbation."
         actions={permissions.has("BUDGET_MANAGE") ? <Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau budget</Button> : null} />
       <TextField label="Budgets actifs à la date du" type="date" className="mb-4 w-60" value={activeOn} onChange={(e) => setActiveOn(e.target.value)} />
-      <p className="mb-4 text-xs text-muted">La modification d&apos;un budget existant n&apos;est pas encore proposée par la plateforme : archivez-le puis recréez-le.</p>
+      <p className="mb-4 text-xs text-muted">Toute modification du plafond ou de la période exige un motif ; les versions précédentes restent consultables dans l&apos;historique.</p>
       {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
         <Panel><ModularEmptyState title="Aucun budget actif à cette date" description="Créez un budget pour suivre la consommation d'une catégorie de dépenses." /></Panel>
       ) : (
@@ -88,13 +90,19 @@ export function BudgetsPage() {
                   <div><dt className="text-muted">Engagé (soumis)</dt><dd className="font-medium tabular">{formatMoney(Number(b.committedMinor ?? 0), cur)}</dd></div>
                   <div><dt className="text-muted">Restant</dt><dd className={cx("font-medium tabular", Number(b.remainingMinor ?? 0) < 0 && "text-danger")}>{formatMoney(Number(b.remainingMinor ?? 0), cur)}</dd></div>
                 </dl>
-                {permissions.has("BUDGET_MANAGE") ? <div><Button size="sm" variant="ghost" onClick={() => void archive(b)}><Archive aria-hidden className="size-4" />Archiver</Button></div> : null}
+                <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3">
+                  {permissions.has("BUDGET_MANAGE") ? <Button size="sm" variant="ghost" onClick={() => setEditing(b)}><Pencil aria-hidden className="size-4" />Modifier</Button> : null}
+                  <Button size="sm" variant="ghost" onClick={() => setHistoryOf(b)}><History aria-hidden className="size-4" />Historique</Button>
+                  {permissions.has("BUDGET_MANAGE") ? <Button size="sm" variant="ghost" onClick={() => void archive(b)}><Archive aria-hidden className="size-4" />Archiver</Button> : null}
+                </div>
               </Panel>
             );
           })}
         </div>
       )}
       <BudgetDialog open={creating} onClose={() => setCreating(false)} orgId={orgId} defaultCurrency={currency} />
+      <EditBudgetDialog budget={editing} onClose={() => setEditing(null)} orgId={orgId} />
+      <BudgetHistoryDialog budget={historyOf} onClose={() => setHistoryOf(null)} orgId={orgId} />
     </>
   );
 }
@@ -144,5 +152,145 @@ function BudgetDialog({ open, onClose, orgId, defaultCurrency }: { open: boolean
         <TextField label="Fin" type="date" required value={v.periodEnd} onChange={s("periodEnd")} error={fieldErr.periodEnd} />
       </form>
     </Dialog>
+  );
+}
+
+type Revision = Schemas["BudgetRevisionView"];
+
+/**
+ * Revises a budget. Category and currency are fixed (another category or currency is another budget). Changing the
+ * amount or the period needs a reason, kept in the history. A ceiling below what is already used is only accepted after
+ * the server reports it (BUDGET_BELOW_USAGE) and the person confirms explicitly.
+ */
+function EditBudgetDialog({ budget, onClose, orgId }: { budget: Budget | null; onClose: () => void; orgId: string }) {
+  const qc = useQueryClient();
+  const notify = useToast();
+  const cur = budget?.currency ?? "XOF";
+  const initial = (b: Budget) => ({
+    name: b.name ?? "", amount: toDecimalString(b.amountMinor ?? 0, minorDigits(b.currency ?? "XOF")).replace(".", ","),
+    periodStart: b.periodStart ?? "", periodEnd: b.periodEnd ?? "", threshold: String(b.warningThresholdPct ?? 80), reason: "",
+  });
+  const [v, setV] = useState({ name: "", amount: "", periodStart: "", periodEnd: "", threshold: "80", reason: "" });
+  const [shown, setShown] = useState<string | null>(null);
+  const [fieldErr, setFieldErr] = useState<Record<string, string>>({});
+  const [err, setErr] = useState<unknown>(null);
+  const [belowUsage, setBelowUsage] = useState(false);
+  const [acceptBelow, setAcceptBelow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (budget && shown !== `${budget.id}:${budget.version}`) {
+    setShown(`${budget.id}:${budget.version}`); setV(initial(budget)); setFieldErr({}); setErr(null); setBelowUsage(false); setAcceptBelow(false);
+  }
+  const s = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
+  function close() { setShown(null); onClose(); }
+
+  let minor: bigint | null = null;
+  try { minor = parseMoney(v.amount, cur); } catch { minor = null; }
+  const financial = budget !== null && (minor !== BigInt(budget.amountMinor ?? 0) || v.periodStart !== budget.periodStart || v.periodEnd !== budget.periodEnd);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault(); if (!budget) return;
+    const fe: Record<string, string> = {};
+    try { const m = parseMoney(v.amount, cur); if (m <= 0n) fe.amount = "Le montant doit être positif."; }
+    catch (x) { fe.amount = x instanceof MoneyParseError ? x.message : "Montant invalide"; }
+    if (!v.name.trim()) fe.name = "Nom requis.";
+    if (v.periodEnd < v.periodStart) fe.periodEnd = "La fin doit suivre le début.";
+    const t = Number(v.threshold);
+    if (!Number.isInteger(t) || t < 1 || t > 100) fe.threshold = "Entre 1 et 100.";
+    if (financial && !v.reason.trim()) fe.reason = "Indiquez le motif : il sera conservé dans l'historique du budget.";
+    if (belowUsage && !acceptBelow) fe.acceptBelow = "Cochez la case pour confirmer.";
+    setFieldErr(fe);
+    if (Object.keys(fe).length || minor === null) return;
+    setErr(null); setBusy(true);
+    try {
+      await unwrap(api.PATCH("/api/v1/organizations/{orgId}/budgets/{id}", {
+        params: { path: { orgId, id: budget.id! }, header: { "If-Match": `"${budget.version ?? 0}"` } }, bodySerializer: decimalBodySerializer,
+        body: { name: v.name.trim(), amount: decimalToken(minor, cur), periodStart: v.periodStart, periodEnd: v.periodEnd, warningThresholdPct: t,
+          reason: v.reason.trim() || undefined, allowBelowUsage: acceptBelow } }));
+      await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "budgets") });
+      notify({ kind: "success", text: "Budget modifié." }); close();
+    } catch (x) {
+      if (isApiError(x) && x.code === "BUDGET_BELOW_USAGE") setBelowUsage(true);
+      setErr(x);
+    } finally { setBusy(false); }
+  }
+  return (
+    <Dialog open={budget !== null} onClose={close} title="Modifier le budget"
+      description={budget ? `${budget.categoryName} · ${cur}. La catégorie et la devise ne se modifient pas.` : undefined}
+      footer={<><Button variant="ghost" onClick={close}>Annuler</Button><Button type="submit" form="budget-edit-form" loading={busy}>Enregistrer</Button></>}>
+      <form id="budget-edit-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2"><FormError error={err} /></div>
+        <TextField className="sm:col-span-2" label="Nom" required maxLength={120} value={v.name} onChange={s("name")} error={fieldErr.name} />
+        <TextField label={`Plafond (${cur})`} required inputMode="decimal" mono value={v.amount} onChange={(e) => { s("amount")(e); setBelowUsage(false); setAcceptBelow(false); }} error={fieldErr.amount} />
+        <TextField label="Seuil d'alerte (%)" inputMode="numeric" value={v.threshold} onChange={s("threshold")} error={fieldErr.threshold} />
+        <TextField label="Début" type="date" required value={v.periodStart} onChange={s("periodStart")} />
+        <TextField label="Fin" type="date" required value={v.periodEnd} onChange={s("periodEnd")} error={fieldErr.periodEnd} />
+        {financial ? (
+          <TextField className="sm:col-span-2" label="Motif de la modification" required maxLength={500} value={v.reason} onChange={s("reason")} error={fieldErr.reason}
+            hint="Le plafond et la période précédents restent consultables dans l'historique." />
+        ) : null}
+        {belowUsage ? (
+          <label className="flex items-start gap-2 rounded-sm border border-warning/50 bg-warning-soft p-3 text-sm sm:col-span-2">
+            <input type="checkbox" className="mt-0.5 size-4 accent-forest" checked={acceptBelow} onChange={(e) => setAcceptBelow(e.target.checked)} />
+            <span>Je confirme un plafond inférieur aux dépenses déjà soumises, approuvées ou payées : le budget apparaîtra dépassé.
+              {fieldErr.acceptBelow ? <span className="block text-danger">{fieldErr.acceptBelow}</span> : null}</span>
+          </label>
+        ) : null}
+      </form>
+    </Dialog>
+  );
+}
+
+const CHANGE_LABEL: Record<string, string> = { CREATED: "Création", UPDATED: "Modification", ARCHIVED: "Archivage" };
+
+function BudgetHistoryDialog({ budget, onClose, orgId }: { budget: Budget | null; onClose: () => void; orgId: string }) {
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "budgets", "history", budget?.id, budget?.version), enabled: budget !== null,
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/budgets/{id}/history", { params: { path: { orgId, id: budget!.id! } } })),
+  });
+  const cur = budget?.currency ?? "XOF";
+  return (
+    <Dialog open={budget !== null} onClose={onClose} title="Historique du budget" wide
+      description={budget ? `${budget.name}. Chaque version conserve le plafond, la période et le seuil en vigueur, l'auteur et le motif.` : undefined}>
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
+        <p className="text-sm text-muted">Aucune révision enregistrée : ce budget a été créé avant la mise en place de l&apos;historique et n&apos;a pas été modifié depuis.</p>
+      ) : (
+        <ol className="flex flex-col divide-y divide-line rounded-sm border border-line">
+          {q.data.map((r) => (
+            <li key={`${r.version}-${r.change}`} className="flex flex-col gap-1.5 px-4 py-3 text-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="font-medium text-navy">{CHANGE_LABEL[r.change ?? ""] ?? r.change} · version {r.version}</span>
+                <span className="text-xs text-muted">{formatDateTime(r.changedAt)} · {r.changedByName}</span>
+              </div>
+              <RevisionDiff r={r} currency={cur} />
+              {r.reason ? <p className="text-xs text-ink">Motif : {r.reason}</p> : null}
+            </li>
+          ))}
+        </ol>
+      )}
+    </Dialog>
+  );
+}
+
+function RevisionDiff({ r, currency }: { r: Revision; currency: string }) {
+  const c = r.current!;
+  const p = r.previous;
+  const rows: [string, string, string | null][] = [
+    ["Nom", c.name ?? "", p && p.name !== c.name ? p.name ?? "" : null],
+    ["Plafond", formatMoney(c.amountMinor ?? 0, currency), p && p.amountMinor !== c.amountMinor ? formatMoney(p.amountMinor ?? 0, currency) : null],
+    ["Période", `${formatDate(c.periodStart)} → ${formatDate(c.periodEnd)}`,
+      p && (p.periodStart !== c.periodStart || p.periodEnd !== c.periodEnd) ? `${formatDate(p.periodStart)} → ${formatDate(p.periodEnd)}` : null],
+    ["Seuil d'alerte", `${c.warningThresholdPct} %`, p && p.warningThresholdPct !== c.warningThresholdPct ? `${p.warningThresholdPct} %` : null],
+  ];
+  // A creation shows every term; an update only what changed; an archive only states the terms it ended with.
+  const shownRows = r.change === "UPDATED" ? rows.filter(([, , before]) => before !== null) : rows;
+  return (
+    <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-0.5 text-xs">
+      {shownRows.map(([label, now, before]) => (
+        <div key={label} className="contents">
+          <dt className="text-muted">{label}</dt>
+          <dd className="tabular">{before !== null ? <><span className="text-muted line-through">{before}</span> → </> : null}<span className="font-medium">{now}</span></dd>
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -78,4 +78,15 @@ Ordre recommandé : A (rapide, visible), puis B (fondation des autres lots), pui
 - **Lot A livré** : constats 1 à 4 traités (profil modifiable, phrase `FERMER MON COMPTE`, QR code TOTP avec clé masquée,
   diagnostics d'import en français). En plus : 4 codes d'erreur sans message français ajoutés (web et mobile), le détail
   anglais de l'API n'est plus jamais affiché, et un test vérifie que chaque code d'erreur du backend a un message français.
+- **Lot B livré** : constats 5 à 7 traités (migration V16).
+  - Sources, comptes et catégories : renommage sous `If-Match`, archivage, restauration, liste avec `includeArchived`.
+    Le type d'une source et la devise d'un compte restent non modifiables.
+  - Archiver un compte conserve ses transactions et refuse les nouveaux imports. Une source ne s'archive qu'une fois ses
+    comptes archivés. Une catégorie ne s'archive pas tant que des dépenses en cours ou des budgets actifs l'utilisent ;
+    la réaffectation de ses transactions est optionnelle et tracée transaction par transaction.
+  - Budgets : modification (nom, plafond, période, seuil) sous `If-Match`, motif obligatoire pour le plafond ou la période,
+    plafond inférieur à l'utilisation refusé sans confirmation explicite, table `budget_revision` et `GET …/history`.
+  - Écrans web de gestion correspondants. Les verrous `FOR SHARE` empêchent un import ou une dépense de démarrer sur un
+    compte ou une catégorie archivés au même instant.
+  - Le constat 8 (sémantique consommé / engagé) attend toujours une décision : la sémantique actuelle est conservée.
 

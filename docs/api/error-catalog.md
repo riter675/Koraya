@@ -77,6 +77,12 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | DUPLICATE_SUPPLIER | Active supplier with the same name or tax id |
 | SUPPLIER_ARCHIVED | Editing an archived supplier |
 | BUDGET_OVERLAP | An active budget already covers this category, currency and period |
+| BUDGET_BELOW_USAGE | New budget amount is below what submitted, approved and paid expenses already use; resend with `allowBelowUsage: true` to accept |
+| ARCHIVED | The source, account or category is archived; restore it before editing |
+| SOURCE_HAS_ACCOUNTS | A source cannot be archived while it has active accounts |
+| SOURCE_ARCHIVED | An account cannot be restored while its source is archived |
+| ACCOUNT_BUSY | An account cannot be archived while one of its imports is pending or processing |
+| CATEGORY_IN_USE | Draft or submitted expenses, or active budgets, use the category (archive), or expenses/budgets use it as an expense category (change to INCOME) |
 | INVALID_DELIVERY_STATE | Redelivering a webhook delivery that is not `DEAD` |
 | TRANSACTION_ALREADY_LINKED | The imported transaction already evidences another expense's payment |
 | DUPLICATE_RECEIPT | The same file (SHA-256) is already attached to this expense |

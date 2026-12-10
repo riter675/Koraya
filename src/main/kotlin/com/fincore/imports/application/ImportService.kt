@@ -91,7 +91,7 @@ class ImportService(
 
     private fun createInTransaction(cmd: ImportCommand, userId: UUID, fileName: String, format: String, sha: String): ImportJobView {
         guard.require(cmd.orgId, Permission.IMPORT_CREATE) // re-checked in the transaction, which also enters the RLS context
-        accounts.findAccount(cmd.orgId, cmd.accountId)
+        accounts.findAccount(cmd.orgId, cmd.accountId, lockForShare = true)
         existingActiveImport(cmd.accountId, sha)?.let {
             throw ConflictException("This file was already imported into this account (import $it)", "DUPLICATE_FILE")
         }

@@ -368,6 +368,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: includeArchived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
       responses:
         "200":
           description: OK
@@ -397,6 +403,31 @@ paths:
       responses:
         "201":
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceView"
+  /api/v1/organizations/{orgId}/sources/{id}/restore:
+    post:
+      tags:
+      - Financial data
+      operationId: restoreSource
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -1069,6 +1100,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: includeArchived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
       responses:
         "200":
           description: OK
@@ -1102,6 +1139,63 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CategoryView"
+  /api/v1/organizations/{orgId}/categories/{id}/restore:
+    post:
+      tags:
+      - Transactions
+      operationId: restoreCategory
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+  /api/v1/organizations/{orgId}/categories/{id}/archive:
+    post:
+      tags:
+      - Transactions
+      summary: "Archive a category, optionally moving its transactions to another\
+        \ one. Refused while open expenses or active budgets use it (CATEGORY_IN_USE)."
+      operationId: archiveCategory
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArchiveCategoryRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryArchiveResult"
   /api/v1/organizations/{orgId}/budgets:
     get:
       tags:
@@ -1211,6 +1305,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: includeArchived
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
       responses:
         "200":
           description: OK
@@ -1240,6 +1340,31 @@ paths:
       responses:
         "201":
           description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountView"
+  /api/v1/organizations/{orgId}/accounts/{id}/restore:
+    post:
+      tags:
+      - Financial data
+      operationId: restoreAccount
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -1808,6 +1933,89 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SupplierView"
+  /api/v1/organizations/{orgId}/sources/{id}:
+    get:
+      tags:
+      - Financial data
+      operationId: source
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceView"
+    delete:
+      tags:
+      - Financial data
+      summary: "Archive a source (refused while it has active accounts: SOURCE_HAS_ACCOUNTS).\
+        \ Imported data is kept."
+      operationId: archiveSource
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+    patch:
+      tags:
+      - Financial data
+      summary: Rename a source; requires If-Match with the version.
+      operationId: updateSource
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSourceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceView"
   /api/v1/organizations/{orgId}/expenses/{id}:
     get:
       tags:
@@ -1869,6 +2077,233 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExpenseView"
+  /api/v1/organizations/{orgId}/categories/{id}:
+    get:
+      tags:
+      - Transactions
+      operationId: category
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+    patch:
+      tags:
+      - Transactions
+      summary: Rename a category or change its kind; requires If-Match with the version.
+      operationId: updateCategory
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategoryRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+  /api/v1/organizations/{orgId}/budgets/{id}:
+    get:
+      tags:
+      - Business finance
+      operationId: budget
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+    delete:
+      tags:
+      - Business finance
+      operationId: archiveBudget
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+    patch:
+      tags:
+      - Business finance
+      summary: "Revise a budget (name, amount, period, threshold); requires If-Match.\
+        \ Every revision is kept in its history."
+      operationId: updateBudget
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBudgetRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetView"
+  /api/v1/organizations/{orgId}/accounts/{id}:
+    get:
+      tags:
+      - Financial data
+      operationId: account
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountView"
+    delete:
+      tags:
+      - Financial data
+      summary: "Archive an account: its transactions stay, new imports are refused\
+        \ (ACCOUNT_BUSY while an import runs)."
+      operationId: archiveAccount
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+    patch:
+      tags:
+      - Financial data
+      summary: Rename an account or change its displayed identifier; requires If-Match
+        with the version.
+      operationId: updateAccount
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccountRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountView"
   /api/v1/organizations/{id}:
     get:
       tags:
@@ -2687,11 +3122,11 @@ paths:
               schema:
                 type: string
                 format: byte
-  /api/v1/organizations/{orgId}/budgets/{id}:
+  /api/v1/organizations/{orgId}/budgets/{id}/history:
     get:
       tags:
       - Business finance
-      operationId: budget
+      operationId: budgetHistory
       parameters:
       - name: orgId
         in: path
@@ -2711,27 +3146,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BudgetView"
-    delete:
-      tags:
-      - Business finance
-      operationId: archiveBudget
-      parameters:
-      - name: orgId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "204":
-          description: No Content
+                type: array
+                items:
+                  $ref: "#/components/schemas/BudgetRevisionView"
   /api/v1/organizations/{orgId}/audit/events:
     get:
       tags:
@@ -3541,6 +3958,11 @@ components:
         createdAt:
           type: string
           format: date-time
+        archived:
+          type: boolean
+        version:
+          type: integer
+          format: int64
     ManualMatchRequest:
       type: object
       properties:
@@ -4067,6 +4489,36 @@ components:
           type: string
         kind:
           type: string
+        archived:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+    ArchiveCategoryRequest:
+      type: object
+      properties:
+        reassignTo:
+          type:
+          - string
+          - "null"
+          format: uuid
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+    CategoryArchiveResult:
+      type: object
+      properties:
+        reassignedTransactions:
+          type: integer
+          format: int32
+        reassignedTo:
+          type:
+          - string
+          - "null"
+          format: uuid
     BudgetRequest:
       type: object
       properties:
@@ -4158,6 +4610,9 @@ components:
         createdAt:
           type: string
           format: date-time
+        version:
+          type: integer
+          format: int64
     ApiKeyRequest:
       type: object
       properties:
@@ -4283,6 +4738,11 @@ components:
         createdAt:
           type: string
           format: date-time
+        archived:
+          type: boolean
+        version:
+          type: integer
+          format: int64
     InviteRequest:
       type: object
       properties:
@@ -4718,6 +5178,79 @@ components:
           - integer
           - "null"
           format: int64
+    UpdateSourceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - name
+    UpdateCategoryRequest:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 80
+          minLength: 1
+        kind:
+          type:
+          - string
+          - "null"
+    UpdateBudgetRequest:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 120
+          minLength: 1
+        amount:
+          type:
+          - number
+          - "null"
+        periodStart:
+          type:
+          - string
+          - "null"
+          format: date
+        periodEnd:
+          type:
+          - string
+          - "null"
+          format: date
+        warningThresholdPct:
+          type:
+          - integer
+          - "null"
+          format: int32
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        allowBelowUsage:
+          type: boolean
+    UpdateAccountRequest:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 120
+          minLength: 1
+        identifier:
+          type:
+          - string
+          - "null"
+          maxLength: 64
+          minLength: 0
     OrganizationPatch:
       type: object
       properties:
@@ -5249,6 +5782,49 @@ components:
           type: integer
           format: int64
         totalPages:
+          type: integer
+          format: int32
+    BudgetRevisionView:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        change:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+        changedBy:
+          type: string
+          format: uuid
+        changedByName:
+          type: string
+        reason:
+          type:
+          - string
+          - "null"
+        previous:
+          oneOf:
+          - $ref: "#/components/schemas/BudgetTerms"
+          - type: "null"
+        current:
+          $ref: "#/components/schemas/BudgetTerms"
+    BudgetTerms:
+      type: object
+      properties:
+        name:
+          type: string
+        amountMinor:
+          type: integer
+          format: int64
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        warningThresholdPct:
           type: integer
           format: int32
     AuditEventView:
