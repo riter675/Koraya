@@ -11,6 +11,11 @@
 		-Server
 	}
 
+	# Uptime probe: readiness of the API, which includes the database. Answers only {"status":"UP"} or 503.
+	handle /healthz {
+		rewrite * /actuator/health/readiness
+		reverse_proxy app:8080
+	}
 	# Public API, used directly by the mobile app (bearer tokens, ADR-0023). /actuator is never routed.
 	handle /api/* {
 		reverse_proxy app:8080

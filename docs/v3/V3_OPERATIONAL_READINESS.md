@@ -72,7 +72,13 @@ confirmés sur les pages officielles avant toute décision.** HT = hors taxes.
 | Défaut d'accessibilité corrigé : sources archivées sous le contraste AA (relevé par axe) | `4a92e3e` |
 | Incident de production documenté (§1) | Ce document |
 
-## 5. Ce qui demande votre action
+## 5. Décision et suite
+
+**10/12/2026 : option A retenue** (VPS en Europe, données fictives uniquement). Le kit de déploiement est prêt pour
+Hetzner et testé localement (`/healthz`, sauvegarde S3 chiffrée, restauration automatisée, heartbeat, SMTP chiffré
+obligatoire). Les comptes à créer sont listés dans `HOSTING_SETUP_CHECKLIST.md`.
+
+## 6. Ce qui demande votre action
 
 Je ne crée pas de compte ni ne souscris de service à votre place. Chaque point suppose une inscription, une
 acceptation de conditions ou un paiement de votre part.

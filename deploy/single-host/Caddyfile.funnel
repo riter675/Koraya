@@ -17,6 +17,11 @@
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
+	# Uptime probe: readiness of the API, which includes the database. Answers only {"status":"UP"} or 503.
+	handle /healthz {
+		rewrite * /actuator/health/readiness
+		reverse_proxy app:8080
+	}
 	handle /api/* {
 		reverse_proxy app:8080
 	}

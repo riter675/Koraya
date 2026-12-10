@@ -53,8 +53,10 @@ process-local and disposable.
   provider, with object lock or versioning against deletion by a compromised host. The access key is limited to that
   bucket. The S3 path was tested with `deploy/single-host` (docker-compose + `backup.sh`) against an S3-compatible
   server over TLS (SeaweedFS, path-style URIs): stanza creation, full and differential backups, WAL archiving,
-  `check`, and a restore from the bucket into a fresh volume with the row count compared. Not yet run against the
-  real OCI Object Storage endpoint (DEPLOY_SINGLE_HOST.md section 6).
+  `check`, and a restore from the bucket into a fresh volume with the row count compared. Re-run on 2026-12-10 with
+  `deploy/single-host/restore-test.sh`, which automates that restore (throwaway resources, archiving off, exact row
+  counts per table, duration): 2,000 rows restored, 1,000 of them only in archived WAL, ready in 10 s. Not yet run
+  against a real provider endpoint (Backblaze B2 is the chosen target, DEPLOY_SINGLE_HOST.md section 6).
 
 ### 3.2 Logical dumps (secondary)
 

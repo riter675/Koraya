@@ -1,113 +1,172 @@
-# Déploiement sur un seul serveur (Oracle Cloud Always Free + DuckDNS)
+# Déploiement sur un seul serveur (VPS en Europe)
 
-**Usage : démonstration et pilote avec des données fictives.** Un seul serveur, sans réplique de base de données ni
-garantie de disponibilité. Aucune donnée réelle de client tant que le lieu d'hébergement n'est pas validé
-juridiquement (REMEDIATION_PLAN.md, point 1). L'architecture cible de production reste PRODUCTION_ARCHITECTURE.md.
+**Usage : démonstration et pré-production avec des données fictives.** Un seul serveur, sans réplique de base de
+données : ce n'est **pas** une architecture de haute disponibilité. Aucune donnée réelle de client tant que le lieu
+d'hébergement n'est pas validé juridiquement (REMEDIATION_PLAN.md, point 1 ; V3_OPERATIONAL_READINESS.md §3).
+L'architecture cible de production reste PRODUCTION_ARCHITECTURE.md.
 
-Fichiers : `deploy/single-host/` (compose, Caddyfile, scripts).
+Fichiers : `deploy/single-host/` (compose, Caddyfile, scripts). Liste des comptes à créer et des valeurs à reporter :
+`docs/v3/HOSTING_SETUP_CHECKLIST.md`.
 
 ```
-Internet ──443──> Caddy (TLS Let's Encrypt)
-                    ├─ /api/*  ──> API Spring Boot (app mobile, jetons bearer)
+Internet ──443──> Caddy (TLS Let's Encrypt, domaine KORAYA)
+                    ├─ /healthz ─> disponibilité de l'API et de la base (sonde externe)
+                    ├─ /api/*   ─> API Spring Boot (app mobile, jetons bearer)
                     └─ le reste ─> BFF web Next.js (cookies, CSRF, CSP)
-                API ──> PostgreSQL 17 (+ pgBackRest) · ClamAV · Mailpit (e-mails, lisibles par tunnel SSH)
+                API ──> PostgreSQL 17 (+ pgBackRest ──> Backblaze B2, chiffré) · ClamAV
+                API ──> relais SMTP (Brevo, STARTTLS obligatoire)
 ```
 
-Mémoire réservée : PostgreSQL 2 Go, API 2 Go, ClamAV 3 Go, web 512 Mo, Caddy 256 Mo, Mailpit 128 Mo, soit ~8 Go
-sur les 12 Go du serveur A1 gratuit.
+Mémoire réservée (plafonds) : PostgreSQL 2 Go, API 2 Go, ClamAV 3 Go, web 512 Mo, Caddy 256 Mo, Mailpit 128 Mo,
+soit ~8 Go. Toutes les images existent en arm64 et en amd64 (vérifié le 10/12/2026).
 
-## 1. Créer le serveur (console Oracle Cloud)
+Serveur conseillé : **Hetzner Cloud CAX21** (Arm, 4 vCPU, 8 Go, 80 Go) ; CAX31 (16 Go) si la mémoire est juste.
+Les plafonds ci-dessus ne sont pas des consommations : ClamAV en utilise en pratique 1 à 1,5 Go.
 
-1. **Compute > Instances > Create instance**, compartiment par défaut.
-   - Image : **Canonical Ubuntu 24.04** (variante aarch64, proposée automatiquement avec la forme Ampere).
-   - Forme : **Ampere > VM.Standard.A1.Flex**, **2 OCPU, 12 Go** (le maximum gratuit ; au-delà c'est payant).
-   - Réseau : créer un nouveau VCN avec sous-réseau **public**, « Assign a public IPv4 address ».
-   - Clé SSH : coller votre **clé publique** (`~/.ssh/id_ed25519.pub`). Ne jamais téléverser de clé privée.
-   - Volume de démarrage : 100 Go (le gratuit couvre 200 Go au total).
-   - Erreur « Out of host capacity » : réessayer plus tard ou dans un autre domaine de disponibilité.
-2. **Adresse IP fixe** : instance > Attached VNICs > IPv4 addresses > passer l'IP publique en **Reserved**.
-3. **Ouvrir 80 et 443** : Networking > VCN > Security Lists > Default > Add Ingress Rules : source `0.0.0.0/0`,
-   TCP, ports `80` et `443` (et UDP `443` pour HTTP/3, facultatif).
-4. Conseillé : passer le compte en **Pay As You Go** et créer une alerte de budget à 1 $ (Billing > Budgets). Les
-   ressources Always Free restent gratuites. Sans cela, Oracle peut récupérer une instance jugée inactive (CPU,
-   réseau et mémoire sous 20 % pendant 7 jours) ; vérifier dans la documentation Oracle si cette règle s'applique
-   encore après le passage en Pay As You Go.
+## 1. Créer le serveur (console Hetzner Cloud)
 
-## 2. DuckDNS
+1. **Créer un projet** `koraya`, puis **Security > SSH keys** : coller votre **clé publique**
+   (`~/.ssh/id_ed25519.pub`). Ne jamais téléverser de clé privée.
+2. **Firewalls > Create firewall** `koraya-web` : entrées TCP 22 (idéalement limité à votre IP), TCP 80, TCP 443,
+   UDP 443. Aucune autre entrée.
+3. **Servers > Add server** :
+   - Emplacement : Falkenstein, Nuremberg ou Helsinki (UE).
+   - Image : **Ubuntu 24.04**. Type : **Shared vCPU > Arm64 > CAX21**.
+   - Réseau : IPv4 publique + IPv6. SSH key : la vôtre. Firewall : `koraya-web`.
+   - Sauvegardes Hetzner : facultatives. Elles ne remplacent pas pgBackRest (même fournisseur, pas de restauration
+     à un instant précis).
+4. Noter l'adresse IPv4 (et IPv6).
 
-Sur https://www.duckdns.org (connexion avec un compte existant), créer un sous-domaine, par exemple
-`koraya-demo`, et y saisir l'IP réservée. Le jeton DuckDNS n'est pas nécessaire : l'IP ne change pas.
+## 2. Domaine
 
-Vérifier : `nslookup koraya-demo.duckdns.org` doit renvoyer l'IP du serveur.
+Chez votre registraire, créer pour le sous-domaine choisi (par exemple `app.<domaine>`) :
+
+| Type | Nom | Valeur |
+|---|---|---|
+| A | `app` | IPv4 du serveur |
+| AAAA | `app` | IPv6 du serveur (facultatif) |
+
+Vérifier : `nslookup app.<domaine>` renvoie l'IP du serveur. Les enregistrements e-mail sont au §5.
 
 ## 3. Préparer le serveur (une fois)
 
 ```bash
-ssh ubuntu@<IP>
+ssh root@<IP>                              # Hetzner : premier accès en root, par clé
+adduser --disabled-password --gecos "" koraya && usermod -aG sudo koraya
+rsync --archive --chown=koraya:koraya ~/.ssh /home/koraya
+passwd koraya                              # mot de passe utilisé par sudo uniquement (SSH reste par clé)
+exit
+ssh koraya@<IP>
 git clone https://github.com/riter675/Koraya.git && cd Koraya
 sudo ./deploy/single-host/setup-server.sh
-exit                       # se reconnecter pour le groupe docker
+exit                                       # se reconnecter pour le groupe docker
 ```
 
-Le script : mises à jour (et mises à jour de sécurité automatiques), SSH par clé uniquement, fail2ban, pare-feu
-(22/80/443), Docker depuis le dépôt signé de Docker, 4 Go de swap, planification des sauvegardes.
+Le script : mises à jour (et mises à jour de sécurité automatiques, redémarrage à 04:00 UTC si nécessaire), SSH par
+clé uniquement et sans root, fail2ban, pare-feu (ufw : 22/80/443), Docker depuis le dépôt signé de Docker, 4 Go de
+swap, planification des sauvegardes.
 
 ## 4. Secrets et premier déploiement
 
 ```bash
 cd ~/Koraya/deploy/single-host
-./init-secrets.sh koraya-demo.duckdns.org
+./init-secrets.sh app.<domaine>
 ./deploy.sh
 ```
 
-`init-secrets.sh` génère `.env` (droits 600) avec des secrets aléatoires. **Copiez ce fichier hors du serveur** (dans
-un gestionnaire de mots de passe) : sans `CRYPTO_KEY_K1` et `PGBACKREST_CIPHER_PASS`, les données chiffrées et les
-sauvegardes sont illisibles. Le script refuse d'écraser un `.env` existant.
+`init-secrets.sh` génère `.env` (droits 600) avec des secrets aléatoires. **Copiez ce fichier dans votre
+gestionnaire de mots de passe, hors du serveur** : sans `CRYPTO_KEY_K1` et `PGBACKREST_CIPHER_PASS`, les données
+chiffrées et les sauvegardes sont illisibles. Le script refuse d'écraser un `.env` existant.
 
 `deploy.sh` met le dépôt à jour, refuse un commit dont la CI GitHub n'est pas au vert, construit le jar et les images
-**sur le serveur** (ARM), puis redémarre la pile. Premier déploiement : 10 à 20 minutes. ClamAV télécharge ses
-signatures au premier démarrage ; pendant ce temps les téléversements répondent 503 (comportement voulu).
+**sur le serveur**, puis redémarre la pile. Premier déploiement : 10 à 20 minutes. ClamAV télécharge ses signatures au
+premier démarrage ; pendant ce temps les téléversements répondent 503 (comportement voulu).
 
-Ensuite : `https://koraya-demo.duckdns.org`. Pour les mises à jour : `./deploy.sh`.
+Vérifier : `https://app.<domaine>` s'affiche et `https://app.<domaine>/healthz` répond `{"status":"UP"}`.
 
-## 5. E-mails
+## 5. E-mails (Brevo)
 
-Sans domaine d'envoi, les e-mails (vérification, réinitialisation, invitations) restent dans Mailpit. Pour les lire :
+1. Dans Brevo : **Senders, Domains & Dedicated IPs > Domains > Add a domain**, saisir votre domaine, puis créer chez
+   le registraire **exactement** les enregistrements affichés (code de vérification Brevo, DKIM). Ne pas les recopier
+   d'un guide : Brevo les génère pour votre compte.
+2. DMARC, d'abord en observation :
+   `TXT _dmarc  "v=DMARC1; p=none; rua=mailto:dmarc@<domaine>"`. Passer à `p=quarantine` après deux semaines de
+   rapports propres.
+3. **SMTP & API > SMTP** : noter l'identifiant SMTP et créer une **clé SMTP** (pas une clé d'API).
+4. Sur le serveur, ajouter à `.env` puis `./deploy.sh` :
+   ```
+   SMTP_HOST=smtp-relay.brevo.com
+   SMTP_PORT=587
+   SMTP_USER=<identifiant SMTP Brevo>
+   SMTP_PASSWORD=<clé SMTP>
+   SMTP_AUTH=true
+   SMTP_STARTTLS=true
+   MAIL_FROM=no-reply@<domaine>
+   ```
 
-```bash
-ssh -L 8025:127.0.0.1:8025 ubuntu@<IP>     # puis ouvrir http://localhost:8025
-```
+L'API **refuse de démarrer** si un identifiant SMTP est configuré sans `SMTP_STARTTLS=true` et `SMTP_AUTH=true` : le
+mot de passe du relais et les e-mails ne circulent jamais en clair (`SmtpTransportCheck`).
 
-Avec un vrai domaine plus tard : renseigner `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` dans
-`.env` (fournisseur transactionnel avec SPF/DKIM), puis `./deploy.sh`.
+Vérifier : créer un compte avec une adresse externe ; l'e-mail de vérification arrive, et ses en-têtes montrent
+`dkim=pass` et `dmarc=pass`.
 
-## 6. Sauvegardes (stockage objet Oracle, 20 Go gratuits)
+## 6. Sauvegardes (Backblaze B2)
 
-1. Console : **Storage > Buckets > Create bucket** `koraya-backups` (Standard, privé). Activer le versioning.
-2. Créer un utilisateur IAM dédié, avec une politique limitée à ce bucket, puis
-   **Profile > Customer secret keys > Generate** (clé d'accès + secret, compatibles S3).
+1. Dans B2 : **Create a bucket** `koraya-backups-<suffixe>` (noms uniques au niveau mondial), **privé**,
+   **Object Lock activé**, rétention par défaut **7 jours** (mode Governance). Noter l'endpoint affiché
+   (`s3.<région>.backblazeb2.com`).
+2. **Application Keys > Add a new application key** : accès **à ce seul bucket**, lecture et écriture.
 3. Sur le serveur :
    ```bash
    cd ~/Koraya/deploy/single-host
-   cp backup.env.example backup.env && chmod 600 backup.env   # remplir namespace, clé, secret
+   cp backup.env.example backup.env && chmod 600 backup.env   # bucket, endpoint, région, clé, secret
    echo 'PG_ARCHIVE_COMMAND=pgbackrest --stanza=koraya archive-push %p' >> .env
-   ./deploy.sh && ./backup.sh full && ./backup.sh check && ./backup.sh info
+   ./deploy.sh && ./backup.sh full && ./backup.sh info
+   ./restore-test.sh
    ```
+
+Les sauvegardes sont **chiffrées avant l'envoi** (`PGBACKREST_CIPHER_PASS`) : Backblaze ne voit pas les données.
 Planification (posée par `setup-server.sh`) : différentielle chaque jour à 02:00 UTC, complète le dimanche, WAL
-archivés en continu. Journal : `/var/log/koraya-backup.log`. Restauration : DISASTER_RECOVERY.md.
+archivés en continu. Journal : `/var/log/koraya-backup.log`.
 
-Limite : les sauvegardes sont chez le même fournisseur que le serveur. Acceptable pour une démo ; pour la production,
-une copie chez un autre fournisseur est exigée (DISASTER_RECOVERY.md).
+`restore-test.sh` restaure la dernière sauvegarde et les WAL archivés depuis le bucket dans des ressources jetables
+(`koraya-restore-test-*`), démarre la copie **sans archivage**, puis compare le nombre exact de lignes de chaque
+table avec la base en ligne, et affiche la durée. À lancer après la première sauvegarde, puis chaque mois.
 
-## 7. Application mobile
+Testé le 10/12/2026 contre un serveur S3 local en TLS (SeaweedFS) : sauvegarde complète et différentielle, archivage
+WAL, restauration de 2 000 lignes dont 1 000 présentes uniquement dans les WAL archivés, copie prête en 10 s ; une
+écriture non encore archivée est bien signalée comme écart. **Pas encore exécuté contre Backblaze B2** : ce sera la
+preuve à produire au premier déploiement.
 
-Construire l'application avec `EXPO_PUBLIC_API_URL=https://koraya-demo.duckdns.org` (voir mobile/README.md).
+## 7. Supervision
+
+| Quoi | Outil | Réglage |
+|---|---|---|
+| Site et API en ligne | Sonde HTTP externe (par exemple UptimeRobot) | `https://app.<domaine>/healthz`, mot-clé `UP`, alerte e-mail et application mobile |
+| Sauvegardes qui ne tournent plus | Heartbeat (par exemple healthchecks.io) | Période 1 jour, tolérance 3 h ; URL dans `BACKUP_HEARTBEAT_URL` de `backup.env` |
+| Certificat TLS | La sonde HTTP (échec si le certificat expire) | — |
+
+`/healthz` renvoie 200 `{"status":"UP"}` quand l'API répond **et** que la base est joignable, 503 sinon (vérifié en
+arrêtant la base). Il ne renvoie aucun détail. `backup.sh` pingue l'URL de heartbeat après chaque sauvegarde réussie
+et `<url>/fail` en cas d'échec (vérifié, stockage coupé).
+
+## 8. Application mobile
+
+Construire l'application avec `EXPO_PUBLIC_API_URL=https://app.<domaine>` (voir mobile/README.md).
+
+## Variante : Oracle Cloud (Ampere A1)
+
+Même procédure, avec ces différences : forme `VM.Standard.A1.Flex` sous Ubuntu 24.04 aarch64, IP publique en
+**Reserved**, ports 80/443 ouverts dans la *Security List* du VCN, utilisateur `ubuntu`. Les images Ubuntu d'Oracle
+contiennent des règles iptables restrictives : `setup-server.sh` les détecte et ouvre 80/443 avant le REJECT au lieu
+d'utiliser ufw. Le stockage objet Oracle est compatible S3 (voir `backup.env.example`).
 
 ## Variante : un PC exposé par Tailscale Funnel (sans serveur ni domaine)
 
-Gratuit, en attendant un serveur. Le site n'est en ligne que quand le PC est allumé, Docker démarré et Tailscale
-connecté. Funnel termine le TLS sur `https://<machine>.<tailnet>.ts.net` et transmet à Caddy en HTTP sur
-`127.0.0.1:8088` (`docker-compose.funnel.yml`, `Caddyfile.funnel`) ; aucun port n'est ouvert sur la box.
+**Ce n'est pas un hébergement de service** : le site n'est en ligne que quand le PC est allumé, Docker démarré et
+Tailscale connecté (coupure de 58 min constatée le 10/12/2026, V3_OPERATIONAL_READINESS.md §1). Funnel termine le TLS
+sur `https://<machine>.<tailnet>.ts.net` et transmet à Caddy en HTTP sur `127.0.0.1:8088`
+(`docker-compose.funnel.yml`, `Caddyfile.funnel`) ; aucun port n'est ouvert sur la box.
 
 1. Installer Tailscale, se connecter, puis dans la console Tailscale : **DNS > Enable HTTPS**.
 2. Secrets et variante :
@@ -131,5 +190,5 @@ journalisée avec l'IP publique du client, et un `X-Forwarded-For` forgé est ig
 
 ## Ce que ce déploiement ne couvre pas
 
-Haute disponibilité, réplique PostgreSQL, clés de chiffrement hors du serveur (OpenBao/KMS, ADR-0022), supervision et
-alertes (OBSERVABILITY.md), e-mails réels, copie des sauvegardes chez un autre fournisseur.
+Haute disponibilité, réplique PostgreSQL, clés de chiffrement hors du serveur (OpenBao/KMS, ADR-0022), centralisation
+des journaux, routage des alertes Prometheus (OBSERVABILITY.md), copie des sauvegardes chez un second fournisseur.
