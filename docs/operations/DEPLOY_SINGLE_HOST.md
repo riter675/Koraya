@@ -103,6 +103,32 @@ une copie chez un autre fournisseur est exigée (DISASTER_RECOVERY.md).
 
 Construire l'application avec `EXPO_PUBLIC_API_URL=https://koraya-demo.duckdns.org` (voir mobile/README.md).
 
+## Variante : un PC exposé par Tailscale Funnel (sans serveur ni domaine)
+
+Gratuit, en attendant un serveur. Le site n'est en ligne que quand le PC est allumé, Docker démarré et Tailscale
+connecté. Funnel termine le TLS sur `https://<machine>.<tailnet>.ts.net` et transmet à Caddy en HTTP sur
+`127.0.0.1:8088` (`docker-compose.funnel.yml`, `Caddyfile.funnel`) ; aucun port n'est ouvert sur la box.
+
+1. Installer Tailscale, se connecter, puis dans la console Tailscale : **DNS > Enable HTTPS**.
+2. Secrets et variante :
+   ```bash
+   cd deploy/single-host
+   ./init-secrets.sh <machine>.<tailnet>.ts.net
+   echo 'COMPOSE_FILE=docker-compose.yml;docker-compose.funnel.yml' >> .env   # ':' au lieu de ';' sous Linux
+   ./deploy.sh
+   ```
+3. Ouvrir l'accès public (la première fois, Tailscale donne un lien pour autoriser Funnel sur le tailnet) :
+   ```bash
+   tailscale funnel --bg 8088          # persistant après redémarrage
+   tailscale funnel status
+   tailscale funnel --https=443 off    # pour fermer l'accès public
+   ```
+4. E-mails : Mailpit sur http://127.0.0.1:18025 (le port 8025 reste à la pile de développement).
+
+Adresses clientes : Funnel transmet l'adresse réelle du visiteur dans `X-Forwarded-For` ; Caddy ne fait confiance à
+cet en-tête que parce que son port n'écoute que sur la boucle locale. Vérifié : une connexion depuis l'extérieur est
+journalisée avec l'IP publique du client, et un `X-Forwarded-For` forgé est ignoré.
+
 ## Ce que ce déploiement ne couvre pas
 
 Haute disponibilité, réplique PostgreSQL, clés de chiffrement hors du serveur (OpenBao/KMS, ADR-0022), supervision et

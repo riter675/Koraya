@@ -17,7 +17,9 @@ fi
 
 echo "Building API jar for $sha (tests already ran in CI)"
 mkdir -p "$HOME/.cache/koraya-gradle"
-docker run --rm -u "$(id -u):$(id -g)" -v "$root":/src -v "$HOME/.cache/koraya-gradle":/gradle -e GRADLE_USER_HOME=/gradle -w /src \
+# Host paths for Docker: as-is on Linux; Windows form under Git Bash, whose path rewriting is turned off for this call.
+hostpath() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+MSYS_NO_PATHCONV=1 docker run --rm -u "$(id -u):$(id -g)" -v "$(hostpath "$root")":/src -v "$(hostpath "$HOME/.cache/koraya-gradle")":/gradle -e GRADLE_USER_HOME=/gradle -w /src \
   eclipse-temurin:21-jdk-alpine@sha256:c07bb82e004a166b5d3d63b84ad70e2e822f228505e2e0c0b8dfdc2890d22f13 \
   ./gradlew --no-daemon -q bootJar
 

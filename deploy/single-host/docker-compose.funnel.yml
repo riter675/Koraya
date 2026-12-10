@@ -1,0 +1,16 @@
+# Variant for a machine exposed through Tailscale Funnel (no public ports, no domain): Funnel terminates TLS on
+# https://<machine>.<tailnet>.ts.net and forwards to Caddy over plain HTTP on loopback only.
+# Enable it by adding to .env (separator ';' on Windows, ':' on Linux):
+#   COMPOSE_FILE=docker-compose.yml;docker-compose.funnel.yml
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8088:80"
+    volumes: !override
+      - ./Caddyfile.funnel:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+  mailpit:
+    # 8025 is taken by the development stack on the same machine.
+    ports: !override
+      - "127.0.0.1:18025:8025"
