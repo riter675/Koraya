@@ -35,6 +35,19 @@ Send `Authorization: Bearer <accessToken>` on every other call. Access tokens li
 * `POST /auth/logout` revokes the current session. `GET /auth/sessions` lists sessions;
   `DELETE /auth/sessions/{id}` revokes one. Password change and reset revoke all other sessions.
 
+## Native clients (mobile app)
+
+The mobile app (ADR-0023) uses this bearer flow directly, not the web BFF. It keeps the refresh token in the platform
+keystore (Keychain / Android Keystore, device-only, excluded from backups) and the access token in memory; refreshes
+are single-flight because reusing a spent refresh token revokes the session. After sign-in it may register the
+device for push notifications:
+
+* `PUT /me/push-devices` `{token, platform: IOS|ANDROID}` — an Expo push token, bound to the calling session. A
+  device stops receiving notifications when that session is revoked or expires; at most 10 devices per person.
+* `POST /me/push-devices/unregister` `{token}` — idempotent; call it before logout.
+
+Notification texts are fixed and generic; the payload carries only `organizationId`, `expenseId` and `kind`.
+
 ## MFA (TOTP, RFC 6238)
 
 * `POST /auth/mfa/totp/enroll` → secret + `otpauth://` URI (secret encrypted at rest with AES-256-GCM).

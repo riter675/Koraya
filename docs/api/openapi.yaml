@@ -14,6 +14,8 @@ security:
 tags:
 - name: Business finance
   description: "Suppliers, expense approval and budgets. No payment is ever executed."
+- name: Notifications
+  description: Push notification devices of the signed-in person (mobile app).
 - name: Reports
   description: "Aggregates of imported and recorded data. Not verified balances, not\
     \ accounting statements."
@@ -48,6 +50,55 @@ paths:
       responses:
         "200":
           description: OK
+  /api/v1/me:
+    get:
+      tags:
+      - Authentication
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    put:
+      tags:
+      - Authentication
+      operationId: update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+  /api/v1/me/push-devices:
+    put:
+      tags:
+      - Notifications
+      summary: Register this device's Expo push token for the current session. Re-registering
+        refreshes it.
+      operationId: registerDevice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushDeviceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushDeviceView"
   /api/v1/organizations:
     get:
       tags:
@@ -942,6 +993,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExpenseView"
+  /api/v1/organizations/{orgId}/expenses/{expenseId}/receipts:
+    get:
+      tags:
+      - Business finance
+      operationId: listReceipts
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: expenseId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReceiptView"
+    post:
+      tags:
+      - Business finance
+      summary: "Attach a receipt (JPEG, PNG or PDF, 10 MB max) to a DRAFT expense.\
+        \ Author only."
+      operationId: addReceipt
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: expenseId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptView"
   /api/v1/organizations/{orgId}/categories:
     get:
       tags:
@@ -1180,6 +1295,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InvitationCreated"
+  /api/v1/me/push-devices/unregister:
+    post:
+      tags:
+      - Notifications
+      summary: Stop notifications to this device (call before signing out). Idempotent.
+      operationId: unregisterDevice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushDeviceTokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
   /api/v1/me/close:
     post:
       tags:
@@ -1761,7 +1891,7 @@ paths:
     patch:
       tags:
       - Organizations
-      operationId: update
+      operationId: update_1
       parameters:
       - name: id
         in: path
@@ -2523,6 +2653,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseImportErrorView"
+  /api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}/content:
+    get:
+      tags:
+      - Business finance
+      summary: Download a receipt. Served as an attachment with its detected type;
+        never cached.
+      operationId: receiptContent
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: expenseId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: receiptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                format: byte
   /api/v1/organizations/{orgId}/budgets/{id}:
     get:
       tags:
@@ -2764,18 +2928,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseAuditEventView"
-  /api/v1/me:
-    get:
-      tags:
-      - Authentication
-      operationId: me
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserProfile"
   /api/v1/me/data-export:
     get:
       tags:
@@ -2818,6 +2970,34 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SessionView"
+  /api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}:
+    delete:
+      tags:
+      - Business finance
+      summary: Remove a receipt from a DRAFT expense. Author only.
+      operationId: removeReceipt
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: expenseId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: receiptId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
   /api/v1/organizations/{id}/members/{userId}:
     delete:
       tags:
@@ -2894,6 +3074,79 @@ components:
           - VIEWER
       required:
       - role
+    UpdateProfileRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+          maxLength: 100
+          minLength: 0
+        lastName:
+          type: string
+          maxLength: 100
+          minLength: 0
+        phone:
+          type:
+          - string
+          - "null"
+          maxLength: 20
+          minLength: 0
+      required:
+      - firstName
+      - lastName
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type:
+          - string
+          - "null"
+        emailVerified:
+          type: boolean
+        mfaEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    PushDeviceRequest:
+      type: object
+      properties:
+        token:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+        platform:
+          type:
+          - string
+          - "null"
+          enum:
+          - IOS
+          - ANDROID
+      required:
+      - platform
+      - token
+    PushDeviceView:
+      type: object
+      properties:
+        platform:
+          type: string
+          enum:
+          - IOS
+          - ANDROID
+        registeredAt:
+          type: string
+          format: date-time
     CreateOrganizationRequest:
       type: object
       properties:
@@ -3719,6 +3972,9 @@ components:
         version:
           type: integer
           format: int64
+        receiptCount:
+          type: integer
+          format: int32
     RejectRequest:
       type: object
       properties:
@@ -3762,6 +4018,32 @@ components:
           - "null"
           maxLength: 500
           minLength: 0
+    ReceiptView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        expenseId:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        contentType:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        fileSha256:
+          type: string
+        scanStatus:
+          type: string
+        uploadedBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
     CategoryRequest:
       type: object
       properties:
@@ -4046,6 +4328,17 @@ components:
         createdAt:
           type: string
           format: date-time
+    PushDeviceTokenRequest:
+      type: object
+      properties:
+        token:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+      required:
+      - token
     CloseAccountRequest:
       type: object
       properties:
@@ -5042,29 +5335,6 @@ components:
           - string
           - "null"
           format: date-time
-    UserProfile:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        email:
-          type: string
-        firstName:
-          type: string
-        lastName:
-          type: string
-        phone:
-          type:
-          - string
-          - "null"
-        emailVerified:
-          type: boolean
-        mfaEnabled:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
     PersonalDataExport:
       type: object
       properties:
@@ -5095,6 +5365,11 @@ components:
             type: object
             additionalProperties: {}
         comments:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        pushDevices:
           type: array
           items:
             type: object

@@ -26,3 +26,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0020](0020-least-privilege-database-runtime.md) | Schema owner for migrations only; the pool uses a non-owner login acting as tenant or system role; outbox under RLS |
 | [0021](0021-envelope-encryption.md) | Envelope encryption: KEKs from the secret manager wrap stored data keys; values bound to their row; online rotation and re-encryption |
 | [0022](0022-transit-key-encryption.md) | Key-encryption keys in OpenBao/Vault Transit (derived, non-exportable key checked at startup); automatic migration and re-wrap on rotation |
+| [0023](0023-mobile-client.md) | Expo mobile client on the bearer flow; encrypted, scanned expense receipts; opt-in push via Expo with generic texts only |

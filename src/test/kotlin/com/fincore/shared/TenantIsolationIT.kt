@@ -100,6 +100,8 @@ class TenantIsolationIT : IntegrationTest() {
     private val globalTables = setOf(
         "flyway_schema_history", "app_user", "user_session", "access_token", "refresh_token", "mfa_challenge", "mfa_recovery_code",
         "one_time_token", "idempotency_record", "rate_limit_window", "mfa_totp_factor", "data_encryption_key",
+        // Per person, like user_session (ADR-0023): a device token is tied to a session, not to an organization.
+        "push_device",
     )
 
     private fun tables(where: String): List<String> = adminJdbc.sql(

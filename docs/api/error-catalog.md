@@ -73,12 +73,13 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | MFA_ALREADY_ENABLED / MFA_NOT_PENDING | MFA enrolment state does not allow the action |
 | ALREADY_RECONCILED | A transaction already has a confirmed match |
 | MATCH_ALREADY_PROPOSED | The same pair is already proposed |
-| INVALID_MATCH_STATE / INVALID_EXCEPTION_STATE / INVALID_EXPENSE_STATE | Workflow transition not allowed from the current state |
+| INVALID_MATCH_STATE / INVALID_EXCEPTION_STATE / INVALID_EXPENSE_STATE | Workflow transition not allowed from the current state (also: receipts changed after the expense left draft) |
 | DUPLICATE_SUPPLIER | Active supplier with the same name or tax id |
 | SUPPLIER_ARCHIVED | Editing an archived supplier |
 | BUDGET_OVERLAP | An active budget already covers this category, currency and period |
 | INVALID_DELIVERY_STATE | Redelivering a webhook delivery that is not `DEAD` |
 | TRANSACTION_ALREADY_LINKED | The imported transaction already evidences another expense's payment |
+| DUPLICATE_RECEIPT | The same file (SHA-256) is already attached to this expense |
 
 ## 422 Unprocessable Content
 | Code | Meaning |
@@ -101,6 +102,8 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | EMPTY_FILE / FILE_TOO_LARGE / FILE_TYPE_MISMATCH / UNSUPPORTED_FORMAT | Upload rejected before processing |
 | FILE_INFECTED | 422. Rejected by the ClamAV scanner (ADR-0016) |
 | SCAN_UNAVAILABLE | 503. Scanning is enabled but clamd gave no verdict (down, timeout, error); nothing was stored, retry later |
+| TOO_MANY_RECEIPTS | An expense holds at most 5 receipts (ADR-0023) |
+| INVALID_PUSH_TOKEN | Push device token is not an Expo push token |
 | REASON_REQUIRED | Reject / reverse / resolve without a reason |
 | CURRENCY_MISMATCH | Matching transactions in different currencies |
 | INVALID_MATCH_SIDE | Statement and book sides not from the expected accounts |

@@ -7,6 +7,9 @@ import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
 import com.fincore.authorization.OrgAccess
 import com.fincore.authorization.Permission
+import com.fincore.authorization.Role
+import com.fincore.notifications.PushOutbox
+import com.fincore.notifications.PushTemplate
 import com.fincore.expenses.domain.ExpenseAction
 import com.fincore.expenses.domain.ExpenseStatus
 import com.fincore.shared.domain.BusinessRuleException
@@ -36,7 +39,7 @@ data class ExpenseView(
     val createdBy: UUID, val createdAt: Instant, val submittedAt: Instant?,
     val decidedBy: UUID?, val decidedAt: Instant?, val decisionReason: String?, val budgetOverride: Boolean,
     val paidOn: LocalDate?, val paymentReference: String?, val paymentTransactionId: UUID?, val paymentRecordedBy: UUID?,
-    val version: Long,
+    val version: Long, val receiptCount: Int = 0,
 )
 
 data class ExpenseInput(
@@ -60,7 +63,20 @@ class ExpenseService(
     private val budgets: BudgetService,
     private val clock: Clock,
     private val events: IntegrationEvents,
+    private val push: PushOutbox,
 ) {
+    /** Mobile notification to [userIds]; generic text only, the app loads the expense itself (ADR-0023). */
+    private fun notify(orgId: UUID, template: PushTemplate, id: UUID, userIds: Collection<UUID>) =
+        push.enqueue(template, orgId, userIds, mapOf("organizationId" to orgId.toString(), "expenseId" to id.toString()))
+
+    /** Active members allowed to decide on expenses, the author excluded (four-eyes). */
+    private fun approvers(orgId: UUID, author: UUID): List<UUID> =
+        jdbc.sql("SELECT user_id, role FROM organization_member WHERE organization_id = :org AND status = 'ACTIVE' AND user_id <> :author")
+            .param("org", orgId).param("author", author)
+            .query { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) }.list()
+            .filter { (_, role) -> Role.entries.firstOrNull { it.name == role }?.has(Permission.EXPENSE_APPROVE) == true }
+            .map { it.first }
+
     /** Webhook payload: identifiers, status and amounts only (no description, no personal data). */
     private fun announce(orgId: UUID, type: String, id: UUID): ExpenseView {
         val e = load(orgId, id)
@@ -131,6 +147,7 @@ class ExpenseService(
         if (current.createdBy != access.userId) throw ForbiddenException("Only the author can submit an expense")
         transition(orgId, id, ExpenseAction.SUBMIT, "submitted_at = now()")
         audit.record(AuditEntry("expense.submitted", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString()))
+        notify(orgId, PushTemplate.EXPENSE_SUBMITTED, id, approvers(orgId, current.createdBy))
         return announce(orgId, "expense.submitted", id)
     }
 
@@ -167,6 +184,7 @@ class ExpenseService(
             mapOf("actor" to access.userId, "reason" to reason?.trim()?.take(500), "ovr" to override))
         audit.record(AuditEntry("expense.approved", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString(),
             metadata = mapOf("amountMinor" to current.amountMinor, "currency" to current.currency, "budgetOverride" to override)))
+        notify(orgId, PushTemplate.EXPENSE_APPROVED, id, listOf(current.createdBy))
         return announce(orgId, "expense.approved", id)
     }
 
@@ -182,6 +200,7 @@ class ExpenseService(
         transition(orgId, id, ExpenseAction.REJECT, "decided_by = :actor, decided_at = now(), decision_reason = :reason",
             mapOf("actor" to access.userId, "reason" to clean))
         audit.record(AuditEntry("expense.rejected", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString()))
+        notify(orgId, PushTemplate.EXPENSE_REJECTED, id, listOf(current.createdBy))
         return announce(orgId, "expense.rejected", id)
     }
 
@@ -334,11 +353,13 @@ class ExpenseService(
         budgetOverride = rs.getBoolean("budget_override"), paidOn = rs.getObject("paid_on", LocalDate::class.java),
         paymentReference = rs.getString("payment_reference"), paymentTransactionId = rs.getObject("payment_transaction_id", UUID::class.java),
         paymentRecordedBy = rs.getObject("payment_recorded_by", UUID::class.java), version = rs.getLong("version"),
+        receiptCount = rs.getInt("receipt_count"),
     )
 
     companion object {
         private val SELECT = """
-            SELECT e.*, s.name AS supplier_name, c.name AS category_name
+            SELECT e.*, s.name AS supplier_name, c.name AS category_name,
+                   (SELECT count(*) FROM expense_receipt r WHERE r.organization_id = e.organization_id AND r.expense_id = e.id) AS receipt_count
             FROM expense e
             LEFT JOIN supplier s ON s.id = e.supplier_id
             LEFT JOIN transaction_category c ON c.id = e.category_id

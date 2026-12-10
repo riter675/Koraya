@@ -20,6 +20,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/push-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Register this device's Expo push token for the current session. Re-registering refreshes it. */
+        put: operations["registerDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations": {
         parameters: {
             query?: never;
@@ -378,6 +411,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/expenses/{expenseId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listReceipts"];
+        put?: never;
+        /** Attach a receipt (JPEG, PNG or PDF, 10 MB max) to a DRAFT expense. Author only. */
+        post: operations["addReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/categories": {
         parameters: {
             query?: never;
@@ -453,6 +503,23 @@ export interface paths {
         get: operations["members"];
         put?: never;
         post: operations["invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/push-devices/unregister": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop notifications to this device (call before signing out). Idempotent. */
+        post: operations["unregisterDevice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -813,7 +880,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update"];
+        patch: operations["update_1"];
         trace?: never;
     };
     "/api/v1/organizations/{orgId}/webhooks/{id}/deliveries": {
@@ -1061,6 +1128,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a receipt. Served as an attachment with its detected type; never cached. */
+        get: operations["receiptContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/budgets/{id}": {
         parameters: {
             query?: never;
@@ -1158,22 +1242,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["me"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/me/data-export": {
         parameters: {
             query?: never;
@@ -1219,6 +1287,23 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a receipt from a DRAFT expense. Author only. */
+        delete: operations["removeReceipt"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1279,6 +1364,34 @@ export interface components {
         ChangeRoleRequest: {
             /** @enum {string|null} */
             role: "OWNER" | "ADMINISTRATOR" | "FINANCE_MANAGER" | "ACCOUNTANT" | "OPERATOR" | "AUDITOR" | "VIEWER" | null;
+        };
+        UpdateProfileRequest: {
+            firstName: string;
+            lastName: string;
+            phone?: string | null;
+        };
+        UserProfile: {
+            /** Format: uuid */
+            id?: string;
+            email?: string;
+            firstName?: string;
+            lastName?: string;
+            phone?: string | null;
+            emailVerified?: boolean;
+            mfaEnabled?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        PushDeviceRequest: {
+            token: string | null;
+            /** @enum {string|null} */
+            platform: "IOS" | "ANDROID" | null;
+        };
+        PushDeviceView: {
+            /** @enum {string} */
+            platform?: "IOS" | "ANDROID";
+            /** Format: date-time */
+            registeredAt?: string;
         };
         CreateOrganizationRequest: {
             legalName: string;
@@ -1614,6 +1727,8 @@ export interface components {
             paymentRecordedBy?: string | null;
             /** Format: int64 */
             version?: number;
+            /** Format: int32 */
+            receiptCount?: number;
         };
         RejectRequest: {
             reason: string | null;
@@ -1628,6 +1743,22 @@ export interface components {
         ExpenseApproveRequest: {
             acknowledgeBudgetOverrun?: boolean;
             reason?: string | null;
+        };
+        ReceiptView: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            expenseId?: string;
+            fileName?: string;
+            contentType?: string;
+            /** Format: int64 */
+            fileSize?: number;
+            fileSha256?: string;
+            scanStatus?: string;
+            /** Format: uuid */
+            uploadedBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
         };
         CategoryRequest: {
             name: string;
@@ -1748,6 +1879,9 @@ export interface components {
             expiresAt?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        PushDeviceTokenRequest: {
+            token: string | null;
         };
         CloseAccountRequest: {
             password: string;
@@ -2208,18 +2342,6 @@ export interface components {
             /** Format: date-time */
             revokedAt?: string | null;
         };
-        UserProfile: {
-            /** Format: uuid */
-            id?: string;
-            email?: string;
-            firstName?: string;
-            lastName?: string;
-            phone?: string | null;
-            emailVerified?: boolean;
-            mfaEnabled?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-        };
         PersonalDataExport: {
             /** Format: date-time */
             exportedAt?: string;
@@ -2239,6 +2361,9 @@ export interface components {
                 [key: string]: unknown;
             }[];
             comments?: {
+                [key: string]: unknown;
+            }[];
+            pushDevices?: {
                 [key: string]: unknown;
             }[];
             auditTrail?: {
@@ -2297,6 +2422,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"];
+                };
+            };
+        };
+    };
+    registerDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushDeviceView"];
+                };
             };
         };
     };
@@ -3051,6 +3244,59 @@ export interface operations {
             };
         };
     };
+    listReceipts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                expenseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptView"][];
+                };
+            };
+        };
+    };
+    addReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                expenseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptView"];
+                };
+            };
+        };
+    };
     categories: {
         parameters: {
             query?: never;
@@ -3292,6 +3538,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InvitationCreated"];
                 };
+            };
+        };
+    };
+    unregisterDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3941,7 +4209,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header: {
@@ -4380,6 +4648,30 @@ export interface operations {
             };
         };
     };
+    receiptContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                expenseId: string;
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     budget: {
         parameters: {
             query?: never;
@@ -4572,26 +4864,6 @@ export interface operations {
             };
         };
     };
-    me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserProfile"];
-                };
-            };
-        };
-    };
     export_2: {
         parameters: {
             query?: never;
@@ -4649,6 +4921,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessionView"][];
                 };
+            };
+        };
+    };
+    removeReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                expenseId: string;
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

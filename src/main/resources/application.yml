@@ -146,6 +146,14 @@ fincore:
   notifications:
     from: ${MAIL_FROM:no-reply@fincore.local}
     app-base-url: ${APP_BASE_URL:http://localhost:3000}
+  # Mobile push notifications through Expo (ADR-0023). Off until an operator enables it.
+  push:
+    enabled: ${PUSH_ENABLED:false}
+    expo-access-token: ${PUSH_EXPO_ACCESS_TOKEN:}
+  # Expense receipts (ADR-0023): JPEG, PNG or PDF, kept encrypted with their expense.
+  receipts:
+    max-file-bytes: 10485760
+    max-per-expense: 5
   outbox:
     scheduler-enabled: true
     poll-interval-ms: 1000

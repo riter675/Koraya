@@ -30,6 +30,7 @@ open http://127.0.0.1:8080/swagger-ui.html   # API; emails at http://127.0.0.1:8
 | Engineering status | [final report](docs/engineering/FINAL_ENGINEERING_REPORT.md), [baseline](docs/engineering/ENGINEERING_BASELINE.md), [remediation plan](docs/engineering/REMEDIATION_PLAN.md) |
 | Security | [threat model](docs/security/threat-model.md), [hardening](docs/security/SECURITY_HARDENING.md), [tenant isolation](docs/security/TENANT_ISOLATION.md) |
 | Operations | [runbook](docs/operations/runbook.md), [production architecture](docs/operations/PRODUCTION_ARCHITECTURE.md), [disaster recovery](docs/operations/DISASTER_RECOVERY.md), [observability](docs/operations/OBSERVABILITY.md), [load testing](docs/operations/LOAD_TESTING.md) |
+| Mobile app (Android / iOS) | [mobile/README.md](mobile/README.md), [ADR-0023](docs/architecture/adr/0023-mobile-client.md) |
 | Testing | [strategy](docs/testing/strategy.md) |
 | Compliance | [readiness](docs/compliance/COMPLIANCE_READINESS.md), [data protection](docs/compliance/data-protection.md) |
 

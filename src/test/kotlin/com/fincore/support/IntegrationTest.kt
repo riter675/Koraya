@@ -66,6 +66,10 @@ class TestInfrastructure {
     fun recordingEmailSender() = RecordingEmailSender()
 
     @Bean
+    @Primary
+    fun recordingPushSender() = RecordingPushSender()
+
+    @Bean
     fun scriptedOutboxHandler() = ScriptedOutboxHandler()
 
     @Bean
@@ -95,6 +99,19 @@ class ScriptedOutboxHandler : com.fincore.shared.outbox.OutboxHandler {
             }
         }
     }
+}
+
+/** Captures push notifications instead of calling Expo; tokens in [unregistered] answer `DeviceNotRegistered`. */
+class RecordingPushSender : com.fincore.notifications.PushSender {
+    val sent = CopyOnWriteArrayList<com.fincore.notifications.PushMessage>()
+    val unregistered: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    override fun send(messages: List<com.fincore.notifications.PushMessage>) = messages.map {
+        if (it.to in unregistered) com.fincore.notifications.PushTicket(false, "DeviceNotRegistered")
+        else { sent += it; com.fincore.notifications.PushTicket(true) }
+    }
+
+    fun to(token: String) = sent.filter { it.to == token }
 }
 
 /** Captures outgoing emails instead of using SMTP (tokens are read from the captured body). */

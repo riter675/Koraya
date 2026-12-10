@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "KORAYA",
+    "slug": "koraya",
+    "scheme": "koraya",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F1EBDD",
+    "ios": {
+      "bundleIdentifier": "app.koraya.mobile",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.koraya.mobile",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1720",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-secure-store", { "configureAndroidBackup": false, "faceIDPermission": "KORAYA utilise Face ID pour déverrouiller votre session." }],
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 120, "backgroundColor": "#0B1720" }],
+      ["expo-local-authentication", { "faceIDPermission": "KORAYA utilise Face ID pour déverrouiller votre session." }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#174B3B", "defaultChannel": "default" }],
+      ["expo-image-picker", {
+        "cameraPermission": "KORAYA utilise l'appareil photo pour joindre un justificatif à une dépense.",
+        "photosPermission": "KORAYA accède à vos photos pour joindre un justificatif à une dépense.",
+        "microphonePermission": false
+      }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

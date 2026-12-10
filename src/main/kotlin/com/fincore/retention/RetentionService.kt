@@ -80,6 +80,13 @@ class RetentionService(
                  r AS (DELETE FROM refresh_token WHERE session_id IN (SELECT id FROM s))
             DELETE FROM user_session WHERE id IN (SELECT id FROM s)
             """.trimIndent()),
+        // A push device stops being usable when the session that registered it ends; forget it then.
+        Rule("push_device", Duration.ZERO,
+            """
+            DELETE FROM push_device WHERE id IN (
+                SELECT d.id FROM push_device d JOIN user_session s ON s.id = d.session_id
+                WHERE s.revoked_at IS NOT NULL OR s.expires_at < :cutoff LIMIT :n FOR UPDATE OF d SKIP LOCKED)
+            """.trimIndent()),
         Rule("mfa_challenge", props.expiredCredentials,
             "DELETE FROM mfa_challenge WHERE token_hash IN (SELECT token_hash FROM mfa_challenge WHERE expires_at < :cutoff LIMIT :n FOR UPDATE SKIP LOCKED)"),
         Rule("one_time_token", props.expiredCredentials,

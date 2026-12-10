@@ -29,6 +29,7 @@ data class PersonalDataExport(
     val invitationsReceived: List<Map<String, Any?>>,
     val apiKeys: List<Map<String, Any?>>,
     val comments: List<Map<String, Any?>>,
+    val pushDevices: List<Map<String, Any?>>,
     val auditTrail: List<Map<String, Any?>>,
     /** True when [auditTrail] holds only the most recent [AUDIT_LIMIT] events. */
     val auditTrailTruncated: Boolean,
@@ -108,11 +109,15 @@ class PrivacyService(
             comments = rows(
                 """SELECT organization_id AS "organizationId", transaction_id AS "transactionId", body, created_at AS "createdAt"
                    FROM transaction_comment WHERE author_id = :u ORDER BY created_at""", userId),
+            pushDevices = rows(
+                """SELECT platform, created_at AS "createdAt", last_registered_at AS "lastRegisteredAt"
+                   FROM push_device WHERE user_id = :u ORDER BY created_at""", userId),
             auditTrail = auditTrail.take(PersonalDataExport.AUDIT_LIMIT),
             auditTrailTruncated = auditTrail.size > PersonalDataExport.AUDIT_LIMIT,
             notes = listOf(
                 "Financial records you created inside organizations (imports, transactions, expenses, matches) belong to those organizations and are available from them.",
                 "Secrets are never exported: password and token hashes, MFA secret and recovery codes.",
+                "Push notification tokens are routing identifiers of your devices; they are listed by platform and date only.",
             ),
         )
         audit.record(AuditEntry("user.data_exported", actorUserId = userId, objectType = "user", objectId = userId.toString()))

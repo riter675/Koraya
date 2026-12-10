@@ -1,0 +1,208 @@
+import { Eye, EyeOff, CircleAlert, type LucideIcon } from "lucide-react-native";
+import { useState, type ReactNode, type Ref } from "react";
+import {
+  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
+  type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+} from "react-native";
+import { SafeAreaView, type Edge } from "react-native-safe-area-context";
+import { formatMoney, type Minor } from "@/lib/formatting/money";
+import { statusOf, type StatusInfo } from "@/lib/formatting/status";
+import { isApiError } from "@/lib/errors/api-error";
+import { errorMessage } from "@/lib/errors/messages";
+import { colors, figures, fonts, radius, space, toneColor } from "./theme";
+
+// --- Text -------------------------------------------------------------------------------------
+
+type Variant = "display" | "title" | "heading" | "body" | "label" | "caption" | "eyebrow";
+const variants: Record<Variant, TextStyle> = {
+  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: colors.ink },
+  heading: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 24, color: colors.ink },
+  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20, color: colors.ink },
+  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.muted },
+  eyebrow: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 16, letterSpacing: 2, textTransform: "uppercase", color: colors.goldInk },
+};
+
+export function Text({ variant = "body", style, ...rest }: TextProps & { variant?: Variant }) {
+  return <RNText maxFontSizeMultiplier={1.6} {...rest} style={[variants[variant], style]} />;
+}
+
+/** The brand signature: short gold rule, small gold diamond, long sand rule (same as the web). */
+export function Signature({ style }: { style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 6 }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={{ width: 24, height: 1, backgroundColor: colors.gold }} />
+      <View style={{ width: 6, height: 6, backgroundColor: colors.gold, transform: [{ rotate: "45deg" }] }} />
+      <View style={{ flex: 1, height: 1, backgroundColor: colors.sand }} />
+    </View>
+  );
+}
+
+// --- Layout -----------------------------------------------------------------------------------
+
+export function Screen({ children, scroll = true, edges = ["top", "left", "right"], refreshControl, style }: {
+  children: ReactNode; scroll?: boolean; edges?: Edge[]; refreshControl?: React.ReactElement; style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: colors.canvas }}>
+      {scroll ? (
+        <ScrollView contentContainerStyle={[{ padding: space.xl, gap: space.lg, paddingBottom: space.xxl * 2 }, style]}
+          keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+          {children}
+        </ScrollView>
+      ) : <View style={[{ flex: 1, padding: space.xl, gap: space.lg }, style]}>{children}</View>}
+    </SafeAreaView>
+  );
+}
+
+export function Card({ children, style, onPress, accessibilityLabel }: {
+  children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string;
+}) {
+  const base = [styles.card, style];
+  if (!onPress) return <View style={base}>{children}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [base, pressed && { backgroundColor: colors.ivory }]}>
+      {children}
+    </Pressable>
+  );
+}
+
+// --- Buttons ----------------------------------------------------------------------------------
+
+type ButtonKind = "primary" | "secondary" | "ghost" | "danger" | "onDark" | "ghostOnDark";
+
+export function Button({ title, kind = "primary", loading, disabled, icon: Icon, style, ...rest }: Omit<PressableProps, "style" | "children"> & {
+  title: string; kind?: ButtonKind; loading?: boolean; icon?: LucideIcon; style?: StyleProp<ViewStyle>;
+}) {
+  const k = buttonKinds[kind];
+  const off = disabled || loading;
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }} disabled={off} {...rest}
+      style={({ pressed }) => [styles.button, { backgroundColor: pressed ? k.pressed : k.bg, borderColor: k.border }, off && { opacity: 0.55 }, style]}>
+      {loading ? <ActivityIndicator color={k.fg} /> : Icon ? <Icon size={18} color={k.fg} strokeWidth={2} /> : null}
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: k.fg }}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const buttonKinds: Record<ButtonKind, { bg: string; pressed: string; fg: string; border: string }> = {
+  primary: { bg: colors.forest, pressed: colors.forestHover, fg: colors.ivory, border: colors.forest },
+  secondary: { bg: colors.surface, pressed: colors.ivory, fg: colors.forest, border: colors.sand },
+  ghost: { bg: "transparent", pressed: colors.ivory, fg: colors.forest, border: "transparent" },
+  danger: { bg: colors.surface, pressed: "#F9EBE9", fg: colors.danger, border: "#E7C7C4" },
+  onDark: { bg: colors.ivory, pressed: colors.sand, fg: colors.navy, border: colors.ivory },
+  ghostOnDark: { bg: "transparent", pressed: colors.deep, fg: colors.ivory, border: colors.navyRaised },
+};
+
+// --- Fields -----------------------------------------------------------------------------------
+
+export type InputRef = React.ComponentRef<typeof TextInput>;
+
+export function Field({ label, error, hint, required, secret, style, inputRef, ...rest }: TextInputProps & {
+  label: string; error?: string; hint?: string; required?: boolean; secret?: boolean; inputRef?: Ref<InputRef>;
+}) {
+    const [hidden, setHidden] = useState(true);
+    const [focused, setFocused] = useState(false);
+    return (
+      <View style={{ gap: 6 }}>
+        <Text variant="label">{label}{required ? <Text style={{ color: colors.danger }}> *</Text> : null}</Text>
+        <View style={[styles.control, focused && styles.controlFocused, !!error && styles.controlError]}>
+          <TextInput ref={inputRef} placeholderTextColor={colors.field} {...rest}
+            accessibilityLabel={label} accessibilityHint={error ?? hint}
+            secureTextEntry={secret ? hidden : rest.secureTextEntry}
+            onFocus={(e) => { setFocused(true); rest.onFocus?.(e); }}
+            onBlur={(e) => { setFocused(false); rest.onBlur?.(e); }}
+            style={[styles.input, style]} />
+          {secret ? (
+            <Pressable onPress={() => setHidden((h) => !h)} hitSlop={8} accessibilityRole="button"
+              accessibilityLabel={hidden ? "Afficher la saisie" : "Masquer la saisie"} style={styles.reveal}>
+              {hidden ? <Eye size={20} color={colors.muted} /> : <EyeOff size={20} color={colors.muted} />}
+            </Pressable>
+          ) : null}
+        </View>
+        {error ? (
+          <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }} accessibilityLiveRegion="polite">
+            <CircleAlert size={14} color={colors.danger} />
+            <Text variant="caption" style={{ color: colors.danger, flex: 1 }}>{error}</Text>
+          </View>
+        ) : hint ? <Text variant="caption">{hint}</Text> : null}
+      </View>
+    );
+}
+
+// --- Data display -----------------------------------------------------------------------------
+
+/** Amount in fr-FR with tabular figures. U+202F (narrow no-break space) is drawn as a regular no-break space:
+ *  Manrope's narrow space is too thin to separate thousands on a phone screen. */
+export function Amount({ minor, currency, signed, style, variant = "heading" }: {
+  minor: Minor; currency: string; signed?: boolean; style?: StyleProp<TextStyle>; variant?: Variant;
+}) {
+  const text = formatMoney(minor, currency, { signed }).replace(/ /g, " ");
+  return <Text variant={variant} style={[figures, style]}>{text}</Text>;
+}
+
+export function Badge({ info }: { info: StatusInfo }) {
+  const t = toneColor[info.tone];
+  return (
+    <View style={{ alignSelf: "flex-start", backgroundColor: t.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: 12, color: t.fg }}>{info.label}</Text>
+    </View>
+  );
+}
+
+export function StatusBadge({ map, value }: { map: Record<string, StatusInfo>; value: string | null | undefined }) {
+  return <Badge info={statusOf(map, value)} />;
+}
+
+export function ErrorNotice({ error, onRetry, message: override }: { error: unknown; onRetry?: () => void; message?: string }) {
+  const message = override ?? errorMessage(error);
+  const traceId = isApiError(error) ? error.traceId : undefined;
+  return (
+    <View style={styles.notice} accessibilityRole="alert">
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <CircleAlert size={18} color={colors.danger} />
+        <Text style={{ flex: 1, color: colors.ink }}>{message}</Text>
+      </View>
+      {traceId ? <Text variant="caption" selectable>Référence : {traceId}</Text> : null}
+      {onRetry ? <Button kind="secondary" title="Réessayer" onPress={onRetry} /> : null}
+    </View>
+  );
+}
+
+export function Empty({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text?: string }) {
+  return (
+    <View style={{ alignItems: "center", paddingVertical: space.xxl, gap: space.sm }}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.ivory, alignItems: "center", justifyContent: "center" }}>
+        <Icon size={24} color={colors.goldInk} />
+      </View>
+      <Text variant="heading" style={{ textAlign: "center" }}>{title}</Text>
+      {text ? <Text variant="caption" style={{ textAlign: "center", maxWidth: 280 }}>{text}</Text> : null}
+    </View>
+  );
+}
+
+export function Loading() {
+  return <View style={{ paddingVertical: space.xxl }}><ActivityIndicator color={colors.forest} accessibilityLabel="Chargement" /></View>;
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm,
+    shadowColor: colors.navy, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1,
+  },
+  button: {
+    minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm,
+  },
+  control: {
+    minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.field, backgroundColor: colors.surface,
+    flexDirection: "row", alignItems: "center",
+  },
+  controlFocused: { borderColor: colors.forest, borderWidth: 2 },
+  controlError: { borderColor: colors.danger },
+  input: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  reveal: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  notice: { backgroundColor: "#F9EBE9", borderRadius: radius.md, borderWidth: 1, borderColor: "#E7C7C4", padding: space.lg, gap: space.sm },
+});

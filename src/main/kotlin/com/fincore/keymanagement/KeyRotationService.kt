@@ -1,6 +1,7 @@
 package com.fincore.keymanagement
 
 import com.fincore.developer.application.WebhookService
+import com.fincore.expenses.application.ReceiptService
 import com.fincore.identity.application.MfaService
 import com.fincore.shared.infrastructure.FieldEncryptor
 import io.micrometer.core.instrument.Gauge
@@ -43,6 +44,16 @@ class KeyRotationService(
         Field("mfa_totp_factor", "user_id", "secret_encrypted", MfaService::secretContext),
     )
 
+    /**
+     * Encrypted files: the protecting key is kept in its own column, so stale rows are found by an index instead of
+     * reading every file into memory.
+     */
+    private data class BlobField(val table: String, val column: String, val context: (UUID) -> String)
+
+    private val blobFields = listOf(
+        BlobField("expense_receipt", "content_encrypted", ReceiptService::contentContext),
+    )
+
     private val counts = ConcurrentHashMap<String, AtomicLong>()
 
     data class Report(val reencrypted: Int, val destroyedKeys: List<String>, val valuesByKey: Map<String, Long>)
@@ -54,6 +65,13 @@ class KeyRotationService(
                 val n = reencryptBatch(f, batchSize)
                 total += n
                 if (n < batchSize) break
+            }
+        }
+        for (f in blobFields) {
+            while (true) {
+                val n = reencryptBlobBatch(f, minOf(batchSize, 20))
+                total += n
+                if (n == 0) break
             }
         }
         val byKey = inventory()
@@ -84,12 +102,34 @@ class KeyRotationService(
         return done
     }
 
+    private fun reencryptBlobBatch(f: BlobField, limit: Int): Int {
+        val active = encryptor.activeKeyId
+        val ids = jdbc.sql("SELECT id FROM ${f.table} WHERE key_id <> :active ORDER BY id LIMIT :n")
+            .param("active", active).param("n", limit).query(UUID::class.java).list().filterNotNull()
+        var done = 0
+        for (id in ids) {
+            val (old, oldKey) = jdbc.sql("SELECT ${f.column}, key_id FROM ${f.table} WHERE id = :id").param("id", id)
+                .query { rs, _ -> rs.getBytes(1) to rs.getString(2) }.optional().orElse(null) ?: continue
+            val ctx = f.context(id)
+            val fresh = encryptor.encrypt(encryptor.decrypt(old, ctx), ctx)
+            done += tx.execute {
+                jdbc.sql("UPDATE ${f.table} SET ${f.column} = :new, key_id = :key WHERE id = :id AND key_id = :oldKey")
+                    .param("new", fresh).param("key", encryptor.keyIdOf(fresh)).param("id", id).param("oldKey", oldKey).update()
+            } ?: 0
+        }
+        return done
+    }
+
     /** Number of encrypted values per protecting key (data key id, or `legacy:<id>`). */
     fun inventory(): Map<String, Long> {
         val result = mutableMapOf<String, Long>()
         for (f in fields) {
             jdbc.sql("SELECT ${f.column} FROM ${f.table}").query { rs, _ -> rs.getBytes(1) }.list()
                 .forEach { result.merge(encryptor.keyIdOf(it), 1L, Long::plus) }
+        }
+        for (f in blobFields) {
+            jdbc.sql("SELECT key_id, count(*) FROM ${f.table} GROUP BY key_id").query { rs, _ -> rs.getString(1) to rs.getLong(2) }.list()
+                .forEach { (k, n) -> result.merge(k, n, Long::plus) }
         }
         return result
     }

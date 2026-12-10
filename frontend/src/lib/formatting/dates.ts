@@ -18,9 +18,11 @@ export function formatDateTime(instant: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? instant : dateTimeFmt.format(d);
 }
 
-const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
+// Created on first use: React Native's Hermes engine has no Intl.RelativeTimeFormat, and the mobile app never calls this.
+let rtf: Intl.RelativeTimeFormat | undefined;
 export function formatRelative(instant: string | null | undefined, now = Date.now()): string {
   if (!instant) return "—";
+  rtf ??= new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
   const diffS = Math.round((new Date(instant).getTime() - now) / 1000);
   const abs = Math.abs(diffS);
   if (abs < 60) return rtf.format(diffS, "second");
