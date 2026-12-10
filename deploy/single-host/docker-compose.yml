@@ -1,0 +1,142 @@
+# KORAYA on one host (demo / pilot): Caddy (TLS) -> web BFF + API -> PostgreSQL, with ClamAV and a mail sink.
+# Synthetic data only until the hosting location is cleared (REMEDIATION_PLAN item 1). See docs/operations/DEPLOY_SINGLE_HOST.md.
+# Usage on the server: ./deploy.sh   (never `docker compose up` without the secrets of .env, see init-secrets.sh)
+name: koraya
+services:
+  caddy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    depends_on: [web, app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      KORAYA_HOST: ${KORAYA_HOST:?set KORAYA_HOST in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 256m
+
+  postgres:
+    # PostgreSQL 17 with pgBackRest (deploy/backup). WAL is archived only when backups are configured (backup.env);
+    # otherwise the archive command is a no-op so WAL cannot pile up on the disk.
+    build: ../backup
+    image: koraya/postgres-backup:local
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fincore
+      POSTGRES_USER: fincore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run init-secrets.sh}
+      PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_CIPHER_PASS:?run init-secrets.sh}
+      PGBACKREST_PG1_USER: fincore
+    env_file:
+      - path: backup.env
+        required: false
+    command: >
+      postgres -c wal_level=replica -c archive_mode=on -c archive_timeout=300
+      -c archive_command='${PG_ARCHIVE_COMMAND:-/bin/true}'
+      -c shared_buffers=512MB -c max_connections=60
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fincore -d fincore"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 2g
+    shm_size: 256m
+
+  db-roles:
+    # Least-privilege runtime login (ADR-0020), created or updated on every deploy. Idempotent.
+    image: koraya/postgres-backup:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: fincore
+      PGUSER: fincore
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?run init-secrets.sh}
+    volumes:
+      - ../postgres/bootstrap-roles.sql:/bootstrap-roles.sql:ro
+    command: >
+      sh -c 'psql -q -v ON_ERROR_STOP=1 -v runtime_user=fincore_runtime -v runtime_password="$$DB_RUNTIME_PASSWORD"
+      -v migration_user="$$PGUSER" -f /bootstrap-roles.sql'
+    restart: "no"
+
+  clamav:
+    # Debian variant: the Alpine clamav/clamav image has no arm64 build. First start downloads signatures (minutes);
+    # until clamd answers, uploads are refused with 503 SCAN_UNAVAILABLE (fail closed, ADR-0016).
+    image: clamav/clamav-debian:1.4@sha256:56c14eaafe5570279199412c08f5ad91ebcf611f858bf7ad6db681ba14193d80
+    restart: unless-stopped
+    volumes:
+      - clamav-db:/var/lib/clamav
+    mem_limit: 3g
+
+  mailpit:
+    # Mail sink while no sending domain exists: emails are kept here, read through an SSH tunnel (port 8025).
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    mem_limit: 128m
+
+  app:
+    build: ../..
+    image: koraya/api:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
+      clamav:
+        condition: service_started
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/fincore
+      DB_USER: fincore_runtime
+      DB_PASSWORD: ${DB_RUNTIME_PASSWORD}
+      DB_MIGRATION_USER: fincore
+      DB_MIGRATION_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_POOL_SIZE: "15"
+      CRYPTO_ACTIVE_KEY_ID: ${CRYPTO_ACTIVE_KEY_ID:-k1}
+      CRYPTO_KEY_K1: ${CRYPTO_KEY_K1:?run init-secrets.sh}
+      CRYPTO_KEY_K2: ${CRYPTO_KEY_K2:-}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@koraya.invalid}
+      APP_BASE_URL: https://${KORAYA_HOST}
+      FINCORE_CLAMAV_ENABLED: "true"
+      FINCORE_CLAMAV_HOST: clamav
+      PUSH_ENABLED: ${PUSH_ENABLED:-false}
+      PUSH_EXPO_ACCESS_TOKEN: ${PUSH_EXPO_ACCESS_TOKEN:-}
+      RETENTION_ENABLED: "true"
+      # Requests reach the API through Caddy only (no published port); Tomcat trusts X-Forwarded-For from it.
+      FORWARD_HEADERS_STRATEGY: native
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError
+    mem_limit: 2g
+
+  web:
+    build: ../../frontend
+    image: koraya/web:local
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      KORAYA_API_URL: http://app:8080
+      KORAYA_PUBLIC_ORIGIN: https://${KORAYA_HOST}
+      KORAYA_SESSION_SECRET: ${KORAYA_SESSION_SECRET:?run init-secrets.sh}
+      KORAYA_TRUST_PROXY: "true"
+    mem_limit: 512m
+
+volumes:
+  pgdata:
+  caddy-data:
+  caddy-config:
+  clamav-db:

@@ -1,0 +1,27 @@
+# TLS edge. Certificates come from Let's Encrypt automatically (ports 80 and 443 must be open).
+# Caddy replaces any X-Forwarded-For sent by clients with the real client address before proxying.
+
+{$KORAYA_HOST} {
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Public API, used directly by the mobile app (bearer tokens, ADR-0023). /actuator is never routed.
+	handle /api/* {
+		reverse_proxy app:8080
+	}
+	# Everything else: the web BFF (cookies, CSRF, CSP).
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

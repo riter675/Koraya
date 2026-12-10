@@ -51,8 +51,10 @@ process-local and disposable.
   - Extend the retention if regulators or customers require it (see COMPLIANCE_READINESS.md).
 - **Repository location (production):** object storage (`repo1-type=s3` plus `repo1-s3-*`) in another region or
   provider, with object lock or versioning against deletion by a compromised host. The access key is limited to that
-  bucket. **This S3 configuration has not been tested:** it requires a paid account, and the owner has not
-  authorized one.
+  bucket. The S3 path was tested with `deploy/single-host` (docker-compose + `backup.sh`) against an S3-compatible
+  server over TLS (SeaweedFS, path-style URIs): stanza creation, full and differential backups, WAL archiving,
+  `check`, and a restore from the bucket into a fresh volume with the row count compared. Not yet run against the
+  real OCI Object Storage endpoint (DEPLOY_SINGLE_HOST.md section 6).
 
 ### 3.2 Logical dumps (secondary)
 

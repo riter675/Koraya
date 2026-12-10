@@ -3,6 +3,9 @@
 Status: **target design. No environment has been provisioned, and nothing is deployed.** Everything in this
 document that is not marked "existing" is a plan.
 
+A reduced single-host setup for demonstrations with synthetic data (one server, no standby, no external key
+service) is described in DEPLOY_SINGLE_HOST.md. It is not this production design.
+
 ## 1. Components
 
 ```
