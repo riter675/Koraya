@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { useCurrentOrg, useTransaction } from "@/api/queries";
 import { formatDate } from "@/lib/formatting/dates";
-import { Amount, Badge, Card, ErrorNotice, Loading, Screen, Text } from "@/ui/components";
+import { Amount, Badge, Card, ErrorNotice, Loading, Screen, Text, WebLink } from "@/ui/components";
 import { colors, space } from "@/ui/theme";
 
 export default function TransactionDetail() {
@@ -32,7 +32,8 @@ export default function TransactionDetail() {
         <Row label="Référence bancaire" value={t.externalRef} />
         <Row label="Type" value={t.transactionType} />
       </Card>
-      <Text variant="caption">Catégoriser, commenter ou rapprocher cette transaction : espace web KORAYA.</Text>
+      <Text variant="caption">Catégoriser, commenter ou rapprocher cette transaction se fait dans l’espace web.</Text>
+      <WebLink path={`/app/${orgId}/transactions`} title="Ouvrir les transactions" kind="secondary" />
     </Screen>
   );
 }

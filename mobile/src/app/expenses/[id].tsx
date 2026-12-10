@@ -12,7 +12,7 @@ import { errorMessage } from "@/lib/errors/messages";
 import { formatDate, formatDateTime } from "@/lib/formatting/dates";
 import { EXPENSE_STATUS, statusOf } from "@/lib/formatting/status";
 import { captureReceipt, RECEIPT_MESSAGES } from "@/receipts/capture";
-import { Amount, Badge, Button, Card, ErrorNotice, Field, Loading, Screen, Signature, Text } from "@/ui/components";
+import { Amount, Badge, Button, Card, ErrorNotice, Field, Loading, Screen, Signature, Text, WebLink } from "@/ui/components";
 import { colors, radius, space } from "@/ui/theme";
 
 export default function ExpenseDetail() {
@@ -141,7 +141,12 @@ export default function ExpenseDetail() {
       </Card>
 
       {canCancel ? <Button title="Annuler la dépense" kind="ghost" icon={Ban} onPress={cancel} loading={actions.cancel.isPending} disabled={busy} /> : null}
-      {x.status === "APPROVED" ? <Text variant="caption">L’enregistrement du paiement se fait depuis l’espace web KORAYA.</Text> : null}
+      {x.status === "APPROVED" ? (
+        <>
+          <Text variant="caption">L’enregistrement du paiement se fait depuis l’espace web.</Text>
+          <WebLink path={`/app/${orgId}/expenses/${id}`} title="Enregistrer le paiement" kind="secondary" />
+        </>
+      ) : null}
     </Screen>
   );
 }

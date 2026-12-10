@@ -34,7 +34,7 @@ class AuthenticationIT : IntegrationTest() {
         assertThat(second.status).isEqualTo(first.status).isEqualTo(202)
         assertThat(second.raw).isEqualTo(first.raw)
         outbox.drain()
-        assertThat(mail.sent.filter { it.to.equals(email, true) }.map { it.subject }).contains("Sign-up attempt on your account")
+        assertThat(mail.sent.filter { it.to.equals(email, true) }.map { it.subject }).contains("KORAYA · Tentative d'inscription avec votre adresse")
         assertThat(jdbc.sql("SELECT count(*) FROM app_user WHERE email_normalized = :e").param("e", email).query(Long::class.java).single()).isEqualTo(1)
     }
 

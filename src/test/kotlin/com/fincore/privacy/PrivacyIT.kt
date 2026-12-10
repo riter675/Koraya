@@ -128,7 +128,7 @@ class PrivacyIT : IntegrationTest() {
         assertThat(jdbc.sql("SELECT count(*) FROM audit_event WHERE action = 'organization.member.left' AND organization_id = :o AND metadata->>'reason' = 'account_closed'")
             .param("o", fx.orgId).query(Long::class.java).single()).isEqualTo(1)
         outbox.drain()
-        assertThat(mail.lastTo(oldEmail)?.subject).isEqualTo("Your account was closed")
+        assertThat(mail.lastTo(oldEmail)?.subject).isEqualTo("KORAYA · Votre compte a été fermé")
 
         // The address is free again: the person can start over with a brand-new account.
         val again = api.signUp(oldEmail)

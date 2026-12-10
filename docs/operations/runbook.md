@@ -24,7 +24,7 @@ Stop: `docker compose down` (keeps the `pgdata` volume; `down -v` deletes the da
 | DB_RUNTIME_PASSWORD | Compose only: password given to the runtime login by the `db-roles` service |
 | DB_REQUIRE_LEAST_PRIVILEGE | `true` (default): refuse to start if the pool login is superuser, has BYPASSRLS or owns tables |
 | CRYPTO_ACTIVE_KEY_ID, CRYPTO_KEY_<ID> | AES-256-GCM key(s) for field encryption, base64 of 32 bytes |
-| SMTP_HOST, SMTP_PORT, MAIL_FROM | Outgoing mail |
+| SMTP_HOST, SMTP_PORT, MAIL_FROM, MAIL_FROM_NAME | Outgoing mail (French, UTF-8 plain text; sender shown as `MAIL_FROM_NAME`, default KORAYA) |
 | APP_BASE_URL | Base URL put in email links |
 | CLAMAV_ENABLED (`FINCORE_CLAMAV_ENABLED`), `FINCORE_CLAMAV_HOST`/`_PORT` | Malware scanning of uploads through clamd (fails closed: 503 when clamd is unreachable) |
 | PUSH_ENABLED, PUSH_EXPO_ACCESS_TOKEN | Mobile push notifications through Expo (ADR-0023). Off by default; the token is optional and, when Expo "enhanced push security" is on, required to send |

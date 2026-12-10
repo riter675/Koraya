@@ -1,21 +1,22 @@
 import { router } from "expo-router";
 import { Bell, Building2, ChevronRight, Fingerprint, LogOut } from "lucide-react-native";
 import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Linking, Pressable, Switch, View } from "react-native";
+import { Linking, Pressable, Switch, View } from "react-native";
 import { useCurrentOrg, useMe } from "@/api/queries";
 import { biometricAvailable, confirmWithBiometrics } from "@/auth/biometric";
 import { session, useSession } from "@/auth/session";
-import { registerForPush, unregisterPush, type PushSetup } from "@/notifications/push";
-import { Button, Card, Screen, Signature, Text } from "@/ui/components";
+import { useSignOut } from "@/auth/use-sign-out";
+import { registerForPush, type PushSetup } from "@/notifications/push";
+import { Button, Card, Screen, Signature, Text, WebLink } from "@/ui/components";
 import { colors, space } from "@/ui/theme";
 
 export default function Profile() {
   const me = useMe();
   const { org } = useCurrentOrg();
   const { biometricUnlock } = useSession();
+  const { signOut, signingOut } = useSignOut();
   const [bioAvailable, setBioAvailable] = useState(false);
   const [push, setPush] = useState<PushSetup | "pending">("pending");
-  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     biometricAvailable().then(setBioAvailable);
@@ -28,12 +29,6 @@ export default function Profile() {
     await session.setBiometricUnlock(on);
   }
 
-  function signOut() {
-    Alert.alert("Se déconnecter", "La session sera fermée sur cet appareil.", [
-      { text: "Annuler", style: "cancel" },
-      { text: "Se déconnecter", style: "destructive", onPress: async () => { setSigningOut(true); await session.signOut(unregisterPush); } },
-    ]);
-  }
 
   const name = [me.data?.firstName, me.data?.lastName].filter(Boolean).join(" ");
   return (
@@ -63,8 +58,9 @@ export default function Profile() {
       </Card>
 
       <Text variant="caption">
-        Mot de passe, double authentification, appareils connectés et export de vos données : espace web KORAYA, rubrique Sécurité.
+        Mot de passe, double authentification, appareils connectés et export de vos données se gèrent dans l’espace web.
       </Text>
+      <WebLink path="/app/account" title="Sécurité et données personnelles" kind="secondary" />
       <Button title="Se déconnecter" kind="danger" icon={LogOut} onPress={signOut} loading={signingOut} />
     </Screen>
   );

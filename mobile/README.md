@@ -28,6 +28,11 @@ npx expo start --localhost
 `EXPO_PUBLIC_API_URL` is compiled into the app (it is not a secret). Debug builds default to `http://localhost:8080`;
 release builds refuse to start without an `https://` address.
 
+What the app leaves to the web (sign-up, password reset, organization creation, security settings, imports, payment
+recording) opens in the system browser. `EXPO_PUBLIC_WEB_URL` sets that address; it defaults to `EXPO_PUBLIC_API_URL`,
+which is right behind the single-host edge proxy (web and API on one host), and to `http://localhost:3000` in a debug
+build with no address set. Release builds require `https://` here too.
+
 ## Checks
 
 ```bash

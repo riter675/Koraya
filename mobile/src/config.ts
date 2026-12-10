@@ -9,8 +9,21 @@ function resolveApiUrl(): string {
   return url;
 }
 
+/**
+ * The KORAYA web space, opened for what the app leaves to the web (sign-up, organizations, security, imports).
+ * Defaults to the API host, which serves the web too behind the edge proxy; in development the web runs on :3000.
+ */
+function resolveWebUrl(apiUrl: string): string {
+  const url = (process.env.EXPO_PUBLIC_WEB_URL ?? (__DEV__ && !process.env.EXPO_PUBLIC_API_URL ? "http://localhost:3000" : apiUrl)).replace(/\/+$/, "");
+  if (!__DEV__ && !url.startsWith("https://")) throw new Error("Release builds must use an HTTPS web address");
+  return url;
+}
+
+const apiUrl = resolveApiUrl();
+
 export const config = {
-  apiUrl: resolveApiUrl(),
+  apiUrl,
+  webUrl: resolveWebUrl(apiUrl),
   /** Background time after which a biometric unlock is asked again. */
   relockAfterMs: 5 * 60_000,
   /** Refresh the access token this long before it expires. */

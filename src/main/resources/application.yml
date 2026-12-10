@@ -145,6 +145,7 @@ fincore:
       namespace: ${CRYPTO_TRANSIT_NAMESPACE:}
   notifications:
     from: ${MAIL_FROM:no-reply@fincore.local}
+    from-name: ${MAIL_FROM_NAME:KORAYA}
     app-base-url: ${APP_BASE_URL:http://localhost:3000}
   # Mobile push notifications through Expo (ADR-0023). Off until an operator enables it.
   push:

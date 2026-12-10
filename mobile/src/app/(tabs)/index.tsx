@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { monthToDate, useCurrentOrg, useExpenses, useFlowSummary, useTransactions } from "@/api/queries";
-import { Amount, Button, Card, Empty, ErrorNotice, Loading, Signature, Text } from "@/ui/components";
+import { Amount, Button, Card, Empty, ErrorNotice, Loading, Signature, Text, WebLink } from "@/ui/components";
 import { Divider, ExpenseRow, TransactionRow } from "@/ui/rows";
 import { colors, fonts, space } from "@/ui/theme";
 
@@ -68,7 +68,8 @@ export default function Home() {
           <Signature style={{ marginVertical: 2 }} />
           {recent.isPending ? <Loading /> : recent.error ? <ErrorNotice error={recent.error} onRetry={() => recent.refetch()} /> :
             (recent.data.items ?? []).length === 0 ? (
-              <Empty icon={ArrowLeftRight} title="Aucune transaction" text="Importez un relevé depuis l'espace web pour voir vos opérations ici." />
+              <Empty icon={ArrowLeftRight} title="Aucune transaction" text="Importez un relevé bancaire depuis l’espace web pour voir vos opérations ici."
+                action={<WebLink path={`/app/${orgId}/imports/new`} title="Importer un relevé" />} />
             ) : (recent.data.items ?? []).map((t, i) => (
               <Fragment key={t.id}>{i > 0 ? <Divider /> : null}<TransactionRow t={t} /></Fragment>
             ))}

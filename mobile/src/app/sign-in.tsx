@@ -9,7 +9,7 @@ import { biometricAvailable } from "@/auth/biometric";
 import { session } from "@/auth/session";
 import { ApiError, isApiError } from "@/lib/errors/api-error";
 import { registerForPush } from "@/notifications/push";
-import { Button, ErrorNotice, Field, Signature, Text, type InputRef } from "@/ui/components";
+import { Button, ErrorNotice, Field, Signature, Text, type InputRef, WebLink } from "@/ui/components";
 import { colors, fonts, space } from "@/ui/theme";
 
 // Same rules and messages as the web form (frontend/src/features/auth/LoginForm.tsx).
@@ -76,9 +76,10 @@ export default function SignIn() {
                   returnKeyType="go" onSubmitEditing={() => onSubmit()} />
               )} />
               <Button title="Se connecter" onPress={() => onSubmit()} loading={isSubmitting} />
-              <Text variant="caption" style={{ textAlign: "center" }}>
-                Mot de passe oublié ou pas encore de compte ? Rendez-vous sur l’espace web KORAYA.
-              </Text>
+              <View style={{ gap: 4 }}>
+                <WebLink path="/forgot-password" title="Mot de passe oublié" />
+                <WebLink path="/register" title="Créer un compte" />
+              </View>
             </>
           )}
         </View>

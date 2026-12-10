@@ -25,9 +25,12 @@ const queryClient = new QueryClient({
   },
 });
 
+/** The tabs sit under modals opened first (organization picker, new expense), so closing one never leaves a blank stack. */
+export const unstable_settings = { anchor: "(tabs)" };
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
-  const { status } = useSession();
+  const { status, organizationId } = useSession();
 
   useEffect(() => {
     session.restore();
@@ -79,7 +82,8 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Protected guard={status === "signedIn"}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="organizations" options={{ title: "Organisation", presentation: "modal" }} />
+            {/* A switcher over the tabs once an organization is chosen; the first screen (a card) until then. */}
+            <Stack.Screen name="organizations" options={{ title: "Organisation", presentation: organizationId ? "modal" : "card" }} />
             <Stack.Screen name="expenses/new" options={{ title: "Nouvelle dépense", presentation: "modal" }} />
             <Stack.Screen name="expenses/[id]" options={{ title: "Dépense" }} />
             <Stack.Screen name="transactions/[id]" options={{ title: "Transaction" }} />

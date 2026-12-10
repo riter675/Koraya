@@ -5,8 +5,8 @@ import com.fincore.shared.outbox.OutboxEvent
 import com.fincore.shared.outbox.OutboxHandler
 import com.fincore.shared.outbox.OutboxPublisher
 import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.mail.SimpleMailMessage
 import org.springframework.mail.javamail.JavaMailSender
+import org.springframework.mail.javamail.MimeMessageHelper
 import org.springframework.stereotype.Component
 import tools.jackson.module.kotlin.readValue
 import java.util.UUID
@@ -21,6 +21,8 @@ interface EmailSender {
 @ConfigurationProperties(prefix = "fincore.notifications")
 data class NotificationProperties(
     val from: String = "no-reply@fincore.local",
+    /** Display name shown with the sender address. */
+    val fromName: String = "KORAYA",
     /** Base URL of the client application used to build links in emails. */
     val appBaseUrl: String = "http://localhost:3000",
 )
@@ -28,12 +30,15 @@ data class NotificationProperties(
 @Component
 class SmtpEmailSender(private val mail: JavaMailSender, private val props: NotificationProperties) : EmailSender {
     override fun send(message: EmailMessage) {
-        mail.send(SimpleMailMessage().apply {
-            from = props.from
-            setTo(message.to)
-            subject = message.subject
-            text = message.body
-        })
+        // Explicit UTF-8: the texts are French (accents in subject and body).
+        mail.send { mime ->
+            MimeMessageHelper(mime, false, "UTF-8").apply {
+                setFrom(props.from, props.fromName)
+                setTo(message.to)
+                setSubject(message.subject)
+                setText(message.body, false)
+            }
+        }
     }
 }
 
@@ -66,21 +71,64 @@ class EmailDeliveryHandler(private val sender: EmailSender, private val props: N
     private fun render(p: Payload): EmailMessage {
         val base = props.appBaseUrl
         val prm = p.params
-        return when (p.template) {
-            EmailTemplate.VERIFY_EMAIL -> EmailMessage(p.to, "Confirm your email address",
-                "Confirm your email address by opening: $base/verify-email?token=${prm["token"]}\nThis link expires in 24 hours.")
-            EmailTemplate.ACCOUNT_EXISTS -> EmailMessage(p.to, "Sign-up attempt on your account",
-                "Someone tried to create an account with this email address. If it was you, sign in or reset your password at $base/login.")
-            EmailTemplate.PASSWORD_RESET -> EmailMessage(p.to, "Reset your password",
-                "Reset your password by opening: $base/reset-password?token=${prm["token"]}\nThis link expires in 30 minutes. If you did not request it, ignore this email.")
-            EmailTemplate.PASSWORD_CHANGED -> EmailMessage(p.to, "Your password was changed",
-                "Your password was changed and your sessions were signed out. If this was not you, contact your administrator immediately.")
-            EmailTemplate.INVITATION -> EmailMessage(p.to, "Invitation to join ${prm["organization"]}",
-                "You were invited to join ${prm["organization"]}. Accept the invitation: $base/invitations/accept?token=${prm["token"]}\nThis invitation expires in 7 days.")
-            EmailTemplate.MFA_CHANGED -> EmailMessage(p.to, "Two-factor authentication changed",
-                "Two-factor authentication was ${prm["change"]} on your account. If this was not you, contact your administrator immediately.")
-            EmailTemplate.ACCOUNT_CLOSED -> EmailMessage(p.to, "Your account was closed",
-                "Your account was closed and your personal data removed from it. Records you created inside organizations remain with those organizations. If this was not you, contact support immediately.")
+        val (subject, text) = when (p.template) {
+            EmailTemplate.VERIFY_EMAIL -> "Confirmez votre adresse e-mail" to """
+                Bienvenue sur KORAYA.
+
+                Pour activer votre compte, confirmez votre adresse e-mail en ouvrant ce lien :
+                $base/verify-email?token=${prm["token"]}
+
+                Ce lien expire dans 24 heures. Si vous n'avez pas créé de compte, ignorez ce message.
+                """
+            EmailTemplate.ACCOUNT_EXISTS -> "Tentative d'inscription avec votre adresse" to """
+                Quelqu'un a essayé de créer un compte KORAYA avec votre adresse e-mail, qui est déjà utilisée.
+
+                Si c'était vous, connectez-vous ou réinitialisez votre mot de passe :
+                $base/login
+
+                Sinon, vous n'avez rien à faire : votre compte n'a pas été modifié.
+                """
+            EmailTemplate.PASSWORD_RESET -> "Réinitialisation de votre mot de passe" to """
+                Vous avez demandé à réinitialiser votre mot de passe KORAYA. Choisissez-en un nouveau ici :
+                $base/reset-password?token=${prm["token"]}
+
+                Ce lien expire dans 30 minutes. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message :
+                votre mot de passe actuel reste valable.
+                """
+            EmailTemplate.PASSWORD_CHANGED -> "Votre mot de passe a été modifié" to """
+                Le mot de passe de votre compte KORAYA vient d'être modifié, et vos autres sessions ont été fermées.
+
+                Si vous n'êtes pas à l'origine de ce changement, réinitialisez votre mot de passe sans attendre
+                ($base/forgot-password) et prévenez l'administrateur de votre organisation.
+                """
+            EmailTemplate.INVITATION -> "Invitation à rejoindre ${prm["organization"]}" to """
+                Vous êtes invité(e) à rejoindre l'organisation ${prm["organization"]} sur KORAYA.
+
+                Pour accepter l'invitation :
+                $base/invitations/accept?token=${prm["token"]}
+
+                Cette invitation expire dans 7 jours. Si vous ne connaissez pas cette organisation, ignorez ce message.
+                """
+            EmailTemplate.MFA_CHANGED -> {
+                val change = if (prm["change"] == "enabled") "activée" else "désactivée"
+                "Double authentification $change" to """
+                La double authentification a été $change sur votre compte KORAYA.
+
+                Si vous n'êtes pas à l'origine de ce changement, changez votre mot de passe sans attendre
+                ($base/forgot-password) et prévenez l'administrateur de votre organisation.
+                """
+            }
+            EmailTemplate.ACCOUNT_CLOSED -> "Votre compte a été fermé" to """
+                Votre compte KORAYA a été fermé et vos données personnelles en ont été retirées. Les écritures que vous
+                avez créées dans des organisations restent la propriété de ces organisations.
+
+                Si vous n'êtes pas à l'origine de cette fermeture, contactez le support sans attendre.
+                """
         }
+        return EmailMessage(p.to, "KORAYA · $subject", text.trimIndent() + SIGNATURE)
+    }
+
+    private companion object {
+        const val SIGNATURE = "\n\n-- \nKORAYA\nCe message est envoyé automatiquement : merci de ne pas y répondre."
     }
 }

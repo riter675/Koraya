@@ -1,4 +1,4 @@
-import { Eye, EyeOff, CircleAlert, type LucideIcon } from "lucide-react-native";
+import { Eye, EyeOff, CircleAlert, ExternalLink, type LucideIcon } from "lucide-react-native";
 import { useState, type ReactNode, type Ref } from "react";
 import {
   ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
@@ -9,6 +9,7 @@ import { formatMoney, type Minor } from "@/lib/formatting/money";
 import { statusOf, type StatusInfo } from "@/lib/formatting/status";
 import { isApiError } from "@/lib/errors/api-error";
 import { errorMessage } from "@/lib/errors/messages";
+import { openWeb } from "@/lib/web";
 import { colors, figures, fonts, radius, space, toneColor } from "./theme";
 
 // --- Text -------------------------------------------------------------------------------------
@@ -171,7 +172,7 @@ export function ErrorNotice({ error, onRetry, message: override }: { error: unkn
   );
 }
 
-export function Empty({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text?: string }) {
+export function Empty({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
   return (
     <View style={{ alignItems: "center", paddingVertical: space.xxl, gap: space.sm }}>
       <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.ivory, alignItems: "center", justifyContent: "center" }}>
@@ -179,7 +180,16 @@ export function Empty({ icon: Icon, title, text }: { icon: LucideIcon; title: st
       </View>
       <Text variant="heading" style={{ textAlign: "center" }}>{title}</Text>
       {text ? <Text variant="caption" style={{ textAlign: "center", maxWidth: 280 }}>{text}</Text> : null}
+      {action ? <View style={{ marginTop: space.sm, alignSelf: "stretch" }}>{action}</View> : null}
     </View>
+  );
+}
+
+/** A button that opens a page of the KORAYA web space in the browser (what the app deliberately leaves to the web). */
+export function WebLink({ path, title, kind = "ghost", style }: { path: string; title: string; kind?: ButtonKind; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Button title={title} kind={kind} icon={ExternalLink} style={style} accessibilityRole="link"
+      accessibilityHint="Ouvre l’espace web KORAYA dans le navigateur" onPress={() => void openWeb(path)} />
   );
 }
 
