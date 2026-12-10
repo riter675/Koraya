@@ -83,6 +83,8 @@ query cache, web storage or the URL, and disappear when their dialog closes.
 
 ## Account security screens
 
-Sessions list and revoke, password change, TOTP enrol / activate / disable, recovery codes regeneration, personal
-data export and account closure (`CLOSE MY ACCOUNT` + password + TOTP code when enabled). Recovery codes are shown
+Profile edit (name, phone), sessions list and revoke, password change, TOTP enrol (QR code drawn locally as SVG by
+`qrcode.react`, never by a remote image service, since the otpauth URI holds the secret; the key stays masked until
+revealed) / activate / disable, recovery codes regeneration, personal
+data export and account closure (`FERMER MON COMPTE` + password + TOTP code when enabled). Recovery codes are shown
 once, never stored by the frontend.

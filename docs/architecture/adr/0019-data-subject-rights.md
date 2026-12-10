@@ -12,7 +12,7 @@ processor) and are accounting records that must not disappear when an employee l
   10 000 events, flagged when truncated). Secrets are never exported. Session-only (no API key), rate limited,
   audited `user.data_exported`.
 * `POST /api/v1/me/close` closes the account irreversibly. It requires the password, a TOTP code when MFA is on and
-  the phrase `CLOSE MY ACCOUNT`. It is refused with `LAST_OWNER` while the person is the only owner of an
+  the phrase `FERMER MON COMPTE` (V2; `CLOSE MY ACCOUNT` remains accepted for existing clients). It is refused with `LAST_OWNER` while the person is the only owner of an
   organization (organizations are locked first, in a stable order, so a concurrent owner removal cannot leave one
   ownerless). In one transaction it ends every membership (audited per organization), revokes API keys created by
   the person and invitations they sent, revokes invitations addressed to them and replaces that address, deletes

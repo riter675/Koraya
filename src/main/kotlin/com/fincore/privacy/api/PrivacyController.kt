@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController
 data class CloseAccountRequest(
     @field:NotBlank @field:Size(max = 128) val password: String,
     @field:Size(max = 10) val code: String? = null,
-    /** Must be exactly "CLOSE MY ACCOUNT": closure is irreversible. */
+    /** Must be exactly "FERMER MON COMPTE" (the former "CLOSE MY ACCOUNT" is still accepted): closure is irreversible. */
     @field:NotBlank @field:Size(max = 40) val confirmation: String,
 )
 
@@ -40,11 +40,15 @@ class PrivacyController(private val privacy: PrivacyService) {
     @PostMapping("/close")
     @Operation(summary = "Close the caller's account irreversibly: memberships end, API keys are revoked, personal data is anonymised")
     fun close(@Valid @RequestBody body: CloseAccountRequest, req: HttpServletRequest): ClosureResult {
-        if (body.confirmation != CONFIRMATION) {
+        if (body.confirmation != CONFIRMATION && body.confirmation != LEGACY_CONFIRMATION) {
             throw ValidationException("Type \"$CONFIRMATION\" to confirm", code = "CONFIRMATION_REQUIRED")
         }
         return privacy.close(CurrentUser.get().userId, body.password, body.code, com.fincore.shared.security.ClientInfo.from(req).ip)
     }
 
-    companion object { const val CONFIRMATION = "CLOSE MY ACCOUNT" }
+    companion object {
+        const val CONFIRMATION = "FERMER MON COMPTE"
+        /** Phrase of API v1 before V2; kept so existing clients do not break. Deprecated. */
+        const val LEGACY_CONFIRMATION = "CLOSE MY ACCOUNT"
+    }
 }

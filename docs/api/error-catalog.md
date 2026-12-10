@@ -91,7 +91,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | INVALID_TOKEN | Verification / reset / invitation token invalid or expired |
 | INVALID_MFA_CODE | Wrong TOTP or recovery code |
 | MFA_CODE_REQUIRED | Account closure by a user with two-factor authentication, without a code |
-| CONFIRMATION_REQUIRED | Account closure without the exact phrase `CLOSE MY ACCOUNT` |
+| CONFIRMATION_REQUIRED | Account closure without the exact phrase `FERMER MON COMPTE` (the pre-V2 `CLOSE MY ACCOUNT` is still accepted, deprecated) |
 | INVALID_IF_MATCH | `If-Match` header is not a version number |
 | INVALID_IDEMPOTENCY_KEY | Key not 8–128 safe characters |
 | IDEMPOTENCY_KEY_REUSED | Same key sent with a different request |

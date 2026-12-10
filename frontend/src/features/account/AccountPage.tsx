@@ -1,10 +1,10 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Laptop, ShieldCheck, ShieldOff } from "lucide-react";
+import { Copy, Download, Eye, EyeOff, Laptop, Pencil, ShieldCheck, ShieldOff } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { QRCodeSVG } from "qrcode.react";
 import { useState, type FormEvent } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
-import { TransactionReference } from "@/components/finance/TransactionReference";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -17,6 +17,7 @@ import { PASSWORD_MIN } from "@/features/auth/authCalls";
 import { api, downloadFile, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { isApiError } from "@/lib/errors/api-error";
+import { errorMessage } from "@/lib/errors/messages";
 import { formatDateTime, formatRelative } from "@/lib/formatting/dates";
 
 function Section({ index, title, description, children }: { index: string; title: string; description?: string; children: React.ReactNode }) {
@@ -38,15 +39,8 @@ export function AccountPage() {
   return (
     <>
       <ArchitecturalSectionHeader eyebrow="Compte personnel" title="Mon compte" description="Votre identité, vos sessions et la sécurité de votre accès. Ces réglages vous concernent, pas l'organisation." />
-      <Section index="A1" title="Profil" description="La modification du profil n'est pas encore proposée par la plateforme.">
-        {user ? (
-          <dl className="grid gap-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted">Nom</dt><dd className="font-medium">{user.firstName} {user.lastName}</dd></div>
-            <div><dt className="text-muted">Adresse e-mail</dt><dd className="font-medium">{user.email} {user.emailVerified ? <Badge tone="success">Confirmée</Badge> : <Badge tone="warning">Non confirmée</Badge>}</dd></div>
-            <div><dt className="text-muted">Téléphone</dt><dd>{user.phone ?? "—"}</dd></div>
-            <div><dt className="text-muted">Compte créé le</dt><dd className="tabular">{formatDateTime(user.createdAt)}</dd></div>
-          </dl>
-        ) : <TableSkeleton rows={2} cols={2} />}
+      <Section index="A1" title="Profil" description="Votre nom et votre téléphone. L'adresse e-mail sert d'identifiant et ne se modifie pas ici.">
+        {user ? <Profile user={user} /> : <TableSkeleton rows={2} cols={2} />}
       </Section>
       <Section index="A2" title="Sessions actives" description="Appareils actuellement connectés à votre compte."><Sessions /></Section>
       <Section index="A3" title="Mot de passe" description="Changer le mot de passe ferme vos autres sessions."><PasswordChange /></Section>
@@ -65,6 +59,81 @@ export function AccountPage() {
   );
 }
 
+type User = NonNullable<ReturnType<typeof useSession>["data"]>["user"] & object;
+
+/** Normalizes what people type ("+228 90 12 34 56", "90-12-34-56") to the stored form (digits, optional leading +). */
+export function normalizePhone(raw: string): string {
+  return raw.trim().replace(/[\s.\-()]/g, "");
+}
+
+function Profile({ user }: { user: User }) {
+  const qc = useQueryClient();
+  const notify = useToast();
+  const [editing, setEditing] = useState(false);
+  const [firstName, setFirstName] = useState(user.firstName ?? "");
+  const [lastName, setLastName] = useState(user.lastName ?? "");
+  const [phone, setPhone] = useState(user.phone ?? "");
+  const [fieldErr, setFieldErr] = useState<{ firstName?: string; lastName?: string; phone?: string }>({});
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+
+  function start() {
+    setFirstName(user.firstName ?? ""); setLastName(user.lastName ?? ""); setPhone(user.phone ?? "");
+    setFieldErr({}); setErr(null); setEditing(true);
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const f = firstName.trim(), l = lastName.trim(), ph = normalizePhone(phone);
+    const fe: typeof fieldErr = {};
+    if (!f) fe.firstName = "Prénom requis";
+    if (!l) fe.lastName = "Nom requis";
+    if (ph && !/^\+?[0-9]{8,15}$/.test(ph)) fe.phone = "8 à 15 chiffres, indicatif « + » facultatif (ex. +22890123456)";
+    setFieldErr(fe); setErr(null);
+    if (Object.keys(fe).length) return;
+    setBusy(true);
+    try {
+      await unwrap(api.PUT("/api/v1/me", { body: { firstName: f, lastName: l, phone: ph || null } }));
+      await qc.invalidateQueries({ queryKey: keys.session() });
+      setEditing(false);
+      notify({ kind: "success", text: "Profil mis à jour." });
+    } catch (x) {
+      if (isApiError(x) && x.code === "INVALID_PHONE") setFieldErr({ phone: "Numéro de téléphone invalide." });
+      else setErr(x);
+    } finally { setBusy(false); }
+  }
+
+  if (!editing) {
+    return (
+      <div className="flex flex-col gap-4">
+        <dl className="grid gap-4 text-sm sm:grid-cols-2">
+          <div><dt className="text-muted">Nom</dt><dd className="font-medium">{user.firstName} {user.lastName}</dd></div>
+          <div><dt className="text-muted">Adresse e-mail</dt><dd className="font-medium">{user.email} {user.emailVerified ? <Badge tone="success">Confirmée</Badge> : <Badge tone="warning">Non confirmée</Badge>}</dd></div>
+          <div><dt className="text-muted">Téléphone</dt><dd>{user.phone ?? "—"}</dd></div>
+          <div><dt className="text-muted">Compte créé le</dt><dd className="tabular">{formatDateTime(user.createdAt)}</dd></div>
+        </dl>
+        <div><Button variant="secondary" size="sm" onClick={start}><Pencil aria-hidden className="size-4" />Modifier le profil</Button></div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="grid max-w-md gap-4" aria-label="Modifier le profil">
+      <FormError error={err} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField label="Prénom" required autoComplete="given-name" maxLength={100} value={firstName} onChange={(e) => setFirstName(e.target.value)} error={fieldErr.firstName} autoFocus />
+        <TextField label="Nom" required autoComplete="family-name" maxLength={100} value={lastName} onChange={(e) => setLastName(e.target.value)} error={fieldErr.lastName} />
+      </div>
+      <TextField label="Téléphone" type="tel" autoComplete="tel" inputMode="tel" maxLength={24} value={phone} onChange={(e) => setPhone(e.target.value)}
+        error={fieldErr.phone} hint="Facultatif. Laissez vide pour le retirer." />
+      <div className="flex gap-2">
+        <Button type="submit" loading={busy}>Enregistrer</Button>
+        <Button variant="ghost" onClick={() => setEditing(false)} disabled={busy}>Annuler</Button>
+      </div>
+    </form>
+  );
+}
+
 function Sessions() {
   const qc = useQueryClient();
   const notify = useToast();
@@ -72,7 +141,7 @@ function Sessions() {
   const revoke = useMutation({
     mutationFn: (id: string) => unwrap(api.DELETE("/api/v1/auth/sessions/{id}", { params: { path: { id } } })),
     onSuccess: () => { notify({ kind: "success", text: "Session fermée." }); void qc.invalidateQueries({ queryKey: keys.me("sessions") }); },
-    onError: (e) => notify({ kind: "error", text: isApiError(e) ? e.message : "Échec", traceId: isApiError(e) ? e.traceId : undefined }),
+    onError: (e) => notify({ kind: "error", text: errorMessage(e), traceId: isApiError(e) ? e.traceId : undefined }),
   });
   if (q.isPending) return <TableSkeleton rows={2} cols={3} />;
   if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
@@ -182,25 +251,58 @@ function Mfa({ enabled }: { enabled: boolean }) {
     );
   }
 
-  const grouped = enrollment.secret?.replace(/(.{4})/g, "$1 ").trim();
   return (
     <form className="flex max-w-lg flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void run(async () => {
       const r = await unwrap(api.POST("/api/v1/auth/mfa/totp/activate", { body: { code: code.replace(/\s/g, "") } }));
       setEnrollment(null); setCode(""); setCodes(r.recoveryCodes ?? []); await refreshSession();
     }); }}>
       <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">
-        <li>Dans votre application d&apos;authentification, ajoutez un compte avec la clé ci-dessous (saisie manuelle, type « basé sur le temps »).</li>
+        <li>Ouvrez votre application d&apos;authentification (Google Authenticator, Microsoft Authenticator, Aegis…) et scannez le QR code.</li>
         <li>Saisissez le code à 6 chiffres qu&apos;elle affiche.</li>
       </ol>
-      <div className="rounded-lg border border-line bg-surface shadow-raised p-4">
-        <p className="text-xs text-muted">Clé secrète</p>
-        <p className="mt-1 font-mono text-base tracking-wider break-all text-navy">{grouped}</p>
-        {enrollment.otpauthUri ? <div className="mt-2"><TransactionReference value={enrollment.otpauthUri} label="Lien otpauth" truncate={40} /></div> : null}
-      </div>
+      <TotpSecret secret={enrollment.secret} otpauthUri={enrollment.otpauthUri} />
       <FormError error={err} />
       <TextField label="Code de vérification" inputMode="numeric" autoComplete="one-time-code" mono required maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} />
       <div className="flex gap-2"><Button type="submit" loading={busy}>Confirmer l&apos;activation</Button><Button variant="ghost" onClick={() => setEnrollment(null)}>Annuler</Button></div>
     </form>
+  );
+}
+
+/**
+ * The QR code is drawn in the page (SVG), never fetched from a third-party image service: the otpauth URI carries the
+ * secret. The key itself stays masked until the person asks to see it, for manual entry or when the camera fails.
+ */
+function TotpSecret({ secret, otpauthUri }: { secret?: string; otpauthUri?: string }) {
+  const notify = useToast();
+  const [revealed, setRevealed] = useState(false);
+  const grouped = secret?.replace(/(.{4})/g, "$1 ").trim() ?? "";
+  async function copy() {
+    if (!secret) return;
+    try { await navigator.clipboard.writeText(secret); notify({ kind: "success", text: "Clé copiée. Effacez-la de votre presse-papiers après usage." }); }
+    catch { notify({ kind: "error", text: "Copie impossible : affichez la clé et recopiez-la." }); }
+  }
+  return (
+    <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-raised sm:flex-row sm:items-start">
+      {otpauthUri ? (
+        <div className="shrink-0 self-center rounded-sm bg-white p-2 ring-1 ring-line">
+          <QRCodeSVG value={otpauthUri} size={176} level="M" marginSize={2} fgColor="#0b1720" bgColor="#FFFFFF"
+            title="QR code d'activation de la double authentification" />
+        </div>
+      ) : null}
+      <div className="flex min-w-0 flex-col gap-2 text-sm">
+        <p className="font-medium text-navy">Pas de caméra ?</p>
+        <p className="text-muted">Ajoutez le compte à la main avec cette clé, type « basé sur le temps ».</p>
+        <p className="font-mono text-base tracking-wider break-all text-navy" aria-live="polite">
+          {revealed ? grouped : "•••• •••• •••• ••••"}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setRevealed((r) => !r)} aria-pressed={revealed}>
+            {revealed ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}{revealed ? "Masquer la clé" : "Afficher la clé"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => void copy()}><Copy aria-hidden className="size-4" />Copier la clé</Button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -228,7 +330,8 @@ function CodeDialog({ open, onClose, title, description, confirm, withPassword, 
   );
 }
 
-const CLOSE_PHRASE = "CLOSE MY ACCOUNT";
+/** Must match the server (PrivacyController.CONFIRMATION). */
+const CLOSE_PHRASE = "FERMER MON COMPTE";
 
 function CloseAccount({ mfaEnabled }: { mfaEnabled: boolean }) {
   const router = useRouter();
@@ -242,7 +345,7 @@ function CloseAccount({ mfaEnabled }: { mfaEnabled: boolean }) {
   async function submit(e: FormEvent) {
     e.preventDefault(); setErr(null); setBusy(true);
     try {
-      await unwrap(api.POST("/api/v1/me/close", { body: { password, code: code.replace(/\s/g, "") || null, confirmation: phrase } }));
+      await unwrap(api.POST("/api/v1/me/close", { body: { password, code: code.replace(/\s/g, "") || null, confirmation: phrase.trim().toUpperCase() } }));
       qc.clear();
       router.replace("/?account=closed");
     } catch (x) { setErr(x); } finally { setBusy(false); }
@@ -252,7 +355,7 @@ function CloseAccount({ mfaEnabled }: { mfaEnabled: boolean }) {
       <Button variant="danger" onClick={() => setOpen(true)}>Fermer mon compte</Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Fermer définitivement votre compte"
         description="Si vous êtes le seul propriétaire d'une organisation, transférez d'abord la propriété."
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit" form="close-account" variant="danger" loading={busy} disabled={phrase !== CLOSE_PHRASE}>Fermer le compte</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit" form="close-account" variant="danger" loading={busy} disabled={phrase.trim().toUpperCase() !== CLOSE_PHRASE}>Fermer le compte</Button></>}>
         <form id="close-account" onSubmit={submit} className="flex flex-col gap-4">
           <FormError error={err} />
           <TextField label="Mot de passe" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

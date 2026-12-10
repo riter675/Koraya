@@ -106,7 +106,7 @@ class ImportProcessor(
             val reader = if (job.format == "XLSX") XlsxTableReader else CsvTableReader
             val rows = reader.read(bytes, job.mapping, props.maxRows) { headers ->
                 val missing = job.mapping.requiredColumns().filter { it !in headers }
-                if (missing.isNotEmpty()) throw FileRejectedException("MISSING_COLUMNS", "Missing columns: ${missing.joinToString(", ").take(400)}")
+                if (missing.isNotEmpty()) throw FileRejectedException("MISSING_COLUMNS", "Colonnes absentes : ${missing.joinToString(", ").take(400)}")
             }
             val normalizer = RecordNormalizer(job.mapping, job.currency, LocalDate.now(clock))
             for (row in rows) {
@@ -124,13 +124,13 @@ class ImportProcessor(
 
         val total = ok.size + errors.size
         if (total == 0) {
-            insertErrors(job, listOf(RowError(0, "NO_DATA", "The file contains no data rows", emptyMap())))
-            finish(job, "REJECTED", 0, 0, 0, 0, "The file contains no data rows")
+            insertErrors(job, listOf(RowError(0, "NO_DATA", "Le fichier ne contient aucune ligne de données", emptyMap())))
+            finish(job, "REJECTED", 0, 0, 0, 0, "Le fichier ne contient aucune ligne de données")
             return
         }
         if (errors.isNotEmpty() && !job.allowPartial) {
             insertErrors(job, errors)
-            finish(job, "REJECTED", total, 0, 0, errors.size, "${errors.size} invalid row(s); partial import not allowed")
+            finish(job, "REJECTED", total, 0, 0, errors.size, "${errors.size} ligne(s) invalide(s) ; import partiel non autorisé")
             meters.counter("fincore.import.rejected", "reason", "INVALID_ROWS").increment()
             return
         }
@@ -172,7 +172,7 @@ class ImportProcessor(
                 if (c == 0) {
                     val r = records[chunkIndex * 500 + i]
                     duplicates += RowError(r.rowNumber, "DUPLICATE",
-                        if (r.externalRef != null) "Transaction with reference ${r.externalRef.take(60)} already exists" else "Identical transaction already imported",
+                        if (r.externalRef != null) "Une transaction de référence ${r.externalRef.take(60)} existe déjà" else "Transaction identique déjà importée",
                         r.original)
                 }
             }

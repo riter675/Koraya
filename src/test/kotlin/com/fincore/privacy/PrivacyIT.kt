@@ -13,7 +13,7 @@ import java.time.Instant
 import java.util.UUID
 
 class PrivacyIT : IntegrationTest() {
-    private val confirm = "CLOSE MY ACCOUNT"
+    private val confirm = "FERMER MON COMPTE"
 
     private fun close(s: Session, password: String = s.password, code: String? = null, confirmation: String = confirm) =
         api.post("/api/v1/me/close", mapOf("password" to password, "code" to code, "confirmation" to confirmation), s.accessToken)
@@ -55,6 +55,14 @@ class PrivacyIT : IntegrationTest() {
 
         // A machine client cannot pull a person's data.
         assertThat(api.get("/api/v1/me/data-export", apiKey).code).isEqualTo("USER_SESSION_REQUIRED")
+    }
+
+    @Test
+    fun `the pre-V2 English phrase is still accepted and the comparison stays exact`() {
+        val lower = api.signUp()
+        assertThat(close(lower, confirmation = "fermer mon compte").code).isEqualTo("CONFIRMATION_REQUIRED")
+        val legacy = close(lower, confirmation = "CLOSE MY ACCOUNT")
+        assertThat(legacy.status).`as`(legacy.raw).isEqualTo(200)
     }
 
     @Test

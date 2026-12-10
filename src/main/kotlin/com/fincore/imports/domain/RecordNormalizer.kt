@@ -29,7 +29,8 @@ sealed interface RowResult {
 }
 
 /**
- * Pure normalization of one raw row (IMP-002). No floating point anywhere: amounts are parsed
+ * Pure normalization of one raw row (IMP-002). Row messages are French: they are the import report shown to the
+ * person who uploaded the file (screens branch on the stable `code`, the message adds the offending value). No floating point anywhere: amounts are parsed
  * as decimal text into BigDecimal then converted to integer minor units, rejecting excess precision.
  */
 class RecordNormalizer(
@@ -47,24 +48,25 @@ class RecordNormalizer(
         val original = row.cells.mapValues { it.value.text }
         fun err(code: String, message: String) = RowResult.Error(RowError(row.rowNumber, code, message, original))
         try {
-            val booking = parseDate(row.cells[mapping.bookingDate], "booking date") ?: return err("MISSING_DATE", "Booking date is empty")
-            val value = mapping.valueDate?.let { parseDate(row.cells[it], "value date") }
-            val decimal = parseAmountValue(row) ?: return err("MISSING_AMOUNT", "Amount is empty")
+            val booking = parseDate(row.cells[mapping.bookingDate], "Date d'opération") ?: return err("MISSING_DATE", "Date d'opération vide")
+            val value = mapping.valueDate?.let { parseDate(row.cells[it], "Date de valeur") }
+            val decimal = parseAmountValue(row) ?: return err("MISSING_AMOUNT", "Montant vide")
             val currency = mapping.currency?.let { row.cells[it]?.text?.trim()?.uppercase()?.takeIf { c -> c.isNotEmpty() } } ?: accountCurrency
-            if (!CurrencyCodes.isValid(currency)) return err("INVALID_CURRENCY", "Currency '${currency.take(10)}' is not a valid ISO 4217 code")
-            if (currency != accountCurrency) return err("CURRENCY_MISMATCH", "Currency $currency differs from the account currency $accountCurrency")
+            if (!CurrencyCodes.isValid(currency)) return err("INVALID_CURRENCY", "Devise « ${currency.take(10)} » inconnue (code ISO 4217 attendu)")
+            if (currency != accountCurrency) return err("CURRENCY_MISMATCH", "Devise $currency différente de celle du compte ($accountCurrency)")
             val money = Money.fromDecimal(decimal, currency)
-            if (money.amountMinor == 0L) return err("ZERO_AMOUNT", "Amount must not be zero")
+            if (money.amountMinor == 0L) return err("ZERO_AMOUNT", "Montant nul")
             val description = clean(row.cells[mapping.description]?.text)
-            if (description.isNullOrEmpty()) return err("MISSING_DESCRIPTION", "Description is empty")
+            if (description.isNullOrEmpty()) return err("MISSING_DESCRIPTION", "Libellé vide")
             val ref = mapping.reference?.let { clean(row.cells[it]?.text) }?.takeIf { it.isNotEmpty() }
-            if (ref != null && ref.length > 140) return err("INVALID_REFERENCE", "Reference exceeds 140 characters")
+            if (ref != null && ref.length > 140) return err("INVALID_REFERENCE", "Référence de plus de 140 caractères")
             val type = mapping.type?.let { clean(row.cells[it]?.text) }?.takeIf { it.isNotEmpty() }?.take(60)
             return RowResult.Ok(NormalizedRecord(row.rowNumber, booking, value, money.amountMinor, currency, description.take(500), ref, type, original))
         } catch (e: RowValueException) {
             return err(e.code, e.message!!)
         } catch (e: ValidationException) {
-            return err(if (e.code == "VALIDATION_ERROR") "INVALID_AMOUNT" else e.code, e.message)
+            return if (e.code == "INVALID_AMOUNT_PRECISION") err(e.code, "Trop de décimales pour la devise $accountCurrency")
+            else err(if (e.code == "VALIDATION_ERROR") "INVALID_AMOUNT" else e.code, "Montant invalide")
         }
     }
 
@@ -75,9 +77,9 @@ class RecordNormalizer(
         val date = try {
             if (cell.kind == CellKind.DATE) LocalDate.parse(text) else LocalDate.parse(text, dateFormatter)
         } catch (e: DateTimeParseException) {
-            throw RowValueException("INVALID_DATE", "Invalid $label '${text.take(30)}' (expected ${mapping.dateFormat})")
+            throw RowValueException("INVALID_DATE", "$label invalide : « ${text.take(30)} » (format attendu ${mapping.dateFormat})")
         }
-        if (date.isBefore(minDate) || date.isAfter(maxDate)) throw RowValueException("DATE_OUT_OF_RANGE", "The $label $date is outside the accepted range")
+        if (date.isBefore(minDate) || date.isAfter(maxDate)) throw RowValueException("DATE_OUT_OF_RANGE", "$label hors de la période acceptée : $date")
         return date
     }
 
@@ -85,7 +87,7 @@ class RecordNormalizer(
         if (!mapping.amount.isNullOrBlank()) return parseDecimal(row.cells[mapping.amount])
         val debit = mapping.debit?.let { parseDecimal(row.cells[it]) }?.takeIf { it.signum() != 0 }
         val credit = mapping.credit?.let { parseDecimal(row.cells[it]) }?.takeIf { it.signum() != 0 }
-        if (debit != null && credit != null) throw RowValueException("AMBIGUOUS_AMOUNT", "Both debit and credit are filled")
+        if (debit != null && credit != null) throw RowValueException("AMBIGUOUS_AMOUNT", "Débit et crédit remplis tous les deux")
         return debit?.abs()?.negate() ?: credit?.abs()
     }
 
@@ -93,14 +95,14 @@ class RecordNormalizer(
     fun parseDecimal(cell: RawCell?): BigDecimal? {
         var s = cell?.text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         if (cell.kind == CellKind.NUMBER) {
-            return s.toBigDecimalOrNull() ?: throw RowValueException("INVALID_AMOUNT", "Invalid amount '${s.take(30)}'")
+            return s.toBigDecimalOrNull() ?: throw RowValueException("INVALID_AMOUNT", "Montant invalide : « ${s.take(30)} »")
         }
         s = s.replace(Regex("[\\s\\u00A0\\u202F']"), "")
         var negative = false
         if (s.startsWith("(") && s.endsWith(")")) { negative = true; s = s.substring(1, s.length - 1) }
         if (s.endsWith("-")) { negative = true; s = s.dropLast(1) }
         if (s.startsWith("-")) {
-            if (negative) throw RowValueException("INVALID_AMOUNT", "Invalid amount sign")
+            if (negative) throw RowValueException("INVALID_AMOUNT", "Signe du montant invalide")
             negative = true
             s = s.substring(1)
         }
@@ -111,10 +113,10 @@ class RecordNormalizer(
         val d = Regex.escape(dec)
         val grouped = Regex("^\\d{1,3}($t\\d{3})+($d\\d+)?$")
         val plain = Regex("^\\d+($d\\d+)?$")
-        if (!grouped.matches(s) && !plain.matches(s)) throw RowValueException("INVALID_AMOUNT", "Invalid amount '${cell.text!!.take(30)}'")
+        if (!grouped.matches(s) && !plain.matches(s)) throw RowValueException("INVALID_AMOUNT", "Montant invalide : « ${cell.text!!.take(30)} »")
         val canonical = s.replace(thousands, "").replace(dec, ".")
         val value = BigDecimal(canonical)
-        if (value.precision() > 18) throw RowValueException("INVALID_AMOUNT", "Amount is out of range")
+        if (value.precision() > 18) throw RowValueException("INVALID_AMOUNT", "Montant hors limites")
         return if (negative) value.negate() else value
     }
 

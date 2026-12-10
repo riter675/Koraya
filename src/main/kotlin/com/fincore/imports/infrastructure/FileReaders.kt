@@ -69,7 +69,7 @@ interface TableReader {
 object CsvTableReader : TableReader {
     override fun read(bytes: ByteArray, mapping: ColumnMapping, maxRows: Int, onHeader: (List<String>) -> Unit): Sequence<RawRow> {
         val text = decode(bytes, mapping.encoding).removePrefix("﻿")
-        val firstLine = text.lineSequence().firstOrNull { it.isNotBlank() } ?: throw FileRejectedException("EMPTY_FILE", "The file has no header row")
+        val firstLine = text.lineSequence().firstOrNull { it.isNotBlank() } ?: throw FileRejectedException("EMPTY_FILE", "Le fichier n'a pas de ligne d'en-tête")
         val delimiter = mapping.delimiter?.first() ?: listOf(',', ';', '\t', '|').maxBy { d -> firstLine.count { it == d } }
         val format = CSVFormat.DEFAULT.builder()
             .setDelimiter(delimiter).setHeader().setSkipHeaderRecord(true)
@@ -78,7 +78,7 @@ object CsvTableReader : TableReader {
         val parser = try {
             CSVParser.parse(StringReader(text), format)
         } catch (e: Exception) {
-            throw FileRejectedException("INVALID_HEADER", "The header row is invalid (empty or duplicate column names)")
+            throw FileRejectedException("INVALID_HEADER", "Ligne d'en-tête invalide (nom de colonne vide ou en double)")
         }
         onHeader(parser.headerNames)
         return sequence {
@@ -90,9 +90,9 @@ object CsvTableReader : TableReader {
                         if (!iterator.hasNext()) break
                         iterator.next()
                     } catch (e: Exception) {
-                        throw FileRejectedException("MALFORMED_CSV", "The CSV structure is invalid near line ${parser.currentLineNumber}")
+                        throw FileRejectedException("MALFORMED_CSV", "Structure CSV invalide vers la ligne ${parser.currentLineNumber}")
                     }
-                    if (++count > maxRows) throw FileRejectedException("TOO_MANY_ROWS", "The file exceeds the maximum of $maxRows rows")
+                    if (++count > maxRows) throw FileRejectedException("TOO_MANY_ROWS", "Le fichier dépasse le maximum de $maxRows lignes")
                     val cells = parser.headerNames.associateWith { h -> RawCell(if (record.isSet(h)) record.get(h) else null) }
                     // Header is line 1: data row numbers are reported as spreadsheet-like line numbers.
                     yield(RawRow((record.recordNumber + 1).toInt(), cells))
@@ -107,7 +107,7 @@ object CsvTableReader : TableReader {
             charset.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
                 .decode(ByteBuffer.wrap(bytes)).toString()
         } catch (e: CharacterCodingException) {
-            throw FileRejectedException("INVALID_ENCODING", "The file is not valid $encoding text; set mapping.encoding accordingly")
+            throw FileRejectedException("INVALID_ENCODING", "Le fichier n'est pas un texte $encoding valide : choisissez un autre encodage")
         }
     }
 }
@@ -123,14 +123,14 @@ object XlsxTableReader : TableReader {
         val wb = try {
             XSSFWorkbook(ByteArrayInputStream(bytes))
         } catch (e: Exception) {
-            throw FileRejectedException("CORRUPTED_FILE", "The XLSX file could not be read")
+            throw FileRejectedException("CORRUPTED_FILE", "Le fichier XLSX est illisible")
         }
-        val sheet = wb.getSheetAt(0) ?: throw FileRejectedException("EMPTY_FILE", "The workbook has no sheet")
+        val sheet = wb.getSheetAt(0) ?: throw FileRejectedException("EMPTY_FILE", "Le classeur ne contient aucune feuille")
         val fmt = DataFormatter()
-        val headerRow = sheet.getRow(sheet.firstRowNum) ?: throw FileRejectedException("EMPTY_FILE", "The sheet has no header row")
+        val headerRow = sheet.getRow(sheet.firstRowNum) ?: throw FileRejectedException("EMPTY_FILE", "La feuille n'a pas de ligne d'en-tête")
         val headers = (0 until headerRow.lastCellNum).map { fmt.formatCellValue(headerRow.getCell(it)).trim() }
         if (headers.any { it.isEmpty() } || headers.toSet().size != headers.size) {
-            throw FileRejectedException("INVALID_HEADER", "The header row is invalid (empty or duplicate column names)")
+            throw FileRejectedException("INVALID_HEADER", "Ligne d'en-tête invalide (nom de colonne vide ou en double)")
         }
         onHeader(headers)
         return sequence {
@@ -140,7 +140,7 @@ object XlsxTableReader : TableReader {
                     val row = sheet.getRow(r) ?: continue
                     val cells = headers.mapIndexed { i, h -> h to toCell(row.getCell(i), fmt) }.toMap()
                     if (cells.values.all { it.text.isNullOrBlank() }) continue
-                    if (++count > maxRows) throw FileRejectedException("TOO_MANY_ROWS", "The file exceeds the maximum of $maxRows rows")
+                    if (++count > maxRows) throw FileRejectedException("TOO_MANY_ROWS", "Le fichier dépasse le maximum de $maxRows lignes")
                     yield(RawRow(r + 1, cells))
                 }
             }

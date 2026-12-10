@@ -72,3 +72,10 @@ Chaque lot est livrable seul, testé, et met à jour l'OpenAPI ainsi que les deu
 | **H. Mobile V2** | Brouillons persistants, cache en lecture, préférences de notification | 16 |
 
 Ordre recommandé : A (rapide, visible), puis B (fondation des autres lots), puis C, D, E.
+
+## 5. Avancement
+
+- **Lot A livré** : constats 1 à 4 traités (profil modifiable, phrase `FERMER MON COMPTE`, QR code TOTP avec clé masquée,
+  diagnostics d'import en français). En plus : 4 codes d'erreur sans message français ajoutés (web et mobile), le détail
+  anglais de l'API n'est plus jamais affiché, et un test vérifie que chaque code d'erreur du backend a un message français.
+

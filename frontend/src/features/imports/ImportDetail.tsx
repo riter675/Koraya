@@ -22,7 +22,11 @@ const ROW_ERRORS: Record<string, string> = {
   INVALID_DATE: "Date invalide", INVALID_AMOUNT: "Montant invalide", INVALID_AMOUNT_PRECISION: "Trop de décimales",
   INVALID_CURRENCY: "Devise invalide", CURRENCY_MISMATCH: "Devise différente de celle du compte",
   INVALID_REFERENCE: "Référence invalide", MISSING_AMOUNT: "Montant manquant", MISSING_DATE: "Date manquante",
-  MISSING_DESCRIPTION: "Libellé manquant",
+  MISSING_DESCRIPTION: "Libellé manquant", ZERO_AMOUNT: "Montant nul", DATE_OUT_OF_RANGE: "Date hors période",
+  AMBIGUOUS_AMOUNT: "Débit et crédit remplis", DUPLICATE: "Doublon (déjà importé)", NO_DATA: "Aucune ligne de données",
+  MISSING_COLUMNS: "Colonnes absentes", INVALID_HEADER: "En-tête invalide", EMPTY_FILE: "Fichier vide",
+  INVALID_ENCODING: "Encodage invalide", MALFORMED_CSV: "CSV mal formé", CORRUPTED_FILE: "Fichier illisible",
+  TOO_MANY_ROWS: "Trop de lignes",
 };
 
 export function ImportDetail() {

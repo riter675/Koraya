@@ -65,6 +65,10 @@ const MESSAGES: Record<string, string> = {
   PERIOD_TOO_LARGE: "Période trop longue.",
   INVALID_MAPPING: "Correspondance des colonnes incomplète ou incohérente.",
   EMPTY_FILE: "Le fichier est vide.",
+  AUTH_BUSY: "Beaucoup de connexions en cours : réessayez dans quelques secondes.",
+  CORRUPTED_FILE: "Le fichier XLSX est illisible : enregistrez-le à nouveau ou exportez-le en CSV.",
+  MALFORMED_CSV: "La structure du fichier CSV est invalide (guillemets ou séparateurs incohérents).",
+  TOO_MANY_ROWS: "Le fichier contient trop de lignes : découpez-le en plusieurs imports.",
   INVALID_ENCODING: "Encodage du fichier invalide : essayez WINDOWS-1252 pour les anciens exports bancaires.",
   MISSING_COLUMNS: "Colonnes introuvables dans le fichier : vérifiez la correspondance des colonnes.",
   INVALID_ROWS: "Des lignes sont invalides et les lignes partielles ne sont pas acceptées.",
@@ -113,7 +117,8 @@ export function errorMessage(error: unknown): string {
 }
 
 function byStatus(e: ApiError): string {
-  if (e.status === 400 || e.status === 422) return e.message && e.message.length < 200 ? e.message : "Requête invalide.";
+  // The backend `detail` is English and meant for developers: never shown. Every known code has its own message above.
+  if (e.status === 400 || e.status === 422) return "Requête invalide : vérifiez les champs saisis.";
   if (e.status === 403) return MESSAGES.FORBIDDEN!;
   if (e.status === 404) return MESSAGES.NOT_FOUND!;
   if (e.status === 409) return MESSAGES.CONFLICT!;
