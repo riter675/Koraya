@@ -131,6 +131,9 @@ class DeveloperPlatformIT : IntegrationTest() {
         val fx = api.orgWithAccounts()
         val slow = createKey(fx, listOf("TRANSACTION_READ"), extra = mapOf("rateLimitPerMinute" to 3)).text("secret")
         val other = createKey(fx, listOf("TRANSACTION_READ")).text("secret")
+        // The limiter counts per fixed one-minute window: start in a fresh window so the 4 calls share it.
+        val leftInWindow = 60_000 - System.currentTimeMillis() % 60_000
+        if (leftInWindow < 15_000) Thread.sleep(leftInWindow + 100)
         repeat(3) { assertThat(api.get("${base(fx)}/transactions", slow).status).isEqualTo(200) }
         val limited = api.get("${base(fx)}/transactions", slow)
         assertThat(limited.status).isEqualTo(429)
@@ -210,8 +213,13 @@ class DeveloperPlatformIT : IntegrationTest() {
             fun delivery() = api.get("${base(fx)}/webhooks/$whId/deliveries", fx.owner.accessToken).json("items").items().single()
             assertThat(delivery().get("status").asString()).isEqualTo("FAILED")
             assertThat(rx.hits).hasSize(1)
+            // Backoff: the retry is scheduled at least half the base delay (500 ms) later, never at once.
+            val wait = jdbc.sql(
+                "SELECT EXTRACT(EPOCH FROM (available_at - now())) FROM outbox_event WHERE event_type = 'webhook.delivery' AND status = 'PENDING' AND organization_id = :o",
+            ).param("o", fx.orgId).query(Double::class.java).single()
+            assertThat(wait).`as`("backoff: the retry is not immediate").isGreaterThan(0.25)
             outbox.drain()
-            assertThat(rx.hits).`as`("backoff: the retry is not immediate").hasSize(1)
+            assertThat(rx.hits).hasSize(1)
 
             repeat(10) { makeRetriesDue(); outbox.drain() }
             val dead = delivery()

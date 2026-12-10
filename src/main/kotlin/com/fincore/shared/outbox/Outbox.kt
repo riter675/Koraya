@@ -43,6 +43,13 @@ interface OutboxHandler {
 /** Thrown by a handler for failures that retrying cannot fix: the event goes straight to DEAD. */
 class NonRetryableEventException(message: String) : RuntimeException(message)
 
+/** Delay before retry number [attempt] (1-based): uniform in [exp/2, exp], exp = min(max, base * 2^(attempt-1)). */
+internal fun equalJitterBackoffMillis(attempt: Int, baseMillis: Long, maxMillis: Long): Long {
+    val exp = min(maxMillis.toDouble(), baseMillis * 2.0.pow((attempt - 1).coerceAtLeast(0))).toLong()
+    val half = exp / 2
+    return half + ThreadLocalRandom.current().nextLong(0, exp - half + 1)
+}
+
 @ConfigurationProperties(prefix = "fincore.outbox")
 data class OutboxProperties(
     val schedulerEnabled: Boolean = true,
@@ -75,7 +82,7 @@ class OutboxPublisher(private val jdbc: JdbcClient) {
 /**
  * Claims events with FOR UPDATE SKIP LOCKED and a lease, so several workers/instances can run
  * concurrently and a crashed worker's events are re-claimed after the lease expires.
- * Retries use exponential backoff with full jitter; exhausted events move to DEAD (dead letter).
+ * Retries use exponential backoff with equal jitter; exhausted events move to DEAD (dead letter).
  */
 @Component
 class OutboxProcessor(
@@ -180,10 +187,11 @@ class OutboxProcessor(
     }
 
     /** Full jitter: random in [0, min(max, base * 2^(attempt-1))]. */
-    fun backoffMillis(attempt: Int): Long {
-        val exp = min(props.maxBackoffMillis.toDouble(), props.baseBackoffMillis * 2.0.pow((attempt - 1).coerceAtLeast(0)))
-        return ThreadLocalRandom.current().nextLong(0, exp.toLong() + 1)
-    }
+    /**
+     * Exponential backoff with "equal jitter": a delay in [exp/2, exp]. Full jitter ([0, exp]) could draw a delay
+     * close to zero and retry a failing receiver at once; half of the exponential delay is always kept.
+     */
+    fun backoffMillis(attempt: Int): Long = equalJitterBackoffMillis(attempt, props.baseBackoffMillis, props.maxBackoffMillis)
 }
 
 @Configuration
