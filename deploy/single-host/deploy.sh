@@ -26,5 +26,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -u "$(id -u):$(id -g)" -v "$(hostpath "$root"
 cd "$here"
 docker compose build --pull
 docker compose up -d --wait --wait-timeout 300 caddy app web
+# The Caddyfile is a bind mount: a changed route is only picked up on reload (zero downtime, no-op if unchanged).
+MSYS_NO_PATHCONV=1 docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 docker image prune -f >/dev/null
 echo "Deployed $sha: https://$(grep '^KORAYA_HOST=' .env | cut -d= -f2)"
