@@ -35,6 +35,12 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+      # A real relay (SMTP_USER set) needs SMTP_AUTH=true and SMTP_STARTTLS=true: the startup check refuses to send
+      # credentials without TLS. Both stay false for the local Mailpit sink.
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:false}
+      mail.smtp.ssl.checkserveridentity: true
   jackson:
     default-property-inclusion: non_null
 
