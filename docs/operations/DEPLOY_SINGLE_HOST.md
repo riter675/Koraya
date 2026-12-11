@@ -110,6 +110,24 @@ mot de passe du relais et les e-mails ne circulent jamais en clair (`SmtpTranspo
 Vérifier : créer un compte avec une adresse externe ; l'e-mail de vérification arrive, et ses en-têtes montrent
 `dkim=pass` et `dmarc=pass`.
 
+### 5 bis. Sans domaine : un compte Gmail dédié (gratuit)
+
+Tant qu'il n'y a pas de domaine, un compte Gmail réservé à KORAYA est l'option gratuite qui arrive le mieux en boîte
+de réception : les messages partent réellement de Gmail, donc SPF et DMARC sont alignés. Limite indicative d'environ
+500 messages par jour (à vérifier auprès de Google), largement assez pour les inscriptions, invitations et
+réinitialisations. Les e-mails sont envoyés depuis l'adresse Gmail elle-même.
+
+1. Créer un compte Gmail dédié (pas une adresse personnelle), par exemple `koraya.notifications@gmail.com`.
+2. Sur ce compte : **Sécurité → Validation en deux étapes** (obligatoire), puis **Mots de passe des applications** →
+   créer un mot de passe nommé « KORAYA » (16 lettres).
+3. Sur l'hôte, dans `deploy/single-host` : `./configure-gmail.sh`. Le script demande l'adresse et le mot de passe
+   d'application (saisie masquée), envoie un e-mail de test à cette adresse, puis écrit `SMTP_*` et `MAIL_FROM` dans
+   `.env` (copie de l'ancien fichier en `.env.bak-*`) et redémarre l'API.
+4. Vérifier : « Mot de passe oublié » avec votre propre compte doit livrer un e-mail en moins d'une minute.
+
+Retour à Mailpit (aucun e-mail ne sort) : `./configure-gmail.sh --revert`. Le jour où un domaine existe, passer à
+Brevo (section 5) pour envoyer depuis `noreply@<domaine>`.
+
 ## 6. Sauvegardes (Backblaze B2)
 
 1. Dans B2 : **Create a bucket** `koraya-backups-<suffixe>` (noms uniques au niveau mondial), **privé**,
