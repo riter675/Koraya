@@ -10,6 +10,7 @@ import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { useSession } from "@/features/session/useSession";
 import { onUnauthorized } from "@/lib/api/client";
+import { isApiError } from "@/lib/errors/api-error";
 import { cx } from "@/lib/cx";
 import { NAV, routeRequirement } from "./nav";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
@@ -22,6 +23,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const qc = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // On short screens the lower nav groups sit below the fold: keep the current page's entry visible.
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>("[data-nav-scroll]").forEach((box) => {
+      const active = box.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!active) return;
+      const a = active.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
+    });
+  }, [pathname, mobileOpen]);
   const base = `/app/${orgId}`;
   // Route-level gate: a page the role cannot use is not rendered, so it fires no request the backend would refuse.
   // The backend still enforces every permission; this only spares a pointless 403.
@@ -45,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const user = session.data?.user;
   const nav = (
-    <nav aria-label="Navigation principale" className="flex flex-col gap-5">
+    <nav aria-label="Navigation principale" className="flex flex-col gap-4">
       {NAV.map((g) => {
         const items = g.items.filter((i) => !i.needs || permissions.any(...i.needs));
         if (items.length === 0 || isPending) return null;
@@ -59,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 return (
                   <li key={i.href}>
                     <Link href={href} aria-current={active ? "page" : undefined}
-                      className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm transition-colors duration-[var(--duration-micro)]",
+                      className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-[var(--duration-micro)]",
                         active ? "bg-white/10 font-medium text-white" : "text-mist hover:bg-white/5 hover:text-white")}>
                       {active ? <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-gold" /> : null}
                       <i.Icon aria-hidden className={cx("size-4", active ? "text-gold" : "")} />
@@ -79,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="k-dark flex h-full flex-col gap-6 bg-navy px-3 py-5">
       <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="dark" size={24} /></Link></div>
       <OrganizationSwitcher currentId={orgId} />
-      <div className="min-h-0 flex-1 overflow-y-auto">{nav}</div>
+      <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
       <div className="flex flex-col gap-1 border-t border-white/10 pt-3">
         <Link href="/app/account" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
           <Settings aria-hidden className="size-4" />
@@ -113,7 +123,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="w-8" />
         </header>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 focus:outline-none md:px-8 md:py-8">
-          {isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
+          {isError && isApiError(error) && error.code === "MFA_REQUIRED_BY_ORGANIZATION" ? (
+            <ModularEmptyState title="Double authentification requise"
+              description="Cette organisation exige la double authentification de tous ses membres. Activez-la sur votre compte : l'accès revient aussitôt, sans vous reconnecter."
+              action={<Link href="/app/account#section-a4" className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-white hover:bg-forest-hover">Activer la double authentification</Link>} />
+          ) : isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
             : forbidden ? <ModularEmptyState title="Accès réservé" description={`Votre rôle dans cette organisation ne donne pas accès à « ${forbidden.label} ». Demandez à un administrateur si vous en avez besoin.`} />
             : isPending && required?.needs ? <TableSkeleton />
             : children}

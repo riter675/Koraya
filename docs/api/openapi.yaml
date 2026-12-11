@@ -23,6 +23,49 @@ tags:
   description: API keys and signed webhooks. Managing them requires a user session
     (Owner or Administrator).
 paths:
+  /api/v1/organizations/{id}/security:
+    get:
+      tags:
+      - Organizations
+      operationId: securityPolicy
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecurityPolicyView"
+    put:
+      tags:
+      - Organizations
+      operationId: setSecurityPolicy
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SecurityPolicyRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SecurityPolicyView"
   /api/v1/organizations/{id}/members/{userId}/role:
     put:
       tags:
@@ -3474,6 +3517,23 @@ paths:
           description: OK
 components:
   schemas:
+    SecurityPolicyRequest:
+      type: object
+      properties:
+        requireMfa:
+          type:
+          - boolean
+          - "null"
+      required:
+      - requireMfa
+    SecurityPolicyView:
+      type: object
+      properties:
+        requireMfa:
+          type: boolean
+        membersWithoutMfa:
+          type: integer
+          format: int64
     ChangeRoleRequest:
       type: object
       properties:
@@ -3707,6 +3767,8 @@ components:
           type:
           - string
           - "null"
+        requireMfa:
+          type: boolean
         myPermissions:
           type:
           - array
@@ -4606,6 +4668,7 @@ components:
           enum:
           - OK
           - WARNING
+          - OVERCOMMITTED
           - EXCEEDED
         createdAt:
           type: string
@@ -4613,6 +4676,8 @@ components:
         version:
           type: integer
           format: int64
+        availableMinor:
+          type: number
     ApiKeyRequest:
       type: object
       properties:
@@ -5911,6 +5976,8 @@ components:
           - string
           - "null"
           format: date-time
+        mfaEnabled:
+          type: boolean
     PersonalDataExport:
       type: object
       properties:

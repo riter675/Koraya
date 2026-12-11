@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { AuditEventTimeline } from "@/components/finance/AuditEventTimeline";
+import { useMemberNames } from "@/features/audit/useMemberNames";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
@@ -82,13 +83,65 @@ export function SettingsPage() {
           )}
         </fieldset>
       </form>
+      <section className="mt-12"><SecurityPolicy orgId={orgId} canEdit={canEdit} /></section>
       <section className="mt-12"><History orgId={orgId} /></section>
+    </>
+  );
+}
+
+function SecurityPolicy({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
+  const qc = useQueryClient();
+  const notify = useToast();
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const q = useQuery({
+    queryKey: keys.scoped(orgId, "security-policy"),
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{id}/security", { params: { path: { id: orgId } } })),
+  });
+  async function toggle(requireMfa: boolean) {
+    setErr(null);
+    setBusy(true);
+    try {
+      await unwrap(api.PUT("/api/v1/organizations/{id}/security", { params: { path: { id: orgId } }, body: { requireMfa } }));
+      notify({ kind: "success", text: requireMfa ? "La double authentification est désormais exigée." : "La double authentification n'est plus exigée." });
+      await qc.invalidateQueries({ queryKey: keys.scoped(orgId) });
+    } catch (e) { setErr(e); } finally { setBusy(false); }
+  }
+  const p = q.data;
+  return (
+    <>
+      <ArchitecturalSectionHeader as="h2" title="Sécurité" description="Règles d'accès qui s'appliquent à tous les membres de l'organisation." />
+      {q.isPending ? <TableSkeleton rows={1} cols={2} /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
+        <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-raised md:flex-row md:items-start md:justify-between">
+          <div className="max-w-2xl">
+            <h3 className="flex items-center gap-2 font-semibold text-navy">
+              Double authentification obligatoire
+              {p?.requireMfa ? <Badge tone="success">Exigée</Badge> : <Badge tone="neutral">Facultative</Badge>}
+            </h3>
+            <p className="mt-1 text-sm text-muted">
+              Chaque membre doit saisir un code à usage unique à la connexion. Un membre qui ne l&apos;a pas activée voit un écran lui demandant de le faire avant d&apos;accéder aux données.
+            </p>
+            {p && (p.membersWithoutMfa ?? 0) > 0 ? (
+              <p className="mt-2 text-sm text-warning">{p.membersWithoutMfa === 1
+                ? `1 membre n'a pas encore activé la double authentification${p.requireMfa ? " : il n'a plus accès aux données." : "."}`
+                : `${p.membersWithoutMfa} membres n'ont pas encore activé la double authentification${p.requireMfa ? " : ils n'ont plus accès aux données." : "."}`}</p>
+            ) : p ? <p className="mt-2 text-sm text-success">Tous les membres ont activé la double authentification.</p> : null}
+            <div className="mt-3"><FormError error={err} /></div>
+          </div>
+          {canEdit && p ? (
+            <Button variant={p.requireMfa ? "secondary" : "primary"} loading={busy} onClick={() => void toggle(!p.requireMfa)}>
+              {p.requireMfa ? "Ne plus exiger" : "Exiger pour tous"}
+            </Button>
+          ) : null}
+        </div>
+      )}
     </>
   );
 }
 
 function History({ orgId }: { orgId: string }) {
   const [page, setPage] = useState(0);
+  const { names } = useMemberNames(orgId);
   const q = useQuery({
     queryKey: keys.scoped(orgId, "history", page),
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{id}/history", { params: { path: { id: orgId }, query: { page, size: 20 } } })),
@@ -99,7 +152,7 @@ function History({ orgId }: { orgId: string }) {
       <ArchitecturalSectionHeader as="h2" title="Historique des modifications" description="Événements d'audit concernant l'organisation elle-même." />
       {q.isPending ? <TableSkeleton rows={4} cols={2} /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
         <div className="rounded-lg border border-line bg-surface shadow-raised px-4">
-          <AuditEventTimeline events={q.data.items ?? []} />
+          <AuditEventTimeline events={q.data.items ?? []} actorName={(id) => names.get(id)} />
           <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 20} onPage={setPage} />
         </div>
       )}

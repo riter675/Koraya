@@ -59,6 +59,8 @@ class AuditCoverageIT : IntegrationTest() {
         "PrivacyController.close" to always("user.account_closed"),
         "OrganizationController.create" to always("organization.created"),
         "OrganizationController.update" to always("organization.updated"),
+        // Idempotent PUT: setting the policy to its current value records nothing.
+        "OrganizationController.setSecurityPolicy" to whenEffective("organization.security_policy.updated"),
         "OrganizationController.invite" to always("organization.invitation.created"),
         "OrganizationController.changeRole" to always("organization.member.role_changed"),
         "OrganizationController.revoke" to always("organization.member.revoked", "organization.member.left"),

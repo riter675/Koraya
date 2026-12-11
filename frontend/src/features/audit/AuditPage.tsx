@@ -1,4 +1,5 @@
 "use client";
+import { useMemberNames } from "./useMemberNames";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
@@ -22,14 +23,10 @@ const startOf = (d: string) => (d ? `${d}T00:00:00Z` : undefined);
 const endOf = (d: string) => (d ? `${d}T23:59:59.999Z` : undefined);
 
 export function AuditPage() {
-  const { orgId, permissions } = useOrganization();
+  const { orgId } = useOrganization();
   const { state, set, page } = useUrlState(FILTERS);
   const [draft, setDraft] = useState({ action: state.action, objectType: state.objectType, objectId: state.objectId });
-  const members = useQuery({
-    queryKey: keys.scoped(orgId, "members"),
-    enabled: permissions.has("MEMBER_READ"),
-    queryFn: () => unwrap(api.GET("/api/v1/organizations/{id}/members", { params: { path: { id: orgId } } })),
-  });
+  const { members, names: people } = useMemberNames(orgId);
   const q = useQuery({
     queryKey: keys.scoped(orgId, "audit", state, page),
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/audit/events", { params: { path: { orgId }, query: {
@@ -38,7 +35,6 @@ export function AuditPage() {
     } } })),
     placeholderData: (p) => p,
   });
-  const people = new Map((members.data ?? []).map((m) => [m.userId!, `${m.firstName ?? ""} ${m.lastName ?? ""}`.trim() || m.email!]));
   return (
     <>
       <ArchitecturalSectionHeader index="G1" eyebrow="Gouvernance" title="Journal d'audit"

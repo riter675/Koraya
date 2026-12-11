@@ -22,7 +22,7 @@ import { formatDateTime, formatRelative } from "@/lib/formatting/dates";
 
 function Section({ index, title, description, children }: { index: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
+    <section id={`section-${index.toLowerCase()}`} className="scroll-mt-20 grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
       <div>
         <p className="font-mono text-xs text-forest">{index}</p>
         <h2 className="mt-1 text-base font-semibold text-navy">{title}</h2>

@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "Identifiants incorrects, ou compte temporairement verrouillé après plusieurs échecs.",
   INVALID_REFRESH_TOKEN: "Votre session a expiré. Reconnectez-vous.",
   FORBIDDEN: "Votre rôle ne permet pas cette action.",
+  MFA_REQUIRED_BY_ORGANIZATION: "Cette organisation exige la double authentification. Activez-la dans Mon compte.",
+  MFA_REQUIRED_TO_ENFORCE: "Activez d'abord la double authentification sur votre propre compte.",
   EMAIL_NOT_VERIFIED: "Confirmez d'abord votre adresse e-mail (lien reçu par e-mail).",
   ROLE_ESCALATION: "Vous ne pouvez pas attribuer ou gérer un rôle supérieur au vôtre.",
   SELF_ROLE_CHANGE: "Vous ne pouvez pas modifier votre propre rôle.",

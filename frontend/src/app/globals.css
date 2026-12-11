@@ -181,3 +181,23 @@
 @keyframes k-flow {
   to { stroke-dashoffset: -160; }
 }
+
+/* Scroll containers whose content continues below the fold fade out at the bottom edge, so a clipped
+   section reads as "more below". Driven by the scroll position: no fade once the end is reached, and
+   none at all when the content fits or the browser lacks scroll-driven animations. */
+@property --k-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes k-fade-out {
+  from { --k-fade: 2rem; }
+  to { --k-fade: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .k-scroll-fade {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--k-fade)), transparent);
+    animation: k-fade-out linear both;
+    animation-timeline: scroll(self);
+  }
+}

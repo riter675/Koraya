@@ -59,7 +59,7 @@ export function WebhookDetail() {
   return (
     <>
       <Link href={`/app/${orgId}/developers/webhooks`} className="mb-4 inline-flex items-center gap-1 text-sm text-forest hover:underline"><ArrowLeft aria-hidden className="size-4" />Webhooks</Link>
-      <ArchitecturalSectionHeader index="D2" eyebrow="Webhook" title={hook.url ?? "Webhook"}
+      <ArchitecturalSectionHeader index="T2" eyebrow="Webhook" title={hook.url ?? "Webhook"}
         description={<span className="inline-flex flex-wrap items-center gap-2"><WebhookStatus w={hook} />{hook.description ? <span>{hook.description}</span> : null}{hook.disabledReason ? <span className="text-warning">{disabledReasonLabel(hook.disabledReason)}</span> : null}</span>}
         actions={<>
           <Button variant="secondary" disabled={!active} onClick={() => void run(() => unwrap(api.POST("/api/v1/organizations/{orgId}/webhooks/{id}/ping", { params: { path } })), "Événement de test mis en file d'envoi.")}><Send aria-hidden className="size-4" />Tester</Button>

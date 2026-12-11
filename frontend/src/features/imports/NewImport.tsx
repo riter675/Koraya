@@ -1,4 +1,5 @@
 "use client";
+import { formatFileSize } from "@/lib/formatting/file-size";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheet, UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -156,7 +157,7 @@ export function NewImport() {
                   dragging ? "border-forest bg-forest-soft" : "border-field bg-canvas/50 hover:bg-canvas")}>
                 {file ? <FileSpreadsheet aria-hidden className="size-7 text-navy" /> : <UploadCloud aria-hidden className="size-7 text-muted" />}
                 <span className="text-sm font-medium text-navy">{file ? file.name : "Déposez un fichier ou cliquez pour le choisir"}</span>
-                <span className="text-xs text-muted">{file ? `${(file.size / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} Ko` : "CSV ou XLSX · 10 Mo et 100 000 lignes maximum"}</span>
+                <span className="text-xs text-muted">{file ? formatFileSize(file.size) : "CSV ou XLSX · 10 Mo et 100 000 lignes maximum"}</span>
                 <input id="import-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only"
                   aria-describedby={fieldErrors.file ? "import-file-err" : undefined} onChange={(e) => pick(e.target.files?.[0])} />
               </label>

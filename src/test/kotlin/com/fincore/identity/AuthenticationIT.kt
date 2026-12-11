@@ -115,6 +115,31 @@ class AuthenticationIT : IntegrationTest() {
     }
 
     @Test
+    fun `a session idle for more than an hour is closed on next use and on refresh`() {
+        val s = api.signUp()
+        assertThat(api.get("/api/v1/me", s.accessToken).status).isEqualTo(200)
+        jdbc.sql("UPDATE user_session SET last_seen_at = now() - interval '61 minutes' WHERE user_id = :u").param("u", s.userId).update()
+        assertThat(api.get("/api/v1/me", s.accessToken).status).isEqualTo(401)
+        val r = api.post("/api/v1/auth/refresh", mapOf("refreshToken" to s.refreshToken))
+        assertThat(r.status).isEqualTo(401)
+        assertThat(r.code).isEqualTo("INVALID_REFRESH_TOKEN")
+        assertThat(jdbc.sql("SELECT revoke_reason FROM user_session WHERE user_id = :u").param("u", s.userId).query(String::class.java).single())
+            .isEqualTo("IDLE_TIMEOUT")
+        assertThat(jdbc.sql("SELECT count(*) FROM audit_event WHERE action = 'auth.session.idle_timeout' AND actor_user_id = :u")
+            .param("u", s.userId).query(Long::class.java).single()).isEqualTo(1)
+    }
+
+    @Test
+    fun `activity within the hour keeps the session alive`() {
+        val s = api.signUp()
+        jdbc.sql("UPDATE user_session SET last_seen_at = now() - interval '59 minutes' WHERE user_id = :u").param("u", s.userId).update()
+        assertThat(api.get("/api/v1/me", s.accessToken).status).isEqualTo(200)
+        val r = api.post("/api/v1/auth/refresh", mapOf("refreshToken" to s.refreshToken))
+        assertThat(r.status).isEqualTo(200)
+        assertThat(api.get("/api/v1/me", r.text("accessToken")).status).isEqualTo(200)
+    }
+
+    @Test
     fun `reusing a refresh token revokes the whole session`() {
         val s = api.signUp()
         val rotated = api.post("/api/v1/auth/refresh", mapOf("refreshToken" to s.refreshToken))

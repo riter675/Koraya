@@ -7,8 +7,11 @@ import com.fincore.authorization.Permission
 import com.fincore.authorization.Role
 import com.fincore.shared.domain.CurrencyCodes
 import com.fincore.shared.domain.ConflictException
+import com.fincore.shared.domain.ForbiddenException
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.domain.ValidationException
+import com.fincore.shared.security.AuthenticatedUser
+import com.fincore.shared.security.CurrentPrincipal
 import com.fincore.shared.security.CurrentUser
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
@@ -36,6 +39,9 @@ data class OrganizationData(
 )
 
 /** Partial update: null means "unchanged". Blank strings clear optional fields. */
+/** [membersWithoutMfa]: active members who have not enabled two-factor authentication on their account. */
+data class SecurityPolicyView(val requireMfa: Boolean, val membersWithoutMfa: Long)
+
 data class OrganizationPatch(
     val legalName: String? = null,
     val tradeName: String? = null,
@@ -73,6 +79,8 @@ data class OrganizationView(
     val updatedAt: Instant,
     val version: Long,
     val myRole: String? = null,
+    /** Every member must use two-factor authentication to act in this organization. */
+    val requireMfa: Boolean = false,
 ) {
     /**
      * Permissions of [myRole], from the authoritative role matrix. Lets clients adapt their interface without
@@ -173,6 +181,49 @@ class OrganizationService(private val jdbc: JdbcClient, private val guard: Acces
         return load(orgId)!!.copy(myRole = access.role.name)
     }
 
+    /**
+     * Turns the two-factor requirement on or off. Turning it on is refused unless the acting session is itself
+     * verified with a second factor, so the person changing the policy cannot lock themselves out.
+     */
+    @Transactional
+    fun setSecurityPolicy(orgId: UUID, requireMfa: Boolean): SecurityPolicyView {
+        val access = guard.require(orgId, Permission.ORG_UPDATE)
+        val session = (CurrentPrincipal.get() as? AuthenticatedUser)?.sessionId ?: throw ForbiddenException()
+        if (requireMfa) {
+            val verified = jdbc.sql(
+                """
+                SELECT EXISTS (SELECT 1 FROM user_session s JOIN mfa_totp_factor f ON f.user_id = s.user_id AND f.status = 'ACTIVE'
+                               WHERE s.id = :s AND s.mfa_verified)
+                """.trimIndent(),
+            ).param("s", session).query(Boolean::class.java).single()
+            if (!verified) throw ConflictException("Enable two-factor authentication on your own account first", "MFA_REQUIRED_TO_ENFORCE")
+        }
+        val before = jdbc.sql("SELECT require_mfa FROM organization WHERE id = :id FOR UPDATE").param("id", orgId).query(Boolean::class.java).single()
+        if (before != requireMfa) {
+            jdbc.sql("UPDATE organization SET require_mfa = :r, updated_at = now(), version = version + 1 WHERE id = :id")
+                .param("r", requireMfa).param("id", orgId).update()
+            audit.record(AuditEntry("organization.security_policy.updated", actorUserId = access.userId, organizationId = orgId,
+                objectType = "organization", objectId = orgId.toString(), metadata = mapOf("changes" to mapOf("requireMfa" to mapOf("from" to before, "to" to requireMfa)))))
+        }
+        return securityPolicy(orgId)
+    }
+
+    @Transactional(readOnly = true)
+    fun getSecurityPolicy(orgId: UUID): SecurityPolicyView {
+        guard.require(orgId, Permission.MEMBER_READ)
+        return securityPolicy(orgId)
+    }
+
+    private fun securityPolicy(orgId: UUID): SecurityPolicyView = jdbc.sql(
+        """
+        SELECT o.require_mfa,
+               (SELECT count(*) FROM organization_member m
+                WHERE m.organization_id = o.id AND m.status = 'ACTIVE'
+                  AND NOT EXISTS (SELECT 1 FROM mfa_totp_factor f WHERE f.user_id = m.user_id AND f.status = 'ACTIVE')) AS without_mfa
+        FROM organization o WHERE o.id = :id
+        """.trimIndent(),
+    ).param("id", orgId).query { rs, _ -> SecurityPolicyView(rs.getBoolean(1), rs.getLong(2)) }.single()
+
     private fun diff(a: OrganizationData, b: OrganizationData): Map<String, Map<String, Any?>> {
         val out = linkedMapOf<String, Map<String, Any?>>()
         fun cmp(name: String, x: Any?, y: Any?) { if (x != y) out[name] = mapOf("from" to x, "to" to y) }
@@ -209,6 +260,7 @@ class OrganizationService(private val jdbc: JdbcClient, private val guard: Acces
         rs.getString("email"), rs.getString("legal_representative"), rs.getString("verification_status"),
         rs.getString("default_currency"), rs.getString("timezone"), rs.getString("locale"),
         rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), rs.getLong("version"), rs.getString("my_role"),
+        rs.getBoolean("require_mfa"),
     )
 
     private fun OrganizationView.toData() = OrganizationData(legalName, tradeName, rccm, taxId, country, address, sector, phone, email,

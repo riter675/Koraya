@@ -55,9 +55,27 @@ class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProper
                 scopes = p.scopes.mapNotNull { s -> Permission.entries.firstOrNull { it.name == s && it.machineAllowed } }.toSet(),
             )
         } ?: throw NotFoundException("Organization not found")
+        val principal = CurrentPrincipal.get()
+        if (principal is AuthenticatedUser && !satisfiesMfaPolicy(organizationId, principal)) {
+            throw ForbiddenException("This organization requires two-factor authentication", "MFA_REQUIRED_BY_ORGANIZATION")
+        }
         if (!access.can(permission)) throw ForbiddenException()
         return access
     }
+
+    /**
+     * When the organization requires it, a person acts only from a session verified with a second factor that
+     * is still enabled on their account. API keys are not concerned: they are created from such a session and
+     * carry no administration permission.
+     */
+    private fun satisfiesMfaPolicy(organizationId: UUID, user: AuthenticatedUser): Boolean = jdbc.sql(
+        """
+        SELECT NOT o.require_mfa OR EXISTS (
+            SELECT 1 FROM user_session s JOIN mfa_totp_factor f ON f.user_id = s.user_id AND f.status = 'ACTIVE'
+            WHERE s.id = :session AND s.user_id = :user AND s.mfa_verified)
+        FROM organization o WHERE o.id = :org
+        """.trimIndent(),
+    ).param("org", organizationId).param("session", user.sessionId).param("user", user.userId).query(Boolean::class.java).optional().orElse(false)
 
     /**
      * Defence in depth (ADR-0014): for the rest of the transaction, queries run as the non-owner role

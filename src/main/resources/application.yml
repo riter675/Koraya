@@ -129,6 +129,9 @@ springdoc:
   default-produces-media-type: application/json
 
 fincore:
+  identity:
+    # Sessions with no request for this long are closed (NIST SP 800-63B-4 AAL2: at most 1 hour).
+    session-idle-timeout: ${SESSION_IDLE_TIMEOUT:60m}
   database:
     # Refuse to start when the pool login could bypass row-level security (ADR-0020).
     require-least-privilege: ${DB_REQUIRE_LEAST_PRIVILEGE:true}

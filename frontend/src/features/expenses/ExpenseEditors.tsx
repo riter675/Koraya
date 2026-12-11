@@ -1,7 +1,9 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
+import { Panel } from "@/components/ui/DataTable";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useOrganization } from "@/features/organizations/useOrganization";
@@ -31,7 +33,10 @@ export function EditExpense() {
   return (
     <>
       <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Modifier le brouillon" />
-      {q.data.status === "DRAFT" ? <ExpenseForm orgId={orgId} defaultCurrency={currency} expense={q.data} /> : <p className="text-sm text-muted">Seuls les brouillons peuvent être modifiés.</p>}
+      {q.data.status === "DRAFT" ? <ExpenseForm orgId={orgId} defaultCurrency={currency} expense={q.data} /> : <Panel className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <p className="text-sm text-muted">Cette dépense n&apos;est plus un brouillon : seuls les brouillons peuvent être modifiés.</p>
+        <Link href={`/app/${orgId}/expenses/${q.data.id}`} className="text-sm font-semibold text-forest underline-offset-4 hover:underline">Voir la dépense</Link>
+      </Panel>}
     </>
   );
 }

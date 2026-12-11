@@ -1,4 +1,5 @@
 "use client";
+import { formatFileSize } from "@/lib/formatting/file-size";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export function ImportDetail() {
   return (
     <>
       <ArchitecturalSectionHeader index="D2" eyebrow="Import" title={j.fileName ?? "Import"}
-        description={<>Compte {account ? <strong>{account.name} ({account.currency})</strong> : "—"} · {j.format} · {((j.fileSize ?? 0) / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} Ko</>}
+        description={<>Compte {account ? <strong>{account.name} ({account.currency})</strong> : "—"} · {j.format} · {formatFileSize(j.fileSize)}</>}
         actions={j.status === "FAILED" && permissions.has("IMPORT_CREATE") ? <Button variant="secondary" loading={retry.isPending} onClick={() => retry.mutate()}><RotateCw aria-hidden className="size-4" />Relancer</Button> : null} />
       <FormError error={retry.error} />
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">

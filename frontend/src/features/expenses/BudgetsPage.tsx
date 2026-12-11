@@ -29,11 +29,12 @@ type Budget = Schemas["BudgetView"];
 function Gauge({ b }: { b: Budget }) {
   const used = Math.min(100, (b.utilisationBasisPoints ?? 0) / 100);
   const committed = b.amountMinor ? Math.min(100 - used, (Number(b.committedMinor ?? 0) / b.amountMinor) * 100) : 0;
+  const overcommitted = b.health === "OVERCOMMITTED";
   const threshold = b.warningThresholdPct ?? 80;
   return (
     <div className="relative h-2 overflow-hidden rounded-full bg-line" aria-hidden>
       <span className={cx("absolute inset-y-0 left-0", b.health === "EXCEEDED" ? "bg-danger" : b.health === "WARNING" ? "bg-warning" : "bg-navy")} style={{ width: `${used}%` }} />
-      <span className="absolute inset-y-0 bg-forest/40" style={{ left: `${used}%`, width: `${committed}%` }} />
+      <span className={cx("absolute inset-y-0", overcommitted ? "bg-warning/60" : "bg-forest/40")} style={{ left: `${used}%`, width: `${committed}%` }} />
       <span className="absolute inset-y-0 w-px bg-ink" style={{ left: `${threshold}%` }} />
     </div>
   );
@@ -61,7 +62,7 @@ export function BudgetsPage() {
   return (
     <>
       <ArchitecturalSectionHeader index="E3" eyebrow="Dépenses" title="Budgets"
-        description="Plafonds par catégorie, devise et période. Consommé = dépenses approuvées ou payées ; engagé = dépenses soumises en attente d'approbation."
+        description="Plafonds par catégorie, devise et période. Consommé = dépenses approuvées ou payées ; engagé = dépenses soumises en attente d'approbation ; disponible = plafond − consommé − engagé."
         actions={permissions.has("BUDGET_MANAGE") ? <Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau budget</Button> : null} />
       <TextField label="Budgets actifs à la date du" type="date" className="mb-4 w-60" value={activeOn} onChange={(e) => setActiveOn(e.target.value)} />
       <p className="mb-4 text-xs text-muted">Toute modification du plafond ou de la période exige un motif ; les versions précédentes restent consultables dans l&apos;historique.</p>
@@ -76,20 +77,24 @@ export function BudgetsPage() {
               <Panel key={b.id} className="flex flex-col gap-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="truncate font-semibold text-navy">{b.name}</h2>
+                    <h2 className="line-clamp-2 font-semibold break-words text-navy" title={b.name}>{b.name}</h2>
                     <p className="text-xs text-muted">{b.categoryName} · {formatDate(b.periodStart)} → {formatDate(b.periodEnd)}</p>
                   </div>
-                  <Badge tone={h.tone}>{h.label}</Badge>
+                  <Badge tone={h.tone} className="shrink-0">{h.label}</Badge>
                 </div>
                 <div>
                   <p className="text-xl font-bold tracking-tight text-navy tabular">{formatMoney(Number(b.consumedMinor ?? 0), cur)}<span className="text-sm font-normal text-muted"> / {formatMoney(b.amountMinor ?? 0, cur)}</span></p>
                   <p className="text-xs text-muted tabular">{((b.utilisationBasisPoints ?? 0) / 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} % consommé · seuil d&apos;alerte {b.warningThresholdPct} %</p>
                 </div>
                 <Gauge b={b} />
-                <dl className="grid grid-cols-2 gap-2 text-xs">
+                <dl className="grid grid-cols-3 gap-2 text-xs">
                   <div><dt className="text-muted">Engagé (soumis)</dt><dd className="font-medium tabular">{formatMoney(Number(b.committedMinor ?? 0), cur)}</dd></div>
                   <div><dt className="text-muted">Restant</dt><dd className={cx("font-medium tabular", Number(b.remainingMinor ?? 0) < 0 && "text-danger")}>{formatMoney(Number(b.remainingMinor ?? 0), cur)}</dd></div>
+                  <div><dt className="text-muted" title="Plafond moins consommé moins engagé">Disponible</dt><dd className={cx("font-medium tabular", Number(b.availableMinor ?? 0) < 0 && "text-danger")}>{formatMoney(Number(b.availableMinor ?? 0), cur)}</dd></div>
                 </dl>
+                {b.health === "OVERCOMMITTED" ? (
+                  <p className="-mt-2 text-xs text-warning">Approuver toutes les dépenses en attente dépasserait le plafond de {formatMoney(-Number(b.availableMinor ?? 0), cur)}.</p>
+                ) : null}
                 <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3">
                   {permissions.has("BUDGET_MANAGE") ? <Button size="sm" variant="ghost" onClick={() => setEditing(b)}><Pencil aria-hidden className="size-4" />Modifier</Button> : null}
                   <Button size="sm" variant="ghost" onClick={() => setHistoryOf(b)}><History aria-hidden className="size-4" />Historique</Button>

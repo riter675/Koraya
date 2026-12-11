@@ -37,7 +37,7 @@ export function WebhooksPage() {
   const q = useQuery({ queryKey: keys.scoped(orgId, "webhooks"), queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/webhooks", { params: { path: { orgId } } })) });
   return (
     <>
-      <ArchitecturalSectionHeader index="D2" eyebrow="Développeurs" title="Webhooks"
+      <ArchitecturalSectionHeader index="T2" eyebrow="Développeurs" title="Webhooks"
         description="Notifications HTTPS signées envoyées à vos systèmes lors d'événements. Chaque envoi est signé avec un secret propre au point de terminaison ; les échecs sont retentés puis le point est désactivé."
         actions={<Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau webhook</Button>} />
       {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (

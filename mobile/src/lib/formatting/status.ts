@@ -62,6 +62,7 @@ export const EXPENSE_STATUS: Record<string, StatusInfo> = {
 export const BUDGET_HEALTH: Record<string, StatusInfo> = {
   OK: S("Dans le budget", "success"),
   WARNING: S("Proche du plafond", "warning"),
+  OVERCOMMITTED: S("Dépassement en attente", "warning"),
   EXCEEDED: S("Dépassé", "danger"),
 };
 

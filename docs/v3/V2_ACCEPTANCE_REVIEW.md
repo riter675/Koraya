@@ -108,7 +108,7 @@ carte n'existe dans KORAYA).
 | 5 | Catégories non renommables ni archivables | **Validé avec preuves** | `8b58265`, `ReferenceDataLifecycleIT`, vérification navigateur |
 | 6 | Sources et comptes idem | **Validé avec preuves** | idem |
 | 7 | Budgets non modifiables, sans version | **Validé avec preuves** | idem, historique `budget_revision` vérifié |
-| 8 | Sémantique engagé / consommé | **Nécessite une décision humaine** | Question posée, non tranchée. Symptôme observé : un budget de 50 000 avec 60 000 de dépenses soumises s'affiche « Dans le budget » |
+| 8 | Sémantique engagé / consommé | **Tranchée le 11/12/2026** : consommé = approuvé + payé (inchangé, seul bloquant à l'approbation) ; les dépenses soumises comptent pour l'alerte ; nouvel état « Dépassement en attente » (`OVERCOMMITTED`) quand consommé + engagé dépasse le plafond, et champ `availableMinor` = plafond − consommé − engagé | Question posée, non tranchée. Symptôme observé : un budget de 50 000 avec 60 000 de dépenses soumises s'affiche « Dans le budget » |
 | 9 | Encodage et format de date manuels | **Non validé** | lot C non réalisé |
 | 10 | Pas d'aperçu serveur ni de rapport d'import | **Non validé** | lot C non réalisé |
 | 11 | Critères du rapprochement non détaillés | **Non validé** | lot D non réalisé |

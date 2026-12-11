@@ -7,6 +7,11 @@ import java.time.Duration
 data class IdentityProperties(
     val accessTokenTtl: Duration = Duration.ofMinutes(15),
     val sessionTtl: Duration = Duration.ofDays(30),
+    /**
+     * A session with no authenticated request for this long is closed (NIST SP 800-63B-4, AAL2: inactivity
+     * timeout of at most 1 hour). Activity is tracked to the minute, so the effective window is up to 1 min longer.
+     */
+    val sessionIdleTimeout: Duration = Duration.ofHours(1),
     val mfaChallengeTtl: Duration = Duration.ofMinutes(5),
     val mfaChallengeMaxAttempts: Int = 5,
     val emailVerificationTtl: Duration = Duration.ofHours(24),

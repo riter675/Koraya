@@ -1,8 +1,9 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { CheckCheck, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { Badge } from "@/components/ui/Badge";
@@ -18,6 +19,7 @@ import { formatDate } from "@/lib/formatting/dates";
 import { formatMoney } from "@/lib/formatting/money";
 import { EXPENSE_STATUS, statusOf } from "@/lib/formatting/status";
 import { compact, useUrlState } from "@/lib/useUrlState";
+import { cx } from "@/lib/cx";
 import { useSupplierOptions } from "./queries";
 
 const FILTERS = ["status", "supplierId", "mine"] as const;
@@ -54,7 +56,11 @@ export function ExpensesPage() {
           Mes dépenses uniquement
         </label>
         {permissions.has("EXPENSE_APPROVE") ? (
-          <button type="button" className="h-10 text-sm font-medium text-forest hover:underline" onClick={() => set({ status: "SUBMITTED", mine: null })}>À approuver</button>
+          <Button size="sm" variant="secondary" aria-pressed={state.status === "SUBMITTED"}
+            className={cx("h-10", state.status === "SUBMITTED" && "border-forest bg-forest-soft text-forest")}
+            onClick={() => set(state.status === "SUBMITTED" ? { status: null } : { status: "SUBMITTED", mine: null })}>
+            <CheckCheck aria-hidden className="size-4" />À approuver
+          </Button>
         ) : null}
       </div>
       <Panel>

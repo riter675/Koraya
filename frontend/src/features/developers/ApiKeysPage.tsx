@@ -45,7 +45,7 @@ export function ApiKeysPage() {
   }
   return (
     <>
-      <ArchitecturalSectionHeader index="D1" eyebrow="Développeurs" title="Clés d'API"
+      <ArchitecturalSectionHeader index="T1" eyebrow="Développeurs" title="Clés d'API"
         description="Accès machine à l'API, limité aux permissions choisies (jamais plus que les vôtres). Une clé révoquée cesse de fonctionner immédiatement."
         actions={<Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouvelle clé</Button>} />
       <Panel>

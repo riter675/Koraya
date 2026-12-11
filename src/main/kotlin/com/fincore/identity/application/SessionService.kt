@@ -89,8 +89,9 @@ class SessionService(
             JOIN app_user u ON u.id = s.user_id
             WHERE a.token_hash = :h AND a.revoked_at IS NULL AND a.expires_at > now()
               AND s.revoked_at IS NULL AND s.expires_at > now() AND u.status = 'ACTIVE'
+              AND s.last_seen_at > now() - make_interval(secs => :idle)
             """.trimIndent(),
-        ).param("h", Hashing.sha256(rawToken))
+        ).param("h", Hashing.sha256(rawToken)).param("idle", props.sessionIdleTimeout.toSeconds().toDouble())
             .query { rs, _ -> AuthenticatedUser(rs.getObject("user_id", UUID::class.java), rs.getObject("session_id", UUID::class.java), rs.getString("email")) }
             .optional().orElse(null) ?: return null
         // Throttled activity tracking: at most one write per session per minute.
@@ -99,7 +100,10 @@ class SessionService(
         return user
     }
 
-    private data class RefreshRow(val sessionId: UUID, val userId: UUID, val usedAt: Instant?, val expiresAt: Instant, val sessionRevoked: Boolean, val sessionExpiresAt: Instant)
+    private data class RefreshRow(
+        val sessionId: UUID, val userId: UUID, val usedAt: Instant?, val expiresAt: Instant, val sessionRevoked: Boolean, val sessionExpiresAt: Instant,
+        val lastSeenAt: Instant,
+    )
 
     /**
      * The reuse branch must COMMIT the revocation and still answer 401, so the transaction is
@@ -113,7 +117,7 @@ class SessionService(
         val hash = Hashing.sha256(rawRefresh)
         val row = jdbc.sql(
             """
-            SELECT r.session_id, s.user_id, r.used_at, r.expires_at, s.revoked_at IS NOT NULL AS revoked, s.expires_at AS session_expires_at
+            SELECT r.session_id, s.user_id, r.used_at, r.expires_at, s.revoked_at IS NOT NULL AS revoked, s.expires_at AS session_expires_at, s.last_seen_at
             FROM refresh_token r JOIN user_session s ON s.id = r.session_id
             JOIN app_user u ON u.id = s.user_id
             WHERE r.token_hash = :h AND u.status = 'ACTIVE'
@@ -123,13 +127,20 @@ class SessionService(
             RefreshRow(
                 rs.getObject("session_id", UUID::class.java), rs.getObject("user_id", UUID::class.java),
                 rs.getTimestamp("used_at")?.toInstant(), rs.getTimestamp("expires_at").toInstant(),
-                rs.getBoolean("revoked"), rs.getTimestamp("session_expires_at").toInstant(),
+                rs.getBoolean("revoked"), rs.getTimestamp("session_expires_at").toInstant(), rs.getTimestamp("last_seen_at").toInstant(),
             )
         }.optional().orElse(null) ?: throw UnauthorizedException("Invalid refresh token", "INVALID_REFRESH_TOKEN")
 
         val now = clock.instant()
         if (row.sessionRevoked || row.sessionExpiresAt <= now || row.expiresAt <= now) {
             throw UnauthorizedException("Invalid refresh token", "INVALID_REFRESH_TOKEN")
+        }
+        if (row.usedAt == null && row.lastSeenAt.plus(props.sessionIdleTimeout) <= now) {
+            // Inactive too long: close the session for good (committed), so a stolen refresh token kept aside dies with it.
+            revokeSessionInternal(row.sessionId, "IDLE_TIMEOUT")
+            audit.record(AuditEntry("auth.session.idle_timeout", actorUserId = row.userId, objectType = "session", objectId = row.sessionId.toString(),
+                metadata = mapOf("idleTimeoutSeconds" to props.sessionIdleTimeout.toSeconds()), ipAddress = client.ip))
+            return null
         }
         if (row.usedAt != null) {
             // Reuse => likely theft: revoke the whole session (committed), then answer 401.
@@ -139,6 +150,7 @@ class SessionService(
             return null
         }
         jdbc.sql("UPDATE refresh_token SET used_at = now() WHERE token_hash = :h").param("h", hash).update()
+        jdbc.sql("UPDATE user_session SET last_seen_at = now() WHERE id = :s").param("s", row.sessionId).update()
         jdbc.sql("UPDATE access_token SET revoked_at = now() WHERE session_id = :s AND revoked_at IS NULL").param("s", row.sessionId).update()
         audit.record(AuditEntry("auth.token.refreshed", actorUserId = row.userId, objectType = "session", objectId = row.sessionId.toString(), ipAddress = client.ip))
         return issueTokens(row.sessionId, row.sessionExpiresAt)

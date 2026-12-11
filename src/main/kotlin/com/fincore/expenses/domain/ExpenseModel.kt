@@ -28,7 +28,11 @@ enum class ExpenseAction(val from: Set<ExpenseStatus>, val to: ExpenseStatus) {
     fun allowedFrom(status: ExpenseStatus) = status in from
 }
 
-enum class BudgetHealth { OK, WARNING, EXCEEDED }
+/**
+ * OK, WARNING (consumed or consumed + submitted reaches the alert threshold), OVERCOMMITTED (consumed is within the
+ * ceiling but the expenses awaiting approval would take it above), EXCEEDED (consumed is above the ceiling).
+ */
+enum class BudgetHealth { OK, WARNING, OVERCOMMITTED, EXCEEDED }
 
 /**
  * Budget consumption. [consumedMinor] = approved + paid expenses; [committedMinor] = submitted
@@ -42,6 +46,9 @@ data class BudgetUsage(val budgetMinor: Long, val consumedMinor: BigDecimal, val
 
     val remainingMinor: BigDecimal get() = BigDecimal.valueOf(budgetMinor) - consumedMinor
 
+    /** What is left once the submitted expenses are approved: ceiling - consumed - committed (negative when overcommitted). */
+    val availableMinor: BigDecimal get() = remainingMinor - committedMinor
+
     /** Consumed / budget in basis points (10000 = 100 %), rounded down. */
     val utilisationBasisPoints: Long
         get() = consumedMinor.multiply(BigDecimal.valueOf(10_000)).divide(BigDecimal.valueOf(budgetMinor), 0, RoundingMode.DOWN).toLong()
@@ -49,7 +56,9 @@ data class BudgetUsage(val budgetMinor: Long, val consumedMinor: BigDecimal, val
     val health: BudgetHealth
         get() = when {
             consumedMinor > BigDecimal.valueOf(budgetMinor) -> BudgetHealth.EXCEEDED
+            availableMinor.signum() < 0 -> BudgetHealth.OVERCOMMITTED
             utilisationBasisPoints >= warningThresholdPct * 100L -> BudgetHealth.WARNING
+            (consumedMinor + committedMinor).multiply(BigDecimal.valueOf(100)) >= BigDecimal.valueOf(budgetMinor).multiply(BigDecimal.valueOf(warningThresholdPct.toLong())) -> BudgetHealth.WARNING
             else -> BudgetHealth.OK
         }
 

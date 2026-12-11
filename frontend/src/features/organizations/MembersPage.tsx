@@ -66,7 +66,7 @@ export function MembersPage() {
           <table className="w-full text-sm">
             <caption className="sr-only">Membres de {org?.legalName}</caption>
             <thead className="border-b border-line bg-canvas/60 text-left text-xs text-muted uppercase">
-              <tr><th scope="col" className="px-4 py-2.5 font-medium">Membre</th><th scope="col" className="px-4 py-2.5 font-medium">Rôle</th><th scope="col" className="px-4 py-2.5 font-medium">Depuis</th>{canManage ? <th scope="col" className="px-4 py-2.5"><span className="sr-only">Actions</span></th> : null}</tr>
+              <tr><th scope="col" className="px-4 py-2.5 font-medium">Membre</th><th scope="col" className="px-4 py-2.5 font-medium">Rôle</th><th scope="col" className="px-4 py-2.5 font-medium">Double authentification</th><th scope="col" className="px-4 py-2.5 font-medium">Depuis</th>{canManage ? <th scope="col" className="px-4 py-2.5"><span className="sr-only">Actions</span></th> : null}</tr>
             </thead>
             <tbody className="divide-y divide-line">
               {members.data.map((m) => {
@@ -87,6 +87,7 @@ export function MembersPage() {
                         </select>
                       ) : <span>{ROLE_LABELS[m.role ?? ""] ?? m.role}</span>}
                     </td>
+                    <td className="px-4 py-3">{m.mfaEnabled ? <Badge tone="success">Activée</Badge> : <Badge tone="neutral">Non activée</Badge>}</td>
                     <td className="px-4 py-3 text-muted tabular">{formatDate(m.joinedAt)}</td>
                     {canManage ? (
                       <td className="px-4 py-3 text-right">

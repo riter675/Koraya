@@ -33,6 +33,8 @@ data class BudgetView(
     val committedMinor: BigDecimal,
     val remainingMinor: BigDecimal, val utilisationBasisPoints: Long, val health: BudgetHealth, val createdAt: Instant,
     val version: Long = 0,
+    /** Ceiling minus consumed minus committed: what can still be approved without going over. */
+    val availableMinor: BigDecimal = BigDecimal.ZERO,
 )
 
 /** Changes to a budget; a null field is kept. Changing the amount or the period requires a [reason]. */
@@ -267,6 +269,7 @@ class BudgetService(private val jdbc: JdbcClient, private val guard: AccessGuard
             rs.getString("currency"), rs.getLong("amount_minor"), rs.getObject("period_start", LocalDate::class.java),
             rs.getObject("period_end", LocalDate::class.java), rs.getInt("warning_threshold_pct"), usage.consumedMinor, usage.committedMinor,
             usage.remainingMinor, usage.utilisationBasisPoints, usage.health, rs.getTimestamp("created_at").toInstant(), rs.getLong("version"),
+            usage.availableMinor,
         )
     }
 

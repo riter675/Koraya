@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/organizations/{id}/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["securityPolicy"];
+        put: operations["setSecurityPolicy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{id}/members/{userId}/role": {
         parameters: {
             query?: never;
@@ -1496,6 +1512,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SecurityPolicyRequest: {
+            requireMfa: boolean | null;
+        };
+        SecurityPolicyView: {
+            requireMfa?: boolean;
+            /** Format: int64 */
+            membersWithoutMfa?: number;
+        };
         ChangeRoleRequest: {
             /** @enum {string|null} */
             role: "OWNER" | "ADMINISTRATOR" | "FINANCE_MANAGER" | "ACCOUNTANT" | "OPERATOR" | "AUDITOR" | "VIEWER" | null;
@@ -1567,6 +1591,7 @@ export interface components {
             /** Format: int64 */
             version?: number;
             myRole?: string | null;
+            requireMfa?: boolean;
             myPermissions?: string[] | null;
         };
         WebhookRequest: {
@@ -1957,11 +1982,12 @@ export interface components {
             /** Format: int64 */
             utilisationBasisPoints?: number;
             /** @enum {string} */
-            health?: "OK" | "WARNING" | "EXCEEDED";
+            health?: "OK" | "WARNING" | "OVERCOMMITTED" | "EXCEEDED";
             /** Format: date-time */
             createdAt?: string;
             /** Format: int64 */
             version?: number;
+            availableMinor?: number;
         };
         ApiKeyRequest: {
             name: string;
@@ -2545,6 +2571,7 @@ export interface components {
             joinedAt?: string;
             /** Format: date-time */
             revokedAt?: string | null;
+            mfaEnabled?: boolean;
         };
         PersonalDataExport: {
             /** Format: date-time */
@@ -2604,6 +2631,54 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    securityPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityPolicyView"];
+                };
+            };
+        };
+    };
+    setSecurityPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecurityPolicyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityPolicyView"];
+                };
+            };
+        };
+    };
     changeRole: {
         parameters: {
             query?: never;

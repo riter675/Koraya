@@ -33,4 +33,18 @@ class ExpenseModelTest {
         val huge = BudgetUsage(Long.MAX_VALUE, BigDecimal.valueOf(Long.MAX_VALUE), BigDecimal.ZERO, 80)
         assertThat(huge.wouldExceed(Long.MAX_VALUE)).isTrue()
     }
+
+    @Test
+    fun `submitted expenses count towards the alert and can overcommit a budget`() {
+        fun usage(consumed: Long, committed: Long) = BudgetUsage(100_000, BigDecimal.valueOf(consumed), BigDecimal.valueOf(committed), 80)
+        // The case found on 2026-12-11: nothing approved yet, 120 000 submitted against 100 000.
+        assertThat(usage(0, 120_000).health).isEqualTo(BudgetHealth.OVERCOMMITTED)
+        assertThat(usage(0, 120_000).availableMinor).isEqualByComparingTo("-20000")
+        assertThat(usage(0, 120_000).remainingMinor).isEqualByComparingTo("100000")
+        assertThat(usage(50_000, 30_000).health).isEqualTo(BudgetHealth.WARNING)   // 80 % once approved
+        assertThat(usage(50_000, 29_999).health).isEqualTo(BudgetHealth.OK)
+        assertThat(usage(60_000, 40_000).health).isEqualTo(BudgetHealth.WARNING)   // exactly at the ceiling
+        assertThat(usage(60_000, 40_001).health).isEqualTo(BudgetHealth.OVERCOMMITTED)
+        assertThat(usage(100_001, 0).health).isEqualTo(BudgetHealth.EXCEEDED)      // consumed above wins
+    }
 }

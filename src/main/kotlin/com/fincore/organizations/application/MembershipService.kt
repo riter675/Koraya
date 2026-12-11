@@ -26,7 +26,9 @@ import java.time.Instant
 import java.util.UUID
 
 data class MemberView(val membershipId: UUID, val userId: UUID, val email: String, val firstName: String, val lastName: String,
-                      val role: String, val status: String, val joinedAt: Instant, val revokedAt: Instant?)
+                      val role: String, val status: String, val joinedAt: Instant, val revokedAt: Instant?,
+                      /** Two-factor authentication is enabled on the member's account. */
+                      val mfaEnabled: Boolean = false)
 
 data class InvitationView(val id: UUID, val email: String, val role: String, val status: String, val expiresAt: Instant, val createdAt: Instant)
 
@@ -58,14 +60,16 @@ class MembershipService(
         guard.require(orgId, Permission.MEMBER_READ)
         return jdbc.sql(
             """
-            SELECT m.id, m.user_id, u.email, u.first_name, u.last_name, m.role, m.status, m.joined_at, m.revoked_at
+            SELECT m.id, m.user_id, u.email, u.first_name, u.last_name, m.role, m.status, m.joined_at, m.revoked_at,
+                   EXISTS (SELECT 1 FROM mfa_totp_factor f WHERE f.user_id = m.user_id AND f.status = 'ACTIVE') AS mfa
             FROM organization_member m JOIN app_user u ON u.id = m.user_id
             WHERE m.organization_id = :org AND (:all OR m.status = 'ACTIVE')
             ORDER BY m.joined_at LIMIT 1000
             """.trimIndent(),
         ).param("org", orgId).param("all", includeRevoked).query { rs, _ ->
             MemberView(rs.getObject(1, UUID::class.java), rs.getObject(2, UUID::class.java), rs.getString(3), rs.getString(4),
-                rs.getString(5), rs.getString(6), rs.getString(7), rs.getTimestamp(8).toInstant(), rs.getTimestamp(9)?.toInstant())
+                rs.getString(5), rs.getString(6), rs.getString(7), rs.getTimestamp(8).toInstant(), rs.getTimestamp(9)?.toInstant(),
+                rs.getBoolean(10))
         }.list()
     }
 

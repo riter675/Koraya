@@ -11,6 +11,7 @@ import com.fincore.organizations.application.OrganizationData
 import com.fincore.organizations.application.OrganizationPatch
 import com.fincore.organizations.application.OrganizationService
 import com.fincore.organizations.application.OrganizationView
+import com.fincore.organizations.application.SecurityPolicyView
 import com.fincore.shared.paging.PageRequest
 import com.fincore.shared.paging.PageResponse
 import com.fincore.shared.domain.ValidationException
@@ -56,6 +57,8 @@ data class ChangeRoleRequest(@field:NotNull val role: Role?)
 data class AcceptInvitationRequest(@field:NotBlank @field:Size(max = 256) val token: String)
 data class AcceptedInvitation(val organizationId: UUID)
 
+data class SecurityPolicyRequest(@field:jakarta.validation.constraints.NotNull val requireMfa: Boolean?)
+
 @RestController
 @RequestMapping("/api/v1/organizations")
 @Tag(name = "Organizations")
@@ -88,6 +91,14 @@ class OrganizationController(
         val view = orgs.update(id, version, patch.copy(country = patch.country?.uppercase()))
         return ResponseEntity.ok().eTag("\"${view.version}\"").body(view)
     }
+
+    @GetMapping("/{id}/security")
+    fun securityPolicy(@PathVariable id: UUID): SecurityPolicyView = orgs.getSecurityPolicy(id)
+
+    /** Owners and administrators only. Requiring two-factor authentication needs it on the caller's own session first. */
+    @PutMapping("/{id}/security")
+    fun setSecurityPolicy(@PathVariable id: UUID, @Valid @RequestBody b: SecurityPolicyRequest): SecurityPolicyView =
+        orgs.setSecurityPolicy(id, b.requireMfa!!)
 
     @GetMapping("/{id}/history")
     fun history(@PathVariable id: UUID, @RequestParam page: Int?, @RequestParam size: Int?): PageResponse<AuditEventView> =
