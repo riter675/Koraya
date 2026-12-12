@@ -54,7 +54,7 @@ test("signed-in workspace (local stack, demo data)", async ({ page }) => {
     ["32-fournisseurs", `${org}/suppliers`], ["33-budgets", `${org}/budgets`], ["34-rapports", `${org}/reports`],
     ["35-membres", `${org}/members`], ["36-journal-audit", `${org}/audit`], ["37-parametres-organisation", `${org}/settings`],
     ["38-cles-api", `${org}/developers/api-keys`], ["39-webhooks", `${org}/developers/webhooks`],
-    ["41-mon-compte", "/app/account"], ["42-nouvelle-organisation", "/app/organizations/new"],
+    ["41-mon-compte", "/app/account"], ["42-nouvelle-organisation", "/app/organizations/new"], ["43-aide", "/app/help"],
   ];
   for (const [name, path] of pages) await shot(page, name, path);
 

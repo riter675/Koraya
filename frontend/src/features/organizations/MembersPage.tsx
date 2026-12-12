@@ -71,7 +71,7 @@ export function MembersPage() {
             <tbody className="divide-y divide-line">
               {members.data.map((m) => {
                 const self = m.userId === me?.id;
-                const name = `${m.firstName ?? ""} ${m.lastName ?? ""}`.trim() || m.email || "—";
+                const name = `${m.firstName ?? ""} ${m.lastName ?? ""}`.trim() || m.email || "Membre sans nom";
                 return (
                   <tr key={m.membershipId}>
                     <td className="px-4 py-3"><p className="font-medium">{name}{self ? <span className="text-muted"> (vous)</span> : null}</p><p className="text-xs text-muted">{m.email}</p></td>

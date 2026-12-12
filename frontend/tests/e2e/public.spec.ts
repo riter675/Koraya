@@ -6,7 +6,7 @@ test("public home states the product's limits and is accessible", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("enfin d'accord");
   await expect(page.getByText("N'exécute aucun paiement et ne détient aucun fonds.")).toBeVisible();
-  await expect(page.getByText("Exemple illustratif — données fictives")).toBeVisible();
+  await expect(page.getByText("Exemple illustratif, données fictives")).toBeVisible();
   await expectAccessible(page, "/");
   expect(problems).toEqual([]);
 });

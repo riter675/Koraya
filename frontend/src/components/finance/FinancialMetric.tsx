@@ -20,7 +20,7 @@ interface Props {
  * aggregates several currencies (callers render one metric per currency).
  */
 export function FinancialMetric({ label, amountMinor, currency, value, nature, signed, emphasis, footer }: Props) {
-  const shown = amountMinor != null && currency ? formatMoney(amountMinor, currency, { signed }) : value ?? "—";
+  const shown = amountMinor != null && currency ? formatMoney(amountMinor, currency, { signed }) : value ?? "Non disponible";
   const negative = amountMinor != null && BigInt(amountMinor) < 0n;
   return (
     <div className={cx("relative flex flex-col gap-1 border-l-2 py-1 pl-4", emphasis ? "border-forest" : "border-sand")}>

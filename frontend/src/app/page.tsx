@@ -5,7 +5,7 @@ import { CapitalFlows } from "@/components/brand/CapitalFlows";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
 
 export const metadata: Metadata = {
-  title: { absolute: "KORAYA — Finance. Connected. Controlled." },
+  title: { absolute: "KORAYA · Finance. Connected. Controlled." },
   description: "Importez vos relevés bancaires et mobile money, rapprochez-les de vos livres, faites approuver vos dépenses et gardez la trace de chaque décision.",
 };
 
@@ -38,7 +38,7 @@ function LedgerSchematic() {
     { s: "VIR-0001 Alpha", a: "+1 250 000", b: "F-101 Alpha", state: "Confirmé", tone: "text-[#6fd3a0]" },
     { s: "PRL-0002 Loyer", a: "−350 000", b: "Loyer déc.", state: "Confirmé", tone: "text-[#6fd3a0]" },
     { s: "MM-0003 Beta", a: "−48 500", b: "−48 000", state: "À valider", tone: "text-gold" },
-    { s: "FRS-0004 Frais", a: "−2 500", b: "—", state: "Exception", tone: "text-[#f3b46a]" },
+    { s: "FRS-0004 Frais", a: "−2 500", b: "Aucune pièce", state: "Exception", tone: "text-[#f3b46a]" },
   ];
   return (
     <figure className="relative overflow-hidden rounded-xl border border-white/15 bg-deep/60 backdrop-blur-[1px]">
@@ -59,7 +59,7 @@ function LedgerSchematic() {
           </li>
         ))}
       </ul>
-      <figcaption className="border-t border-white/15 px-4 py-2 font-mono text-[11px] text-sand">Exemple illustratif — données fictives</figcaption>
+      <figcaption className="border-t border-white/15 px-4 py-2 font-mono text-[11px] text-sand">Exemple illustratif, données fictives</figcaption>
     </figure>
   );
 }

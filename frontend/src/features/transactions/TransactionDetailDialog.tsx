@@ -73,7 +73,7 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
             <div><dt className="text-muted">Date d&apos;opération</dt><dd className="tabular">{formatDate(t.bookingDate)}</dd></div>
             <div><dt className="text-muted">Date de valeur</dt><dd className="tabular">{formatDate(t.valueDate)}</dd></div>
             <div><dt className="text-muted">Compte</dt><dd>{t.accountName} · {SOURCE_TYPE[t.sourceType ?? "OTHER"]}</dd></div>
-            <div><dt className="text-muted">Type</dt><dd>{t.transactionType ?? "—"}</dd></div>
+            <div><dt className="text-muted">Type</dt><dd>{t.transactionType ?? "Non renseigné"}</dd></div>
             <div><dt className="text-muted">Référence d&apos;origine</dt><dd><TransactionReference value={t.externalRef} /></dd></div>
             <div><dt className="text-muted">Origine</dt><dd className="text-xs">Ligne {t.sourceRowNumber} de l&apos;import <TransactionReference value={t.importJobId} label="Import" /></dd></div>
           </dl>
@@ -114,7 +114,7 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
               <ul className="flex flex-col divide-y divide-line text-sm">
                 {q.data.changes!.map((c, i) => (
                   <li key={i} className="py-2">
-                    <p><span className="font-medium">{FIELD_LABELS[c.field ?? ""] ?? c.field}</span> : <span className="text-muted line-through">{c.oldValue ?? "—"}</span> → {c.newValue ?? "—"}</p>
+                    <p><span className="font-medium">{FIELD_LABELS[c.field ?? ""] ?? c.field}</span> : <span className="text-muted line-through">{c.oldValue ?? "vide"}</span> → {c.newValue ?? "vide"}</p>
                     <p className="text-xs text-muted tabular">{formatDateTime(c.changedAt)}{c.reason ? ` · ${c.reason}` : ""}</p>
                   </li>
                 ))}

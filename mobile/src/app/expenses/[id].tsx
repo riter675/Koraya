@@ -251,7 +251,7 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   return (
     <View style={{ flexDirection: "row", justifyContent: "space-between", gap: space.lg, paddingVertical: 6 }}>
       <Text variant="caption" style={{ fontSize: 14 }}>{label}</Text>
-      <Text style={{ fontSize: 14, flexShrink: 1, textAlign: "right" }} selectable>{value || "—"}</Text>
+      <Text style={{ fontSize: 14, flexShrink: 1, textAlign: "right" }} selectable>{value || "Non renseigné"}</Text>
     </View>
   );
 }

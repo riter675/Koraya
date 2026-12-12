@@ -72,7 +72,7 @@ export function ExpensesPage() {
               onRowClick={(x) => router.push(`/app/${orgId}/expenses/${x.id}`)} rowLabel={(x) => `Ouvrir la dépense ${x.description}`}
               columns={[
                 { key: "desc", header: "Description", cell: (x) => <span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span> },
-                { key: "supplier", header: "Fournisseur", secondary: true, cell: (x) => x.supplierName ?? <span className="text-muted">—</span> },
+                { key: "supplier", header: "Fournisseur", secondary: true, cell: (x) => x.supplierName ?? <span className="text-muted">Aucun</span> },
                 { key: "date", header: "Date", cell: (x) => <span className="tabular">{formatDate(x.expenseDate)}</span> },
                 { key: "status", header: "Statut", cell: (x) => { const s = statusOf(EXPENSE_STATUS, x.status); return <Badge tone={s.tone}>{s.label}</Badge>; } },
                 { key: "amount", header: "Montant", align: "right", cell: (x) => <span className="font-medium">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</span> },

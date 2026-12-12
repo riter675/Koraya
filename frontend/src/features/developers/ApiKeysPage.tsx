@@ -58,7 +58,7 @@ export function ApiKeysPage() {
             { key: "scopes", header: "Permissions", secondary: true, cell: (k) => <span className="text-xs text-muted">{k.scopes?.length ?? 0} permission(s)</span> },
             { key: "used", header: "Dernière utilisation", secondary: true, cell: (k) => <span className="text-xs">{k.lastUsedAt ? formatRelative(k.lastUsedAt) : "Jamais"}</span> },
             { key: "exp", header: "Expiration", cell: (k) => <span className="text-xs tabular">{formatDate(k.expiresAt?.slice(0, 10))}</span> },
-            { key: "status", header: "État", cell: (k) => { const s = KEY_STATUS[k.status ?? ""] ?? { label: k.status ?? "—", tone: "neutral" as const }; return <Badge tone={s.tone}>{s.label}</Badge>; } },
+            { key: "status", header: "État", cell: (k) => { const s = KEY_STATUS[k.status ?? ""] ?? { label: k.status ?? "Inconnu", tone: "neutral" as const }; return <Badge tone={s.tone}>{s.label}</Badge>; } },
             { key: "act", header: <span className="sr-only">Actions</span>, align: "right", cell: (k) => k.status === "ACTIVE" ? <Button size="sm" variant="ghost" onClick={() => setRevoking(k)}>Révoquer</Button> : null },
           ]} />
         )}

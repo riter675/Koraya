@@ -114,6 +114,7 @@ services:
       SMTP_AUTH: ${SMTP_AUTH:-false}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       MAIL_FROM: ${MAIL_FROM:-no-reply@koraya.invalid}
+      SUPPORT_INBOX: ${SUPPORT_INBOX:-}
       APP_BASE_URL: https://${KORAYA_HOST}
       FINCORE_CLAMAV_ENABLED: "true"
       FINCORE_CLAMAV_HOST: clamav

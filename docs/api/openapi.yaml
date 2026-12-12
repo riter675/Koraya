@@ -22,6 +22,9 @@ tags:
 - name: Developer platform
   description: API keys and signed webhooks. Managing them requires a user session
     (Owner or Administrator).
+- name: Support
+  description: "Help centre: questions, bug reports and complaints of the signed-in\
+    \ person."
 paths:
   /api/v1/organizations/{id}/security:
     get:
@@ -1463,6 +1466,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InvitationCreated"
+  /api/v1/me/support-requests:
+    get:
+      tags:
+      - Support
+      summary: "The signed-in person's own requests, most recent first (at most 50)."
+      operationId: listSupportRequests
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SupportRequestView"
+    post:
+      tags:
+      - Support
+      summary: "Send a question, bug report, complaint or suggestion. The author receives\
+        \ an acknowledgement with a reference."
+      operationId: createSupportRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupportRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportRequestView"
   /api/v1/me/push-devices/unregister:
     post:
       tags:
@@ -4853,6 +4890,67 @@ components:
         createdAt:
           type: string
           format: date-time
+    CreateSupportRequest:
+      type: object
+      properties:
+        category:
+          type:
+          - string
+          - "null"
+          enum:
+          - QUESTION
+          - BUG
+          - COMPLAINT
+          - SUGGESTION
+        subject:
+          type:
+          - string
+          - "null"
+          maxLength: 150
+          minLength: 3
+        message:
+          type:
+          - string
+          - "null"
+          maxLength: 5000
+          minLength: 10
+        organizationId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        page:
+          type:
+          - string
+          - "null"
+          maxLength: 300
+          minLength: 0
+      required:
+      - category
+      - message
+      - subject
+    SupportRequestView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        category:
+          type: string
+          enum:
+          - QUESTION
+          - BUG
+          - COMPLAINT
+          - SUGGESTION
+        subject:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
     PushDeviceTokenRequest:
       type: object
       properties:
@@ -6013,6 +6111,11 @@ components:
             type: object
             additionalProperties: {}
         pushDevices:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        supportRequests:
           type: array
           items:
             type: object

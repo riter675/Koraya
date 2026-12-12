@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicLong
 data class RateLimitProperties(
     val enabled: Boolean = true,
     /** bucket name -> max requests per window */
-    val limits: Map<String, Int> = mapOf("auth" to 20, "register" to 5, "password-reset" to 5, "api" to 600),
+    val limits: Map<String, Int> = mapOf("auth" to 20, "register" to 5, "password-reset" to 5, "api" to 600, "support" to 3),
     val windowSeconds: Long = 60,
     /** `postgres` (shared by all instances, default) or `memory` (single instance only). */
     val store: String = "postgres",

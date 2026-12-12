@@ -30,6 +30,7 @@ data class PersonalDataExport(
     val apiKeys: List<Map<String, Any?>>,
     val comments: List<Map<String, Any?>>,
     val pushDevices: List<Map<String, Any?>>,
+    val supportRequests: List<Map<String, Any?>>,
     val auditTrail: List<Map<String, Any?>>,
     /** True when [auditTrail] holds only the most recent [AUDIT_LIMIT] events. */
     val auditTrailTruncated: Boolean,
@@ -112,6 +113,9 @@ class PrivacyService(
             pushDevices = rows(
                 """SELECT platform, created_at AS "createdAt", last_registered_at AS "lastRegisteredAt"
                    FROM push_device WHERE user_id = :u ORDER BY created_at""", userId),
+            supportRequests = rows(
+                """SELECT reference, category, subject, message, page, status, created_at AS "createdAt"
+                   FROM support_request WHERE user_id = :u ORDER BY created_at""", userId),
             auditTrail = auditTrail.take(PersonalDataExport.AUDIT_LIMIT),
             auditTrailTruncated = auditTrail.size > PersonalDataExport.AUDIT_LIMIT,
             notes = listOf(
@@ -186,6 +190,8 @@ class PrivacyService(
             "DELETE FROM mfa_totp_factor WHERE user_id = :u",
             "DELETE FROM mfa_challenge WHERE user_id = :u",
             "DELETE FROM one_time_token WHERE user_id = :u",
+            // Help centre requests hold free text about the person: removed with the identity.
+            "DELETE FROM support_request WHERE user_id = :u",
         )) jdbc.sql(sql).param("u", userId).update()
 
         val unusable = hasher.hash(Base64.getEncoder().encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) }))

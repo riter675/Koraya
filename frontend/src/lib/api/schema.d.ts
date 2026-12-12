@@ -590,6 +590,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in person's own requests, most recent first (at most 50). */
+        get: operations["listSupportRequests"];
+        put?: never;
+        /** Send a question, bug report, complaint or suggestion. The author receives an acknowledgement with a reference. */
+        post: operations["createSupportRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/push-devices/unregister": {
         parameters: {
             query?: never;
@@ -2063,6 +2081,26 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        CreateSupportRequest: {
+            /** @enum {string|null} */
+            category: "QUESTION" | "BUG" | "COMPLAINT" | "SUGGESTION" | null;
+            subject: string | null;
+            message: string | null;
+            /** Format: uuid */
+            organizationId?: string | null;
+            page?: string | null;
+        };
+        SupportRequestView: {
+            /** Format: uuid */
+            id?: string;
+            reference?: string;
+            /** @enum {string} */
+            category?: "QUESTION" | "BUG" | "COMPLAINT" | "SUGGESTION";
+            subject?: string;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         PushDeviceTokenRequest: {
             token: string | null;
         };
@@ -2595,6 +2633,9 @@ export interface components {
                 [key: string]: unknown;
             }[];
             pushDevices?: {
+                [key: string]: unknown;
+            }[];
+            supportRequests?: {
                 [key: string]: unknown;
             }[];
             auditTrail?: {
@@ -3918,6 +3959,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationCreated"];
+                };
+            };
+        };
+    };
+    listSupportRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRequestView"][];
+                };
+            };
+        };
+    };
+    createSupportRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSupportRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRequestView"];
                 };
             };
         };

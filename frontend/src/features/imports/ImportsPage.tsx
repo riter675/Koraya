@@ -34,7 +34,7 @@ export function ImportsPage() {
     // Keep the list current while jobs are being processed by the backend worker.
     refetchInterval: (query) => (query.state.data?.items?.some((j) => RUNNING.has(j.status ?? "")) ? 3000 : false),
   });
-  const accountName = (id?: string) => accounts.data?.find((a) => a.id === id)?.name ?? "—";
+  const accountName = (id?: string) => accounts.data?.find((a) => a.id === id)?.name ?? "Compte inconnu";
 
   return (
     <>

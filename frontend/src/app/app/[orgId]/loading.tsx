@@ -1,5 +1,5 @@
-import { TableSkeleton } from "@/components/ui/Skeleton";
+import { PageSkeleton } from "@/components/ui/Skeleton";
 
 export default function Loading() {
-  return <TableSkeleton rows={8} cols={4} />;
+  return <PageSkeleton />;
 }

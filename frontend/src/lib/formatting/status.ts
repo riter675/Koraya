@@ -94,5 +94,5 @@ export const VERIFICATION_STATUS: Record<string, StatusInfo> = {
 };
 
 export function statusOf(map: Record<string, StatusInfo>, value: string | null | undefined): StatusInfo {
-  return (value && map[value]) || S(value ?? "—", "neutral");
+  return (value && map[value]) || S(value ?? "Inconnu", "neutral");
 }

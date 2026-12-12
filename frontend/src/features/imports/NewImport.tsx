@@ -126,7 +126,7 @@ export function NewImport() {
       <TextField key={f.key} {...common} mono placeholder="Nom exact de la colonne" value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value })} />
     ) : (
       <SelectField key={f.key} {...common} value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value })}>
-        <option value="">— Non utilisée —</option>
+        <option value="">Non utilisée</option>
         {headerOptions.map((h) => <option key={h} value={h}>{h}</option>)}
       </SelectField>
     );

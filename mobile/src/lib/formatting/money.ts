@@ -1,4 +1,4 @@
-// Copied from frontend/src/lib/formatting/money.ts — keep both copies identical below this line (see mobile/README.md).
+// Copied from frontend/src/lib/formatting/money.ts. Keep both copies identical below this line (see mobile/README.md).
 /**
  * Money is carried as integer minor units plus an ISO 4217 code, exactly as the API sends it (`amountMinor`,
  * `currency`). Nothing here uses floating-point arithmetic: conversions go through BigInt and decimal strings,

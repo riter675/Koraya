@@ -102,6 +102,8 @@ class TenantIsolationIT : IntegrationTest() {
         "one_time_token", "idempotency_record", "rate_limit_window", "mfa_totp_factor", "data_encryption_key",
         // Per person, like user_session (ADR-0023): a device token is tied to a session, not to an organization.
         "push_device",
+        // Per person as well: a help centre request is about the product, not about an organization's books.
+        "support_request",
     )
 
     private fun tables(where: String): List<String> = adminJdbc.sql(

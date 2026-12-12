@@ -1,4 +1,4 @@
-// Copied from frontend/src/lib/errors/api-error.ts — keep both copies identical below this line (see mobile/README.md).
+// Copied from frontend/src/lib/errors/api-error.ts. Keep both copies identical below this line (see mobile/README.md).
 /**
  * Every failed call becomes an ApiError carrying the backend's stable `code` and `traceId` (RFC 9457 body).
  * Screens branch on `code`, never on the English `detail` text.

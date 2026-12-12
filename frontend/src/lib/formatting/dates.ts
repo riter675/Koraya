@@ -7,13 +7,13 @@ const dateTimeFmt = new Intl.DateTimeFormat(LOCALE, { day: "2-digit", month: "sh
 
 /** A calendar date ("2026-03-04") must not shift with the viewer's time zone: parse and print it in UTC. */
 export function formatDate(isoDate: string | null | undefined): string {
-  if (!isoDate) return "—";
+  if (!isoDate) return "Non renseignée";
   const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? isoDate : dateFmt.format(d);
 }
 
 export function formatDateTime(instant: string | null | undefined): string {
-  if (!instant) return "—";
+  if (!instant) return "Non renseignée";
   const d = new Date(instant);
   return Number.isNaN(d.getTime()) ? instant : dateTimeFmt.format(d);
 }
@@ -21,7 +21,7 @@ export function formatDateTime(instant: string | null | undefined): string {
 // Created on first use: React Native's Hermes engine has no Intl.RelativeTimeFormat, and the mobile app never calls this.
 let rtf: Intl.RelativeTimeFormat | undefined;
 export function formatRelative(instant: string | null | undefined, now = Date.now()): string {
-  if (!instant) return "—";
+  if (!instant) return "Non renseignée";
   rtf ??= new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
   const diffS = Math.round((new Date(instant).getTime() - now) / 1000);
   const abs = Math.abs(diffS);

@@ -83,3 +83,22 @@ test("owner screens are accessible", async ({ page }) => {
   }
   expect(problems).toEqual([]);
 });
+
+test("help centre: search the questions, then send a complaint and get a reference", async ({ page }) => {
+  const s = seed();
+  const problems = watchConsole(page);
+  await login(page, s.approver, `/app/${s.orgId}`);
+  await page.getByRole("link", { name: "Aide et réclamations" }).first().click();
+  await expect(page.getByRole("heading", { name: "Comment pouvons-nous vous aider ?" })).toBeVisible();
+  await page.getByLabel("Rechercher dans les questions").fill("depassement");
+  await expect(page.getByText("Que signifie « Dépassement en attente » sur un budget ?")).toBeVisible();
+  await expect(page.getByText("J'ai oublié mon mot de passe")).toHaveCount(0);
+  await page.getByLabel("Type de demande").selectOption({ label: "Réclamation" });
+  await page.getByLabel("Objet").fill("Import refusé");
+  await page.getByLabel("Votre message").fill("Mon relevé CSV est refusé sans explication claire.");
+  await page.getByRole("button", { name: "Envoyer" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /SUP-[2-9A-HJ-NP-Z]{6}/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mes demandes" })).toBeVisible();
+  await expectAccessible(page, "help");
+  expect(problems).toEqual([]);
+});

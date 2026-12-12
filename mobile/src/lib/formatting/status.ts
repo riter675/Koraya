@@ -1,4 +1,4 @@
-// Copied from frontend/src/lib/formatting/status.ts — keep both copies identical below this line (see mobile/README.md).
+// Copied from frontend/src/lib/formatting/status.ts. Keep both copies identical below this line (see mobile/README.md).
 /**
  * Status vocabulary, taken from the backend's database constraints (V*.sql CHECKs) and enums. Each status has a
  * French label and a tone; components always render the label next to the colour (never colour alone).
@@ -95,5 +95,5 @@ export const VERIFICATION_STATUS: Record<string, StatusInfo> = {
 };
 
 export function statusOf(map: Record<string, StatusInfo>, value: string | null | undefined): StatusInfo {
-  return (value && map[value]) || S(value ?? "—", "neutral");
+  return (value && map[value]) || S(value ?? "Inconnu", "neutral");
 }

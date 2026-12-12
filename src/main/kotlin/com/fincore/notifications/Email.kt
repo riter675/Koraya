@@ -25,6 +25,8 @@ data class NotificationProperties(
     val fromName: String = "KORAYA",
     /** Base URL of the client application used to build links in emails. */
     val appBaseUrl: String = "http://localhost:3000",
+    /** Where help centre requests are forwarded. Blank: the sender address itself. */
+    val supportInbox: String = "",
 )
 
 @Component
@@ -42,7 +44,7 @@ class SmtpEmailSender(private val mail: JavaMailSender, private val props: Notif
     }
 }
 
-enum class EmailTemplate { VERIFY_EMAIL, ACCOUNT_EXISTS, PASSWORD_RESET, PASSWORD_CHANGED, INVITATION, MFA_CHANGED, ACCOUNT_CLOSED }
+enum class EmailTemplate { VERIFY_EMAIL, ACCOUNT_EXISTS, PASSWORD_RESET, PASSWORD_CHANGED, INVITATION, MFA_CHANGED, ACCOUNT_CLOSED, SUPPORT_ACK, SUPPORT_FORWARD }
 
 /** Emails are queued through the outbox so they are sent if and only if the business transaction commits. */
 @Component
@@ -124,8 +126,28 @@ class EmailDeliveryHandler(private val sender: EmailSender, private val props: N
 
                 Si vous n'êtes pas à l'origine de cette fermeture, contactez le support sans attendre.
                 """
+            EmailTemplate.SUPPORT_ACK -> "Demande ${prm["reference"]} bien reçue" to """
+                Nous avons bien reçu votre demande et nous y répondrons par e-mail.
+
+                Référence : ${prm["reference"]}
+                Type : ${prm["category"]}
+                Objet : ${prm["subject"]}
+
+                Gardez cette référence : elle permet de retrouver votre demande. Vous pouvez suivre vos demandes
+                dans l'espace Aide ($base/app/help).
+                """
+            // Internal: to the support inbox. The person's text is quoted as-is, in a plain-text email.
+            EmailTemplate.SUPPORT_FORWARD -> "${prm["category"]} ${prm["reference"]} : ${prm["subject"]}" to (
+                "Nouvelle demande depuis l'espace Aide.\n\n" +
+                    "Référence : ${prm["reference"]}\nType : ${prm["category"]}\n" +
+                    "Auteur : ${prm["author"]} <${prm["email"]}>\nOrganisation : ${prm["organization"]}\nPage : ${prm["page"]}\n\n" +
+                    "Objet : ${prm["subject"]}\n\n${prm["message"]}\n\n" +
+                    "Répondez directement à ${prm["email"]} en rappelant la référence."
+                )
         }
-        return EmailMessage(p.to, "KORAYA · $subject", text.trimIndent() + SIGNATURE)
+        // The forwarded request is free text: trimIndent would reflow the person's own indentation.
+        val body = if (p.template == EmailTemplate.SUPPORT_FORWARD) text else text.trimIndent()
+        return EmailMessage(p.to, "KORAYA · $subject", body + SIGNATURE)
     }
 
     private companion object {

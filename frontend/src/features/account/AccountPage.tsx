@@ -109,7 +109,7 @@ function Profile({ user }: { user: User }) {
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div><dt className="text-muted">Nom</dt><dd className="font-medium">{user.firstName} {user.lastName}</dd></div>
           <div><dt className="text-muted">Adresse e-mail</dt><dd className="font-medium">{user.email} {user.emailVerified ? <Badge tone="success">Confirmée</Badge> : <Badge tone="warning">Non confirmée</Badge>}</dd></div>
-          <div><dt className="text-muted">Téléphone</dt><dd>{user.phone ?? "—"}</dd></div>
+          <div><dt className="text-muted">Téléphone</dt><dd>{user.phone ?? "Non renseigné"}</dd></div>
           <div><dt className="text-muted">Compte créé le</dt><dd className="tabular">{formatDateTime(user.createdAt)}</dd></div>
         </dl>
         <div><Button variant="secondary" size="sm" onClick={start}><Pencil aria-hidden className="size-4" />Modifier le profil</Button></div>

@@ -104,6 +104,7 @@ class AuditCoverageIT : IntegrationTest() {
         "ReceiptController.removeReceipt" to always("expense.receipt.removed"),
         "PushDeviceController.registerDevice" to always("push.device.registered"),
         "PushDeviceController.unregisterDevice" to whenEffective("push.device.unregistered"),
+        "SupportController.createSupportRequest" to always("support.request.created"),
         "BusinessFinanceController.createBudget" to always("budget.created"),
         "BusinessFinanceController.archiveBudget" to always("budget.archived"),
         "BusinessFinanceController.updateBudget" to whenEffective("budget.updated"),

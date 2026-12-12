@@ -1,4 +1,4 @@
-// Copied from frontend/src/lib/errors/messages.ts — keep both copies identical below this line (see mobile/README.md).
+// Copied from frontend/src/lib/errors/messages.ts. Keep both copies identical below this line (see mobile/README.md).
 import { ApiError, isApiError } from "./api-error";
 
 /**

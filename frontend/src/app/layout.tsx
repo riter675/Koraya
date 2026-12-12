@@ -23,7 +23,7 @@ const figureSpace = localFont({
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "KORAYA — Finance conçue pour vos ambitions", template: "%s · KORAYA" },
+  title: { default: "KORAYA · Finance conçue pour vos ambitions", template: "%s · KORAYA" },
   description:
     "KORAYA centralise les relevés importés, rapproche les transactions, encadre les dépenses et garde une piste d'audit, pour les entreprises de la zone UEMOA.",
   applicationName: "KORAYA",

@@ -59,7 +59,7 @@ export function ImportDetail() {
   return (
     <>
       <ArchitecturalSectionHeader index="D2" eyebrow="Import" title={j.fileName ?? "Import"}
-        description={<>Compte {account ? <strong>{account.name} ({account.currency})</strong> : "—"} · {j.format} · {formatFileSize(j.fileSize)}</>}
+        description={<>Compte {account ? <strong>{account.name} ({account.currency})</strong> : "compte inconnu"} · {j.format} · {formatFileSize(j.fileSize)}</>}
         actions={j.status === "FAILED" && permissions.has("IMPORT_CREATE") ? <Button variant="secondary" loading={retry.isPending} onClick={() => retry.mutate()}><RotateCw aria-hidden className="size-4" />Relancer</Button> : null} />
       <FormError error={retry.error} />
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
@@ -89,7 +89,7 @@ export function ImportDetail() {
                   columns={[
                     { key: "row", header: "Ligne", cell: (e) => <span className="font-mono">{e.rowNumber}</span> },
                     { key: "code", header: "Motif", cell: (e) => <><p className="font-medium">{ROW_ERRORS[e.code ?? ""] ?? e.code}</p><p className="text-xs text-muted">{e.message}</p></> },
-                    { key: "raw", header: "Contenu", secondary: true, cell: (e) => e.rawRow ? <code className="block max-w-md truncate font-mono text-xs text-muted" title={JSON.stringify(e.rawRow)}>{Object.values(e.rawRow).map(String).join(" · ")}</code> : "—" },
+                    { key: "raw", header: "Contenu", secondary: true, cell: (e) => e.rawRow ? <code className="block max-w-md truncate font-mono text-xs text-muted" title={JSON.stringify(e.rawRow)}>{Object.values(e.rawRow).map(String).join(" · ")}</code> : <span className="text-muted">Vide</span> },
                   ]} />
                 <Pagination page={errors.data.page ?? 0} totalPages={errors.data.totalPages ?? 0} totalItems={errors.data.totalItems ?? 0} size={errors.data.size ?? 50} onPage={setPage} />
               </>
@@ -105,6 +105,6 @@ function scanLabel(status: string | undefined): string {
   switch (status) {
     case "CLEAN": return "Analysé, aucune menace détectée";
     case "NOT_CONFIGURED": return "Non analysé (aucun antivirus configuré)";
-    default: return status ?? "—";
+    default: return status ?? "Inconnu";
   }
 }

@@ -65,7 +65,7 @@ export function SuppliersPage() {
               columns={[
                 { key: "name", header: "Nom", cell: (s) => <span className="font-medium text-navy">{s.name} {s.archived ? <Badge tone="neutral">Archivé</Badge> : null}</span> },
                 { key: "tax", header: "Identifiant fiscal", cell: (s) => <TransactionReference value={s.taxId} label="Identifiant fiscal" /> },
-                { key: "contact", header: "Contact", secondary: true, cell: (s) => <span className="text-muted">{[s.email, s.phone].filter(Boolean).join(" · ") || "—"}</span> },
+                { key: "contact", header: "Contact", secondary: true, cell: (s) => <span className="text-muted">{[s.email, s.phone].filter(Boolean).join(" · ") || "Aucun contact"}</span> },
                 { key: "actions", header: <span className="sr-only">Actions</span>, align: "right", cell: (s) => canManage && !s.archived ? (
                   <span className="inline-flex gap-1">
                     <Button size="sm" variant="ghost" onClick={() => setEditing(s)} aria-label={`Modifier ${s.name}`}><Pencil aria-hidden className="size-4" /></Button>

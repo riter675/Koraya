@@ -1,6 +1,6 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Menu, Settings, X } from "lucide-react";
+import { LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -14,7 +14,8 @@ import { isApiError } from "@/lib/errors/api-error";
 import { cx } from "@/lib/cx";
 import { NAV, routeRequirement } from "./nav";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
-import { TableSkeleton } from "@/components/ui/Skeleton";
+import { LinkPending } from "@/components/ui/LinkPending";
+import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { orgId, permissions, isError, error, refetch, isPending } = useOrganization();
@@ -56,9 +57,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const user = session.data?.user;
   const nav = (
     <nav aria-label="Navigation principale" className="flex flex-col gap-4">
-      {NAV.map((g) => {
+      {isPending ? (
+        <div aria-hidden className="flex flex-col gap-3 px-2.5 pt-1">
+          {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-4 bg-white/10" />)}
+        </div>
+      ) : NAV.map((g) => {
         const items = g.items.filter((i) => !i.needs || permissions.any(...i.needs));
-        if (items.length === 0 || isPending) return null;
+        if (items.length === 0) return null;
         return (
           <div key={g.label}>
             <p className="mb-1.5 px-2.5 text-[0.68rem] font-semibold tracking-[0.14em] text-mist/80 uppercase">{g.label}</p>
@@ -74,6 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {active ? <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-gold" /> : null}
                       <i.Icon aria-hidden className={cx("size-4", active ? "text-gold" : "")} />
                       {i.label}
+                      <LinkPending />
                     </Link>
                   </li>
                 );
@@ -91,6 +97,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OrganizationSwitcher currentId={orgId} />
       <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
       <div className="flex flex-col gap-1 border-t border-white/10 pt-3">
+        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
+          <LifeBuoy aria-hidden className="size-4" />Aide et réclamations<LinkPending />
+        </Link>
         <Link href="/app/account" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
           <Settings aria-hidden className="size-4" />
           <span className="min-w-0 truncate">{user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Mon compte" : "Mon compte"}</span>

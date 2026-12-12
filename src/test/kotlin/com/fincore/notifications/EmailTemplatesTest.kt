@@ -25,7 +25,11 @@ class EmailTemplatesTest {
 
     @Test
     fun `every template is French, branded, signed and free of unfilled values`() {
-        val params = mapOf("token" to "tok_123", "organization" to "Atelier Démo", "change" to "enabled")
+        val params = mapOf(
+            "token" to "tok_123", "organization" to "Atelier Démo", "change" to "enabled",
+            "reference" to "SUP-ABC234", "category" to "Question", "subject" to "Export", "message" to "Comment exporter ?",
+            "author" to "Awa Diallo", "email" to "awa@example.test", "page" to "/app",
+        )
         for (t in EmailTemplate.entries) {
             val m = render(t, params)
             assertThat(m.subject).describedAs(t.name).startsWith("KORAYA · ")

@@ -87,8 +87,8 @@ export function ExpenseDetail() {
           <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <div><dt className="text-muted">Date de la dépense</dt><dd className="tabular">{formatDate(x.expenseDate)}</dd></div>
             <div><dt className="text-muted">Échéance</dt><dd className="tabular">{formatDate(x.dueDate)}</dd></div>
-            <div><dt className="text-muted">Fournisseur</dt><dd>{x.supplierName ?? "—"}</dd></div>
-            <div><dt className="text-muted">Catégorie</dt><dd>{x.categoryName ?? "—"}</dd></div>
+            <div><dt className="text-muted">Fournisseur</dt><dd>{x.supplierName ?? "Aucun"}</dd></div>
+            <div><dt className="text-muted">Catégorie</dt><dd>{x.categoryName ?? "Sans catégorie"}</dd></div>
             <div><dt className="text-muted">Référence de facture</dt><dd><TransactionReference value={x.invoiceReference} /></dd></div>
             {x.status === "PAID" ? <>
               <div><dt className="text-muted">Paiement enregistré le</dt><dd className="tabular">{formatDate(x.paidOn)}</dd></div>
