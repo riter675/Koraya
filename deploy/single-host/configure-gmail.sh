@@ -51,9 +51,17 @@ fi
 read -r -p "Dedicated Gmail address (e.g. koraya.notifications@gmail.com): " address
 address="$(printf '%s' "$address" | tr -d '[:space:]')"
 [[ "$address" =~ ^[A-Za-z0-9._%+-]+@(gmail|googlemail)\.com$ ]] || { echo "Not a Gmail address: $address" >&2; exit 1; }
-read -r -s -p "App password (16 letters, spaces allowed; hidden): " password; echo
-password="$(printf '%s' "$password" | tr -d '[:space:]')"
-[[ "$password" =~ ^[A-Za-z]{16}$ ]] || { echo "An app password is 16 letters. Create one under Google Account > Security > App passwords." >&2; exit 1; }
+echo "Paste with Shift+Insert or right-click > Paste (Ctrl+V does not paste in Git Bash)."
+password=""
+for attempt in 1 2 3; do
+  read -r -s -p "App password (16 letters, spaces allowed; hidden): " password; echo
+  password="$(printf '%s' "$password" | tr -d '[:space:]')"
+  [[ "$password" =~ ^[A-Za-z]{16}$ ]] && break
+  # Only the length is shown, never the content.
+  echo "Received ${#password} usable characters; expected 16 letters (attempt $attempt/3)." >&2
+  password=""
+done
+[[ -n "$password" ]] || { echo "No valid app password. Create one under Google Account > Security > App passwords." >&2; exit 1; }
 
 echo "Checking the credentials with Gmail (sends one test email to $address)..."
 msg="$(mktemp)"; cfg="$(mktemp)"
