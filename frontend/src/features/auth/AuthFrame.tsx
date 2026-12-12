@@ -25,7 +25,7 @@ export function AuthFrame({ title, intro, eyebrow, children, footer, wide = fals
   wide?: boolean;
 }) {
   return (
-    <div className="grid min-h-dvh bg-ivory lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+    <div data-theme="signature" className="grid min-h-dvh bg-ivory text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
       {/* Large screens: brand panel */}
       <aside aria-label="Présentation de KORAYA" className="k-dark relative hidden overflow-hidden bg-navy text-ivory lg:sticky lg:top-0 lg:block lg:h-dvh">
         <CapitalFlows className="pointer-events-none absolute top-[1%] -right-[26%] w-[min(86%,40rem)] select-none" />

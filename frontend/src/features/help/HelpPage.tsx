@@ -1,9 +1,9 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronDown, Search, Send } from "lucide-react";
+import { CheckCircle2, ChevronDown, Compass, Search, Send } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ import { TableSkeleton } from "@/components/ui/Skeleton";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { formatDateTime } from "@/lib/formatting/dates";
+import { readTour, writeTour } from "@/features/tour/tourState";
 import { FAQ } from "./faq";
 
 type Category = NonNullable<Schemas["CreateSupportRequest"]["category"]>;
@@ -34,6 +35,7 @@ export function HelpPage() {
       <div className="grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <FaqList />
         <div className="flex flex-col gap-6">
+          <TourPanel />
           <ContactForm />
           <MyRequests />
         </div>
@@ -60,7 +62,7 @@ function FaqList() {
           <span className="sr-only">Rechercher dans les questions</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : import, budget, mot de passe…"
-            className="h-11 w-full rounded-sm border border-field bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-muted/80 focus:border-forest focus:shadow-[0_0_0_4px_rgb(23_75_59/0.14)] focus:outline-none" />
+            className="h-11 w-full rounded-sm border border-field bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-muted/80 focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none" />
         </label>
       </div>
       {groups.length === 0 ? (
@@ -86,6 +88,40 @@ function FaqList() {
         </div>
       ))}
     </section>
+  );
+}
+
+const noSubscribe = () => () => undefined;
+
+/** Starts, resumes or replays the product tour: the next workspace page opens it at the chosen step. */
+function TourPanel() {
+  const router = useRouter();
+  const params = useSearchParams();
+  // Read from the cookie in the browser only; the server renders the neutral "start" variant.
+  const tour = useSyncExternalStore(noSubscribe, () => JSON.stringify(readTour()), () => JSON.stringify({ kind: "new" }));
+  const state = JSON.parse(tour) as ReturnType<typeof readTour>;
+  const org = params.get("org");
+  function go(step: number) {
+    writeTour({ kind: "go", step });
+    router.push(org && /^[0-9a-f-]{36}$/i.test(org) ? `/app/${org}` : "/app");
+  }
+  const paused = state.kind === "paused" && state.step > 0 ? state.step : null;
+  return (
+    <Panel className="flex items-start gap-3 p-5">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-soft text-forest"><Compass aria-hidden className="size-5" /></span>
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-navy">Visite guidée</h2>
+        <p className="mt-1 text-sm text-muted">Les écrans utiles pour votre rôle, en une minute.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {paused !== null ? (
+            <>
+              <Button size="sm" onClick={() => go(paused)}>Reprendre à l&apos;étape {paused + 1}</Button>
+              <Button size="sm" variant="ghost" onClick={() => go(0)}>Recommencer</Button>
+            </>
+          ) : <Button size="sm" variant="secondary" onClick={() => go(0)}>{state.kind === "done" ? "Revoir la visite" : "Lancer la visite"}</Button>}
+        </div>
+      </div>
+    </Panel>
   );
 }
 

@@ -50,7 +50,7 @@ export function ApiKeysPage() {
         actions={<Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouvelle clé</Button>} />
       <Panel>
         {q.isPending ? <TableSkeleton /> : q.isError ? <div className="p-4"><ErrorPanel error={q.error} onRetry={() => void q.refetch()} /></div> : q.data.length === 0 ? (
-          <ModularEmptyState title="Aucune clé d'API" description="Créez une clé pour connecter un outil interne ou un script à KORAYA." />
+          <ModularEmptyState title="Aucune clé d'API" description="Créez une clé pour connecter un outil interne ou un script à KORAYA. Chaque clé a des droits limités et une date d'expiration." action={<Button variant="secondary" onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Créer une première clé</Button>} />
         ) : (
           <DataTable<Key> caption="Clés d'API" rows={q.data} rowKey={(k) => k.id!} columns={[
             { key: "name", header: "Nom", cell: (k) => <span className="flex items-center gap-2 font-medium text-navy"><KeyRound aria-hidden className="size-4 text-muted" />{k.name}</span> },

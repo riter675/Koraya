@@ -17,7 +17,7 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
   onRowClick?: (r: T) => void; rowLabel?: (r: T) => string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-line bg-canvas/70 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">

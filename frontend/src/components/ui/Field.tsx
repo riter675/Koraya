@@ -5,9 +5,9 @@ import { cx } from "@/lib/cx";
 const CONTROL =
   "w-full rounded-sm border border-field bg-surface px-3.5 text-sm text-ink placeholder:text-muted/80 " +
   "transition-[border-color,box-shadow] duration-[var(--duration-micro)] hover:border-ink/60 " +
-  "focus:border-forest focus:shadow-[0_0_0_4px_rgb(23_75_59/0.14)] focus:outline-none " +
+  "focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest " +
-  "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[0_0_0_4px_rgb(175_71_67/0.14)] " +
+  "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[0_0_0_4px_var(--color-danger-halo)] " +
   "disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
 
 interface FieldShellProps {

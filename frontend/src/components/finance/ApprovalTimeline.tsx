@@ -42,7 +42,7 @@ export function ApprovalTimeline({ expense, people }: { expense: Expense; people
     <ol className="relative flex flex-col gap-0">
       {shown.map((s, i) => (
         <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
-          {i < shown.length - 1 ? <span aria-hidden className={cx("absolute top-6 left-[11px] h-[calc(100%-1.25rem)] w-px", s.state === "done" ? "bg-navy" : "bg-line")} /> : null}
+          {i < shown.length - 1 ? <span aria-hidden className={cx("absolute top-6 left-[11px] h-[calc(100%-1.25rem)] w-px", s.state === "done" ? "bg-strong" : "bg-line")} /> : null}
           <span className={cx("relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface",
             s.state === "done" && "border-navy text-navy", s.state === "current" && "border-forest text-forest",
             s.state === "todo" && "border-line text-muted", s.state === "stopped" && "border-danger text-danger")}>

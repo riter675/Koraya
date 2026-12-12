@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./themes.css";
 
 /*
  * KORAYA design tokens (docs/frontend/DESIGN_SYSTEM.md).
@@ -29,6 +30,16 @@
   --color-line: #e5dccb;          /* hairlines inside surfaces (decorative) */
   --color-field: #857a68;         /* input boundaries: 3.55:1 ivory, 4.15:1 surface (WCAG 1.4.11) */
   --color-navy-raised: #18323f;   /* hover on navy */
+
+  /* Theme roles (see themes.css): the shell is the dark navigation ground in every theme; "strong" is a selected
+     segment or a filled marker; "on-*" is the text drawn on those fills. */
+  --color-shell: #0b1720;
+  --color-shell-raised: #18323f;
+  --color-strong: #0b1720;
+  --color-on-strong: #ffffff;
+  --color-on-forest: #ffffff;
+  --color-focus-halo: rgb(23 75 59 / 0.14);
+  --color-danger-halo: rgb(175 71 67 / 0.14);
 
   /* Chart series (validated: lightness band, chroma, CVD ΔE 18.8, ≥3:1 on surface). Distinct from status hues.
      Inflow/outflow are always also named in legend, tooltip and table. */
@@ -172,6 +183,67 @@
 @keyframes k-indeterminate {
   0% { left: -35%; }
   100% { left: 100%; }
+}
+
+/* Product tour: the element being described gets a champagne ring (visible on the dark navigation and on light grounds). */
+[data-tour-active] {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Motion layer. Short, functional movements only: something arrives, something confirms. All of it collapses to
+   1 ms under prefers-reduced-motion (base layer above). */
+.k-enter {
+  animation: k-enter var(--duration-transition) var(--ease-architect) both;
+}
+@keyframes k-enter {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.k-toast {
+  animation: k-toast-in var(--duration-transition) var(--ease-architect) both;
+}
+@keyframes k-toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+/* The toast's lifetime, drawn as a thin rule that empties: the person sees how long it stays. */
+.k-toast-timer {
+  transform-origin: left;
+  animation: k-toast-timer linear both;
+}
+@keyframes k-toast-timer {
+  to { transform: scaleX(0); }
+}
+dialog[open] {
+  animation: k-dialog-in var(--duration-transition) var(--ease-architect) both;
+}
+dialog[open]::backdrop {
+  animation: k-fade-in var(--duration-transition) linear both;
+}
+@keyframes k-dialog-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+}
+@keyframes k-fade-in {
+  from { opacity: 0; }
+}
+/* Skeletons: a soft light sweep rather than a blink. */
+.k-skeleton {
+  background: linear-gradient(90deg, var(--color-line) 0%, var(--color-ivory) 50%, var(--color-line) 100%);
+  background-size: 200% 100%;
+  animation: k-shimmer 1.6s linear infinite;
+}
+@keyframes k-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+/* A value just confirmed by the server (status badge after an approval, saved field): one brief highlight. */
+.k-confirmed {
+  animation: k-confirmed 1.2s var(--ease-architect) both;
+}
+@keyframes k-confirmed {
+  0% { box-shadow: 0 0 0 0 var(--color-focus-halo); }
+  30% { box-shadow: 0 0 0 6px var(--color-focus-halo); }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 /* Page loader: the cube's faces light up one after another, then rest together (stopped by prefers-reduced-motion). */

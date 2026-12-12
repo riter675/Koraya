@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function ModularEmptyState({ title, description, action }: { title: string; description?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+    <div className="k-enter flex flex-col items-center gap-4 px-6 py-12 text-center">
       <svg aria-hidden viewBox="0 0 120 96" className="h-20 w-auto" fill="none">
         <g stroke="var(--color-sand)" strokeWidth="1.25">
           <path d="M20 34 L44 20 L68 34 L44 48 Z" />

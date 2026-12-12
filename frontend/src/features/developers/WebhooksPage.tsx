@@ -41,7 +41,7 @@ export function WebhooksPage() {
         description="Notifications HTTPS signées envoyées à vos systèmes lors d'événements. Chaque envoi est signé avec un secret propre au point de terminaison ; les échecs sont retentés puis le point est désactivé."
         actions={<Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau webhook</Button>} />
       {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
-        <Panel><ModularEmptyState title="Aucun webhook" description="Déclarez une URL HTTPS pour recevoir les événements de l'organisation." /></Panel>
+        <Panel><ModularEmptyState title="Aucun webhook" description="Déclarez une URL HTTPS pour être prévenu automatiquement des événements de l'organisation (dépense approuvée, import terminé…)." action={<Button variant="secondary" onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Déclarer un webhook</Button>} /></Panel>
       ) : (
         <Panel>
           <ul className="divide-y divide-line">

@@ -1,7 +1,7 @@
 import { cx } from "@/lib/cx";
 
 export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cx("block animate-pulse rounded-xs bg-line/70", className)} />;
+  return <span aria-hidden className={cx("k-skeleton block rounded-xs", className)} />;
 }
 
 /** Loading state of a whole workspace page: header, key figures and a table, in the places they will appear. */

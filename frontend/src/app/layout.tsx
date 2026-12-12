@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Manrope, Playfair_Display } from "next/font/google";
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -35,8 +37,9 @@ export const viewport: Viewport = { themeColor: "#0B1720", width: "device-width"
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Every page renders per request so the CSP nonce set by proxy.ts reaches Next's scripts.
   await connection();
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="fr" className={`${figureSpace.variable} ${manrope.variable} ${playfair.variable} ${plexMono.variable}`}>
+    <html lang="fr" data-theme={theme} className={`${figureSpace.variable} ${manrope.variable} ${playfair.variable} ${plexMono.variable}`}>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2 focus:text-navy focus:shadow-overlay">
           Aller au contenu

@@ -124,8 +124,8 @@ function Nature({ nature, generatedAt }: { nature?: string; generatedAt?: string
 function ViewToggle({ table, onChange }: { table: boolean; onChange: (t: boolean) => void }) {
   return (
     <div className="inline-flex rounded-sm border border-line text-xs" role="group" aria-label="Présentation">
-      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("px-2.5 py-1", !table ? "bg-navy text-white" : "text-muted")}>Graphique</button>
-      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("px-2.5 py-1", table ? "bg-navy text-white" : "text-muted")}>Tableau</button>
+      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("px-2.5 py-1", !table ? "bg-strong text-on-strong" : "text-muted")}>Graphique</button>
+      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("px-2.5 py-1", table ? "bg-strong text-on-strong" : "text-muted")}>Tableau</button>
     </div>
   );
 }
@@ -162,7 +162,7 @@ function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
               <FinancialMetric label="Transactions" value={(s.totals?.transactionCount ?? 0).toLocaleString("fr-FR")} />
             </div>
             {table ? (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full text-sm tabular">
                   <caption className="sr-only">Flux importés par période en {cur}</caption>
                   <thead><tr className="border-b border-line text-left text-xs text-muted"><th className="py-2 pr-4 font-medium">Période</th><th className="py-2 pr-4 text-right font-medium">Entrées</th><th className="py-2 pr-4 text-right font-medium">Sorties</th><th className="py-2 pr-4 text-right font-medium">Net</th><th className="py-2 text-right font-medium">Transactions</th></tr></thead>
@@ -281,7 +281,7 @@ function Reconciliation({ orgId, query }: { orgId: string; query: Q }) {
         </Panel>
       ))}
       {(q.data.accounts ?? []).length > 0 ? (
-        <Panel className="overflow-x-auto">
+        <Panel className="relative overflow-x-auto">
           <table className="w-full text-sm tabular">
             <caption className="sr-only">Rapprochement par compte</caption>
             <thead><tr className="border-b border-line text-left text-xs text-muted">

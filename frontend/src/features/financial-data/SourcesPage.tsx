@@ -81,9 +81,9 @@ export function SourcesPage() {
             const Icon = ICONS[(s.type ?? "OTHER") as SourceType] ?? CircleHelp;
             const list = accounts.data!.filter((a) => a.sourceId === s.id);
             return (
-              <Panel key={s.id} className={cx("flex flex-col", s.archived && "border-dashed")}>
-                <div className="flex items-start gap-3 border-b border-line px-5 py-4">
-                  <span className={cx("flex size-9 items-center justify-center rounded-sm text-white", s.archived ? "bg-muted" : "bg-navy")}><Icon aria-hidden className="size-4" /></span>
+              <Panel key={s.id} className={cx("flex min-w-0 flex-col", s.archived && "border-dashed")}>
+                <div className="flex flex-wrap items-start gap-3 border-b border-line px-5 py-4">
+                  <span className={cx("flex size-9 shrink-0 items-center justify-center rounded-sm text-on-strong", s.archived ? "bg-muted" : "bg-strong")}><Icon aria-hidden className="size-4" /></span>
                   <div className="min-w-0 flex-1">
                     <h2 className="flex items-center gap-2 font-semibold text-navy"><span className="truncate">{s.name}</span>{s.archived ? <Badge tone="neutral">Archivée</Badge> : null}</h2>
                     <p className="text-xs text-muted">{SOURCE_TYPE[s.type ?? "OTHER"]} · déclarée le {formatDate(s.createdAt)}</p>
@@ -91,7 +91,7 @@ export function SourcesPage() {
                   {canManage ? (s.archived ? (
                     <Button size="sm" variant="secondary" onClick={() => setPending({ kind: "restore-source", item: s })}><ArchiveRestore aria-hidden className="size-4" />Restaurer</Button>
                   ) : (
-                    <div className="flex items-center gap-1">
+                    <div className="ml-auto flex items-center gap-1">
                       <Button size="sm" variant="secondary" onClick={() => setAccountFor(s.id!)}><Plus aria-hidden className="size-4" />Compte</Button>
                       <Button size="sm" variant="ghost" onClick={() => setRenaming(s)} aria-label={`Renommer ${s.name}`} title="Renommer"><Pencil aria-hidden className="size-4" /></Button>
                       <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "archive-source", item: s })} aria-label={`Archiver ${s.name}`} title="Archiver"><Archive aria-hidden className="size-4" /></Button>

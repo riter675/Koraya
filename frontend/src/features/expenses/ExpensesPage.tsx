@@ -41,7 +41,7 @@ export function ExpensesPage() {
     <>
       <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Dépenses"
         description="Déclaration, approbation par une autre personne, puis enregistrement du paiement. KORAYA n'exécute aucun paiement : il en garde la trace et, si possible, la preuve dans un relevé importé."
-        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-white hover:bg-forest-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
+        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <SelectField label="Statut" className="w-56" value={state.status} onChange={(e) => set({ status: e.target.value })}>
           <option value="">Tous</option>
@@ -65,15 +65,21 @@ export function ExpensesPage() {
       </div>
       <Panel>
         {q.isPending ? <TableSkeleton /> : q.isError ? <div className="p-4"><ErrorPanel error={q.error} onRetry={() => void q.refetch()} /></div> : (q.data.items ?? []).length === 0 ? (
-          <ModularEmptyState title="Aucune dépense" description="Les dépenses déclarées apparaissent ici, avec leur état d'approbation." />
+          (state.status || state.supplierId || state.mine) ? (
+            <ModularEmptyState title="Aucune dépense ne correspond à ces filtres" description="Modifiez ou retirez les filtres pour voir les autres dépenses."
+              action={<Button variant="secondary" onClick={() => set({ status: null, supplierId: null, mine: null })}>Retirer les filtres</Button>} />
+          ) : (
+            <ModularEmptyState title="Aucune dépense pour l'instant" description="Déclarez une dépense : une autre personne l'approuve, puis le paiement est enregistré. Chaque étape reste tracée."
+              action={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm border border-field bg-surface px-4 text-sm font-semibold text-navy hover:border-navy"><Plus aria-hidden className="size-4" />Déclarer une dépense</Link> : undefined} />
+          )
         ) : (
           <>
             <DataTable<Schemas["ExpenseView"]> caption="Dépenses" rows={q.data.items ?? []} rowKey={(x) => x.id!}
               onRowClick={(x) => router.push(`/app/${orgId}/expenses/${x.id}`)} rowLabel={(x) => `Ouvrir la dépense ${x.description}`}
               columns={[
-                { key: "desc", header: "Description", cell: (x) => <span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span> },
+                { key: "desc", header: "Description", cell: (x) => <><span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span><span className="tabular text-xs text-muted md:hidden">{formatDate(x.expenseDate)}</span></> },
                 { key: "supplier", header: "Fournisseur", secondary: true, cell: (x) => x.supplierName ?? <span className="text-muted">Aucun</span> },
-                { key: "date", header: "Date", cell: (x) => <span className="tabular">{formatDate(x.expenseDate)}</span> },
+                { key: "date", header: "Date", secondary: true, cell: (x) => <span className="tabular">{formatDate(x.expenseDate)}</span> },
                 { key: "status", header: "Statut", cell: (x) => { const s = statusOf(EXPENSE_STATUS, x.status); return <Badge tone={s.tone}>{s.label}</Badge>; } },
                 { key: "amount", header: "Montant", align: "right", cell: (x) => <span className="font-medium">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</span> },
               ]} />

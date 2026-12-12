@@ -62,7 +62,7 @@ export function MembersPage() {
         description="Chaque membre a un rôle ; le rôle fixe ce qu'il peut voir et faire. Vous ne pouvez pas attribuer un rôle supérieur au vôtre."
         actions={canManage ? <Button onClick={() => setInviteOpen(true)}><MailPlus aria-hidden className="size-4" />Inviter</Button> : null} />
       {members.isPending ? <TableSkeleton /> : members.isError ? <ErrorPanel error={members.error} onRetry={() => void members.refetch()} /> : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-raised">
+        <div className="relative overflow-x-auto rounded-lg border border-line bg-surface shadow-raised">
           <table className="w-full text-sm">
             <caption className="sr-only">Membres de {org?.legalName}</caption>
             <thead className="border-b border-line bg-canvas/60 text-left text-xs text-muted uppercase">

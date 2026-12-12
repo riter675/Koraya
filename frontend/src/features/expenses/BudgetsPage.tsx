@@ -33,7 +33,7 @@ function Gauge({ b }: { b: Budget }) {
   const threshold = b.warningThresholdPct ?? 80;
   return (
     <div className="relative h-2 overflow-hidden rounded-full bg-line" aria-hidden>
-      <span className={cx("absolute inset-y-0 left-0", b.health === "EXCEEDED" ? "bg-danger" : b.health === "WARNING" ? "bg-warning" : "bg-navy")} style={{ width: `${used}%` }} />
+      <span className={cx("absolute inset-y-0 left-0", b.health === "EXCEEDED" ? "bg-danger" : b.health === "WARNING" ? "bg-warning" : "bg-strong")} style={{ width: `${used}%` }} />
       <span className={cx("absolute inset-y-0", overcommitted ? "bg-warning/60" : "bg-forest/40")} style={{ left: `${used}%`, width: `${committed}%` }} />
       <span className="absolute inset-y-0 w-px bg-ink" style={{ left: `${threshold}%` }} />
     </div>
@@ -67,7 +67,7 @@ export function BudgetsPage() {
       <TextField label="Budgets actifs à la date du" type="date" className="mb-4 w-60" value={activeOn} onChange={(e) => setActiveOn(e.target.value)} />
       <p className="mb-4 text-xs text-muted">Toute modification du plafond ou de la période exige un motif ; les versions précédentes restent consultables dans l&apos;historique.</p>
       {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
-        <Panel><ModularEmptyState title="Aucun budget actif à cette date" description="Créez un budget pour suivre la consommation d'une catégorie de dépenses." /></Panel>
+        <Panel><ModularEmptyState title="Aucun budget actif à cette date" description="Un budget fixe un plafond pour une catégorie de dépenses sur une période, et vous alerte avant le dépassement." action={permissions.has("BUDGET_MANAGE") ? <Button variant="secondary" onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Créer un budget</Button> : undefined} /></Panel>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {q.data.map((b) => {

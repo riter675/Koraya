@@ -19,6 +19,8 @@ import { keys } from "@/lib/api/keys";
 import { isApiError } from "@/lib/errors/api-error";
 import { errorMessage } from "@/lib/errors/messages";
 import { formatDateTime, formatRelative } from "@/lib/formatting/dates";
+import type { ThemeId } from "@/lib/theme";
+import { ThemePicker } from "./ThemePicker";
 
 function Section({ index, title, description, children }: { index: string; title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -33,7 +35,7 @@ function Section({ index, title, description, children }: { index: string; title
   );
 }
 
-export function AccountPage() {
+export function AccountPage({ theme }: { theme: ThemeId }) {
   const session = useSession();
   const user = session.data?.user;
   return (
@@ -52,7 +54,10 @@ export function AccountPage() {
           <Download aria-hidden className="size-4" />Télécharger mes données
         </Button>
       </Section>
-      <Section index="A6" title="Fermer le compte" description="Irréversible : vos accès sont supprimés et votre identité est anonymisée. Les écritures d'audit des organisations sont conservées.">
+      <Section index="A6" title="Apparence" description="Choisissez le thème de votre espace. L'aperçu montre les vraies couleurs de chaque thème.">
+        <ThemePicker initial={theme} />
+      </Section>
+      <Section index="A7" title="Fermer le compte" description="Irréversible : vos accès sont supprimés et votre identité est anonymisée. Les écritures d'audit des organisations sont conservées.">
         <CloseAccount mfaEnabled={Boolean(user?.mfaEnabled)} />
       </Section>
     </>

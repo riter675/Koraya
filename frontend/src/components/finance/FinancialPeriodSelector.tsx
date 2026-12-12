@@ -21,7 +21,7 @@ export function FinancialPeriodSelector({ value, onChange, className }: { value:
       <div role="group" aria-label="Périodes prédéfinies" className="flex overflow-hidden rounded-sm border border-field">
         {PRESETS.map((p) => (
           <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => onChange(presetPeriod(p.key))}
-            className={cx("h-9 border-r border-field px-3 text-sm last:border-r-0", active === p.key ? "bg-navy text-white" : "bg-surface text-ink hover:bg-canvas")}>
+            className={cx("h-9 border-r border-field px-3 text-sm whitespace-nowrap transition-colors duration-[var(--duration-micro)] last:border-r-0", active === p.key ? "bg-strong text-on-strong" : "bg-surface text-ink hover:bg-canvas")}>
             {p.label}
           </button>
         ))}

@@ -40,7 +40,7 @@ export function ImportsPage() {
     <>
       <ArchitecturalSectionHeader index="D2" eyebrow="Données financières" title="Imports de relevés"
         description="Fichiers CSV ou XLSX exportés de vos banques et opérateurs. Chaque ligne est contrôlée ; les doublons sont écartés automatiquement."
-        actions={permissions.has("IMPORT_CREATE") ? <Link href={`/app/${orgId}/imports/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-white hover:bg-forest-hover"><FileUp aria-hidden className="size-4" />Importer un relevé</Link> : null} />
+        actions={permissions.has("IMPORT_CREATE") ? <Link href={`/app/${orgId}/imports/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover"><FileUp aria-hidden className="size-4" />Importer un relevé</Link> : null} />
       <div className="mb-4 flex flex-wrap gap-3">
         <SelectField label="Compte" className="w-64" value={state.accountId} onChange={(e) => set({ accountId: e.target.value })}>
           <option value="">Tous les comptes</option>

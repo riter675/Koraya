@@ -43,6 +43,9 @@ export function ExpenseDetail() {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [overrun, setOverrun] = useState<string | null>(null);
   const [payOpen, setPayOpen] = useState(false);
+  // The status shown when the page opened: a later status (confirmed by the server after an action) is highlighted once.
+  const [firstStatus, setFirstStatus] = useState<string>();
+  if (firstStatus === undefined && q.data?.status) setFirstStatus(q.data.status);
 
   const refresh = () => qc.invalidateQueries({ queryKey: keys.scoped(orgId) });
   async function act(name: string, fn: () => Promise<unknown>, success: string) {
@@ -63,7 +66,7 @@ export function ExpenseDetail() {
   return (
     <>
       <ArchitecturalSectionHeader index="E1" eyebrow="Dépense" title={x.description ?? "Dépense"}
-        description={<span className="inline-flex flex-wrap items-center gap-2"><Badge tone={s.tone}>{s.label}</Badge>{x.supplierName ? <span>· {x.supplierName}</span> : null}{author ? <span className="text-muted">· Vous en êtes l&apos;auteur</span> : null}</span>}
+        description={<span className="inline-flex flex-wrap items-center gap-2"><Badge key={x.status} tone={s.tone} className={firstStatus !== undefined && x.status !== firstStatus ? "k-confirmed" : undefined}>{s.label}</Badge>{x.supplierName ? <span>· {x.supplierName}</span> : null}{author ? <span className="text-muted">· Vous en êtes l&apos;auteur</span> : null}</span>}
         actions={<>
           {x.status === "DRAFT" && author ? <Link href={`/app/${orgId}/expenses/${expenseId}/edit`} className="inline-flex h-10 items-center gap-2 rounded-sm border border-field bg-surface px-4 text-sm font-medium text-navy hover:bg-canvas"><Pencil aria-hidden className="size-4" />Modifier</Link> : null}
           {x.status === "DRAFT" && author ? <Button loading={busy === "submit"} onClick={() => act("submit", () => unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/submit", { params: { path } })), "Dépense soumise pour approbation.")}><Send aria-hidden className="size-4" />Soumettre</Button> : null}

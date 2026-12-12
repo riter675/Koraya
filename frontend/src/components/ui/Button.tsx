@@ -7,11 +7,11 @@ type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
   // Forest carries every primary action; the champagne hairline on hover is the only gold on light grounds.
-  primary: "bg-forest text-white border border-forest shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-forest-hover hover:shadow-[inset_0_-2px_0_var(--color-gold)]",
+  primary: "bg-forest text-on-forest border border-forest shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-forest-hover hover:shadow-[inset_0_-2px_0_var(--color-gold)]",
   secondary: "bg-surface text-navy border border-field hover:border-navy hover:bg-ivory/60",
   ghost: "bg-transparent text-navy border border-transparent hover:bg-navy/5",
   danger: "bg-surface text-danger border border-danger/60 hover:bg-danger-soft",
-  onDark: "bg-ivory text-navy border border-ivory hover:bg-white",
+  onDark: "bg-[#f1ebdd] text-[#0b1720] border border-[#f1ebdd] hover:bg-white",
 };
 const SIZES: Record<Size, string> = { sm: "h-8 px-3 text-sm gap-1.5", md: "h-10 px-4 text-sm gap-2", lg: "h-12 px-6 text-[0.9375rem] gap-2.5" };
 

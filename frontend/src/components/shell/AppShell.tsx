@@ -16,9 +16,10 @@ import { NAV, routeRequirement } from "./nav";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
+import { ProductTour } from "@/features/tour/ProductTour";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { orgId, permissions, isError, error, refetch, isPending } = useOrganization();
+  const { orgId, org, permissions, isError, error, refetch, isPending } = useOrganization();
   const session = useSession();
   const pathname = usePathname();
   const router = useRouter();
@@ -73,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 const active = i.href === "" ? pathname === base : pathname === href || pathname.startsWith(`${href}/`);
                 return (
                   <li key={i.href}>
-                    <Link href={href} aria-current={active ? "page" : undefined}
+                    <Link href={href} aria-current={active ? "page" : undefined} data-tour={`nav-${i.href === "" ? "overview" : i.href.slice(1).replaceAll("/", "-")}`}
                       className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-[var(--duration-micro)]",
                         active ? "bg-white/10 font-medium text-white" : "text-mist hover:bg-white/5 hover:text-white")}>
                       {active ? <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-gold" /> : null}
@@ -92,12 +93,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const sidebar = (
-    <div className="k-dark flex h-full flex-col gap-6 bg-navy px-3 py-5">
+    <div className="k-dark flex h-full flex-col gap-6 bg-shell px-3 py-5">
       <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="dark" size={24} /></Link></div>
       <OrganizationSwitcher currentId={orgId} />
       <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
       <div className="flex flex-col gap-1 border-t border-white/10 pt-3">
-        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
+        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
           <LifeBuoy aria-hidden className="size-4" />Aide et réclamations<LinkPending />
         </Link>
         <Link href="/app/account" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
@@ -116,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
-          <button type="button" aria-label="Fermer la navigation" className="absolute inset-0 bg-navy/50" onClick={() => setMobileOpen(false)} />
+          <button type="button" aria-label="Fermer la navigation" className="absolute inset-0 bg-shell/55" onClick={() => setMobileOpen(false)} />
           <div className="relative h-full w-72 max-w-[85%]">{sidebar}</div>
           <button type="button" aria-label="Fermer la navigation" onClick={() => setMobileOpen(false)} className="absolute top-4 right-4 rounded-sm bg-surface p-1.5 text-navy">
             <X aria-hidden className="size-5" />
@@ -135,13 +136,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           {isError && isApiError(error) && error.code === "MFA_REQUIRED_BY_ORGANIZATION" ? (
             <ModularEmptyState title="Double authentification requise"
               description="Cette organisation exige la double authentification de tous ses membres. Activez-la sur votre compte : l'accès revient aussitôt, sans vous reconnecter."
-              action={<Link href="/app/account#section-a4" className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-white hover:bg-forest-hover">Activer la double authentification</Link>} />
+              action={<Link href="/app/account#section-a4" className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover">Activer la double authentification</Link>} />
           ) : isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
             : forbidden ? <ModularEmptyState title="Accès réservé" description={`Votre rôle dans cette organisation ne donne pas accès à « ${forbidden.label} ». Demandez à un administrateur si vous en avez besoin.`} />
             : isPending && required?.needs ? <TableSkeleton />
-            : children}
+            : <div key={pathname} className="k-enter">{children}</div>}
         </main>
       </div>
+      <ProductTour permissions={permissions} ready={!isPending && !isError} role={org?.myRole} />
     </div>
   );
 }

@@ -115,8 +115,8 @@ export function TransactionsPage() {
             <DataTable<Schemas["TransactionView"]> caption="Transactions importées" rows={q.data.items ?? []} rowKey={(t) => t.id!}
               onRowClick={(t) => setOpenId(t.id!)} rowLabel={(t) => `Détail : ${t.description}`}
               columns={[
-                { key: "desc", header: "Libellé", cell: (t) => <span className="block max-w-[28rem] truncate font-medium text-navy" title={t.description}>{t.description}</span> },
-                { key: "date", header: "Date", cell: (t) => <span className="tabular whitespace-nowrap">{formatDate(t.bookingDate)}</span> },
+                { key: "desc", header: "Libellé", cell: (t) => <><span className="block max-w-[28rem] truncate font-medium text-navy" title={t.description}>{t.description}</span><span className="tabular text-xs text-muted md:hidden">{formatDate(t.bookingDate)}</span></> },
+                { key: "date", header: "Date", secondary: true, cell: (t) => <span className="tabular whitespace-nowrap">{formatDate(t.bookingDate)}</span> },
                 { key: "account", header: "Compte", secondary: true, cell: (t) => <span className="text-muted">{t.accountName ?? accountName(t.accountId)}</span> },
                 { key: "cat", header: "Catégorie", secondary: true, cell: (t) => t.categoryName ?? <span className="text-muted">Sans catégorie</span> },
                 { key: "rec", header: "État", secondary: true, cell: (t) => <ReconciliationStatus reconciled={Boolean(t.reconciled)} /> },

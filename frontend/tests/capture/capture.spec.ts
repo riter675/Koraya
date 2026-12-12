@@ -6,6 +6,9 @@ const OUT = process.env.CAPTURE_DIR ?? "test-results/captures";
 const PUBLIC = process.env.CAPTURE_PUBLIC_BASE;
 mkdirSync(OUT, { recursive: true });
 const report = `${OUT}/rapport.tsv`;
+// CAPTURE_VIEWPORT=390x844 (phone) or 820x1180 (tablet) runs the same tour at another size.
+const VIEWPORT = process.env.CAPTURE_VIEWPORT?.match(/^(\d+)x(\d+)$/);
+if (VIEWPORT) test.use({ viewport: { width: Number(VIEWPORT[1]), height: Number(VIEWPORT[2]) } });
 
 async function shot(page: Page, name: string, path: string) {
   const errors: string[] = [];

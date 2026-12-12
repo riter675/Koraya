@@ -42,7 +42,7 @@ export function AcceptInvitation() {
         : !session.data?.authenticated ? (
           <div className="flex flex-col gap-3 text-sm">
             <p>Connectez-vous avec l&apos;adresse e-mail qui a reçu l&apos;invitation, ou créez un compte avec cette adresse.</p>
-            <Link href={`/login?next=${encodeURIComponent(here)}`} className="inline-flex h-10 items-center justify-center rounded-sm bg-forest px-4 font-medium text-white hover:bg-forest-hover">Se connecter pour accepter</Link>
+            <Link href={`/login?next=${encodeURIComponent(here)}`} className="inline-flex h-10 items-center justify-center rounded-sm bg-forest px-4 font-medium text-on-forest hover:bg-forest-hover">Se connecter pour accepter</Link>
             <Link href="/register" className="text-center font-semibold text-forest underline-offset-4 hover:underline">Créer un compte</Link>
           </div>
         ) : (

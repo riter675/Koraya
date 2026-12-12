@@ -66,8 +66,9 @@ function LedgerSchematic() {
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const closed = (await searchParams).account === "closed";
+  // The public page always shows the brand as designed, whatever theme the visitor picked in the workspace.
   return (
-    <>
+    <div data-theme="signature" className="bg-canvas text-ink">
       <header className="k-dark bg-navy">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
           <Link href="/" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={26} /></Link>
@@ -174,6 +175,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <p className="text-xs">© {new Date().getUTCFullYear()} KORAYA</p>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
