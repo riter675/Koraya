@@ -6,7 +6,11 @@ test("public home states the product's limits and is accessible", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("enfin d'accord");
   await expect(page.getByText("N'exécute aucun paiement et ne détient aucun fonds.")).toBeVisible();
-  await expect(page.getByText("Exemple illustratif, données fictives")).toBeVisible();
+  await expect(page.getByText("Extraits d'interface simplifiés, données fictives.")).toBeVisible();
+  // Photographs: lazy, with explicit dimensions (no layout shift) and a description.
+  const photo = page.getByRole("img", { name: /commerçante vérifie un paiement/ });
+  await expect(photo).toHaveAttribute("loading", "lazy");
+  await expect(photo).toHaveAttribute("width", "1120");
   await expectAccessible(page, "/");
   expect(problems).toEqual([]);
 });

@@ -330,3 +330,38 @@ dialog[open]::backdrop {
     animation-timeline: scroll(self);
   }
 }
+
+/* Public site motion. Everything here is opt-in through prefers-reduced-motion: no-preference, so a visitor who
+   asks for less movement gets the finished page at once (scroll-driven timelines ignore the 1 ms base override). */
+@media (prefers-reduced-motion: no-preference) {
+  /* The globe leans a couple of degrees and back, over a minute: alive, never busy. */
+  .k-globe {
+    transform-origin: 50% 50%;
+    animation: k-globe 60s ease-in-out infinite alternate;
+  }
+  @supports (animation-timeline: view()) {
+    /* Content settles into place as it scrolls in. Without scroll-driven animations it is simply there. */
+    .k-reveal {
+      animation: k-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    /* The journey's thread draws from step 01 to step 04 as the section comes into view. */
+    .k-thread {
+      transform-origin: left;
+      animation: k-thread linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+@keyframes k-globe {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+@keyframes k-reveal {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes k-thread {
+  from { transform: scaleX(0); }
+}
