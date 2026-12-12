@@ -116,6 +116,18 @@ class AuditCoverageIT : IntegrationTest() {
         "DeveloperController.rotate" to always("webhook.secret_rotated"),
         "DeveloperController.ping" to always("webhook.pinged"),
         "DeveloperController.redeliver" to always("webhook.redelivered"),
+        // Opening is idempotent: only the first call creates the space.
+        "PersonalController.open" to whenEffective("personal_space.created"),
+        "PersonalController.record" to always("transaction.recorded"),
+        "PersonalController.edit" to whenEffective("transaction.edited"),
+        "PersonalController.exclude" to always("transaction.excluded"),
+        "PersonalController.include" to always("transaction.included"),
+        "PersonalController.correct" to always("transaction.corrected"),
+        "PersonalController.createTransfer" to always("transfer.created"),
+        "PersonalController.linkTransfer" to always("transfer.linked"),
+        "PersonalController.unlinkTransfer" to always("transfer.unlinked"),
+        "PersonalController.declareBalance" to always("balance.declared"),
+        "PersonalController.withdrawDeclaration" to always("balance.withdrawn"),
     )
 
     // ---- Journeys for endpoints no functional test drives to success. They only exercise; checks happen below. ----

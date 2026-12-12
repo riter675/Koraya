@@ -16,6 +16,9 @@ tags:
   description: "Suppliers, expense approval and budgets. No payment is ever executed."
 - name: Notifications
   description: Push notification devices of the signed-in person (mobile app).
+- name: Personal space
+  description: "KORAYA Personnel: one person's own accounts, declared operations,\
+    \ transfers and balances (ADR-0024, ADR-0025)."
 - name: Reports
   description: "Aggregates of imported and recorded data. Not verified balances, not\
     \ accounting statements."
@@ -26,6 +29,80 @@ tags:
   description: "Help centre: questions, bug reports and complaints of the signed-in\
     \ person."
 paths:
+  /api/v1/organizations/{orgId}/transactions/{id}/exclusion:
+    put:
+      tags:
+      - Personal space
+      summary: "Exclude an operation, imported or declared, from every total. Nothing\
+        \ is deleted; requires If-Match."
+      operationId: exclude
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExclusionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
+    delete:
+      tags:
+      - Personal space
+      summary: Count an excluded operation again; requires If-Match. Refused when
+        the same money would count twice.
+      operationId: include
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InclusionRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
   /api/v1/organizations/{id}/security:
     get:
       tags:
@@ -305,6 +382,129 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeliveryView"
+  /api/v1/organizations/{orgId}/transfers:
+    get:
+      tags:
+      - Personal space
+      operationId: listTransfers
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TransferView"
+    post:
+      tags:
+      - Personal space
+      summary: Record a transfer between two of your accounts (two declared legs).
+        Supports Idempotency-Key.
+      operationId: createTransfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/v1/organizations/{orgId}/transfers/links:
+    post:
+      tags:
+      - Personal space
+      summary: Link two existing operations (a debit and a credit on two accounts)
+        as one transfer.
+      operationId: linkTransfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferLinkRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferView"
+  /api/v1/organizations/{orgId}/transactions/{id}/corrections:
+    post:
+      tags:
+      - Personal space
+      summary: "Correct an imported operation: it is excluded untouched and a declared\
+        \ operation replaces it. Requires If-Match."
+      operationId: correct
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorrectionRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
   /api/v1/organizations/{orgId}/transactions/{id}/comments:
     post:
       tags:
@@ -336,6 +536,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CommentView"
+  /api/v1/organizations/{orgId}/transactions/declared:
+    post:
+      tags:
+      - Personal space
+      summary: "Declare an operation (cash, or anything no statement shows). Supports\
+        \ Idempotency-Key."
+      operationId: record
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclaredOperationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
   /api/v1/organizations/{orgId}/suppliers:
     get:
       tags:
@@ -1293,6 +1525,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BudgetView"
+  /api/v1/organizations/{orgId}/balance-declarations/{id}/withdrawal:
+    post:
+      tags:
+      - Personal space
+      summary: "Withdraw a wrong declaration. It stays in the history, flagged."
+      operationId: withdrawDeclaration
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceDeclarationView"
   /api/v1/organizations/{orgId}/api-keys:
     get:
       tags:
@@ -1415,6 +1673,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountView"
+  /api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations:
+    post:
+      tags:
+      - Personal space
+      summary: Declare what an account held at the end of a day.
+      operationId: declareBalance
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BalanceDeclarationRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceDeclarationView"
   /api/v1/organizations/{id}/members:
     get:
       tags:
@@ -1515,6 +1805,38 @@ paths:
       responses:
         "204":
           description: No Content
+  /api/v1/me/personal-space:
+    get:
+      tags:
+      - Personal space
+      summary: The personal space of the signed-in person; 404 PERSONAL_SPACE_NOT_FOUND
+        before it is opened.
+      operationId: space
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalSpaceView"
+    post:
+      tags:
+      - Personal space
+      summary: "Open the personal space of the signed-in person. Idempotent: 201 the\
+        \ first time, 200 with the same space afterwards."
+      operationId: open
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenPersonalSpaceRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalSpaceView"
   /api/v1/me/close:
     post:
       tags:
@@ -1892,6 +2214,44 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ReferenceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
+  /api/v1/organizations/{orgId}/transactions/{id}/declared:
+    patch:
+      tags:
+      - Personal space
+      summary: Edit a declared operation; requires If-Match with its version. Every
+        changed field is kept in its history.
+      operationId: edit
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclaredPatchRequest"
         required: true
       responses:
         "200":
@@ -2576,6 +2936,13 @@ paths:
           enum:
           - RECONCILED
           - UNRECONCILED
+      - name: excluded
+        in: query
+        description: "Absent: every row. false: rows that count in totals. true: excluded\
+          \ rows only."
+        required: false
+        schema:
+          type: boolean
       - name: page
         in: query
         required: false
@@ -3106,6 +3473,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseExceptionView"
+  /api/v1/organizations/{orgId}/personal-overview:
+    get:
+      tags:
+      - Personal space
+      summary: "Income, expenses and transfers of a period (default: current month),\
+        \ per currency."
+      operationId: overview
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalOverview"
   /api/v1/organizations/{orgId}/imports/{id}:
     get:
       tags:
@@ -3229,6 +3629,54 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/BudgetRevisionView"
+  /api/v1/organizations/{orgId}/balances:
+    get:
+      tags:
+      - Personal space
+      summary: "Declared and estimated balance of every active account, with totals\
+        \ per currency."
+      operationId: balances
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceOverview"
+  /api/v1/organizations/{orgId}/balance-declarations:
+    get:
+      tags:
+      - Personal space
+      operationId: declarations
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BalanceDeclarationView"
   /api/v1/organizations/{orgId}/audit/events:
     get:
       tags:
@@ -3467,6 +3915,29 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SessionView"
+  /api/v1/organizations/{orgId}/transfers/{id}:
+    delete:
+      tags:
+      - Personal space
+      summary: Unlink a transfer. Both operations stay and count again as income and
+        expense.
+      operationId: unlinkTransfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
   /api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}:
     delete:
       tags:
@@ -3554,6 +4025,115 @@ paths:
           description: OK
 components:
   schemas:
+    ExclusionRequest:
+      type: object
+      properties:
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 3
+      required:
+      - reason
+    TransactionView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        accountName:
+          type: string
+        sourceType:
+          type: string
+        importJobId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        sourceRowNumber:
+          type:
+          - integer
+          - "null"
+          format: int32
+        externalRef:
+          type:
+          - string
+          - "null"
+        bookingDate:
+          type: string
+          format: date
+        valueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        amountMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        direction:
+          type: string
+          enum:
+          - CREDIT
+          - DEBIT
+        description:
+          type: string
+        transactionType:
+          type:
+          - string
+          - "null"
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - "null"
+        internalReference:
+          type:
+          - string
+          - "null"
+        reconciled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+        origin:
+          type: string
+          enum:
+          - IMPORT
+          - MANUAL
+        excluded:
+          type: boolean
+        exclusionReason:
+          type:
+          - string
+          - "null"
+        correctsTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        correctedByTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        transferId:
+          type:
+          - string
+          - "null"
+          format: uuid
     SecurityPolicyRequest:
       type: object
       properties:
@@ -3806,6 +4386,11 @@ components:
           - "null"
         requireMfa:
           type: boolean
+        kind:
+          type: string
+          enum:
+          - BUSINESS
+          - PERSONAL
         myPermissions:
           type:
           - array
@@ -3927,6 +4512,120 @@ components:
           - string
           - "null"
           format: date-time
+    TransferRequest:
+      type: object
+      properties:
+        fromAccountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        toAccountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        amountMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        bookingDate:
+          type:
+          - string
+          - "null"
+          format: date
+        receivedAmountMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+      required:
+      - amountMinor
+      - bookingDate
+      - fromAccountId
+      - toAccountId
+    TransferLinkRequest:
+      type: object
+      properties:
+        outgoingTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        incomingTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - incomingTransactionId
+      - outgoingTransactionId
+    TransferView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        outgoing:
+          $ref: "#/components/schemas/TransactionView"
+        incoming:
+          $ref: "#/components/schemas/TransactionView"
+        feeMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+    CorrectionRequest:
+      type: object
+      properties:
+        bookingDate:
+          type:
+          - string
+          - "null"
+          format: date
+        amountMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        valueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        transactionType:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 3
+      required:
+      - amountMinor
+      - bookingDate
+      - description
+      - reason
     CommentRequest:
       type: object
       properties:
@@ -3950,6 +4649,57 @@ components:
         createdAt:
           type: string
           format: date-time
+    DeclaredOperationRequest:
+      type: object
+      properties:
+        accountId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        bookingDate:
+          type:
+          - string
+          - "null"
+          format: date
+        amountMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        valueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        transactionType:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        reference:
+          type:
+          - string
+          - "null"
+          maxLength: 140
+          minLength: 0
+      required:
+      - accountId
+      - amountMinor
+      - bookingDate
+      - description
     SupplierRequest:
       type: object
       properties:
@@ -4034,6 +4784,7 @@ components:
           - MOBILE_MONEY
           - PAYMENT_PROVIDER
           - INTERNAL_BOOKS
+          - CASH
           - OTHER
       required:
       - name
@@ -4053,6 +4804,7 @@ components:
           - MOBILE_MONEY
           - PAYMENT_PROVIDER
           - INTERNAL_BOOKS
+          - CASH
           - OTHER
         createdAt:
           type: string
@@ -4715,6 +5467,40 @@ components:
           format: int64
         availableMinor:
           type: number
+    BalanceDeclarationView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+          format: uuid
+        balanceMinor:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        asOfDate:
+          type: string
+          format: date
+        note:
+          type:
+          - string
+          - "null"
+        declaredBy:
+          type: string
+          format: uuid
+        declaredAt:
+          type: string
+          format: date-time
+        withdrawn:
+          type: boolean
+        withdrawnAt:
+          type:
+          - string
+          - "null"
+          format: date-time
     ApiKeyRequest:
       type: object
       properties:
@@ -4828,6 +5614,7 @@ components:
           - MOBILE_MONEY
           - PAYMENT_PROVIDER
           - INTERNAL_BOOKS
+          - CASH
           - OTHER
         name:
           type: string
@@ -4845,6 +5632,28 @@ components:
         version:
           type: integer
           format: int64
+    BalanceDeclarationRequest:
+      type: object
+      properties:
+        balanceMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        asOfDate:
+          type:
+          - string
+          - "null"
+          format: date
+        note:
+          type:
+          - string
+          - "null"
+          maxLength: 200
+          minLength: 0
+      required:
+      - asOfDate
+      - balanceMinor
     InviteRequest:
       type: object
       properties:
@@ -4962,6 +5771,28 @@ components:
           minLength: 0
       required:
       - token
+    OpenPersonalSpaceRequest:
+      type: object
+      properties:
+        defaultCurrency:
+          type:
+          - string
+          - "null"
+          maxLength: 3
+          minLength: 3
+    PersonalSpaceView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        defaultCurrency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        created:
+          type: boolean
     CloseAccountRequest:
       type: object
       properties:
@@ -5254,74 +6085,44 @@ components:
           - integer
           - "null"
           format: int64
-    TransactionView:
+    DeclaredPatchRequest:
       type: object
       properties:
-        id:
-          type: string
-          format: uuid
-        accountId:
-          type: string
-          format: uuid
-        accountName:
-          type: string
-        sourceType:
-          type: string
-        importJobId:
-          type: string
-          format: uuid
-        sourceRowNumber:
-          type: integer
-          format: int32
-        externalRef:
-          type:
-          - string
-          - "null"
         bookingDate:
-          type: string
-          format: date
-        valueDate:
           type:
           - string
           - "null"
           format: date
         amountMinor:
-          type: integer
+          type:
+          - integer
+          - "null"
           format: int64
-        currency:
-          type: string
-        direction:
-          type: string
-          enum:
-          - CREDIT
-          - DEBIT
         description:
-          type: string
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 1
+        valueDate:
+          type:
+          - string
+          - "null"
+          format: date
+        clearValueDate:
+          type: boolean
         transactionType:
           type:
           - string
           - "null"
-        categoryId:
+          maxLength: 60
+          minLength: 0
+        reason:
           type:
           - string
           - "null"
-          format: uuid
-        categoryName:
-          type:
-          - string
-          - "null"
-        internalReference:
-          type:
-          - string
-          - "null"
-        reconciled:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-        version:
-          type: integer
-          format: int64
+          maxLength: 500
+          minLength: 0
     CategorizeRequest:
       type: object
       properties:
@@ -5875,6 +6676,52 @@ components:
         totalPages:
           type: integer
           format: int32
+    PersonalFlows:
+      type: object
+      properties:
+        currency:
+          type: string
+        incomeMinor:
+          type: integer
+          format: int64
+        expensesMinor:
+          type: integer
+          format: int64
+        transferFeesMinor:
+          type: integer
+          format: int64
+        netMinor:
+          type: integer
+          format: int64
+        operations:
+          type: integer
+          format: int64
+        transfers:
+          type: integer
+          format: int64
+    PersonalOverview:
+      type: object
+      properties:
+        nature:
+          type: string
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        byCurrency:
+          type: array
+          items:
+            $ref: "#/components/schemas/PersonalFlows"
+        excludedOperations:
+          type: integer
+          format: int64
+        lastImportAt:
+          type:
+          - string
+          - "null"
+          format: date-time
     PageResponseImportJobView:
       type: object
       properties:
@@ -5988,6 +6835,81 @@ components:
           type: string
           format: date
         warningThresholdPct:
+          type: integer
+          format: int32
+    AccountBalance:
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        accountName:
+          type: string
+        sourceType:
+          type: string
+        currency:
+          type: string
+        basis:
+          type: string
+          enum:
+          - DECLARED_PLUS_FLOWS
+          - NONE
+        declaredBalanceMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        declaredAsOf:
+          type:
+          - string
+          - "null"
+          format: date
+        declarationId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        flowsSinceMinor:
+          type: integer
+          format: int64
+        operationsSince:
+          type: integer
+          format: int64
+        estimatedBalanceMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        lastOperationDate:
+          type:
+          - string
+          - "null"
+          format: date
+    BalanceOverview:
+      type: object
+      properties:
+        nature:
+          type: string
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountBalance"
+        totals:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurrencyTotal"
+    CurrencyTotal:
+      type: object
+      properties:
+        currency:
+          type: string
+        estimatedBalanceMinor:
+          type: integer
+          format: int64
+        accountsWithEstimate:
+          type: integer
+          format: int32
+        accountsWithoutBalance:
           type: integer
           format: int32
     AuditEventView:
@@ -6120,6 +7042,11 @@ components:
           items:
             type: object
             additionalProperties: {}
+        personalSpace:
+          type:
+          - object
+          - "null"
+          additionalProperties: {}
         auditTrail:
           type: array
           items:
@@ -6171,6 +7098,15 @@ components:
           type: boolean
         current:
           type: boolean
+    InclusionRequest:
+      type: object
+      properties:
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
   securitySchemes:
     bearerAuth:
       type: http

@@ -1,24 +1,45 @@
 package com.fincore.authorization
 
+/** What a tenant is (ADR-0024): a business organization, or the personal space of one person. */
+enum class SpaceKind { BUSINESS, PERSONAL }
+
+private val BOTH = setOf(SpaceKind.BUSINESS, SpaceKind.PERSONAL)
+private val BUSINESS = setOf(SpaceKind.BUSINESS)
+private val PERSONAL = setOf(SpaceKind.PERSONAL)
+
 /**
  * [machineAllowed] = false marks permissions an API key can never carry: administration of members,
  * the organization, keys and webhooks (a leaked key must not be able to entrench itself), and human
  * decisions under the four-eyes rule (approvals, reversals).
+ *
+ * [spaces] is where a permission exists at all. Outside it the guard refuses whatever the role, so a business
+ * feature can never act on a personal space and a personal feature can never act on an organization (ADR-0024).
  */
-enum class Permission(val machineAllowed: Boolean = true) {
-    ORG_READ, ORG_UPDATE(false),
-    MEMBER_READ, MEMBER_MANAGE(false),
+enum class Permission(val machineAllowed: Boolean = true, val spaces: Set<SpaceKind> = BOTH) {
+    ORG_READ, ORG_UPDATE(false, BUSINESS),
+    MEMBER_READ(true, BUSINESS), MEMBER_MANAGE(false, BUSINESS),
     SOURCE_READ, SOURCE_MANAGE,
     IMPORT_READ, IMPORT_CREATE,
     TRANSACTION_READ, TRANSACTION_ANNOTATE, TRANSACTION_EXPORT,
     CATEGORY_MANAGE,
-    RECONCILIATION_READ, RECONCILIATION_MATCH, RECONCILIATION_APPROVE(false), RECONCILIATION_REVERSE(false),
-    REPORT_READ, REPORT_EXPORT,
+    RECONCILIATION_READ(true, BUSINESS), RECONCILIATION_MATCH(true, BUSINESS),
+    RECONCILIATION_APPROVE(false, BUSINESS), RECONCILIATION_REVERSE(false, BUSINESS),
+    REPORT_READ(true, BUSINESS), REPORT_EXPORT(true, BUSINESS),
     AUDIT_READ,
-    SUPPLIER_READ, SUPPLIER_MANAGE,
-    EXPENSE_READ, EXPENSE_CREATE, EXPENSE_APPROVE(false), EXPENSE_RECORD_PAYMENT,
-    BUDGET_READ, BUDGET_MANAGE,
-    API_KEY_MANAGE(false), WEBHOOK_MANAGE(false),
+    SUPPLIER_READ(true, BUSINESS), SUPPLIER_MANAGE(true, BUSINESS),
+    EXPENSE_READ(true, BUSINESS), EXPENSE_CREATE(true, BUSINESS), EXPENSE_APPROVE(false, BUSINESS), EXPENSE_RECORD_PAYMENT(true, BUSINESS),
+    BUDGET_READ(true, BUSINESS), BUDGET_MANAGE(true, BUSINESS),
+    API_KEY_MANAGE(false, BUSINESS), WEBHOOK_MANAGE(false, BUSINESS),
+
+    /** Declare, edit, exclude and correct operations, and record transfers between one's own accounts (ADR-0025). */
+    TRANSACTION_RECORD(false, PERSONAL),
+    /** Read declared and estimated balances and the personal overview (income, expenses, transfers). */
+    BALANCE_READ(true, PERSONAL),
+    /** Declare and withdraw account balances (ADR-0025). */
+    BALANCE_DECLARE(false, PERSONAL),
+    ;
+
+    fun existsIn(kind: SpaceKind) = kind in spaces
 }
 
 /**
@@ -62,4 +83,7 @@ enum class Role(val rank: Int, val permissions: Set<Permission>) {
     ;
 
     fun has(p: Permission) = p in permissions
+
+    /** The permissions this role actually holds in a space of [kind]. */
+    fun permissionsIn(kind: SpaceKind): List<Permission> = permissions.filter { it.existsIn(kind) }
 }

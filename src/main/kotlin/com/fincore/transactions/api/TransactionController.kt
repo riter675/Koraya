@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
+import io.swagger.v3.oas.annotations.Parameter
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -51,9 +52,9 @@ class TransactionController(private val service: TransactionService) {
     @Suppress("LongParameterList")
     private fun filter(from: LocalDate?, to: LocalDate?, minAmount: Long?, maxAmount: Long?, currency: String?, accountId: UUID?,
                        sourceId: UUID?, categoryId: UUID?, uncategorized: Boolean, type: String?, direction: Direction?, reference: String?,
-                       q: String?, importJobId: UUID?, reconciliation: ReconciliationFilter?) =
+                       q: String?, importJobId: UUID?, reconciliation: ReconciliationFilter?, excluded: Boolean? = null) =
         TransactionFilter(from, to, minAmount, maxAmount, currency?.uppercase(), accountId, sourceId, categoryId, uncategorized, type,
-            direction, reference, q, importJobId, reconciliation)
+            direction, reference, q, importJobId, reconciliation, excluded)
 
     @GetMapping("/transactions")
     fun list(
@@ -64,9 +65,11 @@ class TransactionController(private val service: TransactionService) {
         @RequestParam accountId: UUID?, @RequestParam sourceId: UUID?, @RequestParam categoryId: UUID?,
         @RequestParam(defaultValue = "false") uncategorized: Boolean, @RequestParam type: String?, @RequestParam direction: Direction?,
         @RequestParam reference: String?, @RequestParam q: String?, @RequestParam importJobId: UUID?,
-        @RequestParam reconciliation: ReconciliationFilter?, @RequestParam page: Int?, @RequestParam size: Int?,
+        @RequestParam reconciliation: ReconciliationFilter?,
+        @Parameter(description = "Absent: every row. false: rows that count in totals. true: excluded rows only.") @RequestParam excluded: Boolean?,
+        @RequestParam page: Int?, @RequestParam size: Int?,
     ): PageResponse<TransactionView> = service.list(orgId,
-        filter(from, to, minAmount, maxAmount, currency, accountId, sourceId, categoryId, uncategorized, type, direction, reference, q, importJobId, reconciliation),
+        filter(from, to, minAmount, maxAmount, currency, accountId, sourceId, categoryId, uncategorized, type, direction, reference, q, importJobId, reconciliation, excluded),
         PageRequest.of(page, size))
 
     @GetMapping("/transactions/summary")

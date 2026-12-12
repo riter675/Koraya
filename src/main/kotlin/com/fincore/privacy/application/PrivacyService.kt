@@ -31,12 +31,17 @@ data class PersonalDataExport(
     val comments: List<Map<String, Any?>>,
     val pushDevices: List<Map<String, Any?>>,
     val supportRequests: List<Map<String, Any?>>,
+    /** The person's own space (ADR-0024): their accounts, operations, transfers and declared balances. Null if never opened. */
+    val personalSpace: Map<String, Any?>? = null,
     val auditTrail: List<Map<String, Any?>>,
     /** True when [auditTrail] holds only the most recent [AUDIT_LIMIT] events. */
     val auditTrailTruncated: Boolean,
     val notes: List<String>,
 ) {
-    companion object { const val AUDIT_LIMIT = 10_000 }
+    companion object {
+        const val AUDIT_LIMIT = 10_000
+        const val PERSONAL_TRANSACTION_LIMIT = 100_000
+    }
 }
 
 data class ClosureResult(val closedAt: Instant, val membershipsEnded: Int, val apiKeysRevoked: Int)
@@ -66,6 +71,7 @@ class PrivacyService(
                 md.getColumnLabel(i) to when (v) {
                     is OffsetDateTime -> v.toInstant()
                     is java.sql.Timestamp -> v.toInstant()
+                    is java.sql.Date -> v.toLocalDate()
                     else -> v
                 }
             }
@@ -116,16 +122,51 @@ class PrivacyService(
             supportRequests = rows(
                 """SELECT reference, category, subject, message, page, status, created_at AS "createdAt"
                    FROM support_request WHERE user_id = :u ORDER BY created_at""", userId),
+            personalSpace = personalSpace(userId),
             auditTrail = auditTrail.take(PersonalDataExport.AUDIT_LIMIT),
             auditTrailTruncated = auditTrail.size > PersonalDataExport.AUDIT_LIMIT,
             notes = listOf(
                 "Financial records you created inside organizations (imports, transactions, expenses, matches) belong to those organizations and are available from them.",
+                "Your personal space is yours alone: its accounts, operations, transfers and declared balances are included here and erased when you close your account.",
                 "Secrets are never exported: password and token hashes, MFA secret and recovery codes.",
                 "Push notification tokens are routing identifiers of your devices; they are listed by platform and date only.",
             ),
         )
         audit.record(AuditEntry("user.data_exported", actorUserId = userId, objectType = "user", objectId = userId.toString()))
         return result
+    }
+
+    private fun personalSpaceId(userId: UUID): UUID? = jdbc.sql("SELECT id FROM organization WHERE kind = 'PERSONAL' AND created_by = :u")
+        .param("u", userId).query(UUID::class.java).optional().orElse(null)
+
+    private fun personalSpace(userId: UUID): Map<String, Any?>? {
+        val space = personalSpaceId(userId) ?: return null
+        val transactions = rows(
+            """SELECT t.id, t.account_id AS "accountId", t.origin, t.booking_date AS "bookingDate", t.value_date AS "valueDate",
+                      t.amount_minor AS "amountMinor", t.currency, t.description, t.transaction_type AS "transactionType",
+                      c.name AS category, t.internal_reference AS "reference", t.excluded_at AS "excludedAt", t.exclusion_reason AS "exclusionReason",
+                      t.corrects_transaction_id AS "correctsTransactionId", t.created_at AS "createdAt"
+               FROM financial_transaction t LEFT JOIN transaction_category c ON c.id = t.category_id
+               WHERE t.organization_id = :s ORDER BY t.booking_date, t.id LIMIT :lim""",
+            userId, "s" to space, "lim" to PersonalDataExport.PERSONAL_TRANSACTION_LIMIT + 1,
+        )
+        return mapOf(
+            "id" to space,
+            "accounts" to rows(
+                """SELECT a.id, a.name, s.type AS "sourceType", s.name AS "sourceName", a.currency, a.identifier_last4 AS "identifierLast4",
+                          a.created_at AS "createdAt", a.archived_at AS "archivedAt"
+                   FROM financial_account a JOIN financial_source s ON s.id = a.source_id WHERE a.organization_id = :s ORDER BY a.created_at""",
+                userId, "s" to space),
+            "transactions" to transactions.take(PersonalDataExport.PERSONAL_TRANSACTION_LIMIT),
+            "transactionsTruncated" to (transactions.size > PersonalDataExport.PERSONAL_TRANSACTION_LIMIT),
+            "transfers" to rows(
+                """SELECT id, outgoing_transaction_id AS "outgoingTransactionId", incoming_transaction_id AS "incomingTransactionId", created_at AS "createdAt"
+                   FROM transfer WHERE organization_id = :s ORDER BY created_at""", userId, "s" to space),
+            "balanceDeclarations" to rows(
+                """SELECT account_id AS "accountId", balance_minor AS "balanceMinor", currency, as_of_date AS "asOfDate", note,
+                          declared_at AS "declaredAt", withdrawn_at AS "withdrawnAt"
+                   FROM balance_declaration WHERE organization_id = :s ORDER BY declared_at""", userId, "s" to space),
+        )
     }
 
     @Transactional
@@ -149,6 +190,7 @@ class PrivacyService(
         ).param("u", userId).query(UUID::class.java).list()
         val soleOwnerOf = jdbc.sql(
             """SELECT m.organization_id FROM organization_member m
+               JOIN organization o ON o.id = m.organization_id AND o.kind = 'BUSINESS'
                WHERE m.user_id = :u AND m.status = 'ACTIVE' AND m.role = 'OWNER'
                  AND NOT EXISTS (SELECT 1 FROM organization_member o2 WHERE o2.organization_id = m.organization_id
                                  AND o2.role = 'OWNER' AND o2.status = 'ACTIVE' AND o2.user_id <> m.user_id)
@@ -159,6 +201,15 @@ class PrivacyService(
                 "You are the only owner of ${soleOwnerOf.size} organization(s) (${soleOwnerOf.joinToString()}); transfer ownership first",
                 "LAST_OWNER",
             )
+        }
+
+        // The personal space belongs to this person alone: it is erased with the account, never left behind (ADR-0024).
+        // The purge function is the only path the database accepts for deleting its operations and declarations.
+        val personal = personalSpaceId(userId)
+        if (personal != null) {
+            jdbc.sql("SELECT purge_personal_space(:s)").param("s", personal).query { _, _ -> 1 }.list()
+            audit.record(AuditEntry("personal_space.erased", actorUserId = userId, organizationId = personal, objectType = "organization",
+                objectId = personal.toString(), metadata = mapOf("reason" to "account_closed")))
         }
 
         val ended = jdbc.sql(

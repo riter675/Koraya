@@ -8,6 +8,7 @@ export const PERMISSIONS = [
   "RECONCILIATION_READ", "RECONCILIATION_MATCH", "RECONCILIATION_APPROVE", "RECONCILIATION_REVERSE", "REPORT_READ",
   "REPORT_EXPORT", "AUDIT_READ", "SUPPLIER_READ", "SUPPLIER_MANAGE", "EXPENSE_READ", "EXPENSE_CREATE",
   "EXPENSE_APPROVE", "EXPENSE_RECORD_PAYMENT", "BUDGET_READ", "BUDGET_MANAGE", "API_KEY_MANAGE", "WEBHOOK_MANAGE",
+  "TRANSACTION_RECORD", "BALANCE_READ", "BALANCE_DECLARE",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -55,4 +56,5 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   EXPENSE_READ: "Voir les dépenses", EXPENSE_CREATE: "Déclarer des dépenses", EXPENSE_APPROVE: "Approuver des dépenses",
   EXPENSE_RECORD_PAYMENT: "Enregistrer des paiements", BUDGET_READ: "Voir les budgets", BUDGET_MANAGE: "Gérer les budgets",
   API_KEY_MANAGE: "Gérer les clés d'API", WEBHOOK_MANAGE: "Gérer les webhooks",
+  TRANSACTION_RECORD: "Déclarer et corriger ses opérations", BALANCE_READ: "Voir ses soldes", BALANCE_DECLARE: "Déclarer ses soldes",
 };

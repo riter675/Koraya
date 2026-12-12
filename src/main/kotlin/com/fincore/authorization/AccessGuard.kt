@@ -17,9 +17,9 @@ import java.util.UUID
  */
 data class OrgAccess(
     val organizationId: UUID, val userId: UUID, val membershipId: UUID, val role: Role,
-    val apiKeyId: UUID? = null, val scopes: Set<Permission>? = null,
+    val apiKeyId: UUID? = null, val scopes: Set<Permission>? = null, val kind: SpaceKind = SpaceKind.BUSINESS,
 ) {
-    fun can(p: Permission): Boolean = role.has(p) && (scopes == null || p in scopes)
+    fun can(p: Permission): Boolean = p.existsIn(kind) && role.has(p) && (scopes == null || p in scopes)
 }
 
 /**
@@ -59,6 +59,9 @@ class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProper
         if (principal is AuthenticatedUser && !satisfiesMfaPolicy(organizationId, principal)) {
             throw ForbiddenException("This organization requires two-factor authentication", "MFA_REQUIRED_BY_ORGANIZATION")
         }
+        if (!permission.existsIn(access.kind)) {
+            throw ForbiddenException("This operation does not exist in a ${access.kind.name.lowercase()} space", "NOT_AVAILABLE_FOR_SPACE_KIND")
+        }
         if (!access.can(permission)) throw ForbiddenException()
         return access
     }
@@ -95,11 +98,12 @@ class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProper
 
     fun membership(organizationId: UUID, userId: UUID): OrgAccess? = jdbc.sql(
         """
-        SELECT m.id, m.role FROM organization_member m
+        SELECT m.id, m.role, o.kind FROM organization_member m
         JOIN organization o ON o.id = m.organization_id
         WHERE m.organization_id = :org AND m.user_id = :user AND m.status = 'ACTIVE' AND o.status = 'ACTIVE'
         """.trimIndent(),
     ).param("org", organizationId).param("user", userId)
-        .query { rs, _ -> OrgAccess(organizationId, userId, rs.getObject(1, UUID::class.java), Role.valueOf(rs.getString(2))) }
+        .query { rs, _ -> OrgAccess(organizationId, userId, rs.getObject(1, UUID::class.java), Role.valueOf(rs.getString(2)),
+            kind = SpaceKind.valueOf(rs.getString(3))) }
         .optional().orElse(null)
 }

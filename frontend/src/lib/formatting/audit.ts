@@ -31,6 +31,13 @@ export const AUDIT_GROUPS: { label: string; actions: Record<string, string> }[] 
     "transaction.annotated": "Transaction annotée", "transaction.commented": "Transaction commentée", "transaction.exported": "Transactions exportées",
     "category.created": "Catégorie créée", "category.updated": "Catégorie modifiée", "category.archived": "Catégorie archivée", "category.restored": "Catégorie restaurée",
   } },
+  { label: "Espace personnel", actions: {
+    "personal_space.created": "Espace personnel ouvert", "personal_space.erased": "Espace personnel effacé",
+    "transaction.recorded": "Opération déclarée", "transaction.edited": "Opération déclarée modifiée", "transaction.excluded": "Opération exclue des totaux",
+    "transaction.included": "Opération réintégrée", "transaction.corrected": "Opération importée corrigée",
+    "transfer.created": "Virement entre comptes enregistré", "transfer.linked": "Opérations liées en virement", "transfer.unlinked": "Virement délié",
+    "balance.declared": "Solde déclaré", "balance.withdrawn": "Déclaration de solde retirée",
+  } },
   { label: "Rapprochement", actions: {
     "reconciliation.run.completed": "Rapprochement automatique effectué", "reconciliation.match.proposed": "Correspondance proposée",
     "reconciliation.match.confirmed": "Correspondance confirmée", "reconciliation.match.approved": "Correspondance validée",
@@ -58,11 +65,11 @@ export const AUDIT_GROUPS: { label: string; actions: Record<string, string> }[] 
 const ACTIONS: Record<string, string> = Object.assign({}, ...AUDIT_GROUPS.map((g) => g.actions));
 
 export const OBJECT_TYPES: Record<string, string> = {
-  api_key: "Clé d'API", audit_event: "Journal d'audit", budget: "Budget", category: "Catégorie", expense: "Dépense",
+  api_key: "Clé d'API", audit_event: "Journal d'audit", balance_declaration: "Déclaration de solde", budget: "Budget", category: "Catégorie", expense: "Dépense",
   financial_account: "Compte", financial_source: "Source", import_job: "Import", invitation: "Invitation", member: "Membre",
   organization: "Organisation", reconciliation_exception: "Exception de rapprochement", reconciliation_match: "Correspondance",
   reconciliation_run: "Rapprochement", report: "Rapport", retention: "Conservation des données", session: "Session",
-  supplier: "Fournisseur", support_request: "Demande d'aide", transaction: "Transaction", user: "Utilisateur",
+  supplier: "Fournisseur", support_request: "Demande d'aide", transaction: "Transaction", transfer: "Virement entre comptes", user: "Utilisateur",
   webhook: "Webhook", webhook_delivery: "Envoi de webhook",
 };
 

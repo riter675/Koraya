@@ -38,6 +38,8 @@ data class TransactionFilter(
     val uncategorized: Boolean = false, val type: String? = null, val direction: Direction? = null,
     val reference: String? = null, val q: String? = null, val importJobId: UUID? = null,
     val reconciliation: ReconciliationFilter? = null,
+    /** null: every row; false: rows that count in totals; true: excluded rows only (ADR-0025). */
+    val excluded: Boolean? = null,
 ) {
     fun validate() {
         if (from != null && to != null && from.isAfter(to)) throw ValidationException("'from' must be before 'to'")
@@ -47,11 +49,23 @@ data class TransactionFilter(
     }
 }
 
+/** Where a transaction comes from (ADR-0025): a line of an imported file, or a declaration by the owner of a personal space. */
+enum class TransactionOrigin { IMPORT, MANUAL }
+
+/**
+ * [importJobId] and [sourceRowNumber] are set for imported rows only. An [excluded] row stays visible with its history
+ * but counts in no total. [correctsTransactionId] / [correctedByTransactionId] link a declared correction and the
+ * imported row it replaces; [transferId] marks a leg of a transfer between two accounts of the same space.
+ */
 data class TransactionView(
-    val id: UUID, val accountId: UUID, val accountName: String, val sourceType: String, val importJobId: UUID, val sourceRowNumber: Int,
+    val id: UUID, val accountId: UUID, val accountName: String, val sourceType: String, val importJobId: UUID?, val sourceRowNumber: Int?,
     val externalRef: String?, val bookingDate: LocalDate, val valueDate: LocalDate?, val amountMinor: Long, val currency: String,
     val direction: Direction, val description: String, val transactionType: String?, val categoryId: UUID?, val categoryName: String?,
     val internalReference: String?, val reconciled: Boolean, val createdAt: Instant, val version: Long,
+    val origin: TransactionOrigin = TransactionOrigin.IMPORT,
+    val excluded: Boolean = false, val exclusionReason: String? = null,
+    val correctsTransactionId: UUID? = null, val correctedByTransactionId: UUID? = null,
+    val transferId: UUID? = null,
 )
 
 data class CommentView(val id: UUID, val authorId: UUID, val body: String, val createdAt: Instant)
@@ -88,7 +102,9 @@ class TransactionService(
     private val select = """
         SELECT t.*, a.name AS account_name, s.type AS source_type, c.name AS category_name,
                EXISTS (SELECT 1 FROM reconciliation_match m WHERE m.status = 'CONFIRMED'
-                       AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id)) AS reconciled
+                       AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id)) AS reconciled,
+               (SELECT k.id FROM financial_transaction k WHERE k.corrects_transaction_id = t.id AND k.excluded_at IS NULL LIMIT 1) AS corrected_by,
+               (SELECT x.id FROM transfer x WHERE x.outgoing_transaction_id = t.id OR x.incoming_transaction_id = t.id LIMIT 1) AS transfer_id
         FROM financial_transaction t
         JOIN financial_account a ON a.id = t.account_id
         JOIN financial_source s ON s.id = a.source_id
@@ -117,6 +133,7 @@ class TransactionService(
             clauses += "t.id IN (SELECT transaction_ids_matching(:q))"
             p.addValue("q", "%" + it.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
         }
+        f.excluded?.let { clauses += if (it) "t.excluded_at IS NOT NULL" else "t.excluded_at IS NULL" }
         f.reconciliation?.let {
             val exists = "EXISTS (SELECT 1 FROM reconciliation_match m WHERE m.status = 'CONFIRMED' AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id))"
             clauses += if (it == ReconciliationFilter.RECONCILED) exists else "NOT $exists"
@@ -204,11 +221,12 @@ class TransactionService(
         return CommentView(cid, access.userId, text, Instant.now())
     }
 
+    /** Flows of the rows that count: excluded rows never enter a total (ADR-0025), whatever the filter says. */
     @Transactional(readOnly = true)
     fun summary(orgId: UUID, f: TransactionFilter): FlowSummary {
         guard.require(orgId, Permission.TRANSACTION_READ)
         f.validate()
-        val (w, p) = where(orgId, f)
+        val (w, p) = where(orgId, f.copy(excluded = false))
         val rows = named.query(
             """
             SELECT t.currency, count(*) AS n,
@@ -244,12 +262,13 @@ class TransactionService(
         audit.record(AuditEntry("transaction.exported", actorUserId = access.userId, organizationId = orgId, objectType = "transaction",
             metadata = mapOf("rows" to total, "from" to f.from?.toString(), "to" to f.to?.toString(), "accountId" to f.accountId?.toString())))
         val out = openWriter()
-        out.write("id,booking_date,value_date,account,external_ref,internal_reference,description,type,currency,amount_minor,amount,category,reconciled\n")
+        out.write("id,booking_date,value_date,account,external_ref,internal_reference,description,type,currency,amount_minor,amount,category,reconciled,origin,excluded\n")
         streaming.query("$select $w ORDER BY t.booking_date, t.id", p, RowCallbackHandler { rs ->
             val t = map(rs)
             out.write(listOf(t.id.toString(), t.bookingDate.toString(), t.valueDate?.toString() ?: "", csv(t.accountName), csv(t.externalRef),
                 csv(t.internalReference), csv(t.description), csv(t.transactionType), t.currency, t.amountMinor.toString(),
                 BigDecimal.valueOf(t.amountMinor, CurrencyCodes.minorDigits(t.currency)).toPlainString(), csv(t.categoryName), t.reconciled.toString(),
+                t.origin.name, t.excluded.toString(),
             ).joinToString(",") + "\n")
         })
         out.flush()
@@ -403,6 +422,13 @@ class TransactionService(
     private fun mapCategory(rs: ResultSet) = CategoryView(rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("kind"),
         rs.getTimestamp("archived_at") != null, rs.getLong("version"))
 
+    /** One transaction, for modules that act on it after their own permission check (personal space). */
+    @Transactional(readOnly = true)
+    fun get(orgId: UUID, id: UUID): TransactionView {
+        guard.require(orgId, Permission.TRANSACTION_READ)
+        return load(orgId, id)
+    }
+
     private fun load(orgId: UUID, id: UUID): TransactionView =
         named.query("$select WHERE t.id = :id AND t.organization_id = :org", MapSqlParameterSource("id", id).addValue("org", orgId)) { rs, _ -> map(rs) }
             .firstOrNull() ?: throw NotFoundException("Transaction not found")
@@ -411,11 +437,14 @@ class TransactionService(
         val amount = rs.getLong("amount_minor")
         return TransactionView(
             rs.getObject("id", UUID::class.java), rs.getObject("account_id", UUID::class.java), rs.getString("account_name"), rs.getString("source_type"),
-            rs.getObject("import_job_id", UUID::class.java), rs.getInt("source_row_number"), rs.getString("external_ref"),
+            rs.getObject("import_job_id", UUID::class.java), rs.getObject("source_row_number") as Int?, rs.getString("external_ref"),
             rs.getDate("booking_date").toLocalDate(), rs.getDate("value_date")?.toLocalDate(), amount, rs.getString("currency"),
             if (amount > 0) Direction.CREDIT else Direction.DEBIT, rs.getString("description"), rs.getString("transaction_type"),
             rs.getObject("category_id", UUID::class.java), rs.getString("category_name"), rs.getString("internal_reference"),
             rs.getBoolean("reconciled"), rs.getTimestamp("created_at").toInstant(), rs.getLong("version"),
+            TransactionOrigin.valueOf(rs.getString("origin")), rs.getTimestamp("excluded_at") != null, rs.getString("exclusion_reason"),
+            rs.getObject("corrects_transaction_id", UUID::class.java), rs.getObject("corrected_by", UUID::class.java),
+            rs.getObject("transfer_id", UUID::class.java),
         )
     }
 }
