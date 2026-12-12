@@ -42,3 +42,17 @@ export const ROLE_LABELS: Record<string, string> = {
 
 /** Backend rank order (authorization/Permissions.kt), highest first, for role pickers. */
 export const ROLES_BY_RANK = ["OWNER", "ADMINISTRATOR", "FINANCE_MANAGER", "ACCOUNTANT", "OPERATOR", "AUDITOR", "VIEWER"] as const;
+
+/** What each permission allows, in words (API key scopes, role explanations). The code stays shown for developers. */
+export const PERMISSION_LABELS: Record<Permission, string> = {
+  ORG_READ: "Voir l'organisation", ORG_UPDATE: "Modifier l'organisation", MEMBER_READ: "Voir les membres", MEMBER_MANAGE: "Gérer les membres",
+  SOURCE_READ: "Voir les sources et comptes", SOURCE_MANAGE: "Gérer les sources et comptes", IMPORT_READ: "Voir les imports",
+  IMPORT_CREATE: "Importer des relevés", TRANSACTION_READ: "Voir les transactions", TRANSACTION_ANNOTATE: "Annoter les transactions",
+  TRANSACTION_EXPORT: "Exporter les transactions", CATEGORY_MANAGE: "Gérer les catégories", RECONCILIATION_READ: "Voir les rapprochements",
+  RECONCILIATION_MATCH: "Proposer des rapprochements", RECONCILIATION_APPROVE: "Valider des rapprochements",
+  RECONCILIATION_REVERSE: "Annuler des rapprochements", REPORT_READ: "Voir les rapports", REPORT_EXPORT: "Exporter les rapports",
+  AUDIT_READ: "Consulter le journal d'audit", SUPPLIER_READ: "Voir les fournisseurs", SUPPLIER_MANAGE: "Gérer les fournisseurs",
+  EXPENSE_READ: "Voir les dépenses", EXPENSE_CREATE: "Déclarer des dépenses", EXPENSE_APPROVE: "Approuver des dépenses",
+  EXPENSE_RECORD_PAYMENT: "Enregistrer des paiements", BUDGET_READ: "Voir les budgets", BUDGET_MANAGE: "Gérer les budgets",
+  API_KEY_MANAGE: "Gérer les clés d'API", WEBHOOK_MANAGE: "Gérer les webhooks",
+};

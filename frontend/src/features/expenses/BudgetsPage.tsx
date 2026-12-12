@@ -61,7 +61,7 @@ export function BudgetsPage() {
   }
   return (
     <>
-      <ArchitecturalSectionHeader index="E3" eyebrow="Dépenses" title="Budgets"
+      <ArchitecturalSectionHeader eyebrow="Dépenses" title="Budgets"
         description="Plafonds par catégorie, devise et période. Consommé = dépenses approuvées ou payées ; engagé = dépenses soumises en attente d'approbation ; disponible = plafond − consommé − engagé."
         actions={permissions.has("BUDGET_MANAGE") ? <Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau budget</Button> : null} />
       <TextField label="Budgets actifs à la date du" type="date" className="mb-4 w-60" value={activeOn} onChange={(e) => setActiveOn(e.target.value)} />

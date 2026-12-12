@@ -45,7 +45,7 @@ export function SuppliersPage() {
   }
   return (
     <>
-      <ArchitecturalSectionHeader index="E2" eyebrow="Dépenses" title="Fournisseurs"
+      <ArchitecturalSectionHeader eyebrow="Dépenses" title="Fournisseurs"
         description="Annuaire des fournisseurs de l'organisation. Un fournisseur archivé reste visible dans l'historique des dépenses."
         actions={canManage ? <Button onClick={() => setEditing("new")}><Plus aria-hidden className="size-4" />Nouveau fournisseur</Button> : null} />
       <div className="mb-4 flex flex-wrap items-end gap-3">

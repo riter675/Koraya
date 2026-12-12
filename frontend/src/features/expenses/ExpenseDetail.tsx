@@ -65,7 +65,7 @@ export function ExpenseDetail() {
   const path = { orgId, id: expenseId };
   return (
     <>
-      <ArchitecturalSectionHeader index="E1" eyebrow="Dépense" title={x.description ?? "Dépense"}
+      <ArchitecturalSectionHeader eyebrow="Dépense" title={x.description ?? "Dépense"}
         description={<span className="inline-flex flex-wrap items-center gap-2"><Badge key={x.status} tone={s.tone} className={firstStatus !== undefined && x.status !== firstStatus ? "k-confirmed" : undefined}>{s.label}</Badge>{x.supplierName ? <span>· {x.supplierName}</span> : null}{author ? <span className="text-muted">· Vous en êtes l&apos;auteur</span> : null}</span>}
         actions={<>
           {x.status === "DRAFT" && author ? <Link href={`/app/${orgId}/expenses/${expenseId}/edit`} className="inline-flex h-10 items-center gap-2 rounded-sm border border-field bg-surface px-4 text-sm font-medium text-navy hover:bg-canvas"><Pencil aria-hidden className="size-4" />Modifier</Link> : null}

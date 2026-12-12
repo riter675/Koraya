@@ -58,7 +58,7 @@ export function SettingsPage() {
   const stale = isApiError(err) && err.code === "CONCURRENT_MODIFICATION";
   return (
     <>
-      <ArchitecturalSectionHeader index="G3" eyebrow="Gouvernance" title="Organisation"
+      <ArchitecturalSectionHeader eyebrow="Gouvernance" title="Organisation"
         description="Informations légales déclarées par l'organisation. Elles ne sont pas vérifiées automatiquement."
         actions={<Badge tone={verification.tone}>{verification.label}</Badge>} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-5 md:grid-cols-2">

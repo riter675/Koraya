@@ -15,6 +15,7 @@ import { keys } from "@/lib/api/keys";
 import { cx } from "@/lib/cx";
 import { errorMessage } from "@/lib/errors/messages";
 import { isApiError } from "@/lib/errors/api-error";
+import { plural } from "@/lib/formatting/plural";
 
 export const CATEGORY_KIND: Record<string, string> = { INCOME: "Recettes", EXPENSE: "Dépenses", ANY: "Mixte" };
 
@@ -89,7 +90,7 @@ export function CategoriesDialog({ orgId, open, onClose }: { orgId: string; open
                   setMode(null); await refresh();
                   // Moved transactions changed category: their lists and reports must reload.
                   if (moved > 0) await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "transactions") });
-                  notify({ kind: "success", text: moved > 0 ? `${c.name} archivée, ${moved} transaction(s) réaffectée(s).` : `${c.name} archivée.` });
+                  notify({ kind: "success", text: moved > 0 ? `${c.name} archivée. ${moved === 1 ? "1 transaction a été réaffectée" : `${plural(moved, "transaction", "transactions")} ont été réaffectées`}.` : `${c.name} archivée.` });
                 }}
                 onCancel={() => setMode(null)} />
             ) : null}

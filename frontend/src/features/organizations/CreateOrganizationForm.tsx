@@ -56,7 +56,7 @@ export function CreateOrganizationForm() {
 
   return (
     <>
-      <ArchitecturalSectionHeader index="01" eyebrow="Organisation" title="Créer votre organisation"
+      <ArchitecturalSectionHeader eyebrow="Organisation" title="Créer votre organisation"
         description="Vous en serez le propriétaire. Les informations légales servent à identifier l'entreprise ; elles ne sont pas vérifiées automatiquement." />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-5 md:grid-cols-2">
         <div className="md:col-span-2"><FormError error={error} /></div>

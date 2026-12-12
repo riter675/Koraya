@@ -45,7 +45,7 @@ export function ReconciliationPage() {
   const visible = TABS.filter((t) => t.key !== "manual" || permissions.has("RECONCILIATION_MATCH"));
   return (
     <>
-      <ArchitecturalSectionHeader index="R1" eyebrow="Contrôle" title="Rapprochement"
+      <ArchitecturalSectionHeader eyebrow="Contrôle" title="Rapprochement"
         description="Comparez les lignes de relevé (banque, mobile money) aux écritures de vos livres. Le moteur propose ; une personne habilitée valide. Chaque décision est tracée." />
       {permissions.has("RECONCILIATION_MATCH") ? <RunPanel orgId={orgId} /> : null}
       <div className="mt-8"><Tabs tabs={visible} value={tab} onChange={(k) => set({ tab: k })} label="Vues du rapprochement" idPrefix="rec" /></div>
@@ -76,7 +76,7 @@ function RunPanel({ orgId }: { orgId: string }) {
   return (
     <Panel className="p-5">
       <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); run.mutate(); }}>
-        <p className="font-mono text-xs text-forest">Rapprochement automatique</p>
+        <p className="k-eyebrow text-forest">Rapprochement automatique</p>
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField label="Relevé (côté banque / opérateur)" required value={statement} onChange={(e) => setStatement(e.target.value)}>
             <option value="">Choisir un compte…</option>

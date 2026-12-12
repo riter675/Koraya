@@ -58,7 +58,7 @@ export function ImportDetail() {
   const account = accounts.data?.find((a) => a.id === j.accountId);
   return (
     <>
-      <ArchitecturalSectionHeader index="D2" eyebrow="Import" title={j.fileName ?? "Import"}
+      <ArchitecturalSectionHeader eyebrow="Import" title={j.fileName ?? "Import"}
         description={<>Compte {account ? <strong>{account.name} ({account.currency})</strong> : "compte inconnu"} · {j.format} · {formatFileSize(j.fileSize)}</>}
         actions={j.status === "FAILED" && permissions.has("IMPORT_CREATE") ? <Button variant="secondary" loading={retry.isPending} onClick={() => retry.mutate()}><RotateCw aria-hidden className="size-4" />Relancer</Button> : null} />
       <FormError error={retry.error} />
@@ -69,10 +69,10 @@ export function ImportDetail() {
             <dt className="text-muted">Créé</dt><dd className="tabular">{formatDateTime(j.createdAt)}</dd>
             <dt className="text-muted">Démarré</dt><dd className="tabular">{formatDateTime(j.startedAt)}</dd>
             <dt className="text-muted">Terminé</dt><dd className="tabular">{formatDateTime(j.completedAt)}</dd>
-            <dt className="text-muted">Tentatives</dt><dd className="tabular">{j.attempts ?? 0}</dd>
-            <dt className="text-muted">Lignes partielles</dt><dd>{j.allowPartial ? "Acceptées (lignes valides importées)" : "Refusées (tout ou rien)"}</dd>
+            <dt className="text-muted">Tentatives de traitement</dt><dd className="tabular">{j.attempts ?? 0}</dd>
+            <dt className="text-muted">Lignes invalides</dt><dd>{j.allowPartial ? "Écartées, les lignes valides sont importées" : "Import refusé en entier dès qu'une ligne est invalide"}</dd>
             <dt className="text-muted">Analyse antivirus</dt><dd>{scanLabel(j.scanStatus)}</dd>
-            <dt className="text-muted">Empreinte</dt><dd><TransactionReference value={j.fileSha256} label="Empreinte SHA-256" /></dd>
+            <dt className="text-muted" title="Calculée à la réception : elle prouve que le fichier n'a pas changé depuis.">Empreinte du fichier</dt><dd><TransactionReference value={j.fileSha256} label="Empreinte du fichier (SHA-256)" /></dd>
           </dl>
           {done && (j.acceptedRows ?? 0) > 0 ? (
             <Link className="text-sm font-medium text-forest hover:underline" href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</Link>

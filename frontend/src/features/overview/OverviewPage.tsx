@@ -63,7 +63,7 @@ export function OverviewPage() {
 
   return (
     <>
-      <ArchitecturalSectionHeader index="00" eyebrow="Vue d'ensemble" title={organization?.tradeName || organization?.legalName || "Organisation"}
+      <ArchitecturalSectionHeader eyebrow="Vue d'ensemble" title={organization?.tradeName || organization?.legalName || "Organisation"}
         description="Ce qui demande votre attention, et les flux importés du mois en cours." />
       {work.length > 0 ? <Panel className="mb-6 grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">{work}</Panel> : null}
       {can("TRANSACTION_READ") ? (

@@ -18,9 +18,10 @@ import { keys } from "@/lib/api/keys";
 import { errorMessage } from "@/lib/errors/messages";
 import { isApiError } from "@/lib/errors/api-error";
 import { formatDate, formatRelative } from "@/lib/formatting/dates";
-import type { Permission } from "@/lib/permissions";
+import { PERMISSION_LABELS, type Permission } from "@/lib/permissions";
 import { useDeveloperCatalog } from "./queries";
 import { SecretReveal } from "./SecretReveal";
+import { plural } from "@/lib/formatting/plural";
 
 type Key = Schemas["ApiKeyView"];
 const KEY_STATUS: Record<string, { label: string; tone: "success" | "neutral" | "warning" }> = {
@@ -45,7 +46,7 @@ export function ApiKeysPage() {
   }
   return (
     <>
-      <ArchitecturalSectionHeader index="T1" eyebrow="Développeurs" title="Clés d'API"
+      <ArchitecturalSectionHeader eyebrow="Développeurs" title="Clés d'API"
         description="Accès machine à l'API, limité aux permissions choisies (jamais plus que les vôtres). Une clé révoquée cesse de fonctionner immédiatement."
         actions={<Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouvelle clé</Button>} />
       <Panel>
@@ -55,7 +56,7 @@ export function ApiKeysPage() {
           <DataTable<Key> caption="Clés d'API" rows={q.data} rowKey={(k) => k.id!} columns={[
             { key: "name", header: "Nom", cell: (k) => <span className="flex items-center gap-2 font-medium text-navy"><KeyRound aria-hidden className="size-4 text-muted" />{k.name}</span> },
             { key: "prefix", header: "Préfixe", cell: (k) => <code className="font-mono text-xs">{k.prefix}…</code> },
-            { key: "scopes", header: "Permissions", secondary: true, cell: (k) => <span className="text-xs text-muted">{k.scopes?.length ?? 0} permission(s)</span> },
+            { key: "scopes", header: "Permissions", secondary: true, cell: (k) => <span className="text-xs text-muted">{plural(k.scopes?.length ?? 0, "permission", "permissions")}</span> },
             { key: "used", header: "Dernière utilisation", secondary: true, cell: (k) => <span className="text-xs">{k.lastUsedAt ? formatRelative(k.lastUsedAt) : "Jamais"}</span> },
             { key: "exp", header: "Expiration", cell: (k) => <span className="text-xs tabular">{formatDate(k.expiresAt?.slice(0, 10))}</span> },
             { key: "status", header: "État", cell: (k) => { const s = KEY_STATUS[k.status ?? ""] ?? { label: k.status ?? "Inconnu", tone: "neutral" as const }; return <Badge tone={s.tone}>{s.label}</Badge>; } },
@@ -100,12 +101,13 @@ function CreateKeyDialog({ open, orgId, onClose, onCreated }: { open: boolean; o
           <TextField label="Validité (jours)" type="number" min={1} max={365} required value={days} onChange={(e) => setDays(e.target.value)} hint="Entre 1 et 365 jours." />
         </div>
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-navy">Permissions accordées <span className="font-normal text-muted">({scopes.length} sélectionnée(s))</span></legend>
+          <legend className="mb-2 text-sm font-medium text-navy">Permissions accordées <span className="font-normal text-muted">({scopes.length === 0 ? "aucune" : scopes.length === 1 ? "1 choisie" : `${scopes.length} choisies`})</span></legend>
           {catalog.isPending ? <p className="text-sm text-muted">Chargement…</p> : (
             <div className="grid max-h-64 gap-1 overflow-y-auto rounded-sm border border-line p-3 sm:grid-cols-2">
               {grantable.map((s) => (
-                <label key={s} className="flex items-center gap-2 font-mono text-xs">
-                  <input type="checkbox" className="size-4 accent-forest" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} />{s}
+                <label key={s} className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-forest" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} />
+                  <span>{PERMISSION_LABELS[s as Permission] ?? s}<code className="block font-mono text-2xs text-muted">{s}</code></span>
                 </label>
               ))}
             </div>

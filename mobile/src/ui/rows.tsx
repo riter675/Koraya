@@ -33,7 +33,7 @@ export function ExpenseRow({ e }: { e: Expense }) {
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
           <StatusBadge map={EXPENSE_STATUS} value={e.status} />
           <Text variant="caption">{formatDate(e.expenseDate)}</Text>
-          {(e.receiptCount ?? 0) > 0 ? <Paperclip size={14} color={colors.muted} accessibilityLabel={`${e.receiptCount} justificatif(s)`} /> : null}
+          {(e.receiptCount ?? 0) > 0 ? <Paperclip size={14} color={colors.muted} accessibilityLabel={e.receiptCount === 1 ? "1 justificatif" : `${e.receiptCount} justificatifs`} /> : null}
         </View>
       </View>
       <Amount minor={e.amountMinor ?? 0} currency={e.currency ?? "XOF"} variant="label" />

@@ -63,7 +63,7 @@ export function SourcesPage() {
   const error = sources.error ?? accounts.error;
   return (
     <>
-      <ArchitecturalSectionHeader index="D1" eyebrow="Données financières" title="Sources et comptes"
+      <ArchitecturalSectionHeader eyebrow="Données financières" title="Sources et comptes"
         description="Une source est un établissement ou un système (banque, mobile money, livres internes). Chaque compte a une devise ; ses relevés sont importés depuis des fichiers. KORAYA ne se connecte à aucune banque."
         actions={canManage ? <Button onClick={() => setNewSource(true)}><Plus aria-hidden className="size-4" />Nouvelle source</Button> : null} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

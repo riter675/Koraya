@@ -67,7 +67,7 @@ export function TransactionsPage() {
   const accountName = (id?: string) => accounts.data?.find((a) => a.id === id)?.name;
   return (
     <>
-      <ArchitecturalSectionHeader index="D3" eyebrow="Données financières" title="Transactions importées"
+      <ArchitecturalSectionHeader eyebrow="Données financières" title="Transactions importées"
         description="Lignes issues de vos relevés importés. Vous pouvez les catégoriser, les référencer et les commenter ; leur montant et leur date d'origine ne sont jamais modifiés."
         actions={<>
           {permissions.has("CATEGORY_MANAGE") ? <Button variant="secondary" onClick={() => setCatOpen(true)}><Tags aria-hidden className="size-4" />Catégories</Button> : null}

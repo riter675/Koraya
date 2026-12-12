@@ -39,7 +39,7 @@ export function ExpensesPage() {
   });
   return (
     <>
-      <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Dépenses"
+      <ArchitecturalSectionHeader eyebrow="Dépenses" title="Dépenses"
         description="Déclaration, approbation par une autre personne, puis enregistrement du paiement. KORAYA n'exécute aucun paiement : il en garde la trace et, si possible, la preuve dans un relevé importé."
         actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
       <div className="mb-4 flex flex-wrap items-end gap-3">

@@ -19,15 +19,15 @@ import { keys } from "@/lib/api/keys";
 import { isApiError } from "@/lib/errors/api-error";
 import { errorMessage } from "@/lib/errors/messages";
 import { formatDateTime, formatRelative } from "@/lib/formatting/dates";
+import { describeDevice } from "@/lib/formatting/device";
 import type { ThemeId } from "@/lib/theme";
 import { ThemePicker } from "./ThemePicker";
 
-function Section({ index, title, description, children }: { index: string; title: string; description?: string; children: React.ReactNode }) {
+function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={`section-${index.toLowerCase()}`} className="scroll-mt-20 grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
+    <section id={id} className="scroll-mt-20 grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
       <div>
-        <p className="font-mono text-xs text-forest">{index}</p>
-        <h2 className="mt-1 text-base font-semibold text-navy">{title}</h2>
+        <h2 className="text-base font-semibold text-navy">{title}</h2>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
       <div className="min-w-0">{children}</div>
@@ -41,23 +41,23 @@ export function AccountPage({ theme }: { theme: ThemeId }) {
   return (
     <>
       <ArchitecturalSectionHeader eyebrow="Compte personnel" title="Mon compte" description="Votre identité, vos sessions et la sécurité de votre accès. Ces réglages vous concernent, pas l'organisation." />
-      <Section index="A1" title="Profil" description="Votre nom et votre téléphone. L'adresse e-mail sert d'identifiant et ne se modifie pas ici.">
+      <Section id="profil" title="Profil" description="Votre nom et votre téléphone. L'adresse e-mail sert d'identifiant et ne se modifie pas ici.">
         {user ? <Profile user={user} /> : <TableSkeleton rows={2} cols={2} />}
       </Section>
-      <Section index="A2" title="Sessions actives" description="Appareils actuellement connectés à votre compte."><Sessions /></Section>
-      <Section index="A3" title="Mot de passe" description="Changer le mot de passe ferme vos autres sessions."><PasswordChange /></Section>
-      <Section index="A4" title="Double authentification" description="Un code à usage unique (application TOTP) est demandé à chaque connexion.">
+      <Section id="sessions" title="Sessions actives" description="Appareils actuellement connectés à votre compte."><Sessions /></Section>
+      <Section id="mot-de-passe" title="Mot de passe" description="Changer le mot de passe ferme vos autres sessions."><PasswordChange /></Section>
+      <Section id="double-authentification" title="Double authentification" description="Un code à usage unique (application TOTP) est demandé à chaque connexion.">
         <Mfa enabled={Boolean(user?.mfaEnabled)} />
       </Section>
-      <Section index="A5" title="Vos données" description="Export de toutes les données personnelles détenues à votre sujet (JSON).">
+      <Section id="donnees" title="Vos données" description="Export de toutes les données personnelles détenues à votre sujet (JSON).">
         <Button variant="secondary" onClick={() => void downloadFile("/api/v1/me/data-export", "koraya-donnees-personnelles.json")}>
           <Download aria-hidden className="size-4" />Télécharger mes données
         </Button>
       </Section>
-      <Section index="A6" title="Apparence" description="Choisissez le thème de votre espace. L'aperçu montre les vraies couleurs de chaque thème.">
+      <Section id="apparence" title="Apparence" description="Choisissez le thème de votre espace. L'aperçu montre les vraies couleurs de chaque thème.">
         <ThemePicker initial={theme} />
       </Section>
-      <Section index="A7" title="Fermer le compte" description="Irréversible : vos accès sont supprimés et votre identité est anonymisée. Les écritures d'audit des organisations sont conservées.">
+      <Section id="fermer-le-compte" title="Fermer le compte" description="Irréversible : vos accès sont supprimés et votre identité est anonymisée. Les écritures d'audit des organisations sont conservées.">
         <CloseAccount mfaEnabled={Boolean(user?.mfaEnabled)} />
       </Section>
     </>
@@ -156,8 +156,8 @@ function Sessions() {
         <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
           <Laptop aria-hidden className="size-5 text-muted" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium" title={s.userAgent ?? undefined}>{s.userAgent ? s.userAgent.slice(0, 80) : "Appareil inconnu"}</p>
-            <p className="text-xs text-muted">{s.ipAddress ?? "Adresse inconnue"} · active {formatRelative(s.lastSeenAt)} · ouverte le {formatDateTime(s.createdAt)}</p>
+            <p className="truncate font-medium" title={s.userAgent ?? undefined}>{describeDevice(s.userAgent)}</p>
+            <p className="text-xs text-muted">Adresse IP {s.ipAddress ?? "inconnue"} · active {formatRelative(s.lastSeenAt)} · ouverte le {formatDateTime(s.createdAt)}</p>
           </div>
           {s.current ? <Badge tone="info">Cette session</Badge> : (
             <Button size="sm" variant="secondary" loading={revoke.isPending && revoke.variables === s.id} onClick={() => revoke.mutate(s.id!)}>Fermer</Button>

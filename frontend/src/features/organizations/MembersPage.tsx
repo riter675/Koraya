@@ -58,7 +58,7 @@ export function MembersPage() {
   const pending = (invitations.data ?? []).filter((i) => i.status === "PENDING");
   return (
     <>
-      <ArchitecturalSectionHeader index="G2" eyebrow="Gouvernance" title="Membres"
+      <ArchitecturalSectionHeader eyebrow="Gouvernance" title="Membres"
         description="Chaque membre a un rôle ; le rôle fixe ce qu'il peut voir et faire. Vous ne pouvez pas attribuer un rôle supérieur au vôtre."
         actions={canManage ? <Button onClick={() => setInviteOpen(true)}><MailPlus aria-hidden className="size-4" />Inviter</Button> : null} />
       {members.isPending ? <TableSkeleton /> : members.isError ? <ErrorPanel error={members.error} onRetry={() => void members.refetch()} /> : (

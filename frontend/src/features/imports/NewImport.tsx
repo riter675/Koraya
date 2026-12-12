@@ -134,20 +134,20 @@ export function NewImport() {
 
   return (
     <>
-      <ArchitecturalSectionHeader index="D2" eyebrow="Import" title="Importer un relevé"
+      <ArchitecturalSectionHeader eyebrow="Import" title="Importer un relevé"
         description="Le fichier est analysé par KORAYA après l'envoi. Les lignes déjà importées sont reconnues et ignorées." />
       <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-6">
           <FormError error={error} />
           <Panel className="grid gap-5 p-5 md:grid-cols-2">
-            <p className="font-mono text-xs text-forest md:col-span-2">01 · Compte et fichier</p>
+            <p className="k-eyebrow text-forest md:col-span-2">Étape 1 sur 2 · Compte et fichier</p>
             <SelectField label="Compte" required value={accountId} error={fieldErrors.accountId} onChange={(e) => setAccountId(e.target.value)}
               hint={account ? `Devise du compte : ${account.currency}. Toutes les lignes doivent être dans cette devise.` : undefined}>
               <option value="">Choisir un compte…</option>
               {accounts.data?.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
             </SelectField>
-            <SelectField label="Encodage" value={encoding} onChange={(e) => setEncoding(e.target.value as typeof encoding)} hint="WINDOWS-1252 pour certains anciens exports bancaires (accents mal affichés).">
-              <option value="UTF-8">UTF-8</option><option value="WINDOWS-1252">WINDOWS-1252</option>
+            <SelectField label="Format des caractères" value={encoding} onChange={(e) => setEncoding(e.target.value as typeof encoding)} hint="Si les accents s'affichent mal dans l'aperçu, choisissez l'autre option.">
+              <option value="UTF-8">Standard (UTF-8)</option><option value="WINDOWS-1252">Anciens logiciels bancaires (Windows-1252)</option>
             </SelectField>
             <div className="md:col-span-2">
               <label htmlFor="import-file"
@@ -167,7 +167,7 @@ export function NewImport() {
 
           {file ? (
             <Panel className="grid gap-5 p-5 md:grid-cols-2">
-              <p className="font-mono text-xs text-forest md:col-span-2">02 · Correspondance des colonnes</p>
+              <p className="k-eyebrow text-forest md:col-span-2">Étape 2 sur 2 · Colonnes du fichier</p>
               {isXlsx ? <p className="text-sm text-muted md:col-span-2">Pour un fichier XLSX, saisissez les noms exacts des colonnes de la première ligne de la feuille (l&apos;aperçu n&apos;est disponible que pour les CSV).</p> : null}
               {fieldErrors.amount ? <p role="alert" className="text-sm font-medium text-danger md:col-span-2">{fieldErrors.amount}</p> : null}
               {FIELDS.map(select)}

@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {isError && isApiError(error) && error.code === "MFA_REQUIRED_BY_ORGANIZATION" ? (
             <ModularEmptyState title="Double authentification requise"
               description="Cette organisation exige la double authentification de tous ses membres. Activez-la sur votre compte : l'accès revient aussitôt, sans vous reconnecter."
-              action={<Link href="/app/account#section-a4" className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover">Activer la double authentification</Link>} />
+              action={<Link href="/app/account#double-authentification" className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover">Activer la double authentification</Link>} />
           ) : isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
             : forbidden ? <ModularEmptyState title="Accès réservé" description={`Votre rôle dans cette organisation ne donne pas accès à « ${forbidden.label} ». Demandez à un administrateur si vous en avez besoin.`} />
             : isPending && required?.needs ? <TableSkeleton />

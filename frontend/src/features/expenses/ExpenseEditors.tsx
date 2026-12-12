@@ -15,7 +15,7 @@ export function NewExpense() {
   const { orgId, currency } = useOrganization();
   return (
     <>
-      <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Nouvelle dépense" description="La dépense est créée en brouillon ; soumettez-la ensuite pour approbation." />
+      <ArchitecturalSectionHeader eyebrow="Dépenses" title="Nouvelle dépense" description="La dépense est créée en brouillon ; soumettez-la ensuite pour approbation." />
       <ExpenseForm orgId={orgId} defaultCurrency={currency} />
     </>
   );
@@ -32,7 +32,7 @@ export function EditExpense() {
   if (q.isError) return <ErrorPanel error={q.error} />;
   return (
     <>
-      <ArchitecturalSectionHeader index="E1" eyebrow="Dépenses" title="Modifier le brouillon" />
+      <ArchitecturalSectionHeader eyebrow="Dépenses" title="Modifier le brouillon" />
       {q.data.status === "DRAFT" ? <ExpenseForm orgId={orgId} defaultCurrency={currency} expense={q.data} /> : <Panel className="flex flex-wrap items-center justify-between gap-3 p-5">
         <p className="text-sm text-muted">Cette dépense n&apos;est plus un brouillon : seuls les brouillons peuvent être modifiés.</p>
         <Link href={`/app/${orgId}/expenses/${q.data.id}`} className="text-sm font-semibold text-forest underline-offset-4 hover:underline">Voir la dépense</Link>

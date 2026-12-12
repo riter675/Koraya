@@ -1,5 +1,5 @@
 /**
- * The Modular Cube — single source of the KORAYA symbol geometry (brand guidelines §02).
+ * The Modular Cube: single source of the KORAYA symbol geometry (brand guidelines §02).
  *
  * A 2×2×2 cube built from three modules separated by channels, in one isometric projection (30°):
  *   1. a column (full height, left),

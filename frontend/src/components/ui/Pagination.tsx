@@ -15,7 +15,7 @@ export function Pagination({ page, totalPages, totalItems, size, onPage }: Props
   const last = Math.min(totalItems, (page + 1) * size);
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-line px-4 py-3 text-sm text-muted">
-      <p className="tabular">{first.toLocaleString("fr-FR")}–{last.toLocaleString("fr-FR")} sur {totalItems.toLocaleString("fr-FR")}</p>
+      <p className="tabular">{first === last ? first.toLocaleString("fr-FR") : `${first.toLocaleString("fr-FR")} à ${last.toLocaleString("fr-FR")}`} sur {totalItems.toLocaleString("fr-FR")}</p>
       <div className="flex items-center gap-2">
         <Button variant="secondary" size="sm" disabled={page <= 0} onClick={() => onPage(page - 1)} aria-label="Page précédente">
           <ChevronLeft aria-hidden className="size-4" />

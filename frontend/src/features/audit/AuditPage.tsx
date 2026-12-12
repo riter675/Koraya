@@ -13,6 +13,7 @@ import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
+import { AUDIT_GROUPS, auditActionLabel, OBJECT_TYPES } from "@/lib/formatting/audit";
 import { AUDIT_OUTCOME } from "@/lib/formatting/status";
 import { useUrlState } from "@/lib/useUrlState";
 
@@ -25,7 +26,7 @@ const endOf = (d: string) => (d ? `${d}T23:59:59.999Z` : undefined);
 export function AuditPage() {
   const { orgId } = useOrganization();
   const { state, set, page } = useUrlState(FILTERS);
-  const [draft, setDraft] = useState({ action: state.action, objectType: state.objectType, objectId: state.objectId });
+  const [objectId, setObjectId] = useState(state.objectId);
   const { members, names: people } = useMemberNames(orgId);
   const q = useQuery({
     queryKey: keys.scoped(orgId, "audit", state, page),
@@ -37,9 +38,9 @@ export function AuditPage() {
   });
   return (
     <>
-      <ArchitecturalSectionHeader index="G1" eyebrow="Gouvernance" title="Journal d'audit"
+      <ArchitecturalSectionHeader eyebrow="Gouvernance" title="Journal d'audit"
         description="Trace en ajout seul des actions effectuées dans l'organisation : qui, quoi, quand, avec quel résultat. L'application ne peut ni modifier ni supprimer un événement, et la consultation du journal est elle-même journalisée." />
-      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => { e.preventDefault(); set({ action: draft.action.trim(), objectType: draft.objectType.trim(), objectId: draft.objectId.trim() }); }}>
+      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => { e.preventDefault(); set({ objectId: objectId.trim() }); }}>
         <SelectField label="Auteur" value={state.actorUserId} onChange={(e) => set({ actorUserId: e.target.value })}>
           <option value="">Tous</option>
           {(members.data ?? []).map((m) => <option key={m.userId} value={m.userId}>{people.get(m.userId!)}</option>)}
@@ -50,12 +51,24 @@ export function AuditPage() {
         </SelectField>
         <TextField label="Du" type="date" value={state.from} max={state.to || undefined} onChange={(e) => set({ from: e.target.value })} />
         <TextField label="Au" type="date" value={state.to} min={state.from || undefined} onChange={(e) => set({ to: e.target.value })} />
-        <TextField label="Action exacte" mono placeholder="expense.approved" value={draft.action} onChange={(e) => setDraft({ ...draft, action: e.target.value })} />
-        <TextField label="Type d'objet" mono placeholder="expense" value={draft.objectType} onChange={(e) => setDraft({ ...draft, objectType: e.target.value })} />
-        <TextField label="Identifiant d'objet" mono value={draft.objectId} onChange={(e) => setDraft({ ...draft, objectId: e.target.value })} />
+        <SelectField label="Action" value={state.action} onChange={(e) => set({ action: e.target.value })}>
+          <option value="">Toutes</option>
+          {state.action && auditActionLabel(state.action) === state.action ? <option value={state.action}>{state.action}</option> : null}
+          {AUDIT_GROUPS.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {Object.entries(g.actions).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            </optgroup>
+          ))}
+        </SelectField>
+        <SelectField label="Élément concerné" value={state.objectType} onChange={(e) => set({ objectType: e.target.value })}>
+          <option value="">Tous</option>
+          {Object.entries(OBJECT_TYPES).sort((x, y) => x[1].localeCompare(y[1], "fr")).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+        </SelectField>
+        <TextField label="Identifiant de l'élément" mono value={objectId} onChange={(e) => setObjectId(e.target.value)}
+          hint="Pour suivre un élément précis : copiez son identifiant depuis un événement." />
         <div className="flex items-end gap-2">
           <Button type="submit" variant="secondary">Filtrer</Button>
-          <Button variant="ghost" onClick={() => { setDraft({ action: "", objectType: "", objectId: "" }); set(Object.fromEntries(FILTERS.map((k) => [k, null]))); }}>Réinitialiser</Button>
+          <Button variant="ghost" onClick={() => { setObjectId(""); set(Object.fromEntries(FILTERS.map((k) => [k, null]))); }}>Réinitialiser</Button>
         </div>
       </form>
       <Panel className="p-5">

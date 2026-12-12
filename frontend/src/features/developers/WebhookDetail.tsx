@@ -24,6 +24,7 @@ import { formatDateTime } from "@/lib/formatting/dates";
 import { DELIVERY_STATUS, statusOf } from "@/lib/formatting/status";
 import { SecretReveal } from "./SecretReveal";
 import { EVENT_LABELS, EventPicker, WebhookStatus } from "./WebhooksPage";
+import { plural } from "@/lib/formatting/plural";
 
 type Delivery = Schemas["DeliveryView"];
 
@@ -59,7 +60,7 @@ export function WebhookDetail() {
   return (
     <>
       <Link href={`/app/${orgId}/developers/webhooks`} className="mb-4 inline-flex items-center gap-1 text-sm text-forest hover:underline"><ArrowLeft aria-hidden className="size-4" />Webhooks</Link>
-      <ArchitecturalSectionHeader index="T2" eyebrow="Webhook" title={hook.url ?? "Webhook"}
+      <ArchitecturalSectionHeader eyebrow="Webhook" title={hook.url ?? "Webhook"}
         description={<span className="inline-flex flex-wrap items-center gap-2"><WebhookStatus w={hook} />{hook.description ? <span>{hook.description}</span> : null}{hook.disabledReason ? <span className="text-warning">{disabledReasonLabel(hook.disabledReason)}</span> : null}</span>}
         actions={<>
           <Button variant="secondary" disabled={!active} onClick={() => void run(() => unwrap(api.POST("/api/v1/organizations/{orgId}/webhooks/{id}/ping", { params: { path } })), "Événement de test mis en file d'envoi.")}><Send aria-hidden className="size-4" />Tester</Button>
@@ -71,7 +72,7 @@ export function WebhookDetail() {
       <Panel className="mb-6 p-5">
         <h2 className="mb-2 text-sm font-semibold text-navy">Événements abonnés</h2>
         <ul className="flex flex-wrap gap-2">{hook.eventTypes?.map((t) => <li key={t}><Badge tone="neutral">{EVENT_LABELS[t] ?? t}</Badge></li>)}</ul>
-        <p className="mt-3 text-xs text-muted">{hook.consecutiveFailures ?? 0} échec(s) consécutif(s) · créé le {formatDateTime(hook.createdAt)}</p>
+        <p className="mt-3 text-xs text-muted">{plural(hook.consecutiveFailures ?? 0, "échec consécutif", "échecs consécutifs")} · créé le {formatDateTime(hook.createdAt)}</p>
       </Panel>
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="text-lg font-bold text-navy">Envois</h2>

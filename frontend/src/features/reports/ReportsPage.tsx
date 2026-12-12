@@ -23,6 +23,7 @@ import { errorMessage } from "@/lib/errors/messages";
 import { formatDate, formatDateTime, presetPeriod, type Period } from "@/lib/formatting/dates";
 import { formatMoney, minorDigits } from "@/lib/formatting/money";
 import { useUrlState } from "@/lib/useUrlState";
+import { plural } from "@/lib/formatting/plural";
 
 const REPORTS = [
   { key: "cash-flow", label: "Flux importés" },
@@ -72,7 +73,7 @@ export function ReportsPage() {
 
   return (
     <>
-      <ArchitecturalSectionHeader index="A1" eyebrow="Analyse" title="Rapports"
+      <ArchitecturalSectionHeader eyebrow="Analyse" title="Rapports"
         description="Synthèses calculées à partir des données importées et enregistrées. Chaque devise est présentée séparément : aucun montant n'est converti ni additionné entre devises."
         actions={permissions.has("REPORT_EXPORT") ? <>
           <Button variant="secondary" loading={exporting === "CSV"} onClick={() => void exportAs("CSV")}><Download aria-hidden className="size-4" />CSV</Button>
@@ -207,7 +208,7 @@ function FlowTooltip({ active, payload, currency }: { active?: boolean; payload?
       <p className="mb-1 font-medium text-navy">{formatDate(b.periodStart)} → {formatDate(b.periodEnd)}</p>
       <p><span className="mr-1.5 inline-block size-2 bg-chart-in" aria-hidden />Entrées {formatMoney(b.inflowMinor ?? 0, currency)}</p>
       <p><span className="mr-1.5 inline-block size-2 bg-chart-out" aria-hidden />Sorties {formatMoney(b.outflowMinor ?? 0, currency)}</p>
-      <p className="mt-1 font-medium">Net {formatMoney(b.netMinor ?? 0, currency, { signed: true })} · {b.transactionCount} transaction(s)</p>
+      <p className="mt-1 font-medium">Net {formatMoney(b.netMinor ?? 0, currency, { signed: true })} · {plural(b.transactionCount ?? 0, "transaction", "transactions")}</p>
     </div>
   );
 }
@@ -233,7 +234,7 @@ function Breakdown({ orgId, kind, query }: { orgId: string; kind: "expenses-by-c
           <Panel key={cur} className="mb-6 p-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-bold text-navy">{cur}</h2>
-              <p className="text-sm text-muted tabular">Total {formatMoney(s.totalMinor ?? 0, cur)} · {s.count} élément(s)</p>
+              <p className="text-sm text-muted tabular">Total {formatMoney(s.totalMinor ?? 0, cur)} · {plural(s.count ?? 0, "transaction", "transactions")}</p>
             </div>
             {/* Ranked horizontal bars drawn in HTML: exact labels, readable on mobile, a table by construction. */}
             <table className="w-full text-sm tabular">

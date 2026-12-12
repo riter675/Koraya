@@ -18,6 +18,7 @@ import { keys } from "@/lib/api/keys";
 import { isApiError } from "@/lib/errors/api-error";
 import { useDeveloperCatalog } from "./queries";
 import { SecretReveal } from "./SecretReveal";
+import { plural } from "@/lib/formatting/plural";
 
 export const EVENT_LABELS: Record<string, string> = {
   "import.completed": "Import terminé", "import.rejected": "Import rejeté",
@@ -37,7 +38,7 @@ export function WebhooksPage() {
   const q = useQuery({ queryKey: keys.scoped(orgId, "webhooks"), queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/webhooks", { params: { path: { orgId } } })) });
   return (
     <>
-      <ArchitecturalSectionHeader index="T2" eyebrow="Développeurs" title="Webhooks"
+      <ArchitecturalSectionHeader eyebrow="Développeurs" title="Webhooks"
         description="Notifications HTTPS signées envoyées à vos systèmes lors d'événements. Chaque envoi est signé avec un secret propre au point de terminaison ; les échecs sont retentés puis le point est désactivé."
         actions={<Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau webhook</Button>} />
       {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
@@ -50,7 +51,7 @@ export function WebhooksPage() {
                 <Link href={`/app/${orgId}/developers/webhooks/${w.id}`} className="grid gap-2 px-5 py-4 hover:bg-canvas sm:grid-cols-[1fr_auto] sm:items-center">
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 font-mono text-sm text-navy"><Webhook aria-hidden className="size-4 shrink-0 text-muted" /><span className="truncate">{w.url}</span></span>
-                    <span className="mt-1 block text-xs text-muted">{w.description ? `${w.description} · ` : ""}{w.eventTypes?.length ?? 0} événement(s){(w.consecutiveFailures ?? 0) > 0 ? ` · ${w.consecutiveFailures} échec(s) consécutif(s)` : ""}</span>
+                    <span className="mt-1 block text-xs text-muted">{w.description ? `${w.description} · ` : ""}{plural(w.eventTypes?.length ?? 0, "événement suivi", "événements suivis")}{(w.consecutiveFailures ?? 0) > 0 ? ` · ${plural(w.consecutiveFailures ?? 0, "échec consécutif", "échecs consécutifs")}` : ""}</span>
                   </span>
                   <WebhookStatus w={w} />
                 </Link>
