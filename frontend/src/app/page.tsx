@@ -53,14 +53,33 @@ function Photo({ name, width, height, alt, sizes, className = "", position = "50
   );
 }
 
+/**
+ * Floating, translucent excerpt laid over the photograph: the payment she is checking, as KORAYA would show it once
+ * matched. Decorative and fictional; it repeats nothing the page needs.
+ */
+function PaymentCard() {
+  return (
+    <div aria-hidden className="absolute -bottom-2 -left-3 w-[15.5rem] rounded-2xl border border-white/15 bg-deep/70 p-4 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.7)] backdrop-blur-md sm:-left-8 md:bottom-10 md:-left-14">
+      <p className="font-mono text-[10px] tracking-[0.14em] text-mist uppercase">Mobile money · reçu</p>
+      <p className="mt-1.5 font-display text-2xl text-white tabular-nums">+48 500 F</p>
+      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
+        <span className="text-mist">Relevé ↔ livres</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-forest/35 px-2.5 py-1 font-medium text-white">
+          <span className="size-1.5 rounded-full bg-[#6fd3a0]" />Rapproché
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** Small, simplified excerpt of the real interface under each step. Fictional figures; the list carries a visible note. */
 function StepView({ children }: { children: ReactNode }) {
-  return <div aria-hidden className="rounded-md border border-line bg-canvas px-3 py-2.5 font-mono text-[11px] leading-5 text-ink">{children}</div>;
+  return <div aria-hidden className="rounded-xl border border-line/70 bg-canvas/70 px-3 py-2.5 font-mono text-[11px] leading-5 text-ink">{children}</div>;
 }
 
 const STEP_VIEWS: ReactNode[] = [
   <StepView key="import">
-    <div className="flex justify-between gap-2"><span className="truncate">releve-decembre.csv</span><span className="text-muted">248 lignes</span></div>
+    <div className="flex justify-between gap-2"><span className="truncate">releve-dec.csv</span><span className="text-muted">248 lignes</span></div>
     <div className="mt-1 flex justify-between gap-2 border-t border-line pt-1"><span>Doublons écartés</span><span className="tabular-nums">3</span></div>
     <div className="flex justify-between gap-2"><span>Ligne à corriger</span><span className="text-gold-ink tabular-nums">1</span></div>
   </StepView>,
@@ -112,9 +131,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <h1 className="font-display text-4xl leading-[1.08] font-medium tracking-[-0.015em] sm:text-[3.5rem]">
                 Vos relevés, vos livres et vos dépenses, enfin d&apos;accord.
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-sand">
-                KORAYA rapproche ce que disent votre banque et vos opérateurs mobile money de ce que disent vos livres, fait approuver chaque dépense par une seconde personne et garde la trace de chaque décision.
-              </p>
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy shadow-[inset_0_-2px_0_var(--color-gold)] hover:bg-white active:translate-y-px transition-[background-color,transform] duration-150">
                   Créer un espace <ArrowRight aria-hidden className="size-4" />
@@ -129,15 +145,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </section>
 
-        <section id="produit" aria-labelledby="produit-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
+        <section id="produit" aria-labelledby="produit-title" className="relative mx-auto overflow-hidden max-w-6xl px-6 py-20 lg:py-28">
+          {/* The brand sphere, very faint behind the floating cards: their translucency has something to let through. */}
+          <CapitalFlows labels={false} className="pointer-events-none absolute top-16 -right-24 w-[44rem] opacity-50 select-none" />
           <div className="k-signature mb-6 max-w-xs" aria-hidden />
           <h2 id="produit-title" className="k-reveal max-w-2xl font-display text-3xl font-semibold tracking-tight text-navy">Quatre étapes, un seul enchaînement vérifiable.</h2>
           <div aria-hidden className="relative mt-12 hidden h-px bg-line lg:block">
             <div className="k-thread absolute inset-0 bg-forest" />
           </div>
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:mt-6 lg:grid-cols-4">
+          <ol className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4">
             {MODULES.map((m, i) => (
-              <li key={m.n} className="k-reveal group flex flex-col gap-4 bg-surface p-6 transition-colors duration-200 hover:bg-ivory">
+              <li key={m.n} className="k-reveal group flex flex-col gap-4 rounded-[1.25rem] border border-line/70 bg-surface/65 p-6 shadow-[0_1px_2px_rgb(15_31_46/0.04),0_14px_30px_-18px_rgb(15_31_46/0.22)] backdrop-blur-md transition-[background-color,box-shadow] duration-200 hover:bg-surface/90 hover:shadow-[0_1px_2px_rgb(15_31_46/0.05),0_20px_40px_-18px_rgb(15_31_46/0.3)]">
                 <span className="flex items-center justify-between">
                   <m.Icon aria-hidden className="size-5 text-forest transition-transform duration-200 group-hover:-translate-y-0.5" />
                   <span className="font-mono text-xs text-muted">{m.n}</span>
@@ -148,7 +166,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               </li>
             ))}
           </ol>
-          <p className="mt-3 font-mono text-[11px] text-muted">Extraits d&apos;interface simplifiés, données fictives.</p>
+          <p className="relative mt-4 font-mono text-[11px] text-muted">Extraits d&apos;interface simplifiés, données fictives.</p>
         </section>
 
         <section aria-labelledby="limites-title" className="border-y border-line bg-canvas">
@@ -158,8 +176,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <h2 id="limites-title" className="mt-3 font-display text-2xl font-semibold tracking-tight text-navy">Ce que KORAYA ne fait pas, volontairement.</h2>
               <p className="mt-4 text-sm leading-relaxed text-ink">Un outil de contrôle doit dire exactement ce qu&apos;il montre. Ces limites sont des choix de conception.</p>
             </div>
-            <ul className="k-reveal grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
-              {NOT_DONE.map((t) => <li key={t} className="bg-surface p-5 text-sm leading-relaxed text-navy">{t}</li>)}
+            <ul className="k-reveal grid gap-3 sm:grid-cols-2">
+              {NOT_DONE.map((t) => <li key={t} className="rounded-2xl border border-line/70 bg-surface/70 p-5 text-sm leading-relaxed text-navy shadow-[0_10px_24px_-18px_rgb(15_31_46/0.2)]">{t}</li>)}
             </ul>
           </div>
         </section>
@@ -178,27 +196,30 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </ul>
         </section>
 
-        <section aria-labelledby="cta-title" className="k-dark bg-deep text-white">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-[1.15fr_1fr] md:items-center lg:gap-16 lg:py-20">
+        <section aria-labelledby="cta-title" className="k-dark relative overflow-hidden bg-deep text-white">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 py-16 md:grid-cols-[1fr_1.05fr] lg:gap-20 lg:py-24">
             <div className="k-reveal">
-              <h2 id="cta-title" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Pensé pour les entreprises d&apos;Afrique de l&apos;Ouest.</h2>
-              <p className="mt-4 max-w-xl text-sand">Franc CFA sans décimales, mobile money et plusieurs devises tenues séparément.</p>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist">
-                Un paiement reçu sur mobile money, une ligne dans le cahier de caisse : KORAYA importe les deux et les rapproche, pour que chaque encaissement se retrouve dans vos comptes.
-              </p>
-              <Link href="/register" className="mt-8 inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy hover:bg-white active:translate-y-px transition-[background-color,transform] duration-150">
+              <h2 id="cta-title" className="font-display text-3xl leading-[1.12] font-medium tracking-[-0.01em] sm:text-[2.6rem]">
+                Votre entreprise avance.
+                <br />
+                <span className="text-gold italic">Gardez le contrôle de vos finances.</span>
+              </h2>
+              <Link href="/register" className="mt-10 inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy hover:bg-white active:translate-y-px transition-[background-color,transform] duration-150">
                 Créer un espace <ArrowRight aria-hidden className="size-4" />
               </Link>
             </div>
-            <Photo
-              name="commercante"
-              width={1120}
-              height={1400}
-              alt="Une commerçante vérifie un paiement sur son téléphone derrière le comptoir de sa boutique de tissus, son cahier de caisse ouvert devant elle."
-              sizes="(min-width: 1152px) 470px, (min-width: 768px) 42vw, 100vw"
-              className="k-reveal aspect-[4/3] md:aspect-[4/5]"
-              position="50% 30%"
-            />
+            <div className="k-reveal relative mx-auto w-full max-w-[30rem] pb-8 md:pb-0">
+              <Photo
+                name="commercante"
+                width={1120}
+                height={1400}
+                alt="Une commerçante vérifie un paiement sur son téléphone derrière le comptoir de sa boutique de tissus, son cahier de caisse ouvert devant elle."
+                sizes="(min-width: 1152px) 480px, (min-width: 768px) 45vw, 100vw"
+                className="aspect-[4/5] rounded-[1.75rem] ring-1 ring-white/10 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]"
+                position="50% 30%"
+              />
+              <PaymentCard />
+            </div>
           </div>
         </section>
       </main>
@@ -209,10 +230,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             <KorayaLogo tone="dark" size={22} />
             <p className="mt-3 font-display text-sm italic">Finance conçue pour vos ambitions.</p>
           </div>
-          <div className="text-xs sm:text-right">
-            <p>Photographies d&apos;illustration.</p>
-            <p className="mt-1">© {new Date().getUTCFullYear()} KORAYA</p>
-          </div>
+          <p className="text-xs">© {new Date().getUTCFullYear()} KORAYA</p>
         </div>
       </footer>
     </div>

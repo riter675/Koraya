@@ -20,8 +20,8 @@
   --color-white: #ffffff;
 
   /* Derived, documented */
-  --color-canvas: #f5f1e8;        /* workspace ground: paper */
-  --color-surface: #fcfaf5;       /* cards, panels, inputs */
+  --color-canvas: #f1ece1;        /* workspace ground: paper */
+  --color-surface: #f7f3ea;       /* cards, panels, inputs: toned down from near-white */
   --color-forest-hover: #123d30;
   --color-forest-soft: #e4eee8;   /* selected rows, subtle highlights */
   --color-gold-ink: #7d5f2c;      /* gold as text on light grounds: 5.0:1 ivory */
