@@ -33,7 +33,7 @@ export default function Profile() {
   const name = [me.data?.firstName, me.data?.lastName].filter(Boolean).join(" ");
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">Profil</Text>
+      <Text variant="title" accessibilityRole="header" style={{ paddingBottom: space.md, borderBottomWidth: 1, borderBottomColor: colors.rule }}>Profil</Text>
       <View style={{ gap: 2 }}>
         <Text variant="heading">{name || " "}</Text>
         <Text variant="caption">{me.data?.email}</Text>

@@ -14,28 +14,39 @@ import { colors, figures, fonts, radius, space, toneColor } from "./theme";
 
 // --- Text -------------------------------------------------------------------------------------
 
-type Variant = "display" | "title" | "heading" | "body" | "label" | "caption" | "eyebrow";
+type Variant = "figure" | "display" | "title" | "section" | "heading" | "body" | "label" | "caption" | "eyebrow";
 const variants: Record<Variant, TextStyle> = {
-  display: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: colors.ink },
-  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: colors.ink },
-  heading: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 24, color: colors.ink },
+  /** Headline amounts: the serif, large, aligned figures. */
+  figure: { fontFamily: fonts.display, fontSize: 44, lineHeight: 50, letterSpacing: -0.8, color: colors.ink },
+  display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.4, color: colors.ink },
+  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.3, color: colors.ink },
+  section: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: colors.ink },
+  heading: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, color: colors.ink },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.ink },
   label: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20, color: colors.ink },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.muted },
-  eyebrow: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 16, letterSpacing: 2, textTransform: "uppercase", color: colors.goldInk },
+  eyebrow: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 16, letterSpacing: 1.8, textTransform: "uppercase", color: colors.muted },
 };
 
 export function Text({ variant = "body", style, ...rest }: TextProps & { variant?: Variant }) {
   return <RNText maxFontSizeMultiplier={1.6} {...rest} style={[variants[variant], style]} />;
 }
 
-/** The brand signature: short gold rule, small gold diamond, long sand rule (same as the web). */
-export function Signature({ style }: { style?: StyleProp<ViewStyle> }) {
+/** A ledger rule: ink under a page head, a hairline under a section (web "Registre" page and section heads). */
+export function Signature({ style, strong = false }: { style?: StyleProp<ViewStyle>; strong?: boolean }) {
   return (
-    <View style={[{ flexDirection: "row", alignItems: "center", gap: 6 }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={{ width: 24, height: 1, backgroundColor: colors.gold }} />
-      <View style={{ width: 6, height: 6, backgroundColor: colors.gold, transform: [{ rotate: "45deg" }] }} />
-      <View style={{ flex: 1, height: 1, backgroundColor: colors.sand }} />
+    <View style={[{ height: 1, backgroundColor: strong ? colors.rule : colors.line }, style]}
+      accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+  );
+}
+
+/** Page head: eyebrow, serif title, optional line under it, closed by the ink rule. */
+export function PageHead({ eyebrow, title, subtitle }: { eyebrow?: string; title: string; subtitle?: string }) {
+  return (
+    <View style={{ gap: 4, paddingBottom: space.md, borderBottomWidth: 1, borderBottomColor: colors.rule }}>
+      {eyebrow ? <Text variant="eyebrow">{eyebrow}</Text> : null}
+      <Text variant="title" accessibilityRole="header">{title}</Text>
+      {subtitle ? <Text variant="caption">{subtitle}</Text> : null}
     </View>
   );
 }
@@ -83,14 +94,14 @@ export function Button({ title, kind = "primary", loading, disabled, icon: Icon,
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!loading }} disabled={off} {...rest}
       style={({ pressed }) => [styles.button, { backgroundColor: pressed ? k.pressed : k.bg, borderColor: k.border }, off && { opacity: 0.55 }, style]}>
       {loading ? <ActivityIndicator color={k.fg} /> : Icon ? <Icon size={18} color={k.fg} strokeWidth={2} /> : null}
-      <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: k.fg }}>{title}</Text>
+      <Text style={{ fontFamily: fonts.medium, fontSize: 16, color: k.fg }}>{title}</Text>
     </Pressable>
   );
 }
 
 const buttonKinds: Record<ButtonKind, { bg: string; pressed: string; fg: string; border: string }> = {
-  primary: { bg: colors.forest, pressed: colors.forestHover, fg: colors.ivory, border: colors.forest },
-  secondary: { bg: colors.surface, pressed: colors.ivory, fg: colors.forest, border: colors.sand },
+  primary: { bg: colors.forest, pressed: colors.forestHover, fg: "#FFFFFF", border: colors.forest },
+  secondary: { bg: colors.surface, pressed: colors.canvas, fg: colors.navy, border: colors.field },
   ghost: { bg: "transparent", pressed: colors.ivory, fg: colors.forest, border: "transparent" },
   danger: { bg: colors.surface, pressed: "#F9EBE9", fg: colors.danger, border: "#E7C7C4" },
   onDark: { bg: colors.ivory, pressed: colors.sand, fg: colors.navy, border: colors.ivory },
@@ -136,7 +147,7 @@ export function Field({ label, error, hint, required, secret, style, inputRef, .
 // --- Data display -----------------------------------------------------------------------------
 
 /** Amount in fr-FR with tabular figures. U+202F (narrow no-break space) is drawn as a regular no-break space:
- *  Manrope's narrow space is too thin to separate thousands on a phone screen. */
+ *  a narrow space is too thin to separate thousands on a phone screen. */
 export function Amount({ minor, currency, signed, style, variant = "heading" }: {
   minor: Minor; currency: string; signed?: boolean; style?: StyleProp<TextStyle>; variant?: Variant;
 }) {
@@ -198,10 +209,8 @@ export function Loading() {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm,
-    shadowColor: colors.navy, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1,
-  },
+  // Hairline structure, no floating shadow: panels sit on the page like a printed form.
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, gap: space.sm },
   button: {
     minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg,
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm,

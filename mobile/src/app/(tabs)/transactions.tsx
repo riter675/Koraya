@@ -25,7 +25,7 @@ export default function Transactions() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={{ paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.md }}>
-        <Text variant="title" accessibilityRole="header">Transactions</Text>
+        <Text variant="title" accessibilityRole="header" style={{ paddingBottom: space.md, borderBottomWidth: 1, borderBottomColor: colors.rule }}>Transactions</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, backgroundColor: colors.surface, borderWidth: 1,
           borderColor: colors.field, borderRadius: radius.md, paddingHorizontal: space.md, minHeight: 48 }}>
           <Search size={18} color={colors.muted} />

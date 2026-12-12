@@ -18,7 +18,7 @@ export default function TransactionDetail() {
     <Screen edges={["left", "right", "bottom"]}>
       <View style={{ gap: space.sm }}>
         <Text variant="eyebrow">{credit ? "Entrée" : "Sortie"}</Text>
-        <Amount minor={t.amountMinor ?? 0} currency={t.currency ?? "XOF"} signed variant="display"
+        <Amount minor={t.amountMinor ?? 0} currency={t.currency ?? "XOF"} signed variant="figure"
           style={{ color: credit ? colors.success : colors.ink }} />
         <Text style={{ fontSize: 17 }}>{t.description}</Text>
         <Badge info={t.reconciled ? { label: "Rapprochée", tone: "success" } : { label: "Non rapprochée", tone: "neutral" }} />

@@ -13,8 +13,9 @@ export default function TabsLayout() {
       headerShown: false,
       tabBarActiveTintColor: colors.forest,
       tabBarInactiveTintColor: colors.muted,
-      tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12 },
-      tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
+      tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
+      // Paper ground and an ink edge, like the web navigation.
+      tabBarStyle: { backgroundColor: colors.paper, borderTopColor: colors.rule },
       sceneStyle: { backgroundColor: colors.canvas },
     }}>
       <Tabs.Screen name="index" options={{ title: "Accueil", tabBarIcon: ({ color }) => <House size={22} color={color} /> }} />

@@ -69,7 +69,7 @@ export default function ExpenseDetail() {
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); receipts.refetch(); }} tintColor={colors.forest} />}>
       <View style={{ gap: space.sm }}>
         <Badge info={statusOf(EXPENSE_STATUS, x.status)} />
-        <Amount minor={x.amountMinor ?? 0} currency={x.currency ?? "XOF"} variant="display" />
+        <Amount minor={x.amountMinor ?? 0} currency={x.currency ?? "XOF"} variant="figure" />
         <Text style={{ fontSize: 17 }}>{x.description}</Text>
         {author ? <Text variant="caption">Vous en êtes l’auteur</Text> : null}
       </View>

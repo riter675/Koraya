@@ -28,7 +28,7 @@ export default function Expenses() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.canvas }}>
       <View style={{ paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.md }}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: space.md, borderBottomWidth: 1, borderBottomColor: colors.rule }}>
           <Text variant="title" accessibilityRole="header">Dépenses</Text>
           {can("EXPENSE_CREATE") ? <Button title="Nouvelle" icon={Plus} onPress={() => router.push("/expenses/new")} style={{ minHeight: 44 }} /> : null}
         </View>
