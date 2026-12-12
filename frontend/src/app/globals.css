@@ -303,6 +303,15 @@ dialog[open]::backdrop {
   animation: k-indeterminate 1.1s var(--ease-architect) infinite;
 }
 
+/* The globe behind the homepage statement sways a few degrees over a minute and a half: alive, never busy. */
+.k-globe {
+  animation: k-globe 90s ease-in-out infinite alternate;
+}
+@keyframes k-globe {
+  from { rotate: -3deg; }
+  to { rotate: 3deg; }
+}
+
 /* Brand illustration: the dashed capital flows drift slowly (stopped by prefers-reduced-motion above). */
 .k-flow {
   animation: k-flow 18s linear infinite;
