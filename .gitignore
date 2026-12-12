@@ -10,3 +10,6 @@ out/
 # Load-test outputs (synthetic credentials, raw k6 summaries)
 deploy/load/results/
 deploy/load/.env
+
+# Full-size originals of the site photographs (the encoded copies live in frontend/public/photos)
+design-sources/

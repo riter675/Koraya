@@ -37,16 +37,18 @@ const NOT_DONE = [
  * Editorial photograph, pre-encoded at three widths in AVIF and WebP (public/photos). The frame fixes the aspect
  * ratio before the file arrives, so loading never shifts the layout; below the fold it loads lazily.
  */
-function Photo({ name, width, height, alt, sizes, className = "", position = "50% 50%" }: {
+function Photo({ name, width, height, alt, sizes, className = "", position = "50% 50%", widths = [480, 800, 1120] }: {
   name: string; width: number; height: number; alt: string; sizes: string; className?: string; position?: string;
+  /** Encoded widths available in public/photos; the middle one is the fallback. */
+  widths?: readonly number[];
 }) {
-  const set = (ext: string) => [480, 800, 1120].map((w) => `/photos/${name}-${w}.${ext} ${w}w`).join(", ");
+  const set = (ext: string) => widths.map((w) => `/photos/${name}-${w}.${ext} ${w}w`).join(", ");
   return (
     <figure className={`relative overflow-hidden rounded-lg bg-navy ${className}`}>
       <picture>
         <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
         <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
-        <img src={`/photos/${name}-800.webp`} width={width} height={height} alt={alt} loading="lazy" decoding="async"
+        <img src={`/photos/${name}-${widths[Math.floor(widths.length / 2)]}.webp`} width={width} height={height} alt={alt} loading="lazy" decoding="async"
           className="absolute inset-0 size-full object-cover" style={{ objectPosition: position }} />
       </picture>
     </figure>
@@ -167,6 +169,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             ))}
           </ol>
           <p className="relative mt-4 font-mono text-[11px] text-muted">Extraits d&apos;interface simplifiés, données fictives.</p>
+        </section>
+
+        <section aria-labelledby="equipe-title" className="mx-auto max-w-6xl px-6 pb-20 lg:pb-28">
+          <div className="k-reveal relative">
+            <Photo
+              name="equipe"
+              widths={[640, 1024, 1536]}
+              width={1536}
+              height={1024}
+              alt="Trois collègues autour d'une table de bureau : une femme pointe une ligne d'un relevé imprimé avec son stylo, un jeune homme suit sur la même page, un troisième tient un classeur."
+              sizes="(min-width: 1152px) 1104px, calc(100vw - 3rem)"
+              className="aspect-[4/3] rounded-[1.75rem] shadow-[0_30px_60px_-34px_rgb(15_31_46/0.45)] md:aspect-[16/9]"
+              position="45% 40%"
+            />
+            <div className="relative mx-4 -mt-16 rounded-2xl border border-white/60 bg-surface/85 p-6 shadow-[0_20px_40px_-24px_rgb(15_31_46/0.4)] backdrop-blur-md md:mx-10 lg:absolute lg:bottom-8 lg:left-8 lg:mx-0 lg:mt-0 lg:max-w-md">
+              <p className="k-eyebrow text-gold-ink">Séparation des tâches</p>
+              <h2 id="equipe-title" className="mt-3 font-display text-2xl leading-snug font-medium tracking-tight text-navy">Celui qui déclare une dépense n&apos;est pas celui qui l&apos;approuve.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-ink">Sept rôles, de Propriétaire à Lecteur. Chaque décision porte le nom de la personne qui l&apos;a prise et reste au journal d&apos;audit.</p>
+            </div>
+          </div>
         </section>
 
         <section aria-labelledby="limites-title" className="border-y border-line bg-canvas">
