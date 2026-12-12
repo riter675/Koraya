@@ -16,13 +16,13 @@ export function PageSkeleton() {
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+          <div key={i} className="flex flex-col gap-3 k-panel p-5">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-7 w-32" />
           </div>
         ))}
       </div>
-      <div className="rounded-lg border border-line bg-surface px-5">
+      <div className="k-panel px-5">
         <TableSkeleton rows={6} cols={4} />
       </div>
     </div>

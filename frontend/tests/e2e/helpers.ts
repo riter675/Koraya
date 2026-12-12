@@ -20,7 +20,9 @@ export async function login(page: Page, who: { email: string; password: string }
 
 /** WCAG 2.0/2.1/2.2 A and AA rules; any violation fails, with its rule id and targets in the message. */
 export async function expectAccessible(page: Page, label: string) {
-  // Let entrance animations finish: mid-fade text would be measured at partial opacity (looping loaders and scroll-driven effects excepted).
+  // Data first: blocks that mount when their query resolves play their own entrance, so wait for the network to settle.
+  await page.waitForLoadState("networkidle");
+  // Then let entrance animations finish: mid-fade text would be measured at partial opacity (looping loaders and scroll-driven effects excepted).
   await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== "running" || x.timeline !== document.timeline || x.effect?.getTiming().iterations === Infinity));
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const summary = r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);

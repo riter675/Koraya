@@ -72,7 +72,7 @@ function FaqList() {
       ) : groups.map((g) => (
         <div key={g.title} className="flex flex-col gap-2">
           <h3 className="k-eyebrow text-forest">{g.title}</h3>
-          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+          <ul className="flex flex-col divide-y divide-line k-panel">
             {g.items.map((i) => (
               <li key={i.q}>
                 <details className="group">
@@ -211,7 +211,7 @@ function MyRequests() {
   return (
     <section aria-labelledby="my-requests" className="flex flex-col gap-3">
       <h2 id="my-requests" className="text-base font-semibold text-navy">Mes demandes</h2>
-      <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+      <ul className="flex flex-col divide-y divide-line k-panel">
         {items.map((r: Schemas["SupportRequestView"]) => (
           <li key={r.id} className="flex items-start justify-between gap-3 px-4 py-3">
             <div className="min-w-0">

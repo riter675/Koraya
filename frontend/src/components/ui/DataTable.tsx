@@ -27,7 +27,7 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="k-rows divide-y divide-line">
           {rows.map((r) => (
             <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-canvas")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
               {columns.map((c, i) => (
@@ -48,5 +48,5 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-lg border border-line bg-surface", className)}>{children}</div>;
+  return <div className={cx("k-panel", className)}>{children}</div>;
 }

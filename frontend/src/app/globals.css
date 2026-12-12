@@ -77,16 +77,16 @@
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
-  /* Shape: tight and exact, like a printed form. Controls 6 px, panels 8 px, dialogs 12 px. */
-  --radius-xs: 3px;
-  --radius-sm: 6px;               /* inputs, buttons (the most used radius) */
-  --radius-md: 8px;
-  --radius-lg: 8px;               /* panels */
-  --radius-xl: 12px;              /* dialogs */
+  /* Shape: soft but still exact. Controls 8 px, panels 16 px, dialogs 20 px. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;               /* inputs, buttons (the most used radius) */
+  --radius-md: 12px;
+  --radius-lg: 16px;              /* panels */
+  --radius-xl: 20px;              /* dialogs */
 
   /* Elevation: warm-tinted, low */
-  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04);
+  --shadow-raised: 0 1px 2px rgb(25 36 43 / 0.04), 0 12px 28px -20px rgb(15 31 46 / 0.22);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 20px -16px rgb(15 31 46 / 0.18);
   --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
 
   /* Motion (brand guidelines §08) */
@@ -185,6 +185,20 @@
     height: 6px;
     background: var(--color-gold);
     transform: rotate(45deg);
+  }
+  /* Floating panel: rounded, lightly translucent over the faint brand sphere of the workspace. The blur only runs
+     from tablets up: on entry-level phones a backdrop filter costs more than it shows, so they get a denser fill. */
+  .k-panel {
+    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in oklab, var(--color-line) 80%, transparent);
+    background: color-mix(in oklab, var(--color-surface) 94%, transparent);
+    box-shadow: var(--shadow-card);
+  }
+  @media (min-width: 48rem) {
+    .k-panel {
+      background: color-mix(in oklab, var(--color-surface) 80%, transparent);
+      backdrop-filter: blur(14px) saturate(1.05);
+    }
   }
   /* Eyebrow: small, tracked, the label above an editorial title. */
   .k-eyebrow {
@@ -364,4 +378,49 @@ dialog[open]::backdrop {
 }
 @keyframes k-thread {
   from { transform: scaleX(0); }
+}
+
+/* Workspace motion. Time-based, short, and collapsed by the reduced-motion rule in the base layer. */
+/* A page arrives in reading order: its blocks settle one after another (capped so long pages never wait). */
+/* Pages usually render one wrapper: its blocks are what settle. */
+:is(.k-page > :not(:only-child), .k-page > :only-child > *) {
+  animation: k-rise 420ms var(--ease-architect) both;
+}
+:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(2) { animation-delay: 50ms; }
+:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(3) { animation-delay: 100ms; }
+:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(4) { animation-delay: 150ms; }
+:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(5) { animation-delay: 200ms; }
+:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(n + 6) { animation-delay: 250ms; }
+@keyframes k-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+/* Table rows fade in top to bottom on first display (first twelve; the rest are already there). */
+.k-rows > tr {
+  animation: k-fade-in 260ms linear both;
+}
+.k-rows > tr:nth-child(2) { animation-delay: 25ms; }
+.k-rows > tr:nth-child(3) { animation-delay: 50ms; }
+.k-rows > tr:nth-child(4) { animation-delay: 75ms; }
+.k-rows > tr:nth-child(5) { animation-delay: 100ms; }
+.k-rows > tr:nth-child(6) { animation-delay: 125ms; }
+.k-rows > tr:nth-child(7) { animation-delay: 150ms; }
+.k-rows > tr:nth-child(8) { animation-delay: 175ms; }
+.k-rows > tr:nth-child(9) { animation-delay: 200ms; }
+.k-rows > tr:nth-child(10) { animation-delay: 225ms; }
+.k-rows > tr:nth-child(11) { animation-delay: 250ms; }
+.k-rows > tr:nth-child(n + 12) { animation-delay: 275ms; }
+/* Headline figures rise into place once the server's numbers are there (they only render then). */
+.k-figure {
+  animation: k-rise 520ms var(--ease-architect) both;
+}
+/* The navigation marker grows from its centre when a page becomes current. */
+.k-marker {
+  animation: k-marker var(--duration-transition) var(--ease-architect) both;
+}
+@keyframes k-marker {
+  from { transform: scaleY(0); }
+}
+/* Dialogs: the page behind softens instead of just darkening. */
+dialog[open]::backdrop {
+  backdrop-filter: blur(3px);
 }

@@ -112,7 +112,7 @@ function SecurityPolicy({ orgId, canEdit }: { orgId: string; canEdit: boolean })
     <>
       <ArchitecturalSectionHeader as="h2" title="Sécurité" description="Règles d'accès qui s'appliquent à tous les membres de l'organisation." />
       {q.isPending ? <TableSkeleton rows={1} cols={2} /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
-        <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-raised md:flex-row md:items-start md:justify-between">
+        <div className="flex flex-col gap-4 k-panel p-5 shadow-raised md:flex-row md:items-start md:justify-between">
           <div className="max-w-2xl">
             <h3 className="flex items-center gap-2 font-semibold text-navy">
               Double authentification obligatoire
@@ -151,7 +151,7 @@ function History({ orgId }: { orgId: string }) {
     <>
       <ArchitecturalSectionHeader as="h2" title="Historique des modifications" description="Événements d'audit concernant l'organisation elle-même." />
       {q.isPending ? <TableSkeleton rows={4} cols={2} /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
-        <div className="rounded-lg border border-line bg-surface shadow-raised px-4">
+        <div className="k-panel shadow-raised px-4">
           <AuditEventTimeline events={q.data.items ?? []} actorName={(id) => names.get(id)} />
           <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 20} onPage={setPage} />
         </div>

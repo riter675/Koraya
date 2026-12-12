@@ -4,6 +4,7 @@ import { LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { CapitalFlows } from "@/components/brand/CapitalFlows";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
 import { OrganizationSwitcher } from "@/components/finance/OrganizationSwitcher";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
@@ -77,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Link href={href} aria-current={active ? "page" : undefined} data-tour={`nav-${i.href === "" ? "overview" : i.href.slice(1).replaceAll("/", "-")}`}
                       className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-[var(--duration-micro)]",
                         active ? "bg-shell-active font-semibold text-shell-ink" : "text-shell-muted hover:bg-shell-hover hover:text-shell-ink")}>
-                      {active ? <span aria-hidden className="absolute inset-y-1 left-0 w-0.5 bg-shell-marker" /> : null}
+                      {active ? <span aria-hidden className="k-marker absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-shell-marker" /> : null}
                       <i.Icon aria-hidden className={cx("size-4", active ? "text-shell-marker" : "")} />
                       {i.label}
                       <LinkPending />
@@ -124,8 +125,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 lg:hidden">
+      <div className="relative isolate flex min-w-0 flex-1 flex-col">
+        {/* The brand sphere, barely there, behind the floating panels: their translucency has something to let through. */}
+        <CapitalFlows labels={false} className="pointer-events-none fixed -right-48 -bottom-56 -z-10 w-[52rem] opacity-30 select-none max-md:hidden" />
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line/70 bg-surface/85 px-4 py-2.5 backdrop-blur-md lg:hidden">
           <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation" className="rounded-sm p-1.5 text-navy hover:bg-canvas">
             <Menu aria-hidden className="size-5" />
           </button>
@@ -140,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
             : forbidden ? <ModularEmptyState title="Accès réservé" description={`Votre rôle dans cette organisation ne donne pas accès à « ${forbidden.label} ». Demandez à un administrateur si vous en avez besoin.`} />
             : isPending && required?.needs ? <TableSkeleton />
-            : <div key={pathname} className="k-enter">{children}</div>}
+            : <div key={pathname} className="k-page">{children}</div>}
         </main>
       </div>
       <ProductTour permissions={permissions} ready={!isPending && !isError} role={org?.myRole} />
