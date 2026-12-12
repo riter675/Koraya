@@ -183,10 +183,10 @@ function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data} barGap={2} barCategoryGap="24%" margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="var(--color-line)" />
-                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-sand)" }} tick={{ fontSize: 11, fill: "var(--color-muted)" }} interval="preserveStartEnd" minTickGap={16} />
+                    <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-field)" }} tick={{ fontSize: 11, fill: "var(--color-muted)" }} interval="preserveStartEnd" minTickGap={16} />
                     <YAxis tickLine={false} axisLine={false} width={56} tick={{ fontSize: 11, fill: "var(--color-muted)" }} tickFormatter={(v: number) => axisValue(v, cur)} />
                     <Tooltip cursor={{ fill: "var(--color-forest-soft)" }} content={(p) => <FlowTooltip active={p.active} payload={p.payload} currency={cur} />} />
-                    <Legend verticalAlign="top" align="right" iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingBottom: 8 }} />
+                    <Legend verticalAlign="top" align="right" iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, paddingBottom: 8 }} formatter={(v: string) => <span style={{ color: "var(--color-ink)" }}>{v}</span>} />
                     <Bar dataKey="in" name="Entrées" fill="var(--color-chart-in)" radius={[4, 4, 0, 0]} maxBarSize={28} />
                     <Bar dataKey="out" name="Sorties" fill="var(--color-chart-out)" radius={[4, 4, 0, 0]} maxBarSize={28} />
                   </BarChart>

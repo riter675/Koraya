@@ -1,4 +1,4 @@
-/* KORAYA themes. Every theme defines the same variables; semantic hues keep their meaning everywhere (one light set, one dark set). Contrast verified for each pair used by the interface (WCAG AA: text 4.5:1, controls 3:1). */
+/* KORAYA themes. Every theme defines the same variables; semantic hues keep their meaning everywhere (one light set, one dark set). Contrast verified for each pair used by the interface (WCAG AA: text 4.5:1, controls 3:1). The navigation ground (shell) is paper in light themes, night in dark ones. */
 [data-theme="signature"] {
   color-scheme: light;
   --color-navy: #0b1720;
@@ -13,15 +13,14 @@
   --color-ivory: #f1ebdd;
   --color-sand: #d9cbb5;
   --color-ink: #19242b;
-  --color-canvas: #f7f3ea;
-  --color-surface: #fffdf8;
+  --color-canvas: #f5f1e8;
+  --color-surface: #fcfaf5;
   --color-mist: #a9b4b8;
   --color-muted: #5e686e;
-  --color-line: #e5dccb;
+  --color-line: #ddd5c4;
   --color-field: #857a68;
   --color-navy-raised: #18323f;
-  --color-shell: #0b1720;
-  --color-shell-raised: #18323f;
+  --color-shell: #ede6d8;
   --color-strong: #0b1720;
   --color-on-strong: #ffffff;
   --color-chart-single: #174b3b;
@@ -41,9 +40,16 @@
   --color-neutral-soft: #efeae0;
   --color-chart-in: #1a73a8;
   --color-chart-out: #a2487f;
-  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03), 0 1px 3px rgb(25 36 43 / 0.06);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 24px -12px rgb(25 36 43 / 0.12);
+  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04);
   --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
+  --color-shell-ink: #19242b;
+  --color-shell-muted: #4c5760;
+  --color-shell-hover: #e5ddcd;
+  --color-shell-active: #ddd3bf;
+  --color-shell-marker: #174b3b;
+  --color-shell-edge: #19242b;
+  --color-scrim: #0b1720;
 }
 [data-theme="nuit"] {
   color-scheme: dark;
@@ -66,8 +72,7 @@
   --color-line: #243843;
   --color-field: #6f8590;
   --color-navy-raised: #142a36;
-  --color-shell: #060f15;
-  --color-shell-raised: #132733;
+  --color-shell: #08131a;
   --color-strong: #e8e2d5;
   --color-on-strong: #0d1820;
   --color-chart-single: #62bd93;
@@ -87,9 +92,16 @@
   --color-neutral-soft: #25313a;
   --color-chart-in: #5aaee0;
   --color-chart-out: #d886b9;
-  --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.35);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.3);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-overlay: 0 24px 48px -16px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4);
+  --color-shell-ink: #e8e2d5;
+  --color-shell-muted: #a3afb4;
+  --color-shell-hover: #10222c;
+  --color-shell-active: #183241;
+  --color-shell-marker: #c7a46a;
+  --color-shell-edge: #2a404c;
+  --color-scrim: #000000;
 }
 [data-theme="graphite"] {
   color-scheme: dark;
@@ -112,8 +124,7 @@
   --color-line: #2b3034;
   --color-field: #6b7278;
   --color-navy-raised: #1f2326;
-  --color-shell: #0a0b0c;
-  --color-shell-raised: #1d2023;
+  --color-shell: #0b0c0d;
   --color-strong: #e5e6e7;
   --color-on-strong: #111315;
   --color-chart-single: #7fc6a6;
@@ -133,9 +144,16 @@
   --color-neutral-soft: #25313a;
   --color-chart-in: #5aaee0;
   --color-chart-out: #d886b9;
-  --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.35);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.3);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-overlay: 0 24px 48px -16px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4);
+  --color-shell-ink: #e5e6e7;
+  --color-shell-muted: #a3a9ad;
+  --color-shell-hover: #17191b;
+  --color-shell-active: #22262a;
+  --color-shell-marker: #7fc6a6;
+  --color-shell-edge: #2f3438;
+  --color-scrim: #000000;
 }
 [data-theme="sahel"] {
   color-scheme: light;
@@ -158,8 +176,7 @@
   --color-line: #ebdcc9;
   --color-field: #8c7461;
   --color-navy-raised: #3d271c;
-  --color-shell: #2a1911;
-  --color-shell-raised: #3d271c;
+  --color-shell: #f1e3cf;
   --color-strong: #3a2115;
   --color-on-strong: #ffffff;
   --color-chart-single: #9b3f1f;
@@ -179,9 +196,16 @@
   --color-neutral-soft: #efeae0;
   --color-chart-in: #1a73a8;
   --color-chart-out: #a2487f;
-  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03), 0 1px 3px rgb(25 36 43 / 0.06);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 24px -12px rgb(25 36 43 / 0.12);
+  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04);
   --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
+  --color-shell-ink: #2a1e17;
+  --color-shell-muted: #64544a;
+  --color-shell-hover: #ead8bf;
+  --color-shell-active: #e0cbad;
+  --color-shell-marker: #9b3f1f;
+  --color-shell-edge: #2a1e17;
+  --color-scrim: #2a1911;
 }
 [data-theme="lagune"] {
   color-scheme: light;
@@ -204,8 +228,7 @@
   --color-line: #d8e4e5;
   --color-field: #6e8187;
   --color-navy-raised: #133540;
-  --color-shell: #09202a;
-  --color-shell-raised: #133540;
+  --color-shell: #e3edef;
   --color-strong: #0b2a33;
   --color-on-strong: #ffffff;
   --color-chart-single: #0e5b6c;
@@ -225,9 +248,16 @@
   --color-neutral-soft: #efeae0;
   --color-chart-in: #1a73a8;
   --color-chart-out: #a2487f;
-  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03), 0 1px 3px rgb(25 36 43 / 0.06);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 24px -12px rgb(25 36 43 / 0.12);
+  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04);
   --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
+  --color-shell-ink: #14232a;
+  --color-shell-muted: #4f5f65;
+  --color-shell-hover: #d8e5e8;
+  --color-shell-active: #cadbdf;
+  --color-shell-marker: #0e5b6c;
+  --color-shell-edge: #14232a;
+  --color-scrim: #09202a;
 }
 [data-theme="contraste"] {
   color-scheme: light;
@@ -250,8 +280,7 @@
   --color-line: #8a8a8a;
   --color-field: #3b3b3b;
   --color-navy-raised: #1f1f1f;
-  --color-shell: #000000;
-  --color-shell-raised: #1f1f1f;
+  --color-shell: #ffffff;
   --color-strong: #000000;
   --color-on-strong: #ffffff;
   --color-chart-single: #00502e;
@@ -271,7 +300,14 @@
   --color-neutral-soft: #efeae0;
   --color-chart-in: #1a73a8;
   --color-chart-out: #a2487f;
-  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03), 0 1px 3px rgb(25 36 43 / 0.06);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 24px -12px rgb(25 36 43 / 0.12);
+  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04);
   --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
+  --color-shell-ink: #000000;
+  --color-shell-muted: #3b3b3b;
+  --color-shell-hover: #efefef;
+  --color-shell-active: #e2e2e2;
+  --color-shell-marker: #00502e;
+  --color-shell-edge: #000000;
+  --color-scrim: #000000;
 }

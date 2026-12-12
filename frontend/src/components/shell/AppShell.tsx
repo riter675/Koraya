@@ -60,14 +60,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     <nav aria-label="Navigation principale" className="flex flex-col gap-4">
       {isPending ? (
         <div aria-hidden className="flex flex-col gap-3 px-2.5 pt-1">
-          {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-4 bg-white/10" />)}
+          {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-4" />)}
         </div>
       ) : NAV.map((g) => {
         const items = g.items.filter((i) => !i.needs || permissions.any(...i.needs));
         if (items.length === 0) return null;
         return (
           <div key={g.label}>
-            <p className="mb-1.5 px-2.5 text-[0.68rem] font-semibold tracking-[0.14em] text-mist/80 uppercase">{g.label}</p>
+            <p className="mb-1.5 px-2.5 text-[0.66rem] font-semibold tracking-[0.16em] text-shell-muted uppercase">{g.label}</p>
             <ul className="flex flex-col gap-0.5">
               {items.map((i) => {
                 const href = base + i.href;
@@ -76,9 +76,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <li key={i.href}>
                     <Link href={href} aria-current={active ? "page" : undefined} data-tour={`nav-${i.href === "" ? "overview" : i.href.slice(1).replaceAll("/", "-")}`}
                       className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-[var(--duration-micro)]",
-                        active ? "bg-white/10 font-medium text-white" : "text-mist hover:bg-white/5 hover:text-white")}>
-                      {active ? <span aria-hidden className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-gold" /> : null}
-                      <i.Icon aria-hidden className={cx("size-4", active ? "text-gold" : "")} />
+                        active ? "bg-shell-active font-semibold text-shell-ink" : "text-shell-muted hover:bg-shell-hover hover:text-shell-ink")}>
+                      {active ? <span aria-hidden className="absolute inset-y-1 left-0 w-0.5 bg-shell-marker" /> : null}
+                      <i.Icon aria-hidden className={cx("size-4", active ? "text-shell-marker" : "")} />
                       {i.label}
                       <LinkPending />
                     </Link>
@@ -93,19 +93,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const sidebar = (
-    <div className="k-dark flex h-full flex-col gap-6 bg-shell px-3 py-5">
-      <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="dark" size={24} /></Link></div>
+    <div className="flex h-full flex-col gap-6 border-r border-shell-edge/25 bg-shell px-3 py-6">
+      <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="light" size={24} /></Link></div>
       <OrganizationSwitcher currentId={orgId} />
       <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
-      <div className="flex flex-col gap-1 border-t border-white/10 pt-3">
-        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
+      <div className="flex flex-col gap-0.5 border-t border-shell-edge/20 pt-3">
+        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <LifeBuoy aria-hidden className="size-4" />Aide et réclamations<LinkPending />
         </Link>
-        <Link href="/app/account" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-mist hover:bg-white/5 hover:text-white">
+        <Link href="/app/account" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <Settings aria-hidden className="size-4" />
           <span className="min-w-0 truncate">{user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Mon compte" : "Mon compte"}</span>
         </Link>
-        <button type="button" onClick={signOut} className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-left text-sm text-mist hover:bg-white/5 hover:text-white">
+        <button type="button" onClick={signOut} className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink text-left">
           <LogOut aria-hidden className="size-4" />Se déconnecter
         </button>
       </div>
@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
-          <button type="button" aria-label="Fermer la navigation" className="absolute inset-0 bg-shell/55" onClick={() => setMobileOpen(false)} />
+          <button type="button" aria-label="Fermer la navigation" className="absolute inset-0 bg-scrim/50" onClick={() => setMobileOpen(false)} />
           <div className="relative h-full w-72 max-w-[85%]">{sidebar}</div>
           <button type="button" aria-label="Fermer la navigation" onClick={() => setMobileOpen(false)} className="absolute top-4 right-4 rounded-sm bg-surface p-1.5 text-navy">
             <X aria-hidden className="size-5" />

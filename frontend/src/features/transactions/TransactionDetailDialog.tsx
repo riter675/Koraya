@@ -65,7 +65,7 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
             <div>
               <p className="text-xs text-muted uppercase">Montant importé</p>
-              <p className="text-3xl font-bold tracking-tight"><Amount amountMinor={t.amountMinor} currency={t.currency} /></p>
+              <p className="k-figure text-[2.25rem] leading-tight"><Amount amountMinor={t.amountMinor} currency={t.currency} /></p>
             </div>
             <ReconciliationStatus reconciled={Boolean(t.reconciled)} />
           </div>

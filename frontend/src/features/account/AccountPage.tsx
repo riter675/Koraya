@@ -25,7 +25,7 @@ import { ThemePicker } from "./ThemePicker";
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-20 grid gap-6 border-t border-line py-8 md:grid-cols-[16rem_1fr]">
+    <section id={id} className="scroll-mt-20 grid gap-6 border-t border-line py-8 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[16rem_1fr]">
       <div>
         <h2 className="text-base font-semibold text-navy">{title}</h2>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}

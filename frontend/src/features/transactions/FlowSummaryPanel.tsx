@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { compact } from "@/lib/useUrlState";
+import { plural } from "@/lib/formatting/plural";
 
 export const FLOW_NATURE = "Somme des transactions importées correspondant aux filtres. Ce n'est pas un solde bancaire vérifié. Sans filtre de compte, relevés et livres internes sont additionnés : filtrez par compte pour lire un flux sans doublon.";
 
@@ -28,7 +29,7 @@ export function FlowSummaryPanel({ orgId, filter }: { orgId: string; filter: { f
         <div className="flex flex-col gap-6">
           {rows.map((c) => (
             <div key={c.currency} className="grid gap-5 sm:grid-cols-[5rem_repeat(3,minmax(0,1fr))]">
-              <p className="font-mono text-sm font-medium text-navy">{c.currency}<span className="block text-xs font-normal text-muted">{(c.transactionCount ?? 0).toLocaleString("fr-FR")} op.</span></p>
+              <p className="text-sm font-semibold text-navy">{c.currency}<span className="block text-xs font-normal text-muted">{plural(c.transactionCount ?? 0, "opération", "opérations")}</span></p>
               <FinancialMetric label="Entrées importées" amountMinor={c.creditsMinor ?? 0} currency={c.currency!} />
               <FinancialMetric label="Sorties importées" amountMinor={-(c.debitsMinor ?? 0)} currency={c.currency!} />
               <FinancialMetric label="Flux net" amountMinor={c.netFlowMinor ?? 0} currency={c.currency!} signed emphasis />

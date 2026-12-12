@@ -86,7 +86,7 @@ export function ExpenseDetail() {
       <div className="mt-2 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Panel className="p-5">
           <p className="text-xs text-muted uppercase">Montant</p>
-          <p className="text-3xl font-bold tracking-tight text-navy tabular">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</p>
+          <p className="k-figure mt-1 text-[2.5rem] leading-none text-navy">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</p>
           <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <div><dt className="text-muted">Date de la dépense</dt><dd className="tabular">{formatDate(x.expenseDate)}</dd></div>
             <div><dt className="text-muted">Échéance</dt><dd className="tabular">{formatDate(x.dueDate)}</dd></div>

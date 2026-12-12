@@ -56,7 +56,7 @@ export function ProductTour({ permissions, ready, role }: { permissions: Permiss
   }
   if (state.kind !== "new") return null;
   return (
-    <aside aria-label="Visite guidée" className="k-toast fixed bottom-4 left-4 z-40 w-[min(22rem,calc(100%-2rem))] rounded-lg border border-line bg-surface p-4 shadow-overlay lg:left-[17rem]">
+    <aside aria-label="Visite guidée" className="k-toast k-delayed fixed bottom-4 left-4 z-40 w-[min(22rem,calc(100%-2rem))] rounded-lg border border-line bg-surface p-4 shadow-overlay lg:left-[17rem]">
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-soft text-forest"><Compass aria-hidden className="size-5" /></span>
         <div className="min-w-0">
@@ -88,7 +88,8 @@ function TourCard({ index, total, step, permissions, onPrev, onNext, onSkip, onC
   useLayoutEffect(() => {
     const target = step.target ? findTarget(step.target) : null;
     target?.setAttribute("data-tour-active", "");
-    target?.scrollIntoView({ block: "nearest" });
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
     function place() {
       const h = card.current?.offsetHeight ?? 200;
       const r = target?.getBoundingClientRect();
@@ -116,9 +117,9 @@ function TourCard({ index, total, step, permissions, onPrev, onNext, onSkip, onC
 
   const last = index === total - 1;
   return (
-    <div ref={card} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={bodyId} key={step.id}
+    <div ref={card} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={bodyId}
       style={pos ?? undefined}
-      className={pos ? "k-toast z-50 w-[340px] rounded-lg border border-line bg-surface p-5 shadow-overlay"
+      className={pos ? "k-toast z-50 w-[340px] rounded-lg border border-line bg-surface p-5 shadow-overlay transition-[top,left] duration-[var(--duration-transition)] ease-[var(--ease-architect)]"
         : "k-toast fixed inset-x-4 bottom-4 z-50 mx-auto max-w-sm rounded-lg border border-line bg-surface p-5 shadow-overlay"}>
       {pos ? <span aria-hidden className="absolute top-9 -left-[7px] size-3 rotate-45 border-b border-l border-line bg-surface" /> : null}
       <div className="flex items-start justify-between gap-3">
@@ -127,7 +128,7 @@ function TourCard({ index, total, step, permissions, onPrev, onNext, onSkip, onC
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      <h2 ref={heading} id={titleId} tabIndex={-1} className="mt-2 text-base font-semibold text-navy focus:outline-none">{step.title}</h2>
+      <h2 ref={heading} id={titleId} tabIndex={-1} key={step.id} className="k-fade mt-2 font-display text-xl text-navy focus:outline-none">{step.title}</h2>
       <p id={bodyId} className="mt-1.5 text-sm leading-relaxed text-muted">{step.body(permissions)}</p>
       <div aria-hidden className="mt-4 flex gap-1">
         {Array.from({ length: total }, (_, i) => (

@@ -65,7 +65,7 @@ export function MembersPage() {
         <div className="relative overflow-x-auto rounded-lg border border-line bg-surface shadow-raised">
           <table className="w-full text-sm">
             <caption className="sr-only">Membres de {org?.legalName}</caption>
-            <thead className="border-b border-line bg-canvas/60 text-left text-xs text-muted uppercase">
+            <thead className="border-b border-ink/70 text-left text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
               <tr><th scope="col" className="px-4 py-2.5 font-medium">Membre</th><th scope="col" className="px-4 py-2.5 font-medium">Rôle</th><th scope="col" className="px-4 py-2.5 font-medium">Double authentification</th><th scope="col" className="px-4 py-2.5 font-medium">Depuis</th>{canManage ? <th scope="col" className="px-4 py-2.5"><span className="sr-only">Actions</span></th> : null}</tr>
             </thead>
             <tbody className="divide-y divide-line">

@@ -59,11 +59,11 @@ export function ThemePicker({ initial }: { initial: ThemeId }) {
 function ThemePreview({ id }: { id: ThemeId }) {
   return (
     <span aria-hidden data-theme={id} className="flex h-28 bg-canvas">
-      <span className="flex w-10 flex-col gap-1.5 bg-shell px-2 py-3">
-        <span className="h-1 w-5 rounded-full bg-gold" />
-        <span className="h-1 w-6 rounded-full bg-white/25" />
-        <span className="h-1 w-4 rounded-full bg-white/25" />
-        <span className="h-1 w-5 rounded-full bg-white/25" />
+      <span className="flex w-10 flex-col gap-1.5 border-r border-shell-edge/25 bg-shell px-2 py-3">
+        <span className="h-1 w-5 rounded-full bg-shell-marker" />
+        <span className="h-1 w-6 rounded-full bg-shell-muted/40" />
+        <span className="h-1 w-4 rounded-full bg-shell-muted/40" />
+        <span className="h-1 w-5 rounded-full bg-shell-muted/40" />
       </span>
       <span className="flex flex-1 flex-col gap-2 p-3">
         <span className="h-2 w-20 rounded-full bg-navy" />

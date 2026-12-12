@@ -6,9 +6,9 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "onDark";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  // Forest carries every primary action; the champagne hairline on hover is the only gold on light grounds.
-  primary: "bg-forest text-on-forest border border-forest shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-forest-hover hover:shadow-[inset_0_-2px_0_var(--color-gold)]",
-  secondary: "bg-surface text-navy border border-field hover:border-navy hover:bg-ivory/60",
+  // Forest carries every primary action. Flat fills, exact edges: buttons look like stamps on a form, not candy.
+  primary: "bg-forest text-on-forest border border-forest hover:bg-forest-hover hover:border-forest-hover",
+  secondary: "bg-surface text-navy border border-field hover:border-navy hover:bg-canvas",
   ghost: "bg-transparent text-navy border border-transparent hover:bg-navy/5",
   danger: "bg-surface text-danger border border-danger/60 hover:bg-danger-soft",
   onDark: "bg-[#f1ebdd] text-[#0b1720] border border-[#f1ebdd] hover:bg-white",
@@ -32,7 +32,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex items-center justify-center rounded-sm font-semibold whitespace-nowrap",
+        "inline-flex items-center justify-center rounded-sm font-medium whitespace-nowrap",
         "transition-[background-color,border-color,box-shadow,transform] duration-[var(--duration-micro)] ease-[var(--ease-architect)] active:translate-y-px",
         "disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0",
         VARIANTS[variant], SIZES[size], className,

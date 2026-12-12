@@ -20,16 +20,16 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-line bg-canvas/70 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
+        <thead className="border-b border-ink/70 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cx("px-4 py-3 font-semibold whitespace-nowrap", c.align === "right" ? "text-right" : "text-left", c.secondary && "max-md:hidden", c.className)}>{c.header}</th>
+              <th key={c.key} scope="col" className={cx("px-4 pt-4 pb-2.5 font-semibold whitespace-nowrap", c.align === "right" ? "text-right" : "text-left", c.secondary && "max-md:hidden", c.className)}>{c.header}</th>
             ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
           {rows.map((r) => (
-            <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-ivory/50")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
+            <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-canvas")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
               {columns.map((c, i) => (
                 <td key={c.key} className={cx("px-4 py-3 align-top", c.align === "right" && "text-right tabular whitespace-nowrap", c.secondary && "max-md:hidden", c.className)}>
                   {i === 0 && onRowClick ? (
@@ -48,5 +48,5 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-lg border border-line bg-surface shadow-raised", className)}>{children}</div>;
+  return <div className={cx("rounded-lg border border-line bg-surface", className)}>{children}</div>;
 }

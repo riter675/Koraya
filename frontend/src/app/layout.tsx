@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Manrope, Playfair_Display } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
@@ -9,10 +9,11 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no request to a third-party origin at runtime (CSP font-src 'self').
-const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
-const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
-// Manrope's narrow no-break space (U+202F, the fr-FR thousands separator) is 0.10 em: "1 650 000" reads as
-// "1 650000". This one-glyph font (scripts/make-figure-space-font.py) supplies a 0.22 em space for U+202F only.
+// Variable fonts: one file each covers every weight (and Newsreader's optical sizes).
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
+const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader", display: "swap" });
+// The fr-FR thousands separator is a narrow no-break space (U+202F), drawn too thin by many faces: "1 650 000" reads
+// as "1 650000". This one-glyph font (scripts/make-figure-space-font.py) supplies a 0.22 em space for U+202F only.
 const figureSpace = localFont({
   src: "./fonts/figure-space.woff",
   variable: "--font-figure-space",
@@ -39,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="fr" data-theme={theme} className={`${figureSpace.variable} ${manrope.variable} ${playfair.variable} ${plexMono.variable}`}>
+    <html lang="fr" data-theme={theme} className={`${figureSpace.variable} ${archivo.variable} ${newsreader.variable} ${plexMono.variable}`}>
       <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2 focus:text-navy focus:shadow-overlay">
           Aller au contenu

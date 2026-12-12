@@ -45,14 +45,14 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2.5 rounded-sm border border-white/10 bg-white/5 px-2.5 py-2 text-left hover:bg-white/10"
+        className="flex w-full items-center gap-2.5 border-y border-shell-edge/20 px-2.5 py-2.5 text-left transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover"
       >
-        <Building2 aria-hidden className="size-4 shrink-0 text-mist" />
+        <Building2 aria-hidden className="size-4 shrink-0 text-shell-muted" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{current?.tradeName || current?.legalName || "Organisation"}</span>
-          <span className="block truncate text-xs text-mist">{current?.myRole ? ROLE_LABELS[current.myRole] ?? current.myRole : " "}</span>
+          <span className="block truncate text-sm font-semibold text-shell-ink">{current?.tradeName || current?.legalName || "Organisation"}</span>
+          <span className="block truncate text-xs text-shell-muted">{current?.myRole ? ROLE_LABELS[current.myRole] ?? current.myRole : " "}</span>
         </span>
-        <ChevronsUpDown aria-hidden className="size-4 text-mist" />
+        <ChevronsUpDown aria-hidden className="size-4 text-shell-muted" />
       </button>
       {open ? (
         <div id={menuId} className="absolute top-full right-0 left-0 z-40 mt-1 overflow-hidden k-light rounded-lg border border-line bg-surface shadow-overlay">

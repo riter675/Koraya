@@ -66,7 +66,7 @@ test("sources and accounts: rename, archive safely, restore", async ({ page }) =
   await page.getByRole("button", { name: `Restaurer ${account}` }).click();
   await confirm(page, "Restaurer le compte", "Restaurer");
   await page.getByLabel("Afficher les archivés").uncheck();
-  await expect(page.getByText(account)).toBeVisible();
+  await expect(page.getByText(account, { exact: true })).toBeVisible(); // the "restauré" toast may still be up
   expect(problems).toEqual([]);
 });
 

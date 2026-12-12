@@ -10,20 +10,29 @@ import { Panel } from "@/components/ui/DataTable";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAccounts } from "@/features/financial-data/queries";
 import { useOrganization } from "@/features/organizations/useOrganization";
-import { FinancialMetric } from "@/components/finance/FinancialMetric";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { formatRelative, presetPeriod } from "@/lib/formatting/dates";
+import { currencySymbol, formatAmount } from "@/lib/formatting/money";
+import { plural } from "@/lib/formatting/plural";
 import { IMPORT_STATUS, statusOf } from "@/lib/formatting/status";
 
-/** A count that leads to the place where the work is done. Counts come from the API's totalItems, never estimated. */
+/**
+ * One line of the "to do" ledger: what, how many, where to act. Counts come from the API's totalItems, never
+ * estimated. A line with nothing to do steps back (muted) so the lines that need attention stand out.
+ */
 function WorkItem({ href, label, count, loading, hint }: { href: string; label: string; count?: number; loading: boolean; hint: string }) {
+  const pending = (count ?? 0) > 0;
   return (
-    <Link href={href} className="group flex flex-col gap-1 border-l-2 border-sand py-1 pl-4 hover:border-forest">
-      <span className="text-xs text-muted">{label}</span>
-      {loading ? <Skeleton className="h-8 w-12" /> : <span className="text-3xl font-bold tracking-tight text-navy tabular">{(count ?? 0).toLocaleString("fr-FR")}</span>}
-      <span className="inline-flex items-center gap-1 text-xs text-forest">{hint}<ArrowRight aria-hidden className="size-3 transition-transform group-hover:translate-x-0.5" /></span>
-    </Link>
+    <li>
+      <Link href={href} className="group flex items-center justify-between gap-4 py-3.5 transition-colors duration-[var(--duration-micro)] hover:bg-canvas">
+        <span className="min-w-0">
+          <span className={pending ? "block text-[0.9375rem] font-medium text-navy" : "block text-[0.9375rem] text-muted"}>{label}</span>
+          {pending ? <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-forest">{hint}<ArrowRight aria-hidden className="size-3 transition-transform duration-[var(--duration-micro)] group-hover:translate-x-0.5" /></span> : null}
+        </span>
+        {loading ? <Skeleton className="h-8 w-10" /> : <span className={pending ? "k-figure text-[2rem] leading-none text-navy" : "k-figure text-[2rem] leading-none text-muted/70"}>{(count ?? 0).toLocaleString("fr-FR")}</span>}
+      </Link>
+    </li>
   );
 }
 
@@ -35,6 +44,7 @@ export function OverviewPage() {
   const { orgId, permissions, org: organization } = useOrganization();
   const base = `/app/${orgId}`;
   const month = presetPeriod("month");
+  const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month.from}T00:00:00Z`));
   const can = (p: Parameters<typeof permissions.has>[0]) => permissions.has(p);
   const proposals = useCount(can("RECONCILIATION_READ"), keys.scoped(orgId, "reconciliation", "matches", "PROPOSED", "count"),
     () => unwrap(api.GET("/api/v1/organizations/{orgId}/reconciliation/matches", { params: { path: { orgId }, query: { status: "PROPOSED", size: 1 } } })));
@@ -63,20 +73,27 @@ export function OverviewPage() {
 
   return (
     <>
-      <ArchitecturalSectionHeader eyebrow="Vue d'ensemble" title={organization?.tradeName || organization?.legalName || "Organisation"}
+      <ArchitecturalSectionHeader eyebrow={`Vue d'ensemble · ${monthName}`} title={organization?.tradeName || organization?.legalName || "Organisation"}
         description="Ce qui demande votre attention, et les flux importés du mois en cours." />
-      {work.length > 0 ? <Panel className="mb-6 grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4">{work}</Panel> : null}
-      {can("TRANSACTION_READ") ? (
-        <section aria-labelledby="flows" className="mb-6">
-          <h2 id="flows" className="mb-3 text-lg font-bold text-navy">Flux importés · mois en cours</h2>
-          <p className="mb-3 text-xs text-muted">Relevés bancaires et opérateurs uniquement (les livres internes sont exclus pour ne pas compter deux fois les mêmes flux). Ce n&apos;est pas un solde bancaire vérifié.</p>
-          <MonthFlows orgId={orgId} from={month.from} to={month.to} />
-        </section>
-      ) : null}
+      <div className={work.length > 0 && can("TRANSACTION_READ") ? "mb-12 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]" : "mb-12"}>
+        {can("TRANSACTION_READ") ? (
+          <section aria-labelledby="flows" className="min-w-0">
+            <h2 id="flows" className="k-eyebrow mb-4 text-muted">Flux importés · {monthName}</h2>
+            <MonthFlows orgId={orgId} from={month.from} to={month.to} />
+            <p className="mt-5 max-w-xl text-xs leading-relaxed text-muted">Relevés bancaires et opérateurs uniquement : les livres internes sont exclus pour ne pas compter deux fois les mêmes flux. Ce n&apos;est pas un solde bancaire vérifié.</p>
+          </section>
+        ) : null}
+        {work.length > 0 ? (
+          <section aria-labelledby="todo" className="lg:border-l lg:border-line lg:pl-10">
+            <h2 id="todo" className="k-eyebrow mb-1 text-muted">À traiter</h2>
+            <ul className="divide-y divide-line">{work}</ul>
+          </section>
+        ) : null}
+      </div>
       {can("IMPORT_READ") ? (
         <section aria-labelledby="imports">
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 id="imports" className="text-lg font-bold text-navy">Derniers imports</h2>
+          <div className="mb-3 flex items-baseline justify-between border-b border-line pb-3">
+            <h2 id="imports" className="font-display text-2xl text-navy">Derniers imports</h2>
             <Link href={`${base}/imports`} className="text-sm text-forest hover:underline">Tous les imports</Link>
           </div>
           <Panel>
@@ -104,26 +121,44 @@ export function OverviewPage() {
   );
 }
 
-/** Month totals from the cash-flow report, which excludes internal books by default. One row per currency. */
+/**
+ * Month totals from the cash-flow report (internal books excluded by default), one statement per currency: the net
+ * flow as the headline figure, inflow and outflow as rules proportional to the larger of the two.
+ */
 function MonthFlows({ orgId, from, to }: { orgId: string; from: string; to: string }) {
   const q = useQuery({
     queryKey: keys.scoped(orgId, "reports", "cash-flow", { from, to, granularity: "MONTH", overview: true }),
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reports/cash-flow", { params: { path: { orgId }, query: { from, to, granularity: "MONTH" } } })),
   });
-  if (q.isPending) return <Panel className="p-5"><Skeleton className="h-16" /></Panel>;
+  if (q.isPending) return <div className="flex flex-col gap-4"><Skeleton className="h-16 w-80 max-w-full" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></div>;
   if (q.isError || (q.data.currencies ?? []).length === 0) {
     return <Panel><ModularEmptyState title="Aucun flux importé ce mois-ci" description="Les entrées et sorties apparaîtront après l'import d'un relevé." /></Panel>;
   }
   return (
-    <div className="flex flex-col gap-4">
-      {q.data.currencies!.map((c) => (
-        <Panel key={c.currency} className="grid gap-4 p-5 sm:grid-cols-4">
-          <FinancialMetric label={`Entrées · ${c.currency}`} amountMinor={c.totals?.inflowMinor ?? 0} currency={c.currency!} />
-          <FinancialMetric label="Sorties" amountMinor={c.totals?.outflowMinor ?? 0} currency={c.currency!} />
-          <FinancialMetric label="Flux net" amountMinor={c.totals?.netMinor ?? 0} currency={c.currency!} signed emphasis />
-          <FinancialMetric label="Transactions" value={(c.totals?.transactionCount ?? 0).toLocaleString("fr-FR")} />
-        </Panel>
-      ))}
+    <div className="flex flex-col gap-10">
+      {q.data.currencies!.map((c) => {
+        const cur = c.currency!;
+        const inflow = Number(c.totals?.inflowMinor ?? 0), outflow = Math.abs(Number(c.totals?.outflowMinor ?? 0));
+        const max = Math.max(inflow, outflow, 1);
+        const net = c.totals?.netMinor ?? 0;
+        return (
+          <div key={cur}>
+            <p className="text-sm text-muted">Flux net · {cur}</p>
+            <p className={`k-figure mt-1 text-[clamp(2.75rem,6vw,4.5rem)] leading-none ${Number(net) < 0 ? "text-danger" : "text-navy"}`}>
+              {formatAmount(net, cur, { signed: true })}<span className="ml-3 align-baseline font-sans text-lg font-normal tracking-normal text-muted">{currencySymbol(cur)}</span>
+            </p>
+            <dl className="mt-7 grid max-w-xl grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-sm">
+              <dt className="text-muted">Entrées</dt>
+              <dd className="h-2 bg-line"><span aria-hidden className="block h-full bg-chart-in transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(inflow / max) * 100}%` }} /></dd>
+              <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.inflowMinor ?? 0, cur)}</dd>
+              <dt className="text-muted">Sorties</dt>
+              <dd className="h-2 bg-line"><span aria-hidden className="block h-full bg-chart-out transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(outflow / max) * 100}%` }} /></dd>
+              <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.outflowMinor ?? 0, cur)}</dd>
+            </dl>
+            <p className="mt-3 text-xs text-muted">{plural(c.totals?.transactionCount ?? 0, "transaction importée", "transactions importées")}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

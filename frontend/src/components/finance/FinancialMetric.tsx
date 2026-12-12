@@ -23,9 +23,9 @@ export function FinancialMetric({ label, amountMinor, currency, value, nature, s
   const shown = amountMinor != null && currency ? formatMoney(amountMinor, currency, { signed }) : value ?? "Non disponible";
   const negative = amountMinor != null && BigInt(amountMinor) < 0n;
   return (
-    <div className={cx("relative flex flex-col gap-1 border-l-2 py-1 pl-4", emphasis ? "border-forest" : "border-sand")}>
-      <p className="text-xs font-medium tracking-wide text-muted uppercase">{label}</p>
-      <p className={cx("text-2xl font-bold tracking-tight tabular", negative ? "text-danger" : "text-navy")}>{shown}</p>
+    <div className="flex flex-col gap-1.5">
+      <p className="text-xs text-muted">{label}</p>
+      <p className={cx("k-figure leading-tight break-words", emphasis ? "text-[1.875rem]" : "text-[1.5rem]", negative ? "text-danger" : "text-navy")}>{shown}</p>
       {nature ? <p className="text-xs text-muted">{nature}</p> : null}
       {footer}
     </div>

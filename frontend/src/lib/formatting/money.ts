@@ -180,3 +180,9 @@ export function decimalToken(amountMinor: Minor, currency: string): number {
 export function decimalBodySerializer(body: unknown): string {
   return JSON.stringify(body).replace(DEC_TOKEN, "$1");
 }
+
+/** The currency as people read it next to an amount: "F CFA" for XOF, "€" for EUR. */
+export function currencySymbol(currency: string): string {
+  const code = currency.toUpperCase();
+  return formatter(code, "symbol", false).formatToParts(0).find((p) => p.type === "currency")?.value ?? code;
+}

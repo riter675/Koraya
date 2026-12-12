@@ -3,7 +3,8 @@
 
 /*
  * KORAYA design tokens (docs/frontend/DESIGN_SYSTEM.md).
- * Direction: quiet luxury × financial intelligence × contemporary African finance.
+ * Direction "Registre": the workspace reads like a well-kept ledger. Ruled hairlines instead of floating cards,
+ * a text serif (Newsreader) for titles and headline figures, a sturdy grotesk (Archivo) for every control and amount.
  * Official palette as given; "-ink" variants are darker steps of the same hue, used only where text needs 4.5:1
  * (ratios measured against ivory #F1EBDD, canvas #F7F3EA and surface #FFFDF8, see the design system document).
  */
@@ -19,22 +20,28 @@
   --color-white: #ffffff;
 
   /* Derived, documented */
-  --color-canvas: #f7f3ea;        /* workspace ground: ivory lifted for long sessions */
-  --color-surface: #fffdf8;       /* cards, panels, inputs */
+  --color-canvas: #f5f1e8;        /* workspace ground: paper */
+  --color-surface: #fcfaf5;       /* cards, panels, inputs */
   --color-forest-hover: #123d30;
   --color-forest-soft: #e4eee8;   /* selected rows, subtle highlights */
   --color-gold-ink: #7d5f2c;      /* gold as text on light grounds: 5.0:1 ivory */
   --color-gold-soft: #f3ead8;
   --color-mist: #a9b4b8;          /* secondary text on navy: 8.6:1, 6.9:1 on deep */
   --color-muted: #5e686e;         /* secondary text: official #69747A is 4.03:1 on ivory, this is 4.8:1 */
-  --color-line: #e5dccb;          /* hairlines inside surfaces (decorative) */
+  --color-line: #ddd5c4;          /* hairlines: the ledger rules */
   --color-field: #857a68;         /* input boundaries: 3.55:1 ivory, 4.15:1 surface (WCAG 1.4.11) */
   --color-navy-raised: #18323f;   /* hover on navy */
 
   /* Theme roles (see themes.css): the shell is the dark navigation ground in every theme; "strong" is a selected
      segment or a filled marker; "on-*" is the text drawn on those fills. */
-  --color-shell: #0b1720;
-  --color-shell-raised: #18323f;
+  --color-shell: #ede6d8;
+  --color-shell-ink: #19242b;
+  --color-shell-muted: #4c5760;
+  --color-shell-hover: #e5ddcd;
+  --color-shell-active: #ddd3bf;
+  --color-shell-marker: #174b3b;
+  --color-shell-edge: #19242b;
+  --color-scrim: #0b1720;
   --color-strong: #0b1720;
   --color-on-strong: #ffffff;
   --color-on-forest: #ffffff;
@@ -61,25 +68,25 @@
   --color-neutral: #5e686e;
   --color-neutral-soft: #efeae0;
 
-  /* Typography: Playfair Display for editorial statements, Manrope for every interface element and amount.
-     IBM Plex Mono stays for machine identifiers only (references, keys, hashes). */
-  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-sans: var(--font-figure-space), var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Typography: Newsreader (a text serif with optical sizes) for page titles and headline figures; Archivo for every
+     interface element and amount, always with tabular figures. IBM Plex Mono only for machine identifiers. */
+  --font-display: var(--font-figure-space), var(--font-newsreader), "Newsreader", Georgia, serif;
+  --font-sans: var(--font-figure-space), var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
-  /* Shape: soft, never bubbly. Controls 10–12 px, cards 16–20 px, dialogs 20 px. */
-  --radius-xs: 4px;
-  --radius-sm: 10px;              /* inputs, buttons (the most used radius) */
-  --radius-md: 12px;
-  --radius-lg: 16px;              /* cards */
-  --radius-xl: 20px;              /* dialogs, hero panels */
+  /* Shape: tight and exact, like a printed form. Controls 6 px, panels 8 px, dialogs 12 px. */
+  --radius-xs: 3px;
+  --radius-sm: 6px;               /* inputs, buttons (the most used radius) */
+  --radius-md: 8px;
+  --radius-lg: 8px;               /* panels */
+  --radius-xl: 12px;              /* dialogs */
 
   /* Elevation: warm-tinted, low */
-  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03), 0 1px 3px rgb(25 36 43 / 0.06);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 24px -12px rgb(25 36 43 / 0.12);
+  --shadow-raised: 0 1px 0 rgb(25 36 43 / 0.03);
+  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04);
   --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
 
   /* Motion (brand guidelines §08) */
@@ -109,8 +116,9 @@
   /* Page titles carry the editorial voice; section titles stay in the interface face. */
   h1 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
   }
   h2, h3 {
     font-family: var(--font-sans);
@@ -119,6 +127,14 @@
   /* Amounts, counters and dates align in columns */
   .tabular, td, th {
     font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* Headline figures: the serif, large, still aligned. */
+  .k-figure {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-optical-sizing: auto;
   }
   :focus-visible {
     outline: 2px solid var(--color-forest);
@@ -198,10 +214,18 @@
   animation: k-enter var(--duration-transition) var(--ease-architect) both;
 }
 @keyframes k-enter {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(3px); }
 }
 .k-toast {
   animation: k-toast-in var(--duration-transition) var(--ease-architect) both;
+}
+/* Something that can wait (the tour invitation) arrives after the page has settled. */
+.k-delayed {
+  animation-delay: 900ms;
+}
+/* Changing words inside a box that stays put (tour steps). */
+.k-fade {
+  animation: k-fade-in var(--duration-transition) linear both;
 }
 @keyframes k-toast-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }

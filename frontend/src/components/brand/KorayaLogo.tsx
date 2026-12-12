@@ -13,7 +13,7 @@ interface Props {
 const THEME: Record<NonNullable<Props["tone"]>, CubeTheme> = { light: "color", dark: "onDark", monoDark: "monoDark", monoLight: "monoLight" };
 
 /**
- * Logo = symbol + KORAYA wordmark set in Manrope 700 with open tracking. The wordmark is live text so it stays sharp
+ * Logo = symbol + KORAYA wordmark set in the interface face (Archivo) 700 with open tracking. The wordmark is live text so it stays sharp
  * and accessible; the static SVG lockups in public/brand outline nothing and are for documents only.
  */
 export function KorayaLogo({ layout = "horizontal", tone = "light", size = 28, className = "", withSignature = false }: Props) {

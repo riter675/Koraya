@@ -40,7 +40,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-shell/55`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-scrim/50`}
     >
       {open ? (
         <div className="flex max-h-[85vh] flex-col">
