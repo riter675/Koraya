@@ -1,6 +1,6 @@
 # KORAYA Personnel P2 v2: explorations A/B/C, recommendation, full proposal (light + dark), states, motion, system.
 import io, os
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "project")
+OUT = os.path.join(os.path.dirname(__file__), "project")
 PHOTO = "/_blob/962e9f8f702b22c469641a4e19739544"
 
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">'
@@ -222,8 +222,10 @@ def voice(T, t, size=20):
 def fmt(n):
     return f"{abs(n):,}".replace(",", " ")
 
-MONTHS = [("Juil.", 260000, 217700), ("Août", 240000, 252400), ("Sept.", 285000, 220000), ("Oct.", 270000, 231100), ("Nov.", 285000, 213800), ("Déc.", 285000, 96150)]
-CATS = [("Famille et solidarité", 32000), ("Alimentation", 24500), ("Logement", 20000), ("Transport", 9000), ("Santé", 8150), ("Téléphone et internet", 2000)]
+import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger as _LG  # one fictional ledger for every screen
+MONTHS = [(m["short"], m["income"], m["out"]) for m in _LG.MONTHS]
+CATS = list(_LG.CATS_SORTED)
 
 def month_bars(T, w=350, h=150, sel=5):
     mx = 300000
@@ -295,7 +297,7 @@ FILES["A-Analytics"] = page("Exploration A · Analyse", phone(D, f"""
 <div style="padding:4px 20px 0;display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:650">Analyse</h1>{badge(D, "FCFA", "down")}</div>
 <div class="r1" style="padding:20px 20px 0;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:{D["muted"]}">Décembre, du 1 au 13 · net</span><span style="font-size:44px;line-height:1.05;font-weight:650;font-stretch:112%">+ 188 850</span></div>
 <div class="r2" style="padding:18px 20px 0;display:flex;flex-direction:column;gap:10px">{month_bars(D)}{legend_inout(D)}</div>
-<div class="r3" style="padding:22px 0 0;display:flex;flex-direction:column;gap:14px">{label(D, "Sorties par catégorie")}<div style="padding:0 20px">{cat_bars(D)}</div></div>""", a_tab("analytics")))
+<div class="r3" style="padding:22px 0 0;display:flex;flex-direction:column;gap:14px">{label(D, "Dépenses par catégorie · 95 650 · frais à part")}<div style="padding:0 20px">{cat_bars(D)}</div></div>""", a_tab("analytics")))
 FILES["A-Onboarding"] = page("Exploration A · Onboarding", phone(D, f"""
 <div style="display:flex;flex-direction:column;align-items:center;gap:30px;padding:70px 28px 0;text-align:center">
 <div style="position:relative;width:180px;height:208px;display:flex;align-items:center;justify-content:center">{cube(D, 170)}</div>
@@ -338,10 +340,11 @@ FILES["B-Account"] = page("Exploration B · Compte", phone(L, f"""
 {daylabel(L, "Mercredi 9 déc.")}{row(L, "#", "P", "Pharmacie du Grand Marché", "Santé · importée", "− 8 150")}</div>""", b_tab("accounts")))
 def sankey(T):
     # sources (left) -> categories (right), widths proportional
-    src = [("Banque", 165), ("Mobile money", 70), ("Espèces", 30)]
-    dst = [("Famille", 32), ("Alimentation", 24.5), ("Logement", 20), ("Transport", 9), ("Santé", 8.2), ("Téléphone", 2)]
+    src = [("Banque", 0), ("Mobile money", 0), ("Espèces", 0)]
+    dst = [("Famille", 0), ("Alimentation", 0), ("Logement", 0), ("Transport", 0), ("Santé", 0), ("Téléphone", 0), ("Frais", 0)]
     out = f'<svg viewBox="0 0 350 330" width="350" height="330" role="img" aria-label="Flux des sorties de décembre, de vos comptes vers vos catégories">'
-    flows = [(0, 2, 20), (0, 0, 18), (1, 0, 14), (1, 4, 8.2), (1, 5, 2), (1, 3, 4), (2, 1, 24.5), (0, 3, 5)]
+    _ai = {"bank": 0, "momo": 1, "cash": 2}; _ci = {"Famille et solidarité": 0, "Alimentation": 1, "Logement": 2, "Transport": 3, "Santé": 4, "Téléphone et internet": 5, "Frais de virement": 6}
+    flows = sorted([(_ai[a], _ci[c], v / 1000) for (a, c), v in _LG.FLOWS.items()])
     tot = sum(f[2] for f in flows)
     sc = 260 / tot
     sy = {}
@@ -353,7 +356,7 @@ def sankey(T):
         y += h + 12
     dy = {}
     y = 10
-    for j in range(6):
+    for j in range(7):
         h = sum(f[2] for f in flows if f[1] == j) * sc
         dy[j] = [y, y]
         out += f'<rect x="340" y="{y:.0f}" width="10" height="{max(h, 2):.0f}" rx="3" fill="{T["story"]}"/><text x="334" y="{y + 12:.0f}" text-anchor="end" font-size="12" font-family="Archivo" fill="{T["ink"]}">{dst[j][0]}</text>'
@@ -386,11 +389,9 @@ def chips(T, items, sel=0):
         out += f'<button type="button" aria-pressed="{"true" if on else "false"}" style="flex:0 0 auto;height:40px;border-radius:14px;{st};background-color:{T["ink"] if on else "transparent"};font:600 14px Archivo,sans-serif;padding:0 14px;display:flex;align-items:center;gap:8px">{g}{t}</button>'
     return f'<div class="scroll" style="display:flex;gap:8px;overflow-x:auto;padding:0 20px">{out}</div>'
 def daily_bars(T, w=350, h=110):
-    vals = [-6, -2, 0, -14, -3, -9, 0, 0, -11, 0, 49.5, 0, -2]  # thousands, Dec 1..13 (net per day, transfers excluded)
-    vals[0] = 285 - 6
     out = f'<svg viewBox="0 0 {w} {h + 22}" width="{w}" height="{h + 22}" role="img" aria-label="Dépenses par jour en décembre">'
-    spend = [6, 2, 0, 14, 3, 9, 0, 0, 11.15, 0, 0.5, 0, 2]
-    mx = 14
+    spend = [v / 1000 for v in _LG.DAILY]
+    mx = max(spend)
     slot = w / 13
     out += f'<line x1="0" y1="{h}" x2="{w}" y2="{h}" stroke="{T["rule"]}"/>'
     for i, v in enumerate(spend):
@@ -403,7 +404,7 @@ def daily_bars(T, w=350, h=110):
             out += f'<text x="{x + (slot - 8) / 2:.0f}" y="{h + 16}" text-anchor="middle" font-size="11" font-family="Archivo" fill="{T["muted"]}">{i + 1}</text>'
     return out + '</svg>'
 def heatmap(T):
-    spend = [6, 2, 0, 14, 3, 9, 0, 0, 11.15, 0, 0.5, 0, 2]
+    spend = [v / 1000 for v in _LG.DAILY]
     out = ""
     days = ["L", "M", "M", "J", "V", "S", "D"]
     head = "".join(f'<span style="font-size:11px;color:{T["muted"]};text-align:center">{d}</span>' for d in days)
@@ -414,9 +415,9 @@ def heatmap(T):
         if v is None:
             st = f"border:1px dashed {T['rule']};color:{T['muted']}"
         else:
-            a = 0.12 + min(v / 14, 1) * 0.88 if v else 0.06
+            a = 0.12 + min(v / 20, 1) * 0.88 if v else 0.06
             base = "23,75,59" if T["name"] == "light" else "199,164,106"
-            txt = T["onaction"] if v and v / 14 > .55 else T["ink"]
+            txt = T["onaction"] if v and v / 20 > .55 else T["ink"]
             st = f"background:rgba({base},{a:.2f});color:{txt}"
         out += f'<span style="height:40px;border-radius:10px;{st};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">{d}</span>'
     return f'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">{head}{cells}{out}</div>'
@@ -424,7 +425,7 @@ CT = LIGHT
 FILES["C-Home"] = page("Exploration C · Accueil", phone(CT, f"""
 <div style="padding:4px 20px 0;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:10px">{cube(CT, 20, False)}<span style="font-size:17px;font-weight:650">Ama</span></span><span style="display:flex;gap:8px"><a href="#" aria-label="Rechercher" style="width:44px;height:44px;border-radius:14px;background:{CT["raised"]};display:flex;align-items:center;justify-content:center">{ic("search", CT["ink"], 20)}</a></span></div>
 <div style="padding-top:18px">{chips(CT, [("Tout", None), ("Mobile money", "momo"), ("Banque", "bank"), ("Espèces", "cash"), ("EUR", "eur")])}</div>
-<div class="r1" style="padding:22px 20px 0;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:{CT["muted"]}">Solde estimé · FCFA · 3 comptes</span><span style="font-size:52px;line-height:1;font-weight:650;font-stretch:112%;letter-spacing:-.02em">248 350</span><span style="font-size:14px;color:{CT["muted"]}">Dépensé aujourd'hui : <strong style="color:{CT["ink"]}">2 000</strong> · ce mois : <strong style="color:{CT["ink"]}">96 150</strong></span></div>
+<div class="r1" style="padding:22px 20px 0;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:{CT["muted"]}">Solde estimé · FCFA · 3 comptes</span><span style="font-size:52px;line-height:1;font-weight:650;font-stretch:112%;letter-spacing:-.02em">248 350</span><span style="font-size:14px;color:{CT["muted"]}">Sorti aujourd'hui : <strong style="color:{CT["ink"]}">2 000</strong> · ce mois, frais compris : <strong style="color:{CT["ink"]}">96 150</strong></span></div>
 <div class="r2" style="padding:16px 20px 0">{daily_bars(CT)}</div>
 <div class="r3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 20px 0">{"".join(f'<a href="#" class="press" style="height:64px;border-radius:16px;border:1px solid {CT["rule"]};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600">{ic(i, CT["ink"], 20)}{t}</a>' for i, t in [("plus", "Opération"), ("swap", "Virement"), ("check", "Solde")])}</div>
 <div style="padding-top:18px">{label(CT, "Aujourd'hui")}{row(CT, "#", "R", "Recharge crédit", "Téléphone · Mobile money · déclarée", "− 2 000")}</div>""", tabbar(CT, "home")))
@@ -440,9 +441,9 @@ FILES["C-Account"] = page("Exploration C · Compte", phone(CT, f"""
 FILES["C-Analytics"] = page("Exploration C · Analyse", phone(CT, f"""
 <div style="padding:4px 20px 0;display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font-size:28px;font-weight:650">Décembre</h1><span style="font-size:14px;color:{CT["muted"]}">du 1 au 13</span></div>
 <div class="r1" style="padding:18px 20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
-{"".join(f'<span style="border-radius:16px;border:1px solid {CT["rule"]};padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:{CT["muted"]}">{k}</span><span style="font-size:17px;font-weight:650;color:{c}">{v}</span></span>' for k, v, c in [("Entrées", "+ 285 000", CT["income"]), ("Sorties", "− 95 650", CT["ink"]), ("Net", "+ 188 850", CT["ink"])])}</div>
+{"".join(f'<span style="border-radius:16px;border:1px solid {CT["rule"]};padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:{CT["muted"]}">{k}</span><span style="font-size:17px;font-weight:650;color:{c}">{v}</span></span>' for k, v, c in [("Entrées", "+ 285 000", CT["income"]), ("Sorties et frais", "− 96 150", CT["ink"]), ("Net", "+ 188 850", CT["ink"])])}</div>
 <div class="r2" style="padding:20px 20px 0;display:flex;flex-direction:column;gap:12px"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:{CT["muted"]}">Dépenses par jour</span>{heatmap(CT)}
-<span style="font-size:13px;color:{CT["muted"]}">Plus foncé = plus dépensé. Vendredi 4 : envoi à maman, 13 500.</span></div>
+<span style="font-size:13px;color:{CT["muted"]}">Plus foncé = plus dépensé. Mercredi 2 : loyer, 20 000.</span></div>
 <div class="r3" style="padding:20px 20px 0;display:flex;flex-direction:column;gap:12px"><span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:{CT["muted"]}">Top catégories</span>{cat_bars(CT)}</div>""", tabbar(CT, "analytics")))
 FILES["C-Onboarding"] = page("Exploration C · Onboarding", phone(CT, f"""
 <div style="padding:60px 24px 0;display:flex;flex-direction:column;gap:22px">

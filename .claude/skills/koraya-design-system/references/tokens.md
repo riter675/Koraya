@@ -23,6 +23,10 @@ Ratios are WCAG 2.x, measured (2026-12-13). Entreprise tokens stay in `frontend/
 Account kinds (module glyph tops, decorative): cash `#D9CBB5` sand · mobile money `#C7A46A` champagne · bank `#5E9C84`
 forest light (dark) / `#174B3B` (light) · other currency `#8E9A93`.
 
+Account cards (Récit modulaire, light): mobile money champagne bg + navy text (7.7) · bank forest bg + ivory `#F1EBDD`
+(muted `#A9C9BC`, 5.6) · cash sand bg + navy · EUR navy bg + ivory. Story card: Latérite profonde `#9A4A2E` bg + ivory (5.5).
+Rule « un bloc dominant par écran »: each screen gets one strong coloured block; the rest stays ivory.
+
 Chart series: single series uses `action`; in/out pairs reuse Entreprise `chart-in #1A73A8` / `chart-out #A2487F` on light,
 `#7CB8DE` / `#D98BB9` on dark (re-validate with the dataviz validator before shipping any new pair).
 

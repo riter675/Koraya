@@ -40,24 +40,50 @@ Standards réutilisables : skill projet `.claude/skills/koraya-design-system/`.
 
 Évaluation et notes : page 1 du canevas. Totaux sur 35 : A 31, B 24, C 27.
 
-## 3. Direction retenue : « Modules vivants »
+## 3. Direction consolidée : « Récit modulaire » (remplace « Modules vivants »)
 
-- Ossature de A : modules de compte en carrousel (le seul carrousel de l'application), carte « calcul du solde ».
-- Voix de B : une phrase humaine par écran (Newsreader italique), photo et personnages pour l'arrivée et les états vides,
-  une couleur expressive ajoutée, la **Latérite** (#C2683F, texte #9A4A2E), réservée aux illustrations et aux moments
-  de récit. C'est la seule couleur ajoutée à la palette officielle : **à valider**.
-- Geste de C : filtres par compte dans l'historique, onboarding où l'on coche ses comptes.
-- Thèmes : clair par défaut, sombre complet, automatique selon l'appareil. Contrastes mesurés (`references/tokens.md`).
-- Écartés pour l'instant : le diagramme de flux et le calendrier. Ils demandent un total par catégorie que le backend
-  ne fournit pas encore ; on peut l'agréger côté client sur un mois, pas sur une analyse longue.
+Retour de validation du 13 décembre 2026 : l'identité éditoriale de B devient la base, la structure de C et les pièces
+premium de A s'y ajoutent. « Modules vivants » (base A) est archivé dans le canevas pour comparaison.
 
-## 4. Proposition complète (page 3 du canevas)
+- **De B, l'identité** : une phrase humaine en tête d'écran (Newsreader italique), photographie éditoriale et personnages
+  modulaires, ivoire, vert profond et tons naturels, Latérite pour les récits.
+- **De C, la structure** : recherche et filtres par compte dans l'historique, calendrier des dépenses, onboarding où l'on
+  coche ses comptes.
+- **De A, le premium** : poches en cartes dans un carrousel tactile, portefeuille empilé qui s'ouvre sur son calcul,
+  carte « comment ce solde est calculé ».
+- **Pas tout beige** : un bloc dominant par écran. Les poches portent leur couleur (mobile money champagne, banque forêt,
+  espèces sable, EUR nuit), l'analyse a un bandeau forêt, les récits une carte Latérite profonde (#9A4A2E, texte ivoire 5,5:1).
+- **Carrousels** : poches (accueil), « À la une » (accueil), sources d'opérations (comptes), en-tête du compte (une page par
+  compte). Défilement natif avec arrêt sur carte, la voisine visible, points cliquables, glissement à la souris sur ordinateur.
+- **Analyse interactive** : 6 mois touchables (décembre partiel marqué *), vues Catégories (dépliable jusqu'aux opérations),
+  Flux (compte → catégorie, filtrable par compte) et Jours (calendrier, un jour → ses opérations). Flux et Jours sont
+  agrégés côté client sur le mois chargé : aucun nouvel endpoint n'est supposé.
+- **Mouvement** : spécification complète et démos jouables (page 1 du canevas, « Mouvement »), avec haptique iOS / Android et
+  version réduite de chaque animation. Reanimated et expo-haptics ne sont pas installés dans l'app Expo : à justifier en P3.
+- **Images** : seules les deux photos du dépôt sont utilisées (commerçante, équipe Entreprise pour la carte « KORAYA
+  Entreprise »). La génération de nouvelles photos a échoué (quota du service épuisé) : la production photo reste à faire.
 
-20 écrans mobiles reliés (Play) : bienvenue, à vous seul, vos comptes, espace prêt, accueil, comptes, compte,
-historique, opération importée, exclure (feuille), opération déclarée et historique, ajouter (feuille), virement,
-déclarer un solde, analyse, profil et réglages. Variantes sombres : accueil, compte, ajouter, analyse.
-Page 4 : états (chargement, premier jour, hors ligne et conflit, succès) et mouvement (courbe, durées, gestes, iOS et
-Android, tablette et ordinateur).
+## 4. Un seul registre fictif
+
+Tous les montants des maquettes viennent de `p2-mockups/ledger.py` (1–13 décembre 2026, contrôlé par assertions) :
+59 500 déclarés + 285 000 entrés − 95 650 dépensés − 500 de frais de virement = **248 350** estimés
+(mobile money 64 850, banque 165 000, espèces 18 500). Net du mois + 188 850. Catégories 95 650, jours et flux 96 150
+(frais compris) : les trois vues se recoupent. Mois précédents dérivés du même fichier.
+
+Incohérences corrigées dans les explorations : Analyse C affichait « Sorties − 95 650 » à côté d'un net de + 188 850
+(→ « Sorties et frais − 96 150 ») ; le calendrier C totalisait 47 650 avec un faux « jour le plus dépensé » (→ valeurs du
+registre, le loyer du 2 décembre est le plus gros jour) ; le diagramme de flux B avait des volumes inventés (→ flux réels).
+
+## 4 bis. Canevas
+
+Page 1 « Direction consolidée » : direction, mouvement (démos), tailles réelles et plateformes. Page 2 « Prototypes
+jouables » : bienvenue, accueil (avec saisie, annulation, virement et frais), comptes, compte (déclarer, exclure,
+réintégrer), historique, analyse, profil, états. Page 3 : les explorations A, B, C avec chiffres corrigés. Archives : v1,
+« Modules vivants », recommandation v2.
+
+Vérification (rendu local Chromium des mêmes fichiers, pas le moteur du canevas, pas un appareil physique) : 7 écrans à
+360 × 780, 393 × 852 et 412 × 915 sans erreur ni débordement ; 31 contrôles d'interaction réussis (montants après saisie,
+annulation, virement avec frais, déclaration, exclusion, filtres, recherche, mois, catégories, flux, jours, onboarding).
 
 ## 5. Revue critique
 

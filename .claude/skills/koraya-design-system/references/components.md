@@ -53,3 +53,18 @@ Each entry: purpose · anatomy · states · rules. Build once, share web + Expo 
 ## Empty / Loading / Error
 - Skeleton = the exact shape of the screen; > 3 s adds a sentence. Empty states carry one illustration and one action.
 - Error banner: icon + what happened + what to do. Conflict (409): "Comparer" never silently overwrites.
+
+## Récit modulaire additions (P2 consolidated)
+
+- **Pocket carousel** (Home): 260 px cards in account colour, illustration per kind, estimated figure + « déclaré le … + n
+  opérations », last card « Ajouter une poche ». Snap, neighbour visible, dots.
+- **« À la une » carousel** (Home): insight cards (forest donut, Latérite profonde story, photo). Each states a true fact
+  computed from loaded data; never advice.
+- **Stacked wallet** (Accounts): cards overlap at 76 px; tap one to expand it to its calculation (déclaré + opérations =
+  estimé) with Ouvrir / Déclarer.
+- **Account pager** (Account): header swipes between accounts, colour follows the account; calc card with timeline below.
+- **Sources carousel** (Accounts): where operations come from (statement import, T-Money export, manual, import).
+- **Add sheet**: Dépense / Entrée / Virement, in-app keypad, account and category chips, label; transfer shows sent and
+  received and the computed fee before validation. Toast « Annuler » after save.
+- **Analytics views**: month bars (partial month marked *), Catégories (expand to operations), Flux (account → category
+  sankey, filter by account), Jours (calendar heatmap, tap a day). Client-side aggregation of the loaded month only.

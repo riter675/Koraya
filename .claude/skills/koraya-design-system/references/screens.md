@@ -16,3 +16,17 @@
 | 12 | Profile & settings | `/auth/sessions`, `/auth/mfa/*`, `/auth/password/change`, `/me/data-export`, `/me/close`, push devices | close-account confirmation |
 
 All organisation-scoped paths are `/api/v1/organizations/{personalSpaceId}/…`.
+
+## Platforms (iOS / Android)
+
+| Topic | iOS | Android |
+|---|---|---|
+| Navigation | bottom tab bar, 5 slots with central +; edge-swipe back | Material 3 navigation bar, same order; system back (predictive from 14) |
+| Safe areas | 34 pt home indicator under the tab bar | edge-to-edge, dynamic WindowInsets |
+| Sheets | native detents (medium, large), visible grabber | Material bottom sheet, grabber, back closes |
+| Targets | 44 × 44 pt | 48 × 48 dp |
+| Text scaling | Dynamic Type up to 200 %: amounts wrap, never truncate | font scale up to 200 %, same rule |
+| Numbers | fr-FR narrow no-break space for thousands, « FCFA » after | same; tabular figures |
+| Offline | banner, read-only, nothing saved without network | same; no offline queue until the backend offers one |
+
+Layouts never depend on a fixed height; minimum width 360 dp.

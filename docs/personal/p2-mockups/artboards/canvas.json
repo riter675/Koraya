@@ -7,28 +7,36 @@
  "title": "KORAYA Personnel — direction UX/UI (P2)",
  "launch": {
   "view": "canvas",
-  "page": "fondations"
+  "page": "direction"
  },
  "pages": [
   {
-   "id": "fondations",
-   "name": "1 · Recommandation et système"
+   "id": "direction",
+   "name": "1 · Direction consolidée"
+  },
+  {
+   "id": "prototypes",
+   "name": "2 · Prototypes jouables"
   },
   {
    "id": "explorations",
-   "name": "2 · Trois explorations"
+   "name": "3 · Trois explorations (chiffres corrigés)"
+  },
+  {
+   "id": "fondations",
+   "name": "Archive · recommandation v2"
   },
   {
    "id": "proposition",
-   "name": "3 · Proposition complète"
+   "name": "Archive · Modules vivants"
   },
   {
    "id": "etats",
-   "name": "4 · États et mouvement"
+   "name": "Archive · états et mouvement v2"
   },
   {
    "id": "v1",
-   "name": "v1 (première piste, archivée)"
+   "name": "Archive · v1"
   }
  ],
  "boards": {
@@ -444,6 +452,111 @@
    "h": 1720,
    "title": "Mouvement, gestes, plateformes",
    "page": "etats"
+  },
+  "D-Direction.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2420,
+   "page": "direction",
+   "title": "Direction consolidée · Récit modulaire"
+  },
+  "M-Motion.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2120,
+   "page": "direction",
+   "title": "Mouvement · démos en direct",
+   "is_interactive": true
+  },
+  "N-Platforms.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1440,
+   "page": "direction",
+   "title": "Tailles réelles · iOS et Android"
+  },
+  "X-Onboarding.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Bienvenue · 4 étapes",
+   "is_interactive": true
+  },
+  "X-Home.dc.html": {
+   "x": 470,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Accueil",
+   "is_interactive": true
+  },
+  "X-Add.dc.html": {
+   "x": 940,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Saisie ouverte",
+   "is_interactive": true
+  },
+  "X-Accounts.dc.html": {
+   "x": 1410,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Comptes",
+   "is_interactive": true
+  },
+  "X-Account.dc.html": {
+   "x": 1880,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Compte",
+   "is_interactive": true
+  },
+  "X-History.dc.html": {
+   "x": 2350,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Historique",
+   "is_interactive": true
+  },
+  "X-Analytics.dc.html": {
+   "x": 2820,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Analyse",
+   "is_interactive": true
+  },
+  "S-Profile.dc.html": {
+   "x": 3290,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "page": "prototypes",
+   "title": "Profil",
+   "is_interactive": false
+  },
+  "S-States.dc.html": {
+   "x": 0,
+   "y": 1484,
+   "w": 1840,
+   "h": 1020,
+   "page": "prototypes",
+   "title": "États"
   }
  },
  "order": [
@@ -494,7 +607,19 @@
   "F-Add-dark.dc.html",
   "F-Analytics-dark.dc.html",
   "P-States.dc.html",
-  "P-Motion.dc.html"
+  "P-Motion.dc.html",
+  "D-Direction.dc.html",
+  "M-Motion.dc.html",
+  "N-Platforms.dc.html",
+  "X-Onboarding.dc.html",
+  "X-Home.dc.html",
+  "X-Add.dc.html",
+  "X-Accounts.dc.html",
+  "X-Account.dc.html",
+  "X-History.dc.html",
+  "X-Analytics.dc.html",
+  "S-Profile.dc.html",
+  "S-States.dc.html"
  ],
  "notes": {
   "flows": {
@@ -600,6 +725,46 @@
    "kind": "title1",
    "maxW": 1440,
    "page": "etats"
+  },
+  "protoT": {
+   "x": 0,
+   "y": 0,
+   "text": "Prototypes jouables : touchez Play",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "prototypes"
+  },
+  "protoHow": {
+   "x": 3840,
+   "y": 260,
+   "w": 440,
+   "fill": "blue",
+   "page": "prototypes",
+   "text": "Tout se manipule : carrousels au doigt ou à la souris, + pour saisir (le solde, le net et la poche changent à l'écran), Annuler, déclarer un solde, exclure une opération, filtres et recherche de l'historique, mois, catégories, flux et jours de l'analyse. Tous les montants viennent d'un seul registre fictif."
+  },
+  "statesT": {
+   "x": 0,
+   "y": 1264,
+   "text": "États",
+   "kind": "title1",
+   "maxW": 1840,
+   "page": "prototypes"
+  },
+  "archNote": {
+   "x": 3040,
+   "y": 0,
+   "w": 420,
+   "fill": "orange",
+   "page": "fondations",
+   "text": "Archive : cette recommandation (base A) a été remplacée par la direction consolidée « Récit modulaire » (base B), page 1."
+  },
+  "archNote2": {
+   "x": 3280,
+   "y": 260,
+   "w": 420,
+   "fill": "orange",
+   "page": "proposition",
+   "text": "Archive : « Modules vivants » est remplacé par « Récit modulaire » (pages 1 et 2). Gardé pour comparaison."
   }
  },
  "designSystems": []

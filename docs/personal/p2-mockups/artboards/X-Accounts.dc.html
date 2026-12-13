@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Comptes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+.m0,.m1,.m2{transform-box:fill-box;transform-origin:50% 50%}
+@keyframes fly0{from{opacity:0;transform:translate(-30px,-24px) rotate(-10deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fly1{from{opacity:0;transform:translate(26px,30px) rotate(8deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fly2{from{opacity:0;transform:translate(30px,-28px) rotate(10deg) scale(.8)}to{opacity:1;transform:none}}
+.a0{animation:fly0 620ms cubic-bezier(.34,1.45,.64,1) both}.a1{animation:fly1 620ms 90ms cubic-bezier(.34,1.45,.64,1) both}.a2{animation:fly2 620ms 180ms cubic-bezier(.34,1.45,.64,1) both}
+@keyframes glint{0%,60%{opacity:0}75%{opacity:.9}100%{opacity:0}}.glint{animation:glint 1200ms 520ms ease-out both}
+@keyframes sheetin{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes sheetout{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{from{opacity:1}to{opacity:0}}
+.s-in{animation:sheetin 340ms cubic-bezier(.2,.9,.25,1) both}.s-out{animation:sheetout 220ms cubic-bezier(.4,0,1,1) both}
+.f-in{animation:fadein 220ms ease-out both}.f-out{animation:fadeout 200ms ease-in both}
+@keyframes toastin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}.toast{animation:toastin 320ms cubic-bezier(.2,.9,.25,1) both}
+@keyframes hl{0%{background:#EADBB9}100%{background:rgba(234,219,185,0)}}.hl{animation:hl 1600ms 200ms ease-out both}
+@keyframes rowin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}.rowin{animation:rowin 360ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes caret{0%,100%{opacity:1}50%{opacity:0}}.caret{animation:caret 1s steps(1) infinite}
+@keyframes check{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}.checkd{stroke-dasharray:40;animation:check 420ms 120ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.swapin{animation:swap 260ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes skel{0%{background-position:-240px 0}100%{background-position:240px 0}}
+.car{scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.pc{transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 260ms ease-out}
+.dot{transition:width 260ms cubic-bezier(.2,.8,.2,1),background-color 260ms}
+.key{transition:background-color 120ms,transform 120ms}.key:active{transform:scale(.94);background:#E2D8C6}
+@media (prefers-reduced-motion:reduce){.pc,.dot{transition:none}}
+</style>
+</helmet>
+<div style="width:var(--pw,390px);height:var(--ph,844px);position:relative;overflow:hidden;background:#F6F1E7;color:#0B1720;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:52px 0 110px;box-sizing:border-box">
+<div style="padding:0 20px"><h1 style="margin:0;font-size:30px;font-weight:650">Vos comptes</h1>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.5;color:#5E686E"><span style="font-family:Newsreader,serif;font-style:italic;font-size:18px;color:#9A4A2E">248 350 FCFA</span> estimés sur trois comptes. Touchez un compte pour voir son calcul.</p></div>
+<div style="position:relative;margin-top:18px;height:{{ wh }}px;transition:height 380ms cubic-bezier(.2,.9,.25,1)"><div style="position:absolute;left:20px;right:20px;top:{{ wt.t0 }}px;height:{{ wt.h0 }}px;border-radius:26px;background:#C7A46A;color:#0B1720;overflow:hidden;box-shadow:0 -1px 0 rgba(11,23,32,.06),0 8px 24px rgba(11,23,32,.08);transition:top 380ms cubic-bezier(.2,.9,.25,1),height 380ms cubic-bezier(.2,.9,.25,1)">
+<button type="button" onClick="{{ wopen.momo }}" aria-expanded="{{ wexp.momo }}" style="width:100%;height:76px;border:0;background:transparent;color:inherit;font:inherit;display:flex;align-items:center;gap:12px;padding:0 18px;text-align:left;cursor:pointer">
+<svg width="22" height="26" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#0B1720"/><polygon points="0,7 12,14 12,28 0,21" fill="#0B1720" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#0B1720" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:650">Mobile money</span><span style="font-size:13px;color:#3B3322">T-Money</span></span>
+<span style="font-size:21px;font-weight:650">64 850</span></button>
+<span style="position:absolute;right:6px;top:70px;opacity:.9"><svg viewBox="0 0 120 90" width="120" height="90" aria-hidden="true"><rect x="38" y="6" width="40" height="76" rx="9" fill="#0B1720"/><rect x="43" y="14" width="30" height="54" rx="3" fill="#F1EBDD"/><circle cx="58" cy="32" r="9" fill="#C7A46A"/><path d="M54 32h8M58 28v8" stroke="#0B1720" stroke-width="2" stroke-linecap="round"/><rect x="48" y="48" width="20" height="3" rx="1.5" fill="#0B1720" opacity=".35"/><rect x="48" y="55" width="14" height="3" rx="1.5" fill="#0B1720" opacity=".35"/><path d="M86 30a14 14 0 010 20M92 24a22 22 0 010 32M98 18a30 30 0 010 44" fill="none" stroke="#0B1720" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg></span>
+<div style="padding:4px 18px 0;display:flex;flex-direction:column;gap:12px;max-width:62%">
+<span style="font-size:13px;line-height:1.5;color:#3B3322">Déclaré <strong style="color:#0B1720">42 000</strong> le 1 déc.<br>5 opérations depuis <strong style="color:#0B1720">+ 22 850</strong><br>= estimé <strong style="color:#0B1720">64 850</strong></span>
+<span style="display:flex;gap:8px"><a href="X-Account.dc.html" style="height:38px;border-radius:12px;background:#0B1720;color:#C7A46A;font-size:14px;font-weight:650;padding:0 14px;display:flex;align-items:center">Ouvrir</a>
+<a href="X-Account.dc.html" style="height:38px;border-radius:12px;border:1px solid #3B3322;color:#0B1720;font-size:14px;font-weight:600;padding:0 12px;display:flex;align-items:center">Déclarer</a></span></div></div><div style="position:absolute;left:20px;right:20px;top:{{ wt.t1 }}px;height:{{ wt.h1 }}px;border-radius:26px;background:#174B3B;color:#F1EBDD;overflow:hidden;box-shadow:0 -1px 0 rgba(11,23,32,.06),0 8px 24px rgba(11,23,32,.08);transition:top 380ms cubic-bezier(.2,.9,.25,1),height 380ms cubic-bezier(.2,.9,.25,1)">
+<button type="button" onClick="{{ wopen.bank }}" aria-expanded="{{ wexp.bank }}" style="width:100%;height:76px;border:0;background:transparent;color:inherit;font:inherit;display:flex;align-items:center;gap:12px;padding:0 18px;text-align:left;cursor:pointer">
+<svg width="22" height="26" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#F1EBDD"/><polygon points="0,7 12,14 12,28 0,21" fill="#F1EBDD" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#F1EBDD" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:650">Banque</span><span style="font-size:13px;color:#A9C9BC">Compte courant</span></span>
+<span style="font-size:21px;font-weight:650">165 000</span></button>
+<span style="position:absolute;right:6px;top:70px;opacity:.9"><svg viewBox="0 0 120 90" width="120" height="90" aria-hidden="true"><rect x="30" y="18" width="74" height="46" rx="7" fill="#1E5A47" transform="rotate(-10 67 41)"/><rect x="20" y="30" width="78" height="48" rx="7" fill="#C7A46A"/><rect x="28" y="40" width="14" height="10" rx="2" fill="#174B3B"/><rect x="28" y="62" width="40" height="4" rx="2" fill="#174B3B" opacity=".55"/><circle cx="84" cy="66" r="6" fill="#174B3B" opacity=".5"/><circle cx="76" cy="66" r="6" fill="#174B3B" opacity=".3"/></svg></span>
+<div style="padding:4px 18px 0;display:flex;flex-direction:column;gap:12px;max-width:62%">
+<span style="font-size:13px;line-height:1.5;color:#A9C9BC">Déclaré <strong style="color:#F1EBDD">3 500</strong> le 30 nov.<br>5 opérations depuis <strong style="color:#F1EBDD">+ 161 500</strong><br>= estimé <strong style="color:#F1EBDD">165 000</strong></span>
+<span style="display:flex;gap:8px"><a href="X-Account.dc.html" style="height:38px;border-radius:12px;background:#F1EBDD;color:#174B3B;font-size:14px;font-weight:650;padding:0 14px;display:flex;align-items:center">Ouvrir</a>
+<a href="X-Account.dc.html" style="height:38px;border-radius:12px;border:1px solid #A9C9BC;color:#F1EBDD;font-size:14px;font-weight:600;padding:0 12px;display:flex;align-items:center">Déclarer</a></span></div></div><div style="position:absolute;left:20px;right:20px;top:{{ wt.t2 }}px;height:{{ wt.h2 }}px;border-radius:26px;background:#D9CBB5;color:#0B1720;overflow:hidden;box-shadow:0 -1px 0 rgba(11,23,32,.06),0 8px 24px rgba(11,23,32,.08);transition:top 380ms cubic-bezier(.2,.9,.25,1),height 380ms cubic-bezier(.2,.9,.25,1)">
+<button type="button" onClick="{{ wopen.cash }}" aria-expanded="{{ wexp.cash }}" style="width:100%;height:76px;border:0;background:transparent;color:inherit;font:inherit;display:flex;align-items:center;gap:12px;padding:0 18px;text-align:left;cursor:pointer">
+<svg width="22" height="26" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#0B1720"/><polygon points="0,7 12,14 12,28 0,21" fill="#0B1720" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#0B1720" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:650">Espèces</span><span style="font-size:13px;color:#4A4234">Portefeuille</span></span>
+<span style="font-size:21px;font-weight:650">18 500</span></button>
+<span style="position:absolute;right:6px;top:70px;opacity:.9"><svg viewBox="0 0 120 90" width="120" height="90" aria-hidden="true"><rect x="22" y="22" width="70" height="38" rx="4" fill="#9A4A2E" transform="rotate(-14 57 41)"/><rect x="26" y="28" width="70" height="38" rx="4" fill="#F1EBDD" transform="rotate(-4 61 47)"/><circle cx="61" cy="47" r="9" fill="none" stroke="#C2683F" stroke-width="3"/><ellipse cx="92" cy="76" rx="15" ry="5" fill="#7D5F2C"/><rect x="77" y="66" width="30" height="10" fill="#C7A46A"/><ellipse cx="92" cy="66" rx="15" ry="5" fill="#E2C48C"/><ellipse cx="92" cy="60" rx="15" ry="5" fill="#C7A46A"/><ellipse cx="92" cy="58" rx="15" ry="5" fill="#E2C48C"/></svg></span>
+<div style="padding:4px 18px 0;display:flex;flex-direction:column;gap:12px;max-width:62%">
+<span style="font-size:13px;line-height:1.5;color:#4A4234">Déclaré <strong style="color:#0B1720">14 000</strong> le 1 déc.<br>7 opérations depuis <strong style="color:#0B1720">+ 4 500</strong><br>= estimé <strong style="color:#0B1720">18 500</strong></span>
+<span style="display:flex;gap:8px"><a href="X-Account.dc.html" style="height:38px;border-radius:12px;background:#0B1720;color:#D9CBB5;font-size:14px;font-weight:650;padding:0 14px;display:flex;align-items:center">Ouvrir</a>
+<a href="X-Account.dc.html" style="height:38px;border-radius:12px;border:1px solid #4A4234;color:#0B1720;font-size:14px;font-weight:600;padding:0 12px;display:flex;align-items:center">Déclarer</a></span></div></div></div>
+<div style="margin:6px 20px 0;border-radius:22px;background:#0B1720;color:#F1EBDD;padding:16px 18px;display:flex;align-items:center;gap:14px">
+<svg viewBox="0 0 120 90" width="64" height="48" aria-hidden="true"><circle cx="62" cy="44" r="30" fill="none" stroke="#C7A46A" stroke-width="3" stroke-dasharray="4 6"/><circle cx="62" cy="44" r="18" fill="#142B37"/><text x="62" y="51" text-anchor="middle" font-family="Archivo" font-size="20" font-weight="700" fill="#C7A46A">€</text></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:650">Banque EUR · Épargne</span><span style="font-size:13px;color:#A9B4B8">Aucun solde déclaré : pas d'estimation, jamais convertie en FCFA</span></span></div>
+<div style="padding-top:26px"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 20px"><h2 style="margin:0;font-size:20px;font-weight:650;color:#0B1720">D'où viennent vos opérations</h2></div>
+<div class="scroll car" role="list" aria-roledescription="carrousel" aria-label="Sources de vos opérations" ref="{{ cS.ref }}" onScroll="{{ cS.onScroll }}" onPointerDown="{{ cS.onPointerDown }}" onPointerMove="{{ cS.onPointerMove }}" onPointerUp="{{ cS.onPointerUp }}" onPointerLeave="{{ cS.onPointerLeave }}" onClickCapture="{{ cS.onClickCapture }}" style="display:flex;gap:12px;overflow-x:auto;padding:14px 20px 4px;scroll-padding:0 20px;cursor:grab"><div role="listitem" class="pc" style="flex:0 0 236px;height:150px;scroll-snap-align:start;border-radius:22px;background:#174B3B;color:#F1EBDD;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:scale({{ sk.s0 }});opacity:{{ sk.o0 }}"><span style="width:40px;height:40px;border-radius:12px;background:rgba(255,253,248,.18);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:650">Relevé Banque</span><span style="font-size:12px;color:#A9C9BC">Fichier CSV · dernier import le 12 déc.</span><span style="font-size:12px;color:#A9C9BC">3 opérations en décembre</span></span></div><div role="listitem" class="pc" style="flex:0 0 236px;height:150px;scroll-snap-align:start;border-radius:22px;background:#C7A46A;color:#0B1720;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:scale({{ sk.s1 }});opacity:{{ sk.o1 }}"><span style="width:40px;height:40px;border-radius:12px;background:rgba(255,253,248,.18);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v18H8zM11 18h2"/></svg></span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:650">Export T-Money</span><span style="font-size:12px;color:#3B3322">Fichier CSV · dernier import le 10 déc.</span><span style="font-size:12px;color:#3B3322">4 opérations, dont 1 doublon exclu</span></span></div><div role="listitem" class="pc" style="flex:0 0 236px;height:150px;scroll-snap-align:start;border-radius:22px;background:#D9CBB5;color:#0B1720;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:scale({{ sk.s2 }});opacity:{{ sk.o2 }}"><span style="width:40px;height:40px;border-radius:12px;background:rgba(255,253,248,.18);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:650">Saisie manuelle</span><span style="font-size:12px;color:#4A4234">Espèces et petits montants</span><span style="font-size:12px;color:#4A4234">8 opérations déclarées par vous</span></span></div><div role="listitem" class="pc" style="flex:0 0 150px;height:150px;scroll-snap-align:start;border-radius:22px;border:1.5px dashed #857A68;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:#5E686E;transform:scale({{ sk.s3 }});opacity:{{ sk.o3 }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importer un fichier</div><span style="flex:0 0 8px"></span></div>
+<div role="tablist" aria-label="Choisir une source" style="display:flex;justify-content:center;gap:6px;padding-top:12px"><sc-for list="{{ dS }}" as="d" hint-placeholder-count="4"><button type="button" class="dot" aria-label="{{ d.label }}" onClick="{{ d.go }}" style="width:{{ d.w }}px;height:6px;border-radius:3px;border:0;padding:0;background:{{ d.bg }};cursor:pointer"></button></sc-for></div></div>
+<div style="margin:22px 20px 0"><a href="#" class="press" style="height:52px;border-radius:18px;border:1px solid #857A68;color:#0B1720;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;box-sizing:border-box">Ajouter un compte</a></div></div><nav aria-label="Navigation principale" style="position:absolute;left:0;right:0;bottom:0;height:86px;background:rgba(246,241,231,.96);border-top:1px solid #E2D8C6;display:flex;align-items:flex-start;padding:0 6px 18px;box-sizing:border-box"><a href="X-Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a><a href="X-Accounts.dc.html" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#0B1720;font-size:12px;font-weight:650;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 11h16"/></svg><span>Comptes</span><span style="width:4px;height:4px;border-radius:2px;background:#C7A46A"></span></a><span style="flex:1;display:flex;justify-content:center"><a href="X-Add.dc.html" aria-label="Ajouter une opération" class="press" style="width:58px;height:58px;margin-top:-18px;border-radius:20px;background:#174B3B;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(23,75,59,.28)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></span><a href="X-Analytics.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Analyse</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a><a href="S-Profile.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Profil</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+fmt(n) { const s = String(Math.abs(Math.round(n))); return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+sfmt(n) { return (n < 0 ? '− ' : n > 0 ? '+ ' : '') + this.fmt(n); }
+reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+tweenTo(targets, ms) {
+  const from = Object.assign({}, this.state.disp || {});
+  if (this._raf) cancelAnimationFrame(this._raf);
+  if (this.reduced()) { this.setState({ disp: Object.assign({}, targets) }); return; }
+  const t0 = performance.now();
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms), e = ease(p), d = {};
+    for (const k in targets) { const a = from[k] === undefined ? targets[k] : from[k]; d[k] = a + (targets[k] - a) * e; }
+    this.setState({ disp: d });
+    if (p < 1) this._raf = requestAnimationFrame(step);
+  };
+  this._raf = requestAnimationFrame(step);
+}
+carousel(key, stepPx, count) {
+  if (!this._cars) this._cars = {};
+  if (this._cars[key]) return this._cars[key];
+  const clamp = i => Math.max(0, Math.min(count - 1, i));
+  const c = {
+    ref: el => { c.el = el; },
+    onScroll: e => { const i = clamp(Math.round(e.currentTarget.scrollLeft / stepPx)); if (i !== this.state[key]) this.setState({ [key]: i }); },
+    onPointerDown: e => { if (e.pointerType !== 'mouse') return; const el = e.currentTarget; c.drag = { x: e.clientX, left: el.scrollLeft, moved: false }; el.style.scrollSnapType = 'none'; el.style.cursor = 'grabbing'; },
+    onPointerMove: e => { if (!c.drag) return; const dx = e.clientX - c.drag.x; if (Math.abs(dx) > 5) c.drag.moved = true; c.el.scrollLeft = c.drag.left - dx; },
+    onPointerUp: e => {
+      if (!c.drag) return; const d = c.drag; c.drag = null; c.moved = d.moved;
+      const dx = c.el.scrollLeft - d.left, base = Math.round(d.left / stepPx);
+      const i = clamp(Math.abs(dx) > stepPx * 0.18 ? base + Math.sign(dx) : base);
+      c.el.style.cursor = '';
+      c.el.scrollTo({ left: i * stepPx, behavior: this.reduced() ? 'auto' : 'smooth' });
+      setTimeout(() => { if (c.el) c.el.style.scrollSnapType = ''; }, 420);
+    },
+    onClickCapture: e => { if (c.moved) { e.preventDefault(); e.stopPropagation(); c.moved = false; } },
+    go: i => () => { if (c.el) c.el.scrollTo({ left: clamp(i) * stepPx, behavior: this.reduced() ? 'auto' : 'smooth' }); },
+  };
+  c.onPointerLeave = c.onPointerUp;
+  this._cars[key] = c;
+  return c;
+}
+dots(key, count, on, off) {
+  const a = this.state[key] || 0, out = [];
+  for (let i = 0; i < count; i++) out.push({ w: i === a ? 22 : 6, bg: i === a ? on : off, go: this._cars && this._cars[key] ? this._cars[key].go(i) : null, label: 'Aller à ' + (i + 1) });
+  return out;
+}
+haptic(kind) { try { if (navigator.vibrate) navigator.vibrate(kind === 'success' ? [10, 40, 18] : 8); } catch (e) {} }
+
+constructor(props) { super(props); this.state = { open: 'momo', cS: 0 }; }
+renderVals() {
+  const order = ['momo', 'bank', 'cash'], s = this.state, t = {}, wopen = {}, wexp = {};
+  let y = 0;
+  order.forEach((k, i) => { t['t' + i] = y; t['h' + i] = s.open === k ? 236 : 76; y += (s.open === k ? 236 : 76) + 10; wopen[k] = () => { this.setState({ open: s.open === k ? null : k }); this.haptic('light'); }; wexp[k] = s.open === k ? 'true' : 'false'; });
+  const sk = {}; for (let i = 0; i < 4; i++) { sk['s' + i] = i === s.cS ? 1 : 0.95; sk['o' + i] = i === s.cS ? 1 : 0.75; }
+  return { wt: t, wh: y, wopen, wexp, cS: this.carousel('cS', 248, 4), sk, dS: this.dots('cS', 4, '#0B1720', '#D9CBB5') };
+}
+}
+</script>
+</body>
+</html>

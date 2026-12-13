@@ -38,6 +38,11 @@ Never let one leak into the other's tone, and never let either drift from the of
 - Newsreader italic for one human sentence per screen at most (a greeting, an onboarding line).
 - Scale (px): 13 · 15 · 17 · 20 · 28 · 40 · 52. Never more than 3 sizes in one block.
 
+**Direction** — « Récit modulaire » (validated base, Dec 2026): B's editorial voice and photography, C's structure
+(filters, calendar, checklist onboarding), A's premium objects (pocket carousel, stacked wallet, calc card).
+One dominant coloured block per screen; accounts carry their colour. Every figure in mockups comes from one ledger
+(`docs/personal/p2-mockups/ledger.py`).
+
 **Composition**
 - One primary action per screen, reachable by the thumb (lower third).
 - Prefer rows and rules over cards. A card exists only when it is touchable or holds one entity (an account).
@@ -51,7 +56,7 @@ Never let one leak into the other's tone, and never let either drift from the of
 - A transfer between own accounts is neither income nor expense; same-currency fees show apart.
 
 **Motion** (`references/motion.md`)
-- One curve: `cubic-bezier(.2,.8,.2,1)`. Durations 120 / 200 / 320 / 480 ms. Stagger 60 ms, at most 4 items.
+- Main curve `cubic-bezier(.2,.8,.2,1)`; sheets and cube spring have their own (see reference). Durations 120–650 ms.
 - Motion explains a change of state or place. No continuous movement on a screen that holds money.
 - `prefers-reduced-motion` / `AccessibilityInfo.isReduceMotionEnabled`: replace movement by a 120 ms fade.
 - Never delay a financial action behind an animation: the confirmation is shown at once, the flourish runs after.
@@ -78,7 +83,9 @@ Never let one leak into the other's tone, and never let either drift from the of
 - [ ] Every element maps to an endpoint, or is listed as a missing capability.
 - [ ] Light and dark both designed for screens with money.
 - [ ] Reduced-motion behaviour specified for every animation.
-- [ ] No generic pattern left: count cards, gradients, icons in circles, carousels. Remove what has no reason.
+- [ ] No generic pattern left: count cards, gradients, icons in circles. Carousels only where specified (pockets, « À la une », sources, account pager).
+- [ ] Every amount reconciles with the others on screen and across screens (same ledger, P1 rules).
+- [ ] Checked at 360 × 780, 393 × 852 and 412 × 915; iOS and Android differences listed (`references/screens.md`).
 
 ## References
 

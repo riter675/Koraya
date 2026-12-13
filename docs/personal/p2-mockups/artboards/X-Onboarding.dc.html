@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bienvenue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+.m0,.m1,.m2{transform-box:fill-box;transform-origin:50% 50%}
+@keyframes fly0{from{opacity:0;transform:translate(-30px,-24px) rotate(-10deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fly1{from{opacity:0;transform:translate(26px,30px) rotate(8deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fly2{from{opacity:0;transform:translate(30px,-28px) rotate(10deg) scale(.8)}to{opacity:1;transform:none}}
+.a0{animation:fly0 620ms cubic-bezier(.34,1.45,.64,1) both}.a1{animation:fly1 620ms 90ms cubic-bezier(.34,1.45,.64,1) both}.a2{animation:fly2 620ms 180ms cubic-bezier(.34,1.45,.64,1) both}
+@keyframes glint{0%,60%{opacity:0}75%{opacity:.9}100%{opacity:0}}.glint{animation:glint 1200ms 520ms ease-out both}
+@keyframes sheetin{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes sheetout{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{from{opacity:1}to{opacity:0}}
+.s-in{animation:sheetin 340ms cubic-bezier(.2,.9,.25,1) both}.s-out{animation:sheetout 220ms cubic-bezier(.4,0,1,1) both}
+.f-in{animation:fadein 220ms ease-out both}.f-out{animation:fadeout 200ms ease-in both}
+@keyframes toastin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}.toast{animation:toastin 320ms cubic-bezier(.2,.9,.25,1) both}
+@keyframes hl{0%{background:#EADBB9}100%{background:rgba(234,219,185,0)}}.hl{animation:hl 1600ms 200ms ease-out both}
+@keyframes rowin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}.rowin{animation:rowin 360ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes caret{0%,100%{opacity:1}50%{opacity:0}}.caret{animation:caret 1s steps(1) infinite}
+@keyframes check{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}.checkd{stroke-dasharray:40;animation:check 420ms 120ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.swapin{animation:swap 260ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes skel{0%{background-position:-240px 0}100%{background-position:240px 0}}
+.car{scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.pc{transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 260ms ease-out}
+.dot{transition:width 260ms cubic-bezier(.2,.8,.2,1),background-color 260ms}
+.key{transition:background-color 120ms,transform 120ms}.key:active{transform:scale(.94);background:#E2D8C6}
+@media (prefers-reduced-motion:reduce){.pc,.dot{transition:none}}
+</style>
+</helmet>
+<div style="width:var(--pw,390px);height:var(--ph,844px);position:relative;overflow:hidden;background:#F6F1E7;color:#0B1720;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box">
+<div style="position:absolute;inset:0;background:{{ bg }};transition:background-color 520ms ease"></div>
+<div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerLeave="{{ up }}" style="position:absolute;inset:0;overflow:hidden;touch-action:pan-y">
+<div style="display:flex;height:100%;transform:translateX({{ tx }});transition:{{ tr }}">
+<section aria-label="Bienvenue" style="flex:0 0 100%;height:100%;position:relative;overflow:hidden">
+<img src="/_blob/51c8ee2b58d4a98c9ac0d1e348324354" alt="Une commerçante consulte son téléphone derrière son comptoir de tissus" style="width:100%;height:max(300px,calc(100% - 440px));object-fit:cover;object-position:50% 18%;display:block">
+<span style="position:absolute;left:20px;top:52px;height:40px;border-radius:14px;background:rgba(246,241,231,.92);display:flex;align-items:center;gap:8px;padding:0 12px"><svg viewBox="-12 -12 124 140" width="20" height="23" aria-hidden="true"><g class="m0"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="#D9CBB5"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="#174B3B"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="#0B1720"/></g><g class="m1"><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="#D9CBB5"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="#174B3B"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="#0B1720"/></g><g class="m2"><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#C7A46A"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="#174B3B"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="#0B1720"/></g></svg><span style="font-weight:700;letter-spacing:.22em;font-size:12px">KORAYA</span></span>
+<div style="padding:22px 24px 0;display:flex;flex-direction:column;gap:10px"><span style="font-family:Newsreader,serif;font-style:italic;font-size:22px;color:#9A4A2E">Akwaba.</span><h1 style="margin:0;font-size:31px;line-height:1.1;font-weight:650;font-stretch:106%">Tout votre argent, enfin au même endroit.</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#5E686E">Espèces, mobile money, banque : ce qui entre, ce qui sort, ce qu'il vous reste.</p></div></section>
+<section aria-label="À vous seul" style="flex:0 0 100%;height:100%;color:#F1EBDD;padding:72px 24px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<svg viewBox="0 0 342 210" width="100%" height="210" role="img" aria-label="Trois personnes : l'une tient des billets, l'autre un téléphone, la troisième une carte bancaire"><rect x="0" y="0" width="100%" height="210" rx="24" fill="#1E5A47"/><rect x="0" y="176" width="100%" height="34" fill="#D9CBB5" opacity=".55"/><g transform="translate(70 172) scale(1.0 1.0)"><rect x="-15" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><rect x="3" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><ellipse cx="-9" cy="33" rx="9" ry="4" fill="#0B1720"/><ellipse cx="9" cy="33" rx="9" ry="4" fill="#0B1720"/><path d="M-17 -58 Q0 -64 17 -58 L21 -8 Q0 -2 -21 -8 Z" fill="#C2683F"/><rect x="-27" y="-56" width="10" height="38" rx="5" fill="#C2683F" transform="rotate(8 -22 -56)"/><rect x="17" y="-56" width="10" height="34" rx="5" fill="#C2683F" transform="rotate(-20 22 -56)"/><rect x="26" y="-30" width="22" height="12" rx="1.5" fill="#D9CBB5" transform="rotate(-12 26 -30)"/><rect x="28" y="-33" width="22" height="12" rx="1.5" fill="#EFE3CC" transform="rotate(-6 28 -33)"/><circle cx="31" cy="-24" r="4.5" fill="#6B4A35"/><rect x="-5" y="-68" width="10" height="10" rx="3" fill="#6B4A35"/><circle cx="0" cy="-80" r="13" fill="#6B4A35"/><path d="M-15 -82 Q-14 -102 2 -101 Q16 -100 15 -84 Q8 -92 0 -92 Q-9 -92 -15 -82 Z" fill="#C7A46A"/><circle cx="12" cy="-98" r="6" fill="#C7A46A"/></g><g transform="translate(170 168) scale(1.05 1.05)"><rect x="-15" y="-12" width="12" height="44" rx="5" fill="#5E686E"/><rect x="3" y="-12" width="12" height="44" rx="5" fill="#5E686E"/><ellipse cx="-9" cy="33" rx="9" ry="4" fill="#0B1720"/><ellipse cx="9" cy="33" rx="9" ry="4" fill="#0B1720"/><path d="M-17 -58 Q0 -64 17 -58 L21 -8 Q0 -2 -21 -8 Z" fill="#174B3B"/><rect x="-27" y="-56" width="10" height="38" rx="5" fill="#174B3B" transform="rotate(8 -22 -56)"/><rect x="16" y="-56" width="10" height="30" rx="5" fill="#174B3B" transform="rotate(-38 21 -56)"/><rect x="30" y="-52" width="11" height="19" rx="2.5" fill="#0B1720"/><rect x="32" y="-49" width="7" height="11" rx="1" fill="#C7A46A"/><circle cx="34" cy="-36" r="4.5" fill="#8C5E3C"/><rect x="-5" y="-68" width="10" height="10" rx="3" fill="#8C5E3C"/><circle cx="0" cy="-80" r="13" fill="#8C5E3C"/><path d="M-13 -82 Q-12 -96 0 -95 Q13 -96 13 -82 Q8 -89 0 -89 Q-8 -89 -13 -82 Z" fill="#1A1410"/></g><g transform="translate(268 172) scale(1.0 1.0)"><rect x="-15" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><rect x="3" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><ellipse cx="-9" cy="33" rx="9" ry="4" fill="#0B1720"/><ellipse cx="9" cy="33" rx="9" ry="4" fill="#0B1720"/><path d="M-17 -58 Q0 -64 17 -58 L21 -8 Q0 -2 -21 -8 Z" fill="#C7A46A"/><rect x="-27" y="-56" width="10" height="38" rx="5" fill="#C7A46A" transform="rotate(8 -22 -56)"/><rect x="17" y="-56" width="10" height="34" rx="5" fill="#C7A46A" transform="rotate(-24 22 -56)"/><rect x="27" y="-36" width="24" height="15" rx="2.5" fill="#174B3B"/><rect x="30" y="-32" width="6" height="4" rx="1" fill="#C7A46A"/><circle cx="31" cy="-24" r="4.5" fill="#A8744F"/><rect x="-5" y="-68" width="10" height="10" rx="3" fill="#A8744F"/><circle cx="0" cy="-80" r="13" fill="#A8744F"/><circle cx="-6" cy="-96" r="7" fill="#1A1410"/><path d="M-13 -80 Q-13 -95 0 -94 Q13 -95 13 -80 Q6 -88 0 -88 Q-7 -88 -13 -80 Z" fill="#1A1410"/></g></svg>
+<span style="font-size:13px;font-weight:650;letter-spacing:.12em;color:#C7A46A">À VOUS SEUL</span>
+<h1 style="margin:0;font-size:31px;line-height:1.1;font-weight:650;font-stretch:106%">Un espace que personne d'autre ne voit.</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9C9BC">Ni votre employeur, ni vos entreprises KORAYA. Il est séparé, et il s'efface si vous fermez votre compte.</p></section>
+<section aria-label="Vos comptes" style="flex:0 0 100%;height:100%;padding:60px 24px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:14px"><svg viewBox="-12 -12 124 140" width="70" height="79" aria-hidden="true"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="none" stroke="#5E686E" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3"/><g class="m0" style="opacity:{{ cm.o0 }};transform:{{ cm.t0 }};transition:opacity 360ms ease-out,transform 620ms cubic-bezier(.34,1.45,.64,1)"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="#D9CBB5"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="#174B3B"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="#0B1720"/></g><g class="m1" style="opacity:{{ cm.o1 }};transform:{{ cm.t1 }};transition:opacity 360ms ease-out,transform 620ms cubic-bezier(.34,1.45,.64,1)"><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="#D9CBB5"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="#174B3B"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="#0B1720"/></g><g class="m2" style="opacity:{{ cm.o2 }};transform:{{ cm.t2 }};transition:opacity 360ms ease-out,transform 620ms cubic-bezier(.34,1.45,.64,1)"><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#C7A46A"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="#174B3B"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="#0B1720"/></g></svg><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:650;letter-spacing:.12em;color:#9A4A2E">ÉTAPE 3 SUR 4</span><span aria-live="polite" style="font-size:14px;line-height:1.4;color:#5E686E">{{ count }}</span></span></div>
+<h1 style="margin:0;font-size:29px;line-height:1.12;font-weight:650;font-stretch:106%">Où est votre argent aujourd'hui ?</h1>
+<div style="display:flex;flex-direction:column;gap:10px"><button type="button" onClick="{{ opt.cash.toggle }}" aria-pressed="{{ opt.cash.on }}" style="display:flex;align-items:center;gap:14px;min-height:62px;border-radius:18px;border:{{ opt.cash.bd }};background:#FFFDF8;padding:0 16px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color 160ms"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#D9CBB5"/><polygon points="0,7 12,14 12,28 0,21" fill="#D9CBB5" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#D9CBB5" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Espèces</span><span style="font-size:13px;color:#5E686E">Le portefeuille, la caisse</span></span><span style="width:26px;height:26px;border-radius:9px;border:2px solid #174B3B;display:flex;align-items:center;justify-content:center"><span style="opacity:{{ opt.cash.mark }};transition:opacity 160ms;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#174B3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span></span></button><button type="button" onClick="{{ opt.momo.toggle }}" aria-pressed="{{ opt.momo.on }}" style="display:flex;align-items:center;gap:14px;min-height:62px;border-radius:18px;border:{{ opt.momo.bd }};background:#FFFDF8;padding:0 16px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color 160ms"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#C7A46A"/><polygon points="0,7 12,14 12,28 0,21" fill="#C7A46A" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#C7A46A" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Mobile money</span><span style="font-size:13px;color:#5E686E">T-Money, Flooz…</span></span><span style="width:26px;height:26px;border-radius:9px;border:2px solid #174B3B;display:flex;align-items:center;justify-content:center"><span style="opacity:{{ opt.momo.mark }};transition:opacity 160ms;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#174B3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span></span></button><button type="button" onClick="{{ opt.bank.toggle }}" aria-pressed="{{ opt.bank.on }}" style="display:flex;align-items:center;gap:14px;min-height:62px;border-radius:18px;border:{{ opt.bank.bd }};background:#FFFDF8;padding:0 16px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color 160ms"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#174B3B"/><polygon points="0,7 12,14 12,28 0,21" fill="#174B3B" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#174B3B" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Banque</span><span style="font-size:13px;color:#5E686E">Compte courant ou épargne</span></span><span style="width:26px;height:26px;border-radius:9px;border:2px solid #174B3B;display:flex;align-items:center;justify-content:center"><span style="opacity:{{ opt.bank.mark }};transition:opacity 160ms;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#174B3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span></span></button><button type="button" onClick="{{ opt.other.toggle }}" aria-pressed="{{ opt.other.on }}" style="display:flex;align-items:center;gap:14px;min-height:62px;border-radius:18px;border:{{ opt.other.bd }};background:#FFFDF8;padding:0 16px;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color 160ms"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#8E9A93"/><polygon points="0,7 12,14 12,28 0,21" fill="#8E9A93" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#8E9A93" fill-opacity=".8"/></svg><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Autre devise</span><span style="font-size:13px;color:#5E686E">EUR, USD… jamais convertie</span></span><span style="width:26px;height:26px;border-radius:9px;border:2px solid #174B3B;display:flex;align-items:center;justify-content:center"><span style="opacity:{{ opt.other.mark }};transition:opacity 160ms;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#174B3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span></span></button></div></section>
+<section aria-label="Espace prêt" style="flex:0 0 100%;height:100%;color:#F1EBDD;padding:96px 28px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div style="width:190px;height:214px;display:flex;align-items:center;justify-content:center"><svg viewBox="-12 -12 124 140" width="184" height="208" aria-hidden="true"><g class="m0 a0"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="#D9CBB5"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="#174B3B"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="#0B1720"/></g><g class="m1 a1"><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="#D9CBB5"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="#174B3B"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="#0B1720"/></g><g class="m2 a2"><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#C7A46A"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="#174B3B"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="#0B1720"/></g><polygon class="glint" points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#FFF6DD"/></svg></div></sc-if>
+<span style="font-family:Newsreader,serif;font-style:italic;font-size:22px;color:#C7A46A">Votre espace est prêt.</span>
+<h1 style="margin:0;font-size:28px;line-height:1.15;font-weight:650">Premier geste : dites combien vous avez.</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4B8">{{ readyList }}</p></section>
+</div></div>
+<div style="position:absolute;left:24px;right:24px;bottom:30px;display:flex;flex-direction:column;gap:14px">
+<div role="tablist" aria-label="Étapes" style="display:flex;justify-content:center;gap:6px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="4"><button type="button" class="dot" aria-label="{{ d.label }}" onClick="{{ d.go }}" style="width:{{ d.w }}px;height:6px;border-radius:3px;border:0;padding:0;background:{{ d.bg }};cursor:pointer"></button></sc-for></div>
+<sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ next }}" class="press" style="height:56px;border:0;border-radius:18px;background:{{ btnBg }};color:{{ btnFg }};font:650 17px Archivo,sans-serif;cursor:pointer;transition:background-color 300ms">{{ btnTxt }}</button>
+<button type="button" onClick="{{ skip }}" style="height:28px;border:0;background:transparent;color:{{ skipFg }};font:600 14px Archivo,sans-serif;cursor:pointer">J'ai déjà un compte KORAYA</button></sc-if>
+<sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}"><a href="X-Home.dc.html" class="press" style="height:56px;border-radius:18px;background:#C7A46A;color:#0B1720;font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:center">Découvrir mon accueil</a><span style="height:28px"></span></sc-if></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+fmt(n) { const s = String(Math.abs(Math.round(n))); return s.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+sfmt(n) { return (n < 0 ? '− ' : n > 0 ? '+ ' : '') + this.fmt(n); }
+reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+tweenTo(targets, ms) {
+  const from = Object.assign({}, this.state.disp || {});
+  if (this._raf) cancelAnimationFrame(this._raf);
+  if (this.reduced()) { this.setState({ disp: Object.assign({}, targets) }); return; }
+  const t0 = performance.now();
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms), e = ease(p), d = {};
+    for (const k in targets) { const a = from[k] === undefined ? targets[k] : from[k]; d[k] = a + (targets[k] - a) * e; }
+    this.setState({ disp: d });
+    if (p < 1) this._raf = requestAnimationFrame(step);
+  };
+  this._raf = requestAnimationFrame(step);
+}
+carousel(key, stepPx, count) {
+  if (!this._cars) this._cars = {};
+  if (this._cars[key]) return this._cars[key];
+  const clamp = i => Math.max(0, Math.min(count - 1, i));
+  const c = {
+    ref: el => { c.el = el; },
+    onScroll: e => { const i = clamp(Math.round(e.currentTarget.scrollLeft / stepPx)); if (i !== this.state[key]) this.setState({ [key]: i }); },
+    onPointerDown: e => { if (e.pointerType !== 'mouse') return; const el = e.currentTarget; c.drag = { x: e.clientX, left: el.scrollLeft, moved: false }; el.style.scrollSnapType = 'none'; el.style.cursor = 'grabbing'; },
+    onPointerMove: e => { if (!c.drag) return; const dx = e.clientX - c.drag.x; if (Math.abs(dx) > 5) c.drag.moved = true; c.el.scrollLeft = c.drag.left - dx; },
+    onPointerUp: e => {
+      if (!c.drag) return; const d = c.drag; c.drag = null; c.moved = d.moved;
+      const dx = c.el.scrollLeft - d.left, base = Math.round(d.left / stepPx);
+      const i = clamp(Math.abs(dx) > stepPx * 0.18 ? base + Math.sign(dx) : base);
+      c.el.style.cursor = '';
+      c.el.scrollTo({ left: i * stepPx, behavior: this.reduced() ? 'auto' : 'smooth' });
+      setTimeout(() => { if (c.el) c.el.style.scrollSnapType = ''; }, 420);
+    },
+    onClickCapture: e => { if (c.moved) { e.preventDefault(); e.stopPropagation(); c.moved = false; } },
+    go: i => () => { if (c.el) c.el.scrollTo({ left: clamp(i) * stepPx, behavior: this.reduced() ? 'auto' : 'smooth' }); },
+  };
+  c.onPointerLeave = c.onPointerUp;
+  this._cars[key] = c;
+  return c;
+}
+dots(key, count, on, off) {
+  const a = this.state[key] || 0, out = [];
+  for (let i = 0; i < count; i++) out.push({ w: i === a ? 22 : 6, bg: i === a ? on : off, go: this._cars && this._cars[key] ? this._cars[key].go(i) : null, label: 'Aller à ' + (i + 1) });
+  return out;
+}
+haptic(kind) { try { if (navigator.vibrate) navigator.vibrate(kind === 'success' ? [10, 40, 18] : 8); } catch (e) {} }
+
+constructor(props) { super(props); this.state = { step: 0, dx: 0, drag: false, pick: { cash: true, momo: true, bank: false, other: false } }; }
+go(i) { const step = Math.max(0, Math.min(3, i)); if (step !== this.state.step) this.haptic('light'); this.setState({ step, dx: 0 }); }
+renderVals() {
+  const s = this.state, p = s.pick, n = (p.cash ? 1 : 0) + (p.momo ? 1 : 0) + (p.bank ? 1 : 0);
+  const cm = {}; [['cash', 0], ['momo', 1], ['bank', 2]].forEach(([k, i]) => { cm['o' + i] = p[k] ? 1 : 0; cm['t' + i] = p[k] ? 'none' : ['translate(-26px,-20px) rotate(-10deg) scale(.85)', 'translate(22px,26px) rotate(8deg) scale(.85)', 'translate(26px,-24px) rotate(10deg) scale(.85)'][i]; });
+  const opt = {}; for (const k of ['cash', 'momo', 'bank', 'other']) opt[k] = { toggle: () => { this.setState({ pick: Object.assign({}, p, { [k]: !p[k] }) }); this.haptic('light'); }, bd: p[k] ? '2px solid #174B3B' : '1px solid #E2D8C6', on: p[k] ? 'true' : 'false', mark: p[k] ? 1 : 0 };
+  const bgs = ['#F6F1E7', '#174B3B', '#F6F1E7', '#0B1720'], btnBg = ['#174B3B', '#C7A46A', '#174B3B', '#C7A46A'], btnFg = ['#FFFFFF', '#0B1720', '#FFFFFF', '#0B1720'];
+  const dots = [0, 1, 2, 3].map(i => ({ w: i === s.step ? 22 : 6, bg: i === s.step ? (s.step % 2 ? '#C7A46A' : '#C2683F') : (s.step % 2 ? 'rgba(241,235,221,.4)' : '#857A68'), go: () => this.go(i), label: 'Étape ' + (i + 1) }));
+  return { tx: 'calc(' + (-s.step * 100) + '% + ' + s.dx + 'px)', tr: s.drag ? 'none' : 'transform 520ms cubic-bezier(.2,.9,.25,1)', bg: bgs[s.step], cm, opt,
+    count: n === 0 ? 'Cochez au moins un compte : votre cube attend son premier module.' : n + (n > 1 ? ' modules sur 3 : votre cube prend forme.' : ' module sur 3 : votre cube prend forme.'),
+    dots, btnBg: btnBg[s.step], btnFg: btnFg[s.step], notLast: s.step < 3, isLast: s.step === 3, ready: s.step === 3, skipFg: s.step % 2 ? '#F1EBDD' : '#0B1720',
+    next: () => this.go(s.step + 1), skip: () => this.go(3),
+    btnTxt: ['Commencer', 'Continuer', n ? 'Créer ' + n + (n > 1 ? ' comptes' : ' compte') : 'Continuer sans compte', ''][s.step],
+    readyList: [p.cash && 'Espèces', p.momo && 'Mobile money', p.bank && 'Banque', p.other && 'Autre devise'].filter(Boolean).join(' · ') || 'Aucun compte pour l’instant',
+    down: e => { if (e.target.closest && e.target.closest('button,a,label,input')) return; this._x = e.clientX; this.setState({ drag: true }); },
+    move: e => { if (this._x == null) return; let dx = e.clientX - this._x; if ((s.step === 0 && dx > 0) || (s.step === 3 && dx < 0)) dx = dx / 3; this.setState({ dx }); },
+    up: () => { if (this._x == null) return; this._x = null; const dx = this.state.dx; this.setState({ drag: false }); if (dx < -60) this.go(s.step + 1); else if (dx > 60) this.go(s.step - 1); else this.setState({ dx: 0 }); } };
+}
+}
+</script>
+</body>
+</html>
