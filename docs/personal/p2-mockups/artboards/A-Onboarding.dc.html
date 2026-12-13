@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Exploration A · Onboarding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0B1720;color:#F1EBDD;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding:0px 0 0px;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;align-items:center;gap:30px;padding:70px 28px 0;text-align:center">
+<div style="position:relative;width:180px;height:208px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 100 115.5" width="170" height="196" aria-hidden="true"><g class="r1"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="#F1EBDD"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="#8E9A93"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="#D9CBB5"/></g><g class="r2"><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="#F1EBDD"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="#8E9A93"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="#D9CBB5"/></g><g class="r3"><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#C7A46A"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="#8E9A93"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="#D9CBB5"/></g></svg></div>
+<div class="r3" style="display:flex;flex-direction:column;gap:12px"><span style="font-size:13px;font-weight:600;letter-spacing:.12em;color:#C7A46A">1 / 3 · UN MODULE PAR COMPTE</span>
+<h1 style="margin:0;font-size:30px;line-height:1.12;font-weight:650;font-stretch:110%">Espèces, mobile money, banque : chaque compte prend sa place.</h1>
+<p style="margin:0;font-size:16px;line-height:1.5;color:#A9B4B8">Le cube s'assemble à mesure que vous ajoutez vos comptes.</p></div>
+<div style="display:flex;gap:8px"><span style="width:22px;height:6px;border-radius:3px;background:#C7A46A"></span><span style="width:6px;height:6px;border-radius:3px;background:#3A5562"></span><span style="width:6px;height:6px;border-radius:3px;background:#3A5562"></span></div>
+</div>
+<div style="position:absolute;left:24px;right:24px;bottom:40px"><a href="#" class="press" style="height:56px;border-radius:18px;background:#C7A46A;color:#0B1720;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;box-sizing:border-box">Continuer</a></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

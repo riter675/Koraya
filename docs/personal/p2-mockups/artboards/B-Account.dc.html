@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Exploration B · Compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F6F1E7;color:#0B1720;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding:52px 0 110px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:8px;padding:0 12px;height:48px"><a href="B-Home.dc.html" aria-label="Retour" class="press" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span style="flex:1;font-size:17px;font-weight:600;text-align:center">Mobile money</span><span style="width:44px;display:flex;justify-content:center"></span></div>
+<div class="r1" style="padding:8px 20px 0;display:flex;flex-direction:column;gap:8px"><span style="font-family:Newsreader,serif;font-style:italic;font-size:19px;color:#9A4A2E">Votre poche du quotidien</span>
+<span style="font-size:48px;line-height:1;font-weight:650;font-stretch:112%">64 850 <span style="font-size:18px;color:#5E686E;font-weight:500">FCFA estimés</span></span></div>
+<div class="r2" style="margin:20px 20px 0;display:flex;flex-direction:column;gap:0">
+<svg viewBox="0 0 350 80" width="350" height="80" role="img" aria-label="Déclaration de 42 000 le 1 décembre, puis cinq opérations jusqu'à 64 850">
+<line x1="10" y1="60" x2="340" y2="60" stroke="#E2D8C6" stroke-width="2"/>
+<circle cx="14" cy="60" r="7" fill="#7D5F2C"/><text x="14" y="34" font-size="12" font-family="Archivo" fill="#5E686E">1 déc. · déclaré 42 000</text>
+<circle cx="90" cy="60" r="4" fill="#0B1720"/><circle cx="150" cy="60" r="4" fill="#0B1720"/><circle cx="190" cy="60" r="4" fill="#0B1720"/><circle cx="250" cy="60" r="4" fill="#0B1720"/><circle cx="300" cy="60" r="4" fill="#0B1720"/>
+<circle cx="336" cy="60" r="7" fill="#174B3B"/><text x="336" y="34" text-anchor="end" font-size="12" font-family="Archivo" fill="#5E686E">aujourd'hui · 64 850</text></svg>
+<p style="margin:4px 0 0;font-size:14px;line-height:1.5;color:#5E686E">Vous avez compté 42 000 le 1 décembre. Depuis, cinq opérations ont ajouté 22 850.</p></div>
+<div class="r3" style="padding-top:18px"><span style="display:block;padding:14px 20px 2px;font-size:13px;font-weight:600;color:#5E686E">Aujourd'hui</span><a href="#" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;min-height:64px;box-sizing:border-box"><span style="width:44px;height:44px;border-radius:14px;background:#EFE8DA;display:flex;align-items:center;justify-content:center;font-weight:700;color:#9A4A2E">R</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Recharge crédit</span><span style="font-size:13px;color:#5E686E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Téléphone · déclarée</span></span><span style="font-size:16px;font-weight:600;white-space:nowrap;color:#0B1720">− 2 000</span></a>
+<span style="display:block;padding:14px 20px 2px;font-size:13px;font-weight:600;color:#5E686E">Vendredi 11 déc.</span><a href="#" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;min-height:64px;box-sizing:border-box"><span style="width:44px;height:44px;border-radius:14px;background:#EFE8DA;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Depuis Banque</span><span style="font-size:13px;color:#5E686E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Virement · 500 de frais</span></span><span style="font-size:16px;font-weight:600;white-space:nowrap;color:#0B1720">+ 49 500</span></a>
+<span style="display:block;padding:14px 20px 2px;font-size:13px;font-weight:600;color:#5E686E">Mercredi 9 déc.</span><a href="#" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;min-height:64px;box-sizing:border-box"><span style="width:44px;height:44px;border-radius:14px;background:#EFE8DA;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0B1720">P</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Pharmacie du Grand Marché</span><span style="font-size:13px;color:#5E686E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Santé · importée</span></span><span style="font-size:16px;font-weight:600;white-space:nowrap;color:#0B1720">− 8 150</span></a></div></div><nav aria-label="Navigation principale" style="position:absolute;left:0;right:0;bottom:0;height:86px;background:rgba(246,241,231,.96);border-top:1px solid #E2D8C6;display:flex;align-items:flex-start;padding:0 6px 18px;box-sizing:border-box"><a href="F-Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a><a href="F-Accounts.dc.html" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#0B1720;font-size:12px;font-weight:600;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 11h16"/></svg><span>Comptes</span><span style="width:4px;height:4px;border-radius:2px;background:#C7A46A"></span></a><span style="flex:1;display:flex;justify-content:center"><a href="F-Add.dc.html" aria-label="Ajouter une opération" class="press" style="width:56px;height:56px;margin-top:-16px;border-radius:20px;background:#174B3B;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></span><a href="F-Analytics.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Analyse</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a><a href="F-Profile.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Profil</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

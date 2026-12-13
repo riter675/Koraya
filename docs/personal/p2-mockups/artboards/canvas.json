@@ -1,0 +1,606 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-13T12:00:00Z"
+ },
+ "title": "KORAYA Personnel — direction UX/UI (P2)",
+ "launch": {
+  "view": "canvas",
+  "page": "fondations"
+ },
+ "pages": [
+  {
+   "id": "fondations",
+   "name": "1 · Recommandation et système"
+  },
+  {
+   "id": "explorations",
+   "name": "2 · Trois explorations"
+  },
+  {
+   "id": "proposition",
+   "name": "3 · Proposition complète"
+  },
+  {
+   "id": "etats",
+   "name": "4 · États et mouvement"
+  },
+  {
+   "id": "v1",
+   "name": "v1 (première piste, archivée)"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2240,
+   "title": "Direction et design system",
+   "page": "v1"
+  },
+  "Welcome.dc.html": {
+   "x": 0,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "01 · Ouverture de l'espace",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "Home.dc.html": {
+   "x": 470,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "02 · Accueil",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "Account.dc.html": {
+   "x": 940,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "03 · Compte",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "AddOperation.dc.html": {
+   "x": 1410,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "04 · Déclarer une opération",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "OpImported.dc.html": {
+   "x": 1880,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "05 · Opération importée",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "OpDeclared.dc.html": {
+   "x": 2350,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "06 · Opération déclarée et historique",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "Transfer.dc.html": {
+   "x": 2820,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "07 · Virement entre mes comptes",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "Declare.dc.html": {
+   "x": 3290,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "08 · Déclarer un solde",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "Month.dc.html": {
+   "x": 3760,
+   "y": 2640,
+   "w": 390,
+   "h": 844,
+   "title": "09 · Bilan du mois",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "States.dc.html": {
+   "x": 0,
+   "y": 3830,
+   "w": 1340,
+   "h": 900,
+   "title": "États : chargement, vide, erreur, hors ligne",
+   "page": "v1"
+  },
+  "Motion.dc.html": {
+   "x": 1420,
+   "y": 3830,
+   "w": 1340,
+   "h": 900,
+   "title": "Mouvement et transitions",
+   "page": "v1"
+  },
+  "Reco.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "title": "Recommandation",
+   "page": "fondations"
+  },
+  "System.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2160,
+   "title": "Design system clair et sombre",
+   "page": "fondations"
+  },
+  "A-Onboarding.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "A · Onboarding",
+   "page": "explorations"
+  },
+  "A-Home.dc.html": {
+   "x": 470,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "A · Accueil",
+   "page": "explorations"
+  },
+  "A-Account.dc.html": {
+   "x": 940,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "A · Compte",
+   "page": "explorations"
+  },
+  "A-Analytics.dc.html": {
+   "x": 1410,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "A · Analyse",
+   "page": "explorations"
+  },
+  "B-Onboarding.dc.html": {
+   "x": 0,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "B · Onboarding",
+   "page": "explorations"
+  },
+  "B-Home.dc.html": {
+   "x": 470,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "B · Accueil",
+   "page": "explorations"
+  },
+  "B-Account.dc.html": {
+   "x": 940,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "B · Compte",
+   "page": "explorations"
+  },
+  "B-Analytics.dc.html": {
+   "x": 1410,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "B · Analyse",
+   "page": "explorations"
+  },
+  "C-Onboarding.dc.html": {
+   "x": 0,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "C · Onboarding",
+   "page": "explorations"
+  },
+  "C-Home.dc.html": {
+   "x": 470,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "C · Accueil",
+   "page": "explorations"
+  },
+  "C-Account.dc.html": {
+   "x": 940,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "C · Compte",
+   "page": "explorations"
+  },
+  "C-Analytics.dc.html": {
+   "x": 1410,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "C · Analyse",
+   "page": "explorations"
+  },
+  "F-Welcome.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "Bienvenue (photo)",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Onboard2.dc.html": {
+   "x": 470,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "À vous seul (illustration)",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Onboard3.dc.html": {
+   "x": 940,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "Vos comptes",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Ready.dc.html": {
+   "x": 1410,
+   "y": 260,
+   "w": 390,
+   "h": 844,
+   "title": "Espace prêt",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Home.dc.html": {
+   "x": 0,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Accueil",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Accounts.dc.html": {
+   "x": 470,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Comptes",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Account.dc.html": {
+   "x": 940,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Compte",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-History.dc.html": {
+   "x": 1410,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Historique",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-OpImported.dc.html": {
+   "x": 1880,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Opération importée",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Exclude.dc.html": {
+   "x": 2350,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Exclure (feuille)",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-OpDeclared.dc.html": {
+   "x": 2820,
+   "y": 1484,
+   "w": 390,
+   "h": 844,
+   "title": "Opération déclarée",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Add.dc.html": {
+   "x": 0,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "Ajouter (feuille)",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Transfer.dc.html": {
+   "x": 470,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "Virement",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Declare.dc.html": {
+   "x": 940,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "Déclarer un solde",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Analytics.dc.html": {
+   "x": 1410,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "Analyse",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Profile.dc.html": {
+   "x": 1880,
+   "y": 2708,
+   "w": 390,
+   "h": 844,
+   "title": "Profil et réglages",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Home-dark.dc.html": {
+   "x": 0,
+   "y": 3932,
+   "w": 390,
+   "h": 844,
+   "title": "Accueil · sombre",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Account-dark.dc.html": {
+   "x": 470,
+   "y": 3932,
+   "w": 390,
+   "h": 844,
+   "title": "Compte · sombre",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Add-dark.dc.html": {
+   "x": 940,
+   "y": 3932,
+   "w": 390,
+   "h": 844,
+   "title": "Ajouter · sombre",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "F-Analytics-dark.dc.html": {
+   "x": 1410,
+   "y": 3932,
+   "w": 390,
+   "h": 844,
+   "title": "Analyse · sombre",
+   "page": "proposition",
+   "is_interactive": true
+  },
+  "P-States.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1800,
+   "h": 960,
+   "title": "Chargement, vide, hors ligne, conflit, succès",
+   "page": "etats"
+  },
+  "P-Motion.dc.html": {
+   "x": 0,
+   "y": 1600,
+   "w": 1440,
+   "h": 1720,
+   "title": "Mouvement, gestes, plateformes",
+   "page": "etats"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Welcome.dc.html",
+  "Home.dc.html",
+  "Account.dc.html",
+  "AddOperation.dc.html",
+  "OpImported.dc.html",
+  "OpDeclared.dc.html",
+  "Transfer.dc.html",
+  "Declare.dc.html",
+  "Month.dc.html",
+  "States.dc.html",
+  "Motion.dc.html",
+  "Reco.dc.html",
+  "System.dc.html",
+  "A-Onboarding.dc.html",
+  "A-Home.dc.html",
+  "A-Account.dc.html",
+  "A-Analytics.dc.html",
+  "B-Onboarding.dc.html",
+  "B-Home.dc.html",
+  "B-Account.dc.html",
+  "B-Analytics.dc.html",
+  "C-Onboarding.dc.html",
+  "C-Home.dc.html",
+  "C-Account.dc.html",
+  "C-Analytics.dc.html",
+  "F-Welcome.dc.html",
+  "F-Onboard2.dc.html",
+  "F-Onboard3.dc.html",
+  "F-Ready.dc.html",
+  "F-Home.dc.html",
+  "F-Accounts.dc.html",
+  "F-Account.dc.html",
+  "F-History.dc.html",
+  "F-OpImported.dc.html",
+  "F-Exclude.dc.html",
+  "F-OpDeclared.dc.html",
+  "F-Add.dc.html",
+  "F-Transfer.dc.html",
+  "F-Declare.dc.html",
+  "F-Analytics.dc.html",
+  "F-Profile.dc.html",
+  "F-Home-dark.dc.html",
+  "F-Account-dark.dc.html",
+  "F-Add-dark.dc.html",
+  "F-Analytics-dark.dc.html",
+  "P-States.dc.html",
+  "P-Motion.dc.html"
+ ],
+ "notes": {
+  "flows": {
+   "x": 0,
+   "y": 2360,
+   "text": "Parcours mobiles — données fictives",
+   "kind": "title1",
+   "maxW": 4150,
+   "page": "v1"
+  },
+  "states": {
+   "x": 0,
+   "y": 3550,
+   "text": "États, mouvement, transitions",
+   "kind": "title1",
+   "maxW": 2760,
+   "page": "v1"
+  },
+  "howto": {
+   "x": 1520,
+   "y": 0,
+   "w": 420,
+   "text": "Cliquez Play sur un écran mobile : les écrans sont reliés (Accueil → compte, opération, virement, bilan). Tout montant est fictif. Chaque écran n'utilise que des capacités du backend P1 ; ce qui n'existe pas encore est absent, pas simulé.",
+   "fill": "blue",
+   "page": "v1"
+  },
+  "rowA": {
+   "x": 0,
+   "y": 0,
+   "text": "Exploration A · Modules — sombre, structuré, le cube comme système",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "explorations"
+  },
+  "rowB": {
+   "x": 0,
+   "y": 1224,
+   "text": "Exploration B · Récit — clair, éditorial, photo et personnages",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "explorations"
+  },
+  "rowC": {
+   "x": 0,
+   "y": 2448,
+   "text": "Exploration C · Pouls — clair, données d'abord, un écran filtré",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "explorations"
+  },
+  "prop0": {
+   "x": 0,
+   "y": 0,
+   "text": "Parcours d'arrivée",
+   "kind": "title1",
+   "maxW": 3200,
+   "page": "proposition"
+  },
+  "prop1": {
+   "x": 0,
+   "y": 1224,
+   "text": "Le quotidien",
+   "kind": "title1",
+   "maxW": 3200,
+   "page": "proposition"
+  },
+  "prop2": {
+   "x": 0,
+   "y": 2448,
+   "text": "Agir et comprendre",
+   "kind": "title1",
+   "maxW": 3200,
+   "page": "proposition"
+  },
+  "prop3": {
+   "x": 0,
+   "y": 3672,
+   "text": "Thème sombre",
+   "kind": "title1",
+   "maxW": 3200,
+   "page": "proposition"
+  },
+  "propnote": {
+   "x": 3400,
+   "y": 1484,
+   "w": 420,
+   "text": "Cliquez Play sur Bienvenue ou Accueil : les écrans de la proposition sont reliés. Données fictives. Chaque élément correspond à un endpoint existant ; ce qui manque est listé sur le design system.",
+   "fill": "blue",
+   "page": "proposition"
+  },
+  "etats1": {
+   "x": 0,
+   "y": 0,
+   "text": "États",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "etats"
+  },
+  "etats2": {
+   "x": 0,
+   "y": 1340,
+   "text": "Mouvement et interactions",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "etats"
+  }
+ },
+ "designSystems": []
+}

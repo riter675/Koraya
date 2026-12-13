@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Exploration B · Analyse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F6F1E7;color:#0B1720;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding:52px 0 110px;box-sizing:border-box">
+<div style="padding:4px 20px 0"><h1 style="margin:0;font-size:28px;font-weight:650">Le mois en flux</h1></div>
+<div class="r1" style="padding:12px 20px 0"><span style="font-family:Newsreader,serif;font-style:italic;font-size:18px;color:#9A4A2E">Décembre, du 1 au 13</span><p style="margin:8px 0 0;font-size:15px;line-height:1.5;color:#5E686E">De quelle poche vient chaque dépense, et où elle va.</p></div>
+<div class="r2" style="padding:18px 20px 0"><svg viewBox="0 0 350 330" width="350" height="330" role="img" aria-label="Flux des sorties de décembre, de vos comptes vers vos catégories"><rect x="0" y="10" width="10" height="117" rx="3" fill="#174B3B"/><text x="16" y="24" font-size="12" font-family="Archivo" font-weight="600" fill="#0B1720">Banque</text><rect x="0" y="139" width="10" height="77" rx="3" fill="#C7A46A"/><text x="16" y="153" font-size="12" font-family="Archivo" font-weight="600" fill="#0B1720">Mobile money</text><rect x="0" y="227" width="10" height="67" rx="3" fill="#D9CBB5"/><text x="16" y="241" font-size="12" font-family="Archivo" font-weight="600" fill="#0B1720">Espèces</text><rect x="340" y="10" width="10" height="87" rx="3" fill="#C2683F"/><text x="334" y="22" text-anchor="end" font-size="12" font-family="Archivo" fill="#0B1720">Famille</text><rect x="340" y="106" width="10" height="67" rx="3" fill="#C2683F"/><text x="334" y="118" text-anchor="end" font-size="12" font-family="Archivo" fill="#0B1720">Alimentation</text><rect x="340" y="182" width="10" height="54" rx="3" fill="#C2683F"/><text x="334" y="194" text-anchor="end" font-size="12" font-family="Archivo" fill="#0B1720">Logement</text><rect x="340" y="245" width="10" height="24" rx="3" fill="#C2683F"/><text x="334" y="257" text-anchor="end" font-size="12" font-family="Archivo" fill="#0B1720">Transport</text><rect x="340" y="278" width="10" height="22" rx="3" fill="#C2683F"/><text x="334" y="290" text-anchor="end" font-size="12" font-family="Archivo" fill="#0B1720">Santé</text><rect x="340" y="310" width="10" height="5" rx="3" fill="#C2683F"/><text x="334" y="322" text-anchor="end" font-size="12" font-family="Archivo" fill="#0B1720">Téléphone</text><path d="M10 10.0 C 175 10.0, 175 181.5, 340 181.5 L 340 235.8 C 175 235.8, 175 64.3, 10 64.3 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 64.3 C 175 64.3, 175 10.0, 340 10.0 L 340 58.9 C 175 58.9, 175 113.2, 10 113.2 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 138.8 C 175 138.8, 175 58.9, 340 58.9 L 340 96.9 C 175 96.9, 175 176.9, 10 176.9 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 176.9 C 175 176.9, 175 278.3, 340 278.3 L 340 300.6 C 175 300.6, 175 199.1, 10 199.1 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 199.1 C 175 199.1, 175 309.6, 340 309.6 L 340 315.0 C 175 315.0, 175 204.6, 10 204.6 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 204.6 C 175 204.6, 175 244.8, 340 244.8 L 340 255.7 C 175 255.7, 175 215.4, 10 215.4 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 227.4 C 175 227.4, 175 105.9, 340 105.9 L 340 172.5 C 175 172.5, 175 294.0, 10 294.0 Z" fill="#C2683F" fill-opacity=".18"/><path d="M10 113.2 C 175 113.2, 175 255.7, 340 255.7 L 340 269.3 C 175 269.3, 175 126.8, 10 126.8 Z" fill="#C2683F" fill-opacity=".18"/></svg></div>
+<div class="r3"><div style="margin:14px 20px 0;display:flex;gap:12px;padding:14px 16px;border-radius:18px;border:1px solid #E2D8C6;font-size:14px;line-height:1.45;color:#5E686E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A4A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8h.01M11 12h1v5h1"/><circle cx="12" cy="12" r="9"/></svg><span>Le virement de 50 000 entre vos comptes n'apparaît pas : il n'a rien dépensé. Ses 500 de frais sont comptés à part.</span></div></div></div><nav aria-label="Navigation principale" style="position:absolute;left:0;right:0;bottom:0;height:86px;background:rgba(246,241,231,.96);border-top:1px solid #E2D8C6;display:flex;align-items:flex-start;padding:0 6px 18px;box-sizing:border-box"><a href="F-Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a><a href="F-Accounts.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 11h16"/></svg><span>Comptes</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a><span style="flex:1;display:flex;justify-content:center"><a href="F-Add.dc.html" aria-label="Ajouter une opération" class="press" style="width:56px;height:56px;margin-top:-16px;border-radius:20px;background:#174B3B;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></span><a href="F-Analytics.dc.html" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#0B1720;font-size:12px;font-weight:600;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Analyse</span><span style="width:4px;height:4px;border-radius:2px;background:#C7A46A"></span></a><a href="F-Profile.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#5E686E;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E686E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Profil</span><span style="width:4px;height:4px;border-radius:2px;background:transparent"></span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

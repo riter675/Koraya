@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>KORAYA Personnel — direction et design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C7A46A}a:hover{color:#E2C690}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th,.t td{border-bottom:1px solid #22404E;padding:12px 14px;text-align:left;vertical-align:top}
+.t thead th{border-bottom:1px solid #3A5562}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 480ms cubic-bezier(.2,.8,.2,1) both}
+</style>
+</helmet>
+<div style="width:1440px;height:2240px;box-sizing:border-box;padding:72px 80px;background:#0B1720;color:#F1EBDD;font-family:Archivo,system-ui,sans-serif;display:flex;flex-direction:column;gap:56px;font-variant-numeric:tabular-nums">
+
+<header class="rise" style="display:flex;justify-content:space-between;align-items:flex-end;gap:48px">
+<div style="display:flex;flex-direction:column;gap:20px;max-width:820px">
+<div style="display:flex;align-items:center;gap:14px">
+<svg viewBox="0 0 100 115.5" width="40" height="46" aria-hidden="true"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="#F1EBDD"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="#8E9A93"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="#D9CBB5"/><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="#F1EBDD"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="#8E9A93"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="#D9CBB5"/><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#C7A46A"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="#8E9A93"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="#D9CBB5"/></svg>
+<span style="font-weight:700;letter-spacing:.22em;font-size:18px">KORAYA</span>
+<span style="font-family:Newsreader,serif;font-style:italic;font-size:20px;color:#C7A46A">Personnel</span>
+</div>
+<h1 style="margin:0;font-size:64px;line-height:1.02;font-weight:650;font-stretch:112%;letter-spacing:-.02em">Votre argent, module par module.</h1>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A9B4B8;max-width:720px">Direction UX/UI de l'espace personnel. Même cube, mêmes couleurs officielles, mais une autre façon d'habiter la marque : la nuit plutôt que le registre, le geste plutôt que le tableau, un chiffre qui dit toujours d'où il vient.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;font-size:14px;color:#A9B4B8">
+<span style="border:1px solid #C7A46A;color:#C7A46A;border-radius:999px;padding:6px 14px;font-weight:600">P2 · proposition à valider</span>
+<span>Mobile d'abord · 390 × 844</span>
+<span>Données fictives uniquement</span>
+</div>
+</header>
+
+<section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:13px;color:#C7A46A;font-weight:600;letter-spacing:.08em">01</span>
+<h3 style="margin:0;font-size:22px;font-weight:650">Chaque compte est un module</h3>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4B8">Espèces, mobile money, banque : chaque compte reçoit un module du cube, teinté par sa nature. L'accueil assemble vos modules ; le module doré marque l'action en cours.</p>
+</div>
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:13px;color:#C7A46A;font-weight:600;letter-spacing:.08em">02</span>
+<h3 style="margin:0;font-size:22px;font-weight:650">Un chiffre dit d'où il vient</h3>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4B8">Un solde est « estimé » : votre dernière déclaration plus les opérations qui ont suivi. Sans déclaration, pas de solde inventé, seulement des flux. Jamais d'addition entre devises.</p>
+</div>
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:13px;color:#C7A46A;font-weight:600;letter-spacing:.08em">03</span>
+<h3 style="margin:0;font-size:22px;font-weight:650">Rien ne disparaît</h3>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4B8">Un relevé importé ne se modifie pas : on le corrige ou on l'exclut, avec un motif. Une opération déclarée se modifie, et chaque changement reste lisible dans son historique.</p>
+</div>
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:13px;color:#C7A46A;font-weight:600;letter-spacing:.08em">04</span>
+<h3 style="margin:0;font-size:22px;font-weight:650">Le geste avant le formulaire</h3>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#A9B4B8">Saisir une dépense prend trois touches : le montant, le compte, la catégorie. Les feuilles glissent du bas, le pouce atteint tout, chaque action a un retour immédiat.</p>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:28px;font-weight:650">Couleurs</h2>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#0B1720;border:1px solid #3A5562"></div><strong style="font-size:14px">Nuit</strong><span style="font-size:13px;color:#A9B4B8">#0B1720 · fond</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#142B37"></div><strong style="font-size:14px">Module</strong><span style="font-size:13px;color:#A9B4B8">#142B37 · cartes</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#1D3A48"></div><strong style="font-size:14px">Module levé</strong><span style="font-size:13px;color:#A9B4B8">#1D3A48 · appui, feuilles</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#C7A46A"></div><strong style="font-size:14px">Champagne</strong><span style="font-size:13px;color:#A9B4B8">#C7A46A · action, 7,7:1</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#F1EBDD"></div><strong style="font-size:14px">Ivoire</strong><span style="font-size:13px;color:#A9B4B8">#F1EBDD · texte, 15,6:1</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#A9B4B8"></div><strong style="font-size:14px">Brume</strong><span style="font-size:13px;color:#A9B4B8">#A9B4B8 · texte second, 8,6:1</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#8FD1AE"></div><strong style="font-size:14px">Entrée</strong><span style="font-size:13px;color:#A9B4B8">#8FD1AE · toujours avec « + »</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="height:88px;border-radius:16px;background:#F0A39C"></div><strong style="font-size:14px">Alerte</strong><span style="font-size:13px;color:#A9B4B8">#F0A39C · erreurs, avec icône</span></div>
+</div>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#A9B4B8">Les dépenses restent en ivoire avec le signe « − » : pas de rouge pour la vie ordinaire. Le rouge est réservé aux erreurs. Modules de compte : espèces en sable #D9CBB5, mobile money en champagne, banque en forêt claire #5E9C84. Variante claire « Ivoire » prévue pour l'accessibilité et le plein soleil, mêmes rôles, mêmes contrastes.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:28px;font-weight:650">Typographie</h2>
+<div style="display:flex;flex-direction:column;gap:18px;background:#142B37;border-radius:24px;padding:28px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span style="font-size:52px;font-weight:650;font-stretch:112%;letter-spacing:-.02em">248 350</span><span style="font-size:13px;color:#A9B4B8">Chiffre héros · Archivo 650, chasse 112 %, 52</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span style="font-size:28px;font-weight:650">Titre d'écran</span><span style="font-size:13px;color:#A9B4B8">Archivo 650 · 28</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span style="font-size:17px;font-weight:500">Ligne d'opération, libellé</span><span style="font-size:13px;color:#A9B4B8">Archivo 500 · 17</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span style="font-size:15px;color:#A9B4B8">Texte second, date, compte</span><span style="font-size:13px;color:#A9B4B8">Archivo 400 · 15</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span style="font-family:Newsreader,serif;font-style:italic;font-size:19px;color:#C7A46A">Bonsoir Ama.</span><span style="font-size:13px;color:#A9B4B8">Newsreader italique · moments humains</span></div>
+</div>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#A9B4B8">Une seule famille d'interface, Archivo, avec chiffres tabulaires partout. L'Entreprise met le serif en titre ; le Personnel le garde pour une seule voix, celle qui vous parle.</p>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-size:28px;font-weight:650">Composants</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:13px;color:#A9B4B8">Actions</span>
+<button type="button" style="height:56px;border:0;border-radius:18px;background:#C7A46A;color:#0B1720;font:600 17px Archivo,sans-serif">Enregistrer</button>
+<button type="button" style="height:56px;border:1px solid #3A5562;border-radius:18px;background:transparent;color:#F1EBDD;font:600 17px Archivo,sans-serif">Annuler</button>
+<div style="display:flex;gap:18px;justify-content:space-between">
+<span style="display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px"><span style="width:56px;height:56px;border-radius:20px;background:#1D3A48;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Ajouter</span>
+<span style="display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px"><span style="width:56px;height:56px;border-radius:20px;background:#1D3A48;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></span>Virement</span>
+<span style="display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px"><span style="width:56px;height:56px;border-radius:20px;background:#1D3A48;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span>Solde</span>
+<span style="display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px"><span style="width:56px;height:56px;border-radius:20px;background:#1D3A48;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Importer</span>
+</div>
+</div>
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:13px;color:#A9B4B8">Origine et état d'une opération (toujours texte + forme)</span>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<span style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#1D3A48;font-size:13px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2.4" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/></svg>Importée</span>
+<span style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#1D3A48;font-size:13px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C7A46A" stroke-width="2.4" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Déclarée</span>
+<span style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;border:1px dashed #A9B4B8;font-size:13px;font-weight:600;color:#A9B4B8">Exclue des totaux</span>
+<span style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#1D3A48;font-size:13px;font-weight:600">Corrige une importée</span>
+<span style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:#1D3A48;font-size:13px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2.4" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Virement</span>
+</div>
+<span style="font-size:13px;color:#A9B4B8;margin-top:6px">Nature d'un solde</span>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="display:flex;justify-content:space-between;font-size:14px"><span>Estimé</span><span style="color:#A9B4B8">déclaré le 1 déc. + 9 opérations</span></span>
+<span style="display:flex;justify-content:space-between;font-size:14px"><span>Non déclaré</span><span style="color:#A9B4B8">flux seulement, pas de solde</span></span>
+</div>
+</div>
+<div style="background:#142B37;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;color:#A9B4B8;margin-bottom:8px">Ligne d'opération</span>
+<div style="display:flex;align-items:center;gap:14px;padding:10px 0"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center;font-weight:700;color:#C7A46A">A</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:500">Marché d'Adawlato</span><span style="font-size:14px;color:#A9B4B8">Alimentation · Espèces</span></span><span style="font-size:17px;font-weight:600">− 6 500</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:10px 0"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center;font-weight:700;color:#8FD1AE">S</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:500">Salaire novembre</span><span style="font-size:14px;color:#A9B4B8">Revenus · Banque · importée</span></span><span style="font-size:17px;font-weight:600;color:#8FD1AE">+ 285 000</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:10px 0;opacity:.62"><span style="width:44px;height:44px;border-radius:14px;border:1px dashed #A9B4B8;display:flex;align-items:center;justify-content:center;font-weight:700">T</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:500;text-decoration:line-through">Taxi aéroport</span><span style="font-size:14px;color:#A9B4B8">Exclue · doublon</span></span><span style="font-size:17px;font-weight:600">− 4 000</span></div>
+</div>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:28px;font-weight:650">Personnel ou Entreprise : deux expériences</h2>
+<table class="t" style="font-size:14px">
+<thead><tr><th scope="col" style="width:24%;color:#A9B4B8;font-weight:500"><br></th><th scope="col" style="width:38%;color:#A9B4B8;font-weight:500">KORAYA Entreprise</th><th scope="col" style="width:38%;color:#C7A46A;font-weight:600">KORAYA Personnel</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:600">Ambiance</th><td style="color:#A9B4B8">Registre ivoire, filets, serif</td><td>Nuit, modules arrondis, gros chiffres</td></tr>
+<tr><th scope="row" style="font-weight:600">Unité</th><td style="color:#A9B4B8">Tableau, filtres, rapprochement</td><td>Une opération, un geste</td></tr>
+<tr><th scope="row" style="font-weight:600">Navigation</th><td style="color:#A9B4B8">Barre latérale, bureau d'abord</td><td>Onglets au pouce, feuilles du bas</td></tr>
+<tr><th scope="row" style="font-weight:600">Voix</th><td style="color:#A9B4B8">« Organisation », rôles, équipe</td><td>« Vous », « vos comptes », personne d'autre</td></tr>
+<tr><th scope="row" style="font-weight:600">Passage</th><td style="color:#A9B4B8">Sélecteur d'organisation</td><td>Bascule dédiée, jamais dans la liste des entreprises</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:28px;font-weight:650">Cohérence avec le backend P1</h2>
+<table class="t" style="font-size:14px">
+<thead><tr><th scope="col" style="width:34%;color:#A9B4B8;font-weight:500">Écran</th><th scope="col" style="width:66%;color:#A9B4B8;font-weight:500">Capacité réelle utilisée</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:600">Ouverture</th><td>POST /me/personal-space (idempotent)</td></tr>
+<tr><th scope="row" style="font-weight:600">Accueil, compte</th><td>GET /balances, /personal-overview, /transactions</td></tr>
+<tr><th scope="row" style="font-weight:600">Déclarer, modifier</th><td>POST /transactions/declared · PATCH …/declared (If-Match)</td></tr>
+<tr><th scope="row" style="font-weight:600">Corriger, exclure</th><td>POST …/corrections · PUT/DELETE …/exclusion</td></tr>
+<tr><th scope="row" style="font-weight:600">Virement</th><td>POST /transfers · /transfers/links</td></tr>
+<tr><th scope="row" style="font-weight:600">Solde</th><td>POST …/balance-declarations · …/withdrawal</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#A9B4B8">Absents à dessein, car le backend ne les offre pas : budgets personnels, conversion de devises, synchronisation bancaire, lecture du solde d'un relevé, détection automatique des doublons.</p>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

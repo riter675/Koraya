@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Exclure une opération</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F6F1E7;color:#0B1720;font-family:Archivo,system-ui,sans-serif">
+<div aria-hidden="true" style="position:absolute;inset:0;padding:110px 20px;opacity:.4;text-align:center"><span style="font-size:44px;font-weight:650;font-stretch:112%">− 8 150</span></div>
+<div class="scrim" style="position:absolute;inset:0;background:rgba(11,23,32,.55)"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ex-t" style="position:absolute;left:0;right:0;bottom:0;background:#FFFDF8;border-radius:28px 28px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:16px">
+<span style="align-self:center;width:40px;height:5px;border-radius:3px;background:#857A68;opacity:.6"></span>
+<h1 id="ex-t" style="margin:0;font-size:20px;font-weight:650">Exclure des totaux</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#5E686E">L'opération reste visible, barrée, et ne compte plus. Vous pourrez la réintégrer.</p>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px"><legend style="font-size:13px;font-weight:600;color:#5E686E;margin-bottom:8px">Motif</legend>
+<button type="button" aria-pressed="true" style="height:40px;border-radius:12px;border:2px solid #174B3B;background:transparent;color:#0B1720;font:600 14px Archivo,sans-serif;padding:0 14px">Doublon</button><button type="button" aria-pressed="false" style="height:40px;border-radius:12px;border:1px solid #E2D8C6;background:transparent;color:#0B1720;font:600 14px Archivo,sans-serif;padding:0 14px">Opération annulée</button><button type="button" aria-pressed="false" style="height:40px;border-radius:12px;border:1px solid #E2D8C6;background:transparent;color:#0B1720;font:600 14px Archivo,sans-serif;padding:0 14px">Pas à moi</button><button type="button" aria-pressed="false" style="height:40px;border-radius:12px;border:1px solid #E2D8C6;background:transparent;color:#0B1720;font:600 14px Archivo,sans-serif;padding:0 14px">Autre</button></fieldset>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5E686E">Précision<input value="Déjà saisie à la main le 9 déc." style="height:52px;border-radius:16px;border:1px solid #857A68;background:#F6F1E7;color:#0B1720;font:500 16px Archivo,sans-serif;padding:0 14px"></label>
+<a href="F-History.dc.html" class="press" style="height:56px;border-radius:18px;background:#174B3B;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;box-sizing:border-box">Exclure</a>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

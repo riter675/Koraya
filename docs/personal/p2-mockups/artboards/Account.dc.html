@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Compte mobile money</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C7A46A;text-decoration:none}a:hover{color:#E2C690}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.sk{background:linear-gradient(90deg,#142B37 0,#1D3A48 50%,#142B37 100%) #142B37;background-size:400px 100%;animation:shimmer 1.2s linear infinite;border-radius:12px}
+.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0B1720;color:#F1EBDD;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding:52px 0 110px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:12px;padding:0 20px;height:48px"><a href="Home.dc.html" aria-label="Retour" class="press" style="width:44px;height:44px;margin-left:-10px;border-radius:14px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span style="flex:1;font-size:17px;font-weight:600;text-align:center;margin-right:34px">Mobile money</span></div>
+<div class="r1" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 20px 0;text-align:center">
+<svg width="40" height="47" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#C7A46A"/><polygon points="0,7 12,14 12,28 0,21" fill="#C7A46A" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#C7A46A" fill-opacity=".8"/></svg>
+<span style="font-size:14px;color:#A9B4B8">T-Money · FCFA</span>
+<span style="font-size:48px;line-height:1;font-weight:650;font-stretch:112%;letter-spacing:-.02em">64 850</span>
+<span style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;background:#1D3A48;font-size:12px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C7A46A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8h.01M11 12h1v5h1"/><circle cx="12" cy="12" r="9"/></svg>Solde estimé, pas un relevé vérifié</span>
+</div>
+<div class="r2" style="margin:22px 20px 0;border-radius:22px;background:#142B37;padding:6px 18px">
+<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #22404E;font-size:15px"><span style="color:#A9B4B8">Votre déclaration du 1 déc.</span><span style="font-weight:600">42 000</span></div>
+<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #22404E;font-size:15px"><span style="color:#A9B4B8">5 opérations depuis</span><span style="font-weight:600">+ 22 850</span></div>
+<div style="display:flex;justify-content:space-between;padding:12px 0;font-size:15px"><span style="font-weight:600">Solde estimé</span><span style="font-weight:700">64 850</span></div>
+</div>
+<div class="r3" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 20px 0">
+<a href="Declare.dc.html" class="press" style="height:56px;border-radius:18px;border:1px solid #3A5562;color:#F1EBDD;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">Déclarer le solde</a>
+<a href="Transfer.dc.html" class="press" style="height:56px;border-radius:18px;border:1px solid #3A5562;color:#F1EBDD;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">Virement</a>
+</div>
+<div class="r4" role="tablist" aria-label="Contenu du compte" style="display:flex;gap:6px;margin:24px 20px 8px;padding:4px;border-radius:16px;background:#142B37">
+<button type="button" role="tab" aria-selected="true" style="flex:1;height:40px;border:0;border-radius:12px;background:#1D3A48;color:#F1EBDD;font:600 14px Archivo,sans-serif">Opérations</button>
+<button type="button" role="tab" aria-selected="false" style="flex:1;height:40px;border:0;border-radius:12px;background:transparent;color:#A9B4B8;font:600 14px Archivo,sans-serif">Déclarations de solde</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="padding:12px 20px 4px;font-size:13px;color:#A9B4B8">Aujourd'hui</span>
+<a href="OpDeclared.dc.html" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;color:#F1EBDD"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center;font-weight:700;color:#C7A46A">R</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Recharge crédit</span><span style="font-size:13px;color:#A9B4B8">Téléphone et internet · déclarée</span></span><span style="font-size:16px;font-weight:600;color:#F1EBDD;white-space:nowrap">− 2 000</span></a>
+<span style="padding:12px 20px 4px;font-size:13px;color:#A9B4B8">Mercredi 11 déc.</span>
+<a href="Transfer.dc.html" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;color:#F1EBDD"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Depuis Banque</span><span style="font-size:13px;color:#A9B4B8">Virement · reçu 49 500 sur 50 000</span></span><span style="font-size:16px;font-weight:600;color:#F1EBDD;white-space:nowrap">+ 49 500</span></a>
+<span style="padding:12px 20px 4px;font-size:13px;color:#A9B4B8">Lundi 9 déc.</span>
+<a href="OpImported.dc.html" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;color:#F1EBDD"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center;font-weight:700;color:#F1EBDD">P</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Pharmacie du Grand Marché</span><span style="font-size:13px;color:#A9B4B8">Santé · importée</span></span><span style="font-size:16px;font-weight:600;color:#F1EBDD;white-space:nowrap">− 8 150</span></a>
+<a href="OpImported.dc.html" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;color:#F1EBDD"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center;font-weight:700;color:#F1EBDD">T</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Taxi-moto Bè</span><span style="font-size:13px;color:#A9B4B8">Transport · importée</span></span><span style="font-size:16px;font-weight:600;color:#F1EBDD;white-space:nowrap">− 3 000</span></a>
+<span style="padding:12px 20px 4px;font-size:13px;color:#A9B4B8">Jeudi 5 déc.</span>
+<a href="OpDeclared.dc.html" class="press" style="display:flex;align-items:center;gap:14px;padding:10px 20px;color:#F1EBDD"><span style="width:44px;height:44px;border-radius:14px;background:#1D3A48;display:flex;align-items:center;justify-content:center;font-weight:700;color:#C7A46A">F</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Envoi à maman</span><span style="font-size:13px;color:#A9B4B8">Famille et solidarité · déclarée</span></span><span style="font-size:16px;font-weight:600;color:#F1EBDD;white-space:nowrap">− 13 500</span></a>
+</div></div><nav aria-label="Navigation principale" style="position:absolute;left:0;right:0;bottom:0;height:86px;background:rgba(11,23,32,.94);border-top:1px solid #1D3A48;display:flex;align-items:flex-start;padding:0 8px 18px;box-sizing:border-box"><a href="Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A9B4B8;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span><span style="width:4px;height:4px"></span></a><a href="Account.dc.html" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#F1EBDD;font-size:12px;font-weight:600;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 11h16"/></svg><span>Comptes</span><span style="width:4px;height:4px;border-radius:2px;background:#C7A46A"></span></a><span style="flex:1;display:flex;justify-content:center"><a href="AddOperation.dc.html" aria-label="Déclarer une opération" class="press" style="width:56px;height:56px;margin-top:-18px;border-radius:20px;background:#C7A46A;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(199,164,106,.28)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></span><a href="Month.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A9B4B8;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Bilan</span><span style="width:4px;height:4px"></span></a><a href="Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A9B4B8;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Importer</span><span style="width:4px;height:4px"></span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

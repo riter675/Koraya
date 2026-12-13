@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Onboarding · vos poches</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.gx{transform-origin:left center;animation:grow 480ms cubic-bezier(.2,.8,.2,1) both}.gy{transform-origin:center bottom;animation:growy 480ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.draw{stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F6F1E7;color:#0B1720;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding:0px 0 0px;box-sizing:border-box">
+<div style="padding:64px 24px 0;display:flex;flex-direction:column;gap:24px">
+<div class="r1"><svg viewBox="0 0 342 210" width="342" height="210" role="img" aria-label="Trois personnes : l'une tient des billets, l'autre un téléphone, la troisième une carte bancaire"><rect x="0" y="0" width="342" height="210" rx="24" fill="#EFE8DA"/><rect x="0" y="176" width="342" height="34" fill="#D9CBB5" opacity=".55"/><g transform="translate(70 172) scale(1.0 1.0)"><rect x="-15" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><rect x="3" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><ellipse cx="-9" cy="33" rx="9" ry="4" fill="#0B1720"/><ellipse cx="9" cy="33" rx="9" ry="4" fill="#0B1720"/><path d="M-17 -58 Q0 -64 17 -58 L21 -8 Q0 -2 -21 -8 Z" fill="#C2683F"/><rect x="-27" y="-56" width="10" height="38" rx="5" fill="#C2683F" transform="rotate(8 -22 -56)"/><rect x="17" y="-56" width="10" height="34" rx="5" fill="#C2683F" transform="rotate(-20 22 -56)"/><rect x="26" y="-30" width="22" height="12" rx="1.5" fill="#D9CBB5" transform="rotate(-12 26 -30)"/><rect x="28" y="-33" width="22" height="12" rx="1.5" fill="#EFE3CC" transform="rotate(-6 28 -33)"/><circle cx="31" cy="-24" r="4.5" fill="#6B4A35"/><rect x="-5" y="-68" width="10" height="10" rx="3" fill="#6B4A35"/><circle cx="0" cy="-80" r="13" fill="#6B4A35"/><path d="M-15 -82 Q-14 -102 2 -101 Q16 -100 15 -84 Q8 -92 0 -92 Q-9 -92 -15 -82 Z" fill="#C7A46A"/><circle cx="12" cy="-98" r="6" fill="#C7A46A"/></g><g transform="translate(170 168) scale(1.05 1.05)"><rect x="-15" y="-12" width="12" height="44" rx="5" fill="#5E686E"/><rect x="3" y="-12" width="12" height="44" rx="5" fill="#5E686E"/><ellipse cx="-9" cy="33" rx="9" ry="4" fill="#0B1720"/><ellipse cx="9" cy="33" rx="9" ry="4" fill="#0B1720"/><path d="M-17 -58 Q0 -64 17 -58 L21 -8 Q0 -2 -21 -8 Z" fill="#174B3B"/><rect x="-27" y="-56" width="10" height="38" rx="5" fill="#174B3B" transform="rotate(8 -22 -56)"/><rect x="16" y="-56" width="10" height="30" rx="5" fill="#174B3B" transform="rotate(-38 21 -56)"/><rect x="30" y="-52" width="11" height="19" rx="2.5" fill="#0B1720"/><rect x="32" y="-49" width="7" height="11" rx="1" fill="#C7A46A"/><circle cx="34" cy="-36" r="4.5" fill="#8C5E3C"/><rect x="-5" y="-68" width="10" height="10" rx="3" fill="#8C5E3C"/><circle cx="0" cy="-80" r="13" fill="#8C5E3C"/><path d="M-13 -82 Q-12 -96 0 -95 Q13 -96 13 -82 Q8 -89 0 -89 Q-8 -89 -13 -82 Z" fill="#1A1410"/></g><g transform="translate(268 172) scale(1.0 1.0)"><rect x="-15" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><rect x="3" y="-12" width="12" height="44" rx="5" fill="#0B1720"/><ellipse cx="-9" cy="33" rx="9" ry="4" fill="#0B1720"/><ellipse cx="9" cy="33" rx="9" ry="4" fill="#0B1720"/><path d="M-17 -58 Q0 -64 17 -58 L21 -8 Q0 -2 -21 -8 Z" fill="#C7A46A"/><rect x="-27" y="-56" width="10" height="38" rx="5" fill="#C7A46A" transform="rotate(8 -22 -56)"/><rect x="17" y="-56" width="10" height="34" rx="5" fill="#C7A46A" transform="rotate(-24 22 -56)"/><rect x="27" y="-36" width="24" height="15" rx="2.5" fill="#174B3B"/><rect x="30" y="-32" width="6" height="4" rx="1" fill="#C7A46A"/><circle cx="31" cy="-24" r="4.5" fill="#A8744F"/><rect x="-5" y="-68" width="10" height="10" rx="3" fill="#A8744F"/><circle cx="0" cy="-80" r="13" fill="#A8744F"/><circle cx="-6" cy="-96" r="7" fill="#1A1410"/><path d="M-13 -80 Q-13 -95 0 -94 Q13 -95 13 -80 Q6 -88 0 -88 Q-7 -88 -13 -80 Z" fill="#1A1410"/></g></svg></div>
+<div class="r2" style="display:flex;flex-direction:column;gap:12px"><span style="font-size:13px;font-weight:600;letter-spacing:.12em;color:#9A4A2E">À VOUS SEUL</span>
+<h1 style="margin:0;font-size:30px;line-height:1.12;font-weight:650;font-stretch:108%">Un espace personnel que personne d'autre ne voit.</h1>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#5E686E">Ni votre employeur, ni les membres de vos entreprises KORAYA. Il est séparé de KORAYA Entreprise et s'efface si vous fermez votre compte.</p></div></div>
+<div style="position:absolute;left:24px;right:24px;bottom:34px;display:flex;flex-direction:column;gap:14px"><span style="display:flex;gap:6px;justify-content:center"><span style="width:6px;height:6px;border-radius:3px;background:#857A68"></span><span style="width:22px;height:6px;border-radius:3px;background:#C2683F"></span><span style="width:6px;height:6px;border-radius:3px;background:#857A68"></span></span><a href="F-Onboard3.dc.html" class="press" style="height:56px;border-radius:18px;background:#174B3B;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;box-sizing:border-box">Continuer</a></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

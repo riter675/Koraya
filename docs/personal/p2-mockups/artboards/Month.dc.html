@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bilan du mois</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C7A46A;text-decoration:none}a:hover{color:#E2C690}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.sk{background:linear-gradient(90deg,#142B37 0,#1D3A48 50%,#142B37 100%) #142B37;background-size:400px 100%;animation:shimmer 1.2s linear infinite;border-radius:12px}
+.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0B1720;color:#F1EBDD;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box"><div class="scroll" style="position:absolute;inset:0;overflow-y:auto;padding:52px 0 110px;box-sizing:border-box">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 20px 0"><h1 style="margin:0;font-size:28px;font-weight:650">Bilan</h1><span style="display:flex;gap:8px"><button type="button" aria-pressed="false" style="height:36px;border-radius:999px;border:1px solid #3A5562;color:#A9B4B8;background-color:transparent;font:600 14px Archivo,sans-serif;padding:0 16px">Oct.</button><button type="button" aria-pressed="false" style="height:36px;border-radius:999px;border:1px solid #3A5562;color:#A9B4B8;background-color:transparent;font:600 14px Archivo,sans-serif;padding:0 16px">Nov.</button><button type="button" aria-pressed="true" style="height:36px;border-radius:999px;background:#F1EBDD;color:#0B1720;background-color:#F1EBDD;font:600 14px Archivo,sans-serif;padding:0 16px">Déc.</button></span></div>
+<div class="r1" style="margin:20px 20px 0;border-radius:24px;background:#142B37;padding:20px 18px;display:flex;flex-direction:column;gap:14px">
+<span style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">Décembre · FCFA</span><span style="color:#A9B4B8">du 1 au 13</span></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#A9B4B8">Net du mois</span><span style="font-size:44px;line-height:1.05;font-weight:650;font-stretch:112%">+ 188 850</span></span>
+<span style="display:flex;justify-content:space-between;font-size:15px;border-top:1px solid #22404E;padding-top:12px"><span style="color:#A9B4B8">Entrées</span><span style="font-weight:600;color:#8FD1AE">+ 285 000</span></span>
+<span style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#A9B4B8">Sorties</span><span style="font-weight:600">− 95 650</span></span>
+<span style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#A9B4B8">Frais de virement</span><span style="font-weight:600">− 500</span></span>
+</div>
+<div class="r2" style="padding:24px 20px 0;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9B4B8">Sorties par catégorie</h2>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px"><li style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:14px"><span>Famille et solidarité</span><span style="font-weight:600">32 000</span></span><span style="height:8px;border-radius:4px;background:#1D3A48;display:block"><span style="display:block;height:8px;width:100%;border-radius:4px;background:#C7A46A"></span></span></li><li style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:14px"><span>Alimentation</span><span style="font-weight:600">24 500</span></span><span style="height:8px;border-radius:4px;background:#1D3A48;display:block"><span style="display:block;height:8px;width:77%;border-radius:4px;background:#C7A46A"></span></span></li><li style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:14px"><span>Logement</span><span style="font-weight:600">20 000</span></span><span style="height:8px;border-radius:4px;background:#1D3A48;display:block"><span style="display:block;height:8px;width:62%;border-radius:4px;background:#C7A46A"></span></span></li><li style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:14px"><span>Transport</span><span style="font-weight:600">9 000</span></span><span style="height:8px;border-radius:4px;background:#1D3A48;display:block"><span style="display:block;height:8px;width:28%;border-radius:4px;background:#C7A46A"></span></span></li><li style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:14px"><span>Santé</span><span style="font-weight:600">8 150</span></span><span style="height:8px;border-radius:4px;background:#1D3A48;display:block"><span style="display:block;height:8px;width:25%;border-radius:4px;background:#C7A46A"></span></span></li><li style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;font-size:14px"><span>Téléphone et internet</span><span style="font-weight:600">2 000</span></span><span style="height:8px;border-radius:4px;background:#1D3A48;display:block"><span style="display:block;height:8px;width:6%;border-radius:4px;background:#C7A46A"></span></span></li></ul>
+</div>
+<div class="r3" style="margin:24px 20px 0;border-radius:22px;background:#142B37;padding:4px 18px">
+<a href="Transfer.dc.html" style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #22404E;font-size:15px;color:#F1EBDD"><span style="display:flex;flex-direction:column;gap:2px"><span>1 virement entre vos comptes</span><span style="font-size:13px;color:#A9B4B8">50 000 déplacés, non comptés</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+<a href="OpImported.dc.html" style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #22404E;font-size:15px;color:#F1EBDD"><span style="display:flex;flex-direction:column;gap:2px"><span>1 opération exclue des totaux</span><span style="font-size:13px;color:#A9B4B8">Taxi aéroport · doublon</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+<div style="display:flex;justify-content:space-between;padding:13px 0;font-size:15px"><span style="display:flex;flex-direction:column;gap:2px"><span>EUR</span><span style="font-size:13px;color:#A9B4B8">aucune opération ce mois, jamais additionné aux FCFA</span></span></div>
+</div>
+<p class="r4" style="margin:16px 20px 0;font-size:13px;color:#A9B4B8">Dernier import : 10 déc. · Les montants comptent vos opérations, pas un relevé bancaire vérifié.</p></div><nav aria-label="Navigation principale" style="position:absolute;left:0;right:0;bottom:0;height:86px;background:rgba(11,23,32,.94);border-top:1px solid #1D3A48;display:flex;align-items:flex-start;padding:0 8px 18px;box-sizing:border-box"><a href="Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A9B4B8;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span><span style="width:4px;height:4px"></span></a><a href="Account.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A9B4B8;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 11h16"/></svg><span>Comptes</span><span style="width:4px;height:4px"></span></a><span style="flex:1;display:flex;justify-content:center"><a href="AddOperation.dc.html" aria-label="Déclarer une opération" class="press" style="width:56px;height:56px;margin-top:-18px;border-radius:20px;background:#C7A46A;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(199,164,106,.28)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B1720" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></span><a href="Month.dc.html" aria-current="page" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#F1EBDD;font-size:12px;font-weight:600;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Bilan</span><span style="width:4px;height:4px;border-radius:2px;background:#C7A46A"></span></a><a href="Home.dc.html" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#A9B4B8;font-size:12px;font-weight:500;padding-top:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Importer</span><span style="width:4px;height:4px"></span></a></nav></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
