@@ -1,8 +1,28 @@
 # KORAYA Personnel — P3, cadrage du développement de l'interface
 
-Statut : **proposé**, à approuver. Rien n'est développé. Ce document découle de la direction P2 « Récit modulaire »
+Statut : **approuvé avec amendements** le 13 décembre 2026 (section 0, qui prévaut sur la suite). Rien n'est encore
+développé ; les décisions techniques bloquantes sont dans `p3-decisions.md`. Ce document découle de la direction P2 « Récit modulaire »
 validée le 13 décembre 2026 (`p2-design-direction.md`, skill `koraya-design-system`) et du backend P1
 (`p1-data-model.md`).
+
+## 0. Amendements approuvés (13 décembre 2026)
+
+1. **Annulation** : traçable, gérée explicitement par le backend. L'opération d'origine est conservée, avec le motif, la
+   date et l'historique de l'annulation. Elle est exclue de tous les calculs, une double annulation est refusée, et
+   l'historique l'affiche clairement. Le récapitulatif avant confirmation est conservé pour les virements. Les
+   corrections après validation sont prévues. Cela remplace la décision 2 ci-dessous.
+2. **P1 n'est pas disponible en production.** P3 avance sur les contrats API et des données fictives. Avant
+   l'intégration complète : revue de V19/V20, des permissions, de l'isolation des espaces et des endpoints.
+3. **Le backend est l'unique source de vérité financière.** Pas de second moteur de calcul côté frontend. Les aperçus et
+   animations peuvent être optimistes, mais les valeurs finales sont confirmées par le backend.
+4. **Images** : variantes WebP/AVIF 480/800/1200 commitées. Les PNG originaux sont rangés dans
+   `design-sources/photos/personnel/` (non suivi par git) et régénérables par `frontend/scripts/optimize_photos.py`.
+5. **Activation** : le drapeau est contrôlé côté serveur et ne remplace jamais les vérifications d'autorisation.
+   L'espace Personnel reste inaccessible tant que les validations ne sont pas obtenues.
+6. **Organisation** : branche `feature/personal-web`, commits locaux, lots P3.0 à P3.7. Aucun push, aucune fusion et
+   aucun déploiement sans accord explicite. Les décisions techniques bloquantes sont présentées avant d'être implémentées.
+
+Priorités : intégrité financière, sécurité, qualité fonctionnelle et cohérence UX, avant la ressemblance aux maquettes.
 
 ## 1. Point de départ (vérifié dans le dépôt le 13 décembre 2026)
 
@@ -50,12 +70,12 @@ utilisateur.
 
 | Lot | Contenu | Endpoints | Taille |
 |---|---|---|---|
-| **P3.0 Fondations** | Thème Personnel `[data-space="personal"]` clair/sombre/auto (jetons de `tokens.md`) ; coque mobile : barre d'onglets en bas + bouton central, zones sûres ; sur ordinateur : colonne centrale de 480 px avec rail latéral ; formatage fr-FR (espace fine insécable, « FCFA ») ; primitives : feuille (crans, glisser pour fermer), clavier numérique, carrousel (snap, points, souris), nombre animé, toast ; moteur de calcul client (règles P1, tests unitaires reprenant le registre fictif) ; drapeau ; variantes photo | `GET /me/personal-space` | L |
+| **P3.0 Fondations** | Thème Personnel `[data-space="personal"]` clair/sombre/auto (jetons de `tokens.md`) ; coque mobile : barre d'onglets en bas + bouton central, zones sûres ; sur ordinateur : colonne centrale de 480 px avec rail latéral ; formatage fr-FR (espace fine insécable, « FCFA ») ; primitives : feuille (crans, glisser pour fermer), clavier numérique, carrousel (snap, points, souris), nombre animé, toast ; couche de données (requêtes, aperçu optimiste puis confirmation par le backend, **aucun calcul financier**) ; drapeau ; variantes photo | `GET /me/personal-space` | L |
 | **P3.1 Arrivée** | Bienvenue en 4 étapes, création de l'espace, choix des comptes (crée sources et comptes, dont CASH), assemblage du cube, première déclaration de solde | `POST /me/personal-space`, `POST /sources`, `POST …/balance-declarations` | M |
 | **P3.2 Accueil et comptes** | Accueil (phrase du mois, carrousel des poches, « À la une », récents) ; Comptes (portefeuille empilé, EUR à part, sources) ; Compte (en-tête par compte, carte de calcul, opérations et déclarations, déclarer, retirer une déclaration) | `/balances`, `/personal-overview`, `/transactions`, `/balance-declarations` | L |
 | **P3.3 Saisir** | Feuille Dépense / Entrée / Virement, clé d'idempotence, validation, frais affichés avant d'enregistrer, « Annuler » (décision 2) | `POST /transactions/declared`, `POST /transfers` | M |
 | **P3.4 Historique et opération** | Recherche, filtres par compte et par type, détail d'une opération : importée (corriger, exclure avec motif), déclarée (modifier avec historique, `If-Match`), jambe de virement (délier) ; réintégrer | `GET /transactions` (+ `excluded`), `PATCH …/declared`, `PUT/DELETE …/exclusion`, `POST …/corrections`, `DELETE /transfers/{id}` | M |
-| **P3.5 Analyse** | 6 mois (un appel par mois), Catégories (agrégées côté client sur le mois chargé, jusqu'aux opérations), Flux compte → catégorie, Jours (calendrier) ; plusieurs devises affichées séparément | `/personal-overview?from&to`, `/transactions` | M |
+| **P3.5 Analyse** | 6 mois (un appel par mois), Catégories (totaux fournis par le backend, voir D2, jusqu'aux opérations), Flux compte → catégorie, Jours (calendrier) ; plusieurs devises affichées séparément | `/personal-overview?from&to`, `/transactions` | M |
 | **P3.6 Profil et états** | Profil (sécurité, thème, export, fermeture du compte — endpoints existants), carte KORAYA Entreprise, états : premier jour, chargement, hors ligne, conflit `If-Match`, erreurs | existants `/auth/*`, `/me/*` | S |
 | **P3.7 Finition** | Audit d'accessibilité (axe + manuel : lecteur d'écran, clavier, 200 % de texte), budget de performance, revue visuelle aux 3 tailles, mouvement réduit, mode sombre | — | S |
 
@@ -84,7 +104,6 @@ utilisateur.
 
 | Risque | Parade |
 |---|---|
-| Agrégation client trop lourde sur un mois très chargé | pagination de `/transactions` limitée au mois ; au-delà de quelques centaines de lignes, demander un endpoint de totaux par catégorie |
-| Écart entre le moteur de calcul client et le backend | les totaux affichés viennent de `/balances` et `/personal-overview` ; le calcul client sert uniquement aux vues détaillées, et des tests vérifient l'égalité des deux |
+| Écart entre un aperçu optimiste et la valeur du backend | l'aperçu est marqué « en cours », remplacé par la réponse du backend ; en cas d'échec, il est retiré et un message l'explique |
 | P1 jamais déployé alors que P3 en dépend | déploiement de P1 proposé séparément, avec le rollback R20-R19 déjà testé |
 | Glissement vers l'Entreprise (styles partagés) | thème cloisonné sous `[data-space="personal"]` ; les tests E2E Entreprise existants doivent rester au vert |
