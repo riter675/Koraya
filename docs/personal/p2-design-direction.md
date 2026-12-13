@@ -60,8 +60,10 @@ premium de A s'y ajoutent. « Modules vivants » (base A) est archivé dans le c
   agrégés côté client sur le mois chargé : aucun nouvel endpoint n'est supposé.
 - **Mouvement** : spécification complète et démos jouables (page 1 du canevas, « Mouvement »), avec haptique iOS / Android et
   version réduite de chaque animation. Reanimated et expo-haptics ne sont pas installés dans l'app Expo : à justifier en P3.
-- **Images** : seules les deux photos du dépôt sont utilisées (commerçante, équipe Entreprise pour la carte « KORAYA
-  Entreprise »). La génération de nouvelles photos a échoué (quota du service épuisé) : la production photo reste à faire.
+- **Images** : neuf photos du dépôt (`frontend/public/photos/`). Commerçante (bienvenue), « À vous seul » (étape 2),
+  famille, recompter, relevé T-Money et trajets (carrousel « À la une »), relevé bancaire (sources), premier jour (état
+  vide), équipe (carte KORAYA Entreprise). Jamais de photo dans les écrans de chiffres (analyse, détail d'un compte).
+  Les sept nouvelles sont des PNG d'environ 2 Mo : en P3, produire des variantes WebP/AVIF 480/800/1200 comme pour la commerçante.
 
 ## 4. Un seul registre fictif
 

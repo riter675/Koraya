@@ -9,6 +9,20 @@ import ledger as LG
 OUT = os.path.join(HERE, "project")
 PHOTO_MARKET = "/_blob/51c8ee2b58d4a98c9ac0d1e348324354"   # commercante-1120.webp (repo photo)
 PHOTO_TEAM = "/_blob/ff7a77dc189a2febcb3cada0b408ac24"     # equipe-640.webp (repo photo, Enterprise)
+# user-supplied photos (frontend/public/photos/*.png -> 1200 px WebP canvas assets)
+PH_SEUL = "/_blob/2f0f79f58daf10ed3f2ed37fc8e19a67"
+PH_FAMILLE = "/_blob/f572b9358b5d775dacb372c4bb24f7b6"
+PH_IMPORT = "/_blob/1d07c0b4eb12504bc80f7536e7b78498"
+PH_PREMIER = "/_blob/073a212edd047051effffd2de3cd1d2d"
+PH_RECOMPTER = "/_blob/dfa905d112febb311a2d6d862b4c0b6f"
+PH_BANQUE = "/_blob/0cd2383411e281d471712bc48d2f80f4"
+PH_TRAJETS = "/_blob/78054a92e75e92022811ece219b39de3"
+def photo_card(i, href, src, alt, pos, bg, fg, kicker, kc, title, sub, sc, side=""):
+    return (f'<a href="{href}" class="pc press" role="listitem" style="flex:0 0 300px;height:206px;scroll-snap-align:start;border-radius:26px;background:{bg};color:{fg};overflow:hidden;display:flex;flex-direction:column;transform:scale({{{{ fk.s{i} }}}});opacity:{{{{ fk.o{i} }}}}">'
+            f'<img src="{src}" alt="{alt}" style="width:100%;height:100px;object-fit:cover;object-position:{pos};display:block;flex:0 0 auto">'
+            f'<span style="flex:1;padding:12px 16px 14px;display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">'
+            f'<span style="font-family:Newsreader,serif;font-style:italic;font-size:15px;color:{kc}">{kicker}</span>'
+            f'<span style="font-size:16px;font-weight:650;line-height:1.22">{title}</span><span style="font-size:12px;color:{sc}">{sub}</span></span>{side}</span></a>')
 
 # ---------------------------------------------------------------- palette of the consolidated direction
 G = "#F6F1E7"; SURF = "#FFFDF8"; RAISED = "#EFE8DA"; RULE = "#E2D8C6"; INK = "#0B1720"; MUTED = "#5E686E"
@@ -289,20 +303,14 @@ def home_body(open_sheet):
         + pocket_card(2, "cash", SAND, NAVY, "#4A4234", "Espèces", "Portefeuille", ill_cash(), '<span style="font-size:30px;font-weight:650;font-stretch:110%;letter-spacing:-.01em">{{ dv.cash }}</span>', "{{ cashFoot }}")
         + pocket_card(3, "eur", NAVY, IVORY, "#A9B4B8", "Banque EUR", "Épargne", ill_eur(), f'<span style="font-size:18px;font-weight:650;color:{CHAMP}">Aucun solde déclaré</span>', "des flux en EUR, comptés à part", "X-Accounts.dc.html")
         + f'<a href="X-Accounts.dc.html" class="pc press" role="listitem" style="flex:0 0 132px;height:186px;scroll-snap-align:start;border-radius:26px;border:1.5px dashed #857A68;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;color:{MUTED};text-align:center;transform:scale({{{{ pk.s4 }}}});opacity:{{{{ pk.o4 }}}}">{cube_live(34, ghost=True).replace("<g class", "<g style=" + chr(34) + "opacity:.0" + chr(34) + " class")}Ajouter<br>un compte</a>')
-    donut = (f'<svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="32" fill="none" stroke="{FOREST2}" stroke-width="12"/>'
-             f'<circle cx="42" cy="42" r="32" fill="none" stroke="{CHAMP}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{{{ famDash }}}} 201" transform="rotate(-90 42 42)" style="transition:stroke-dasharray 600ms cubic-bezier(.2,.8,.2,1)"/></svg>')
+    donut = (f'<svg viewBox="0 0 84 84" width="54" height="54" aria-hidden="true" style="flex:0 0 auto"><circle cx="42" cy="42" r="32" fill="none" stroke="{FOREST2}" stroke-width="14"/>'
+             f'<circle cx="42" cy="42" r="32" fill="none" stroke="{CHAMP}" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{{{ famDash }}}} 201" transform="rotate(-90 42 42)" style="transition:stroke-dasharray 600ms cubic-bezier(.2,.8,.2,1)"/></svg>')
     feature = (
-        f'<a href="X-Analytics.dc.html" class="pc press" role="listitem" style="flex:0 0 300px;height:196px;scroll-snap-align:start;border-radius:26px;background:{FOREST};color:{IVORY};padding:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:scale({{{{ fk.s0 }}}});opacity:{{{{ fk.o0 }}}}">'
-        f'<span style="display:flex;justify-content:space-between;align-items:flex-start"><span style="font-family:Newsreader,serif;font-style:italic;font-size:17px;color:{CHAMP}">Où va votre argent</span>{donut}</span>'
-        f'<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:20px;line-height:1.2;font-weight:650">{{{{ famTitle }}}}</span><span style="font-size:13px;color:{ONF}">{{{{ famSub }}}}</span></span></a>'
-        f'<a href="X-Account.dc.html" class="pc press" role="listitem" style="flex:0 0 300px;height:196px;scroll-snap-align:start;border-radius:26px;background:{LATD};color:{IVORY};padding:20px;box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transform:scale({{{{ fk.s1 }}}});opacity:{{{{ fk.o1 }}}}">'
-        f'<span style="position:absolute;right:-8px;bottom:-6px">{scene_count(150, 140)}</span>'
-        f'<span style="font-family:Newsreader,serif;font-style:italic;font-size:17px;color:#F3C9B4;position:relative">Vos espèces</span>'
-        f'<span style="display:flex;flex-direction:column;gap:10px;position:relative;max-width:170px"><span style="font-size:19px;line-height:1.2;font-weight:650">Dernier comptage le 1 déc. Recompter ?</span>'
-        f'<span style="align-self:flex-start;height:36px;border-radius:12px;background:{IVORY};color:{LATD};font-size:14px;font-weight:650;padding:0 14px;display:flex;align-items:center">Recompter</span></span></a>'
-        f'<a href="X-Accounts.dc.html" class="pc press" role="listitem" style="flex:0 0 300px;height:196px;scroll-snap-align:start;border-radius:26px;background:{NAVY};color:{IVORY};overflow:hidden;display:flex;flex-direction:column;transform:scale({{{{ fk.s2 }}}});opacity:{{{{ fk.o2 }}}}">'
-        f'<img src="{PHOTO_MARKET}" alt="Une commerçante consulte son téléphone derrière son comptoir de tissus" style="width:100%;height:104px;object-fit:cover;object-position:50% 22%;display:block">'
-        f'<span style="padding:12px 18px;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:650;line-height:1.25">Importez votre relevé T-Money</span><span style="font-size:13px;color:#A9B4B8">vos opérations arrivent sans les retaper</span></span></a>')
+        photo_card(0, "X-Analytics.dc.html", PH_FAMILLE, "Un homme montre son téléphone à sa mère, assis côte à côte dans la cour", "50% 28%", FOREST, IVORY, "Où va votre argent", CHAMP, "{{ famTitle }}", "{{ famSub }}", ONF, donut)
+        + photo_card(1, "X-Account.dc.html", PH_RECOMPTER, "Une femme recompte ses billets à côté de son carnet de comptes", "40% 35%", LATD, IVORY, "Vos espèces", "#F3C9B4", "Dernier comptage le 1 déc.", "comptez vos billets", "#F3C9B4",
+                     f'<span style="flex:0 0 auto;height:36px;border-radius:12px;background:{IVORY};color:{LATD};font-size:14px;font-weight:650;padding:0 12px;display:flex;align-items:center">Recompter</span>')
+        + photo_card(2, "X-Accounts.dc.html", PH_IMPORT, "Des mains tiennent un téléphone devant un kiosque de mobile money", "72% 40%", NAVY, IVORY, "Gagnez du temps", CHAMP, "Importez votre relevé T-Money", "vos opérations arrivent sans les retaper", "#A9B4B8")
+        + photo_card(3, "X-History.dc.html", PH_TRAJETS, "Un conducteur de taxi-moto consulte son téléphone, assis sur sa moto à l'ombre", "62% 40%", SAND, NAVY, "Vos trajets", "#7A4A1F", "{{ trips.title }}", "{{ trips.sub }}", "#4A4234"))
     recent = ""
     for r in ROWS[:5]:
         if r["kind"] == "leg" and r["amt"] < 0:
@@ -435,7 +443,7 @@ undo() {
 }
 renderVals() {
   const s = this.state, d = s.disp, b = this.BASE;
-  const cP = this.carousel('cP', 284, 5), cF = this.carousel('cF', 312, 3);
+  const cP = this.carousel('cP', 284, 5), cF = this.carousel('cF', 312, 4);
   const scale = (key, n) => { const o = {}; for (let i = 0; i < n; i++) { o['s' + i] = i === s[key] ? 1 : 0.94; o['o' + i] = i === s[key] ? 1 : 0.72; } return o; };
   const sel = (cur, val) => cur === val;
   const pick = {}, on = {}, bg = {}, fg = {}, bd = {}, sh = {};
@@ -456,7 +464,7 @@ renderVals() {
     dv: { net: this.fmt(d.net), inc: this.fmt(d.inc), out: this.fmt(d.out), total: this.fmt(d.total), momo: this.fmt(d.momo), bank: this.fmt(d.bank), cash: this.fmt(d.cash) },
     cashFoot: s.added.some(a => a.acc === 'cash' || a.fr === 'cash' || a.to === 'cash') ? 'estimé · mis à jour à l’instant' : 'estimé · déclaré le 1 déc. + 7 opérations',
     famDash: Math.round(famPct * 201), famTitle, famSub: this.fmt(fam) + ' sur ' + this.fmt(d.out) + ' sortis en décembre',
-    cP, cF, pk: scale('cP', 5), fk: scale('cF', 3), dP: this.dots('cP', 5, '#0B1720', '#D9CBB5'), dF: this.dots('cF', 3, '#0B1720', '#D9CBB5'),
+    cP, cF, pk: scale('cP', 5), fk: scale('cF', 4), dP: this.dots('cP', 5, '#0B1720', '#D9CBB5'), dF: this.dots('cF', 4, '#0B1720', '#D9CBB5'), trips: (() => { const t = s.added.filter(a => a.type === 'exp' && a.cat === 'Transport'); const n = 3 + t.length, v = 9000 + t.reduce((x, a) => x - a.value, 0); return { title: n + ' courses, ' + this.fmt(v) + ' FCFA', sub: 'zémidjan et taxi-moto, en décembre' }; })(),
     added: s.added, openSheet: () => this.openSheet(), closeSheet: () => this.closeSheet(),
     sheetOn: s.sheetOn, sheetCls: s.sheetCls, scrimCls: s.scrimCls, sheetDy: s.sheetDy, sheetTr: s.dragging ? 'none' : 'transform 260ms cubic-bezier(.2,.9,.25,1)',
     hDown: e => { this._hy = e.clientY; this.setState({ dragging: true }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} },
@@ -509,6 +517,11 @@ SOURCES = [("Relevé Banque", "Fichier CSV · dernier import le 12 déc.", "3 op
 def source_cards():
     out = ""
     for i, (t, s, n, bg, fg, sub, icon) in enumerate(SOURCES):
+        if i == 0:
+            out += (f'<div role="listitem" class="pc" style="flex:0 0 236px;height:150px;scroll-snap-align:start;border-radius:22px;background:{bg};color:{fg};overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;transform:scale({{{{ sk.s0 }}}});opacity:{{{{ sk.o0 }}}}">'
+                    f'<img src="{PH_BANQUE}" alt="Une femme lit son relevé bancaire à la terrasse d’un café" style="width:100%;height:62px;object-fit:cover;object-position:50% 30%;display:block">'
+                    f'<span style="padding:10px 16px 12px;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:650">{t}</span><span style="font-size:12px;color:{sub}">{s}</span><span style="font-size:12px;color:{sub}">{n}</span></span></div>')
+            continue
         out += (f'<div role="listitem" class="pc" style="flex:0 0 236px;height:150px;scroll-snap-align:start;border-radius:22px;background:{bg};color:{fg};padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:scale({{{{ sk.s{i} }}}});opacity:{{{{ sk.o{i} }}}}">'
                 f'<span style="width:40px;height:40px;border-radius:12px;background:rgba(255,253,248,.18);display:flex;align-items:center;justify-content:center">{ic(icon, fg, 20)}</span>'
                 f'<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:650">{t}</span><span style="font-size:12px;color:{sub}">{s}</span><span style="font-size:12px;color:{sub}">{n}</span></span></div>')
@@ -953,7 +966,7 @@ onb_body = f"""
 <div style="padding:22px 24px 0;display:flex;flex-direction:column;gap:10px">{voice(LIGHT, "Akwaba.", 22)}<h1 style="margin:0;font-size:31px;line-height:1.1;font-weight:650;font-stretch:106%">Tout votre argent, enfin au même endroit.</h1>
 <p style="margin:0;font-size:15px;line-height:1.5;color:{MUTED}">Espèces, mobile money, banque : ce qui entre, ce qui sort, ce qu'il vous reste.</p></div></section>
 <section aria-label="À vous seul" style="flex:0 0 100%;height:100%;color:{IVORY};padding:72px 24px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
-{scene_three(342, 210, FOREST2).replace('width="342"', 'width="100%"')}
+<img src="{PH_SEUL}" alt="Une femme seule près d'une fenêtre consulte son téléphone" style="width:100%;height:clamp(180px,32vh,270px);object-fit:cover;object-position:50% 30%;border-radius:26px;display:block">
 <span style="font-size:13px;font-weight:650;letter-spacing:.12em;color:{CHAMP}">À VOUS SEUL</span>
 <h1 style="margin:0;font-size:31px;line-height:1.1;font-weight:650;font-stretch:106%">Un espace que personne d'autre ne voit.</h1>
 <p style="margin:0;font-size:15px;line-height:1.5;color:{ONF}">Ni votre employeur, ni vos entreprises KORAYA. Il est séparé, et il s'efface si vous fermez votre compte.</p></section>

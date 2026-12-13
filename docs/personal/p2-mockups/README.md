@@ -4,7 +4,7 @@ Sources des artboards du canevas « KORAYA Personnel — direction UX/UI (P2) »
 Maquettes seulement : aucun code d'interface de l'application. Données fictives uniquement.
 
 - `artboards/` : les fichiers `.dc.html` publiés et `canvas.json`. Les photos et captures sont référencées par leur URL
-  d'asset du canevas ; les originaux des photos sont dans `frontend/public/photos/`.
+  d'asset du canevas ; les originaux des photos sont dans `frontend/public/photos/` (convertis en WebP 1200 px pour le canevas).
 - `ledger.py` : le registre fictif unique (1–13 décembre 2026 et mois précédents), avec assertions. Tous les montants en viennent.
 - `gen5.py` (+ `gen6_part.py`) : direction consolidée « Récit modulaire » — prototypes X-*, mouvement, direction,
   plateformes, profil, états. `gen2.py` : explorations A, B, C (chiffres tirés du registre). `gen3.py` / `gen4.py` :
