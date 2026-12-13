@@ -38,7 +38,7 @@ Never let one leak into the other's tone, and never let either drift from the of
 - Newsreader italic for one human sentence per screen at most (a greeting, an onboarding line).
 - Scale (px): 13 · 15 · 17 · 20 · 28 · 40 · 52. Never more than 3 sizes in one block.
 
-**Direction** — « Récit modulaire » (validated base, Dec 2026): B's editorial voice and photography, C's structure
+**Direction** — « Récit modulaire » (validated by the project owner on 2026-12-13, Latérite included): B's editorial voice and photography, C's structure
 (filters, calendar, checklist onboarding), A's premium objects (pocket carousel, stacked wallet, calc card).
 One dominant coloured block per screen; accounts carry their colour. Every figure in mockups comes from one ledger
 (`docs/personal/p2-mockups/ledger.py`).

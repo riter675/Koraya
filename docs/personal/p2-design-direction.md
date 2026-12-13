@@ -1,8 +1,10 @@
 # KORAYA Personnel — P2, direction UX/UI
 
-Statut : **conçu**, à valider. Aucune interface implémentée, backend et Entreprise inchangés.
-Maquettes : canevas « KORAYA Personnel — direction UX/UI (P2) » (https://claude.ai/artifact/6Ahp1H3VkHMa86DKzwYdQB),
-pages 1 à 4 ; la page « v1 » garde la première piste, archivée.
+Statut : **conçu et validé** par le porteur du projet le 13 décembre 2026 (direction « Récit modulaire », Latérite
+comprise). Rien n'est **développé** : aucune interface implémentée, backend et Entreprise inchangés. La P3 (développement)
+attend son propre cadrage.
+Maquettes : canevas « KORAYA Personnel — direction UX/UI (P2) » (https://claude.ai/artifact/6Ahp1H3VkHMa86DKzwYdQB) :
+page 1 direction, page 2 prototypes jouables, page 3 explorations ; les pistes précédentes sont archivées.
 Standards réutilisables : skill projet `.claude/skills/koraya-design-system/`.
 
 ## 1. Recherche
