@@ -83,9 +83,22 @@ Couverture :
   - soldes en ajout seul avec repli ;
   - éditions concurrentes.
 
+## 4 bis. Revue ciblée avant clôture (V20)
+
+| Point revu | Constat | Traitement |
+|---|---|---|
+| Migration V19 : retour arrière | Flyway (édition libre) n'a pas d'annulation. | Script `deploy/rollback/R20-R19__personal_space.sql` : refuse tant qu'il existe une donnée personnelle, sinon revient exactement en version 18. `PersonalRollbackIT` : migrer → annuler → migrer de nouveau sur une base neuve ; refus sans aucun changement si un espace personnel existe. |
+| Suppression définitive | La purge était appelable par le rôle système pour n'importe quel espace personnel, même d'une personne active. | **Corrigé (V20)** : la purge exige que le compte du titulaire soit déjà `CLOSED`. La fermeture marque le compte fermé puis purge, dans la même transaction. Testé. |
+| Membre unique | La base acceptait de passer l'adhésion du titulaire en `REVOKED` : l'espace serait devenu inaccessible (erreur 500 à la réouverture). | **Corrigé (V20)** : l'adhésion reste `ACTIVE`. La fermeture ne révoque plus que les adhésions d'entreprise. Testé. |
+| Virements et frais | Modifier une jambe déclarée pouvait faire recevoir plus qu'envoyé dans une même devise : des frais négatifs, donc un gain fictif. | **Corrigé** : refus par le service (`TRANSFER_AMOUNT_MISMATCH`) et par la base, à la liaison comme à la modification. Testé. |
+| Corrections et double comptage | Les règles (une ligne et sa correction ne comptent jamais ensemble ; une correction remplace une ligne importée exclue du même compte) n'étaient tenues que par le service. | **Renforcé (V20)** : tenues aussi par la base. Testé par SQL direct. |
+| Contrôles d'accès | Garde, permissions par type d'espace, RLS, clés API, identifiants d'autres espaces (IDOR) : aucun défaut trouvé. Le titulaire ne peut pas quitter son espace (règle du dernier propriétaire). | Test ajouté. |
+
+Limite non bloquante relevée : une opération déclarée puis retrouvée dans un relevé importé compte deux fois tant que la personne n'a pas exclu l'une ou l'autre. Le backend fournit l'exclusion ; la détection et la suggestion de doublon relèvent de l'UX (P2) puis d'un lot ultérieur.
+
 ## 5. Risques et limites
 
-- **Purge** : la fonction est appelable par le rôle système, sous lequel tourne tout le code hors tenant. Seule la fermeture de compte l'appelle aujourd'hui. Une revue de code doit garder cette discipline : la fonction refuse seulement les espaces non personnels.
+- **Purge** : réservée au rôle système et refusée tant que le compte du titulaire n'est pas fermé (V20).
 - **Pas de solde importé** : les imports ne lisent pas encore le solde des relevés.
 - **Pas de budgets personnels** pour l'instant.
 - **Pas de conversion de devises** : les totaux restent par devise.

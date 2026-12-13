@@ -2,6 +2,7 @@ package com.fincore.personal.application
 
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
+import com.fincore.shared.domain.ConflictException
 import com.fincore.shared.domain.CurrencyCodes
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.domain.ValidationException
@@ -39,7 +40,8 @@ class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: Audi
             ON CONFLICT (created_by) WHERE kind = 'PERSONAL' DO NOTHING
             """.trimIndent(),
         ).param("id", id).param("cur", currency).param("u", user.userId).update()
-        if (inserted == 0) return mine(user.userId) ?: throw IllegalStateException("personal space vanished")
+        // Another request created it first: return that one. The database keeps its owner an active member (V20).
+        if (inserted == 0) return mine(user.userId) ?: throw ConflictException("The personal space is being created, retry", "PERSONAL_SPACE_UNAVAILABLE")
 
         jdbc.sql("INSERT INTO organization_member (id, organization_id, user_id, role, status) VALUES (:id, :org, :u, 'OWNER', 'ACTIVE')")
             .param("id", UUID.randomUUID()).param("org", id).param("u", user.userId).update()

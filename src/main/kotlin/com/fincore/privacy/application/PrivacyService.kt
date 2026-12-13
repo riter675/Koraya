@@ -203,18 +203,10 @@ class PrivacyService(
             )
         }
 
-        // The personal space belongs to this person alone: it is erased with the account, never left behind (ADR-0024).
-        // The purge function is the only path the database accepts for deleting its operations and declarations.
-        val personal = personalSpaceId(userId)
-        if (personal != null) {
-            jdbc.sql("SELECT purge_personal_space(:s)").param("s", personal).query { _, _ -> 1 }.list()
-            audit.record(AuditEntry("personal_space.erased", actorUserId = userId, organizationId = personal, objectType = "organization",
-                objectId = personal.toString(), metadata = mapOf("reason" to "account_closed")))
-        }
-
         val ended = jdbc.sql(
             """UPDATE organization_member SET status = 'REVOKED', revoked_at = now(), revoked_by = :u, version = version + 1
-               WHERE user_id = :u AND status = 'ACTIVE' RETURNING organization_id, role""",
+               WHERE user_id = :u AND status = 'ACTIVE'
+                 AND organization_id IN (SELECT id FROM organization WHERE kind = 'BUSINESS') RETURNING organization_id, role""",
         ).param("u", userId).query { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) }.list()
         ended.forEach { (orgId, role) ->
             audit.record(AuditEntry("organization.member.left", actorUserId = userId, organizationId = orgId, objectType = "member",
@@ -251,6 +243,16 @@ class PrivacyService(
                       password_hash = :pw, status = 'CLOSED', closed_at = now(), failed_login_count = 0, locked_until = NULL, updated_at = now()
                WHERE id = :u RETURNING closed_at""",
         ).param("anon", anonymised).param("pw", unusable).param("u", userId).query(OffsetDateTime::class.java).single()!!.toInstant()
+
+        // The personal space belongs to this person alone: it is erased with the account, never left behind (ADR-0024).
+        // The purge function is the only path the database accepts for deleting its operations and declarations, and it
+        // refuses unless the owner's account is already CLOSED (just above, same transaction): closure is its only caller.
+        val personal = personalSpaceId(userId)
+        if (personal != null) {
+            jdbc.sql("SELECT purge_personal_space(:s)").param("s", personal).query { _, _ -> 1 }.list()
+            audit.record(AuditEntry("personal_space.erased", actorUserId = userId, organizationId = personal, objectType = "organization",
+                objectId = personal.toString(), metadata = mapOf("reason" to "account_closed")))
+        }
 
         // Sent to the former address through the outbox (payload scrubbed after delivery, row purged by retention).
         emails.enqueue(user.email, EmailTemplate.ACCOUNT_CLOSED)

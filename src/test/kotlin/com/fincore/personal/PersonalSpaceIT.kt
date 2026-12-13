@@ -100,6 +100,11 @@ class PersonalSpaceIT : IntegrationTest() {
         assertThatThrownBy {
             adminJdbc.sql("UPDATE organization_member SET role = 'VIEWER' WHERE organization_id = :o").param("o", p.spaceId).update()
         }.hasStackTraceContaining(guard)
+        // The owner stays an active member: a revoked owner would leave a space nobody can reach.
+        assertThatThrownBy {
+            adminJdbc.sql("UPDATE organization_member SET status = 'REVOKED', revoked_at = now() WHERE organization_id = :o").param("o", p.spaceId).update()
+        }.hasStackTraceContaining(guard)
+        assertThat(api.delete("${p.path}/members/${p.owner.userId}", t).status).`as`("the owner cannot leave").isIn(403, 422)
         assertThatThrownBy {
             adminJdbc.sql(
                 """INSERT INTO organization_invitation (id, organization_id, email_normalized, role, token_hash, status, invited_by, expires_at)
@@ -229,6 +234,11 @@ class PersonalSpaceIT : IntegrationTest() {
         assertThatThrownBy {
             tx.execute { jdbc.sql("SELECT purge_personal_space(:o)").param("o", company.orgId).query { _, _ -> 1 }.list() }
         }.hasStackTraceContaining("only a personal space")
+        // A living person's space is never purged: the account must already be closed (same transaction as closure).
+        assertThatThrownBy {
+            tx.execute { jdbc.sql("SELECT purge_personal_space(:o)").param("o", p.spaceId).query { _, _ -> 1 }.list() }
+        }.hasStackTraceContaining("only when its owner's account is closed")
+        assertThat(count("SELECT count(*) FROM financial_transaction WHERE organization_id = :i", p.spaceId)).isEqualTo(4)
         assertThatThrownBy {
             tx.execute {
                 jdbc.sql("SELECT set_config('app.org_id', :o, true)").param("o", p.spaceId.toString()).query(String::class.java).single()

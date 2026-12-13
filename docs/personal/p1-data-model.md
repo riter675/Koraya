@@ -100,4 +100,4 @@ Changes to shared endpoints (backward compatible):
 - **No personal budgets.** They return with consumption based on categorized operations.
 - **No currency conversion.** Totals stay per currency.
 - **Unlinking a transfer declared in one step** leaves its two declared legs as ordinary operations. The owner excludes them if they were only a transfer.
-- **The purge function** is executable by the system role, which all non-tenant code runs as. It is called only by account closure, with the closing person's own space. A code review must keep it that way: the function itself refuses only non-personal spaces.
+- **The purge function** is executable by the system role only. Since V20 it also refuses unless the owner's account is already CLOSED, so only account closure can trigger it. Rollback: `deploy/rollback/R20-R19__personal_space.sql` (refuses while personal data exists).

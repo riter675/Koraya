@@ -102,6 +102,7 @@ class DeclaredTransactionService(
         if (current.transferId != null && (nextAmount > 0) != (current.amountMinor > 0)) {
             throw BusinessRuleException("A transfer leg keeps its direction; unlink the transfer first", "TRANSFER_LEG_DIRECTION")
         }
+        if (current.transferId != null && nextAmount != current.amountMinor) checkTransferAmounts(orgId, current, nextAmount)
         val changes = linkedMapOf<String, Pair<String?, String?>>()
         fun track(field: String, old: Any?, new: Any?) { if (old != new) changes[field] = old?.toString() to new?.toString() }
         track("bookingDate", current.bookingDate, nextDate)
@@ -227,6 +228,20 @@ class DeclaredTransactionService(
         val cleanType = type?.trim()?.takeIf { it.isNotEmpty() }
         if ((cleanType?.length ?: 0) > 60) throw ValidationException("transactionType exceeds 60 characters")
         return Clean(desc, cleanType)
+    }
+
+    /** Same-currency transfer: after the edit, what arrives still cannot exceed what left (the rest is a fee). */
+    private fun checkTransferAmounts(orgId: UUID, leg: TransactionView, nextAmount: Long) {
+        val other = jdbc.sql(
+            """
+            SELECT t.amount_minor, t.currency FROM transfer x
+            JOIN financial_transaction t ON t.id = CASE WHEN x.outgoing_transaction_id = :id THEN x.incoming_transaction_id ELSE x.outgoing_transaction_id END
+            WHERE x.organization_id = :org AND (x.outgoing_transaction_id = :id OR x.incoming_transaction_id = :id)
+            """.trimIndent(),
+        ).param("id", leg.id).param("org", orgId).query { rs, _ -> rs.getLong(1) to rs.getString(2) }.single()
+        if (other.second != leg.currency) return
+        val (sent, received) = if (nextAmount < 0) -nextAmount to other.first else -other.first to nextAmount
+        if (received > sent) throw BusinessRuleException("More cannot arrive than left in the same currency", "TRANSFER_AMOUNT_MISMATCH")
     }
 
     private fun requireCategory(orgId: UUID, categoryId: UUID) {

@@ -124,8 +124,26 @@ class PersonalFinanceIT : IntegrationTest() {
         assertThat(flows(p)!!.get("expensesMinor").asLong()).isEqualTo(15_000)
         assertThat(row(imported)).isEqualTo(source)
 
+        // The database itself refuses to count a row and its active correction together, and corrections of anything
+        // but an excluded imported row of the same account.
+        val second = api.post("${p.path}/transactions/$imported/corrections",
+            mapOf("bookingDate" to today.minusDays(3).toString(), "amountMinor" to -1_400, "description" to "Achat boutique", "reason" to "Seconde lecture du ticket"),
+            t, ifMatch(api.get("${p.path}/transactions/$imported", t).json("transaction.version").asLong()))
+        assertThat(second.status).`as`(second.raw).isEqualTo(201)
+        assertThatThrownBy {
+            adminJdbc.sql("UPDATE financial_transaction SET excluded_at = NULL, exclusion_reason = NULL WHERE id = :i").param("i", imported).update()
+        }.hasStackTraceContaining("cannot count while its correction does")
+        val plain = importOne(p, "${today.minusDays(2).let { "%02d/%02d/%d".format(it.dayOfMonth, it.monthValue, it.year) }};Autre achat;-2 000")
+        assertThatThrownBy {
+            adminJdbc.sql(
+                """INSERT INTO financial_transaction (id, organization_id, account_id, origin, recorded_by, booking_date, amount_minor, currency, description,
+                          dedup_fingerprint, original_data, corrects_transaction_id) VALUES (:id, :o, :a, 'MANUAL', :u, current_date, -1, 'XOF', 'x', repeat('b', 64), '{}', :c)""",
+            ).param("id", UUID.randomUUID()).param("o", p.spaceId).param("a", p.bank).param("u", p.owner.userId).param("c", plain).update()
+        }.hasStackTraceContaining("replaces an excluded imported transaction")
+        assertThat(flows(p)!!.get("expensesMinor").asLong()).isEqualTo(1_400 + 2_000)
+
         val history = api.get("${p.path}/transactions/$imported", t).json("changes").items().map { "${it.get("field").asString()}:${it.get("newValue").asString()}" }
-        assertThat(history).containsExactly("excluded:true", "excluded:false")
+        assertThat(history).containsExactly("excluded:true", "excluded:false", "excluded:true")
         assertThat(api.call("PUT", "${p.path}/transactions/$imported/exclusion", mapOf("reason" to "x"), t, ifMatch(back.version())).status).`as`("reason too short").isEqualTo(422)
     }
 
@@ -166,6 +184,14 @@ class PersonalFinanceIT : IntegrationTest() {
         assertThat(transfer.status).`as`(transfer.raw).isEqualTo(201)
         assertThat(transfer.json("feeMinor").asLong()).isEqualTo(500)
         assertThat(transfer.json("outgoing.transferId").asString()).isEqualTo(transfer.text("id"))
+
+        // Editing a leg can never turn the fee into a gain.
+        val inLeg = transfer.json("incoming")
+        assertThat(api.patch("${p.path}/transactions/${inLeg.get("id").asString()}/declared", mapOf("amountMinor" to 50_001, "reason" to "Erreur"), t,
+            ifMatch(inLeg.get("version").asLong())).code).isEqualTo("TRANSFER_AMOUNT_MISMATCH")
+        assertThatThrownBy {
+            adminJdbc.sql("UPDATE financial_transaction SET amount_minor = 60000 WHERE id = :i").param("i", UUID.fromString(inLeg.get("id").asString())).update()
+        }.hasStackTraceContaining("more cannot arrive than left")
 
         val xof = flows(p)!!
         assertThat(xof.get("incomeMinor").asLong()).isEqualTo(250_000)

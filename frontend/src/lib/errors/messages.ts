@@ -31,6 +31,7 @@ const MESSAGES: Record<string, string> = {
   // Espace personnel (ADR-0024, ADR-0025)
   NOT_AVAILABLE_FOR_SPACE_KIND: "Cette fonction n'existe pas dans ce type d'espace.",
   PERSONAL_SPACE_NOT_FOUND: "Vous n'avez pas encore d'espace personnel.",
+  PERSONAL_SPACE_UNAVAILABLE: "Votre espace personnel est en cours de création. Réessayez dans un instant.",
   IMPORTED_IS_IMMUTABLE: "Une opération importée ne se modifie pas : corrigez-la par une opération déclarée.",
   EDIT_INSTEAD: "Une opération déclarée se modifie directement, sans correction.",
   EXCLUDED: "Cette opération est exclue des totaux : réintégrez-la d'abord.",
