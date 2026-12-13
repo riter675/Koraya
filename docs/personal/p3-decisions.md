@@ -1,6 +1,6 @@
 # KORAYA Personnel — P3, décisions techniques bloquantes
 
-Statut : **proposé**, à approuver avant toute implémentation. Chaque décision donne une recommandation, l'alternative
+Statut : **approuvé** par le porteur du projet le 13 décembre 2026 (D1 à D6 telles que recommandées). Chaque décision donne une recommandation, l'alternative
 écartée et la raison. Les faits viennent du dépôt (V19/V20, `p1-data-model.md`, OpenAPI) au 13 décembre 2026.
 
 ## D1. Annulation et correction, gérées par le backend
