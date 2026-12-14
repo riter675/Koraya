@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { ErrorBanner, Skeleton } from "@/components/personal/States";
+import { ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useBalances, type AccountBalance } from "../data";
 import { formatPersonalMoney } from "../money";
 import { TYPE_ORDER, accountType, byWalletOrder, currencyLabel } from "../present";
@@ -25,7 +25,7 @@ export function Accounts() {
         </button>
       </header>
       {balances.isPending ? (
-        <div className="ps-stack" data-gap="12" aria-busy="true"><Skeleton shape="block" /><Skeleton shape="block" /></div>
+        <Loading what="de vos comptes"><Skeleton shape="block" /><Skeleton shape="block" /></Loading>
       ) : balances.isError ? (
         <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />
       ) : (

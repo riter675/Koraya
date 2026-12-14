@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, ShieldAlert, Wallet } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
-import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
+import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useBalances, useDeclarations, useOperations, useTransfersFor, useWithdrawDeclaration, type AccountBalance, type Declaration } from "../data";
 import { formatPersonalMoney } from "../money";
 import { todayInLome } from "../onboarding";
@@ -23,7 +23,7 @@ export function AccountDetail({ accountId }: { accountId: string }) {
   const balances = useBalances();
   const [declaring, setDeclaring] = useState(false);
   if (!UUID.test(accountId)) return <NotFound />;
-  if (balances.isPending) return <div className="ps-stack" data-gap="12" aria-busy="true"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></div>;
+  if (balances.isPending) return <Loading what="du compte"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></Loading>;
   if (balances.isError) return <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />;
   const account = balances.data.accounts?.find((a) => a.accountId === accountId);
   if (!account) return <NotFound />;

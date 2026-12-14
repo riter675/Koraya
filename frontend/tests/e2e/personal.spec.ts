@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, login, watchConsole } from "./helpers";
 
@@ -309,6 +310,55 @@ test.describe("Personnel — the P2 fictional ledger", () => {
     await expect(page.locator(".ps-op")).toHaveText([/Loyer décembre/]);
     expect(problems).toEqual([]);
   });
+  test("Profil (P3.6): identity masked, KORAYA Entreprise apart, sessions, the backend's export, the theme kept", async ({ page }) => {
+    const problems = watchConsole(page);
+    const { person } = sharedLedger();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    await page.goto("/app/personnel/profil");
+    await expect(page.getByRole("heading", { level: 1, name: "Profil" })).toBeVisible();
+    const masked = `${person.email.charAt(0)}•••${person.email.slice(person.email.lastIndexOf("@"))} · espace personnel`;
+    await expect(page.getByText(masked)).toBeVisible();
+    await expect(page.locator(".ps-main")).not.toContainText(person.email);
+    await expect(page.getByRole("link", { name: /Vous gérez une activité/ })).toHaveAttribute("href", "/app");
+    await expect(page.getByRole("button", { name: /Double authentification\s*désactivée/ })).toBeVisible();
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `profile ${scheme} ${p.width}`); }
+      await expectAccessible(page, `profile ${scheme}`);
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+
+    // Sessions: this device is marked and cannot be closed from here.
+    await page.getByRole("button", { name: /Sessions et appareils/ }).click();
+    const sessions = page.getByRole("dialog", { name: "Sessions et appareils" });
+    await expect(sessions.getByText("Cet appareil")).toBeVisible();
+    await expectAccessible(page, "profile / sessions sheet");
+    await page.keyboard.press("Escape");
+    await expect(sessions).toHaveCount(0);
+
+    // The second-factor sheet opens on its explanation; nothing is enrolled on this shared person.
+    await page.getByRole("button", { name: /Double authentification/ }).click();
+    await expect(page.getByRole("dialog", { name: "Double authentification" }).getByRole("button", { name: "Activer la double authentification" })).toBeVisible();
+    await expectAccessible(page, "profile / second factor sheet");
+    await page.keyboard.press("Escape");
+
+    // Export: the backend's JSON, personal space included.
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Exporter mes données/ }).click()]);
+    const exported = JSON.parse(readFileSync(await download.path(), "utf8"));
+    expect(exported.personalSpace, "the export carries the personal space").toBeTruthy();
+
+    // Theme: kept on this device across a reload, then set back.
+    await page.getByRole("radio", { name: "Sombre" }).check({ force: true });
+    await expect(page.locator("[data-space='personal']")).toHaveAttribute("data-personal-theme", "dark");
+    await page.reload();
+    await expect(page.locator("[data-space='personal']")).toHaveAttribute("data-personal-theme", "dark");
+    await expect(page.getByRole("radio", { name: "Sombre" })).toBeChecked();
+    await expectAccessible(page, "profile / dark theme chosen");
+    await page.getByRole("radio", { name: "Auto" }).check({ force: true });
+    await expect(page.locator("[data-space='personal']")).toHaveAttribute("data-personal-theme", "auto");
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe("Personnel — saisir (P3.3)", () => {
@@ -327,6 +377,30 @@ test.describe("Personnel — saisir (P3.3)", () => {
   };
 
   test.beforeAll(() => { seed = seedPersonal(); });
+
+  test("offline (P3.6): the banner says so, a write fails at once and nothing is sent later behind the person's back", async ({ page }) => {
+    await login(page, seed.person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    await expect(pocket(page, "Espèces 18 500 FCFA estimé")).toBeVisible();
+    await page.context().setOffline(true);
+    await expect(page.getByText("Hors ligne.")).toBeVisible();
+    await expectAccessible(page, "home / offline");
+    const sheet = await openAdd(page);
+    await typeDigits(sheet, "1 0 0 0");
+    await sheet.getByLabel("Libellé").fill("Essai hors ligne");
+    await sheet.getByRole("button", { name: "Enregistrer la dépense" }).click();
+    await expect(sheet.getByText("Pas de connexion au serveur.")).toBeVisible();
+    await expect(sheet.getByLabel("Montant saisi")).toHaveText(loose("−1 000 FCFA"));
+    await page.context().setOffline(false);
+    await expect(page.getByText("Hors ligne.")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    // Had the write been held, it would leave now that the network is back: give it the time, then read the backend.
+    await page.waitForTimeout(1500);
+    await page.reload();
+    await expect(pocket(page, "Espèces 18 500 FCFA estimé")).toBeVisible();
+    await page.goto("/app/personnel/historique?q=Essai%20hors%20ligne");
+    await expect(page.getByText("Aucune opération ne correspond")).toBeVisible();
+  });
 
   test("an expense is saved by the backend, then « Annuler » cancels it and the ledger figures come back", async ({ page }) => {
     const problems = watchConsole(page);
@@ -631,5 +705,58 @@ test.describe("Personnel — historique et opération (P3.4)", () => {
       await page.goto(`/app/personnel/operations/${id}`);
       await expect(page.getByRole("heading", { level: 1, name: "Opération introuvable" })).toBeVisible();
     }
+  });
+});
+
+test.describe("Personnel — conflit de version et fermeture du compte (P3.6)", () => {
+  test.describe.configure({ timeout: 300_000 });
+  test("a change made elsewhere is refused (If-Match), the entry kept; then the account is closed and its space erased", async ({ page, browser }) => {
+    const problems = watchConsole(page);
+    const { person } = seedPersonal();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    await page.goto("/app/personnel/historique?q=March%C3%A9%20de%20B%C3%A8");
+    await page.getByRole("link", { name: /Marché de Bè/ }).click();
+    await page.waitForURL(/\/app\/personnel\/operations\//);
+    const url = page.url();
+    await page.getByRole("button", { name: "Modifier" }).click();
+    await page.getByLabel("Libellé").fill("Marché de Bè, légumes");
+
+    // Meanwhile, another device (its own session) changes the same operation.
+    const other = await browser.newContext();
+    const second = await other.newPage();
+    await login(second, person, "/app/personnel");
+    await second.goto(url);
+    await second.getByRole("button", { name: "Modifier" }).click();
+    await second.getByLabel("Libellé").fill("Marché de Bè (autre appareil)");
+    await second.getByRole("button", { name: "Enregistrer la modification" }).click();
+    await expect(second.getByRole("heading", { level: 1, name: "Marché de Bè (autre appareil)" })).toBeVisible();
+    await other.close();
+
+    await page.getByRole("button", { name: "Enregistrer la modification" }).click();
+    await expect(page.getByText("Cette opération a changé ailleurs.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Marché de Bè (autre appareil)" })).toBeVisible();
+    await expect(page.getByLabel("Libellé")).toHaveValue("Marché de Bè, légumes");
+    await expectAccessible(page, "operation / version conflict");
+    await page.getByRole("button", { name: "Enregistrer la modification" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Marché de Bè, légumes" })).toBeVisible();
+
+    // Closure: refused without the exact phrase, then done by the backend; the person can no longer sign in.
+    await page.goto("/app/personnel/profil");
+    await page.getByRole("button", { name: /Fermer mon compte/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Fermer votre compte" });
+    await sheet.getByLabel("Mot de passe").fill(person.password);
+    await sheet.getByLabel("Recopiez « FERMER MON COMPTE »").fill("fermer");
+    await expect(sheet.getByRole("button", { name: "Fermer définitivement mon compte" })).toBeDisabled();
+    await expectAccessible(page, "profile / close account sheet");
+    await sheet.getByLabel("Recopiez « FERMER MON COMPTE »").fill("fermer mon compte");
+    await sheet.getByRole("button", { name: "Fermer définitivement mon compte" }).click();
+    await page.waitForURL((u) => u.pathname === "/" && u.searchParams.get("account") === "closed");
+    await page.goto("/login");
+    await page.getByLabel("Adresse e-mail").fill(person.email);
+    await page.getByLabel("Mot de passe").fill(person.password);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page.getByText(/Identifiants incorrects/)).toBeVisible();
+    expect(problems).toEqual([]);
   });
 });

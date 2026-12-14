@@ -80,16 +80,28 @@ describe("Opération — a declared operation", () => {
     expect(PATCH).not.toHaveBeenCalled();
   });
 
-  it("shows a concurrent change as a conflict, never overwriting it", async () => {
+  it("shows a concurrent change as a conflict: nothing overwritten, the entry kept, the saved version shown, then retried on it (P3.6)", async () => {
     backend(declared);
-    PATCH.mockReturnValue(refuse(409, "CONCURRENT_MODIFICATION"));
+    PATCH.mockImplementationOnce(() => {
+      // Meanwhile, another device changed the operation: the page's refetch now reads version 4.
+      backend({ ...declared, description: "Taxi aéroport", version: 4 });
+      return refuse(409, "CONCURRENT_MODIFICATION");
+    }).mockReturnValueOnce(ok({ ...declared, description: "Taxi-moto", version: 5 }));
     const user = userEvent.setup();
     renderDetail();
     await user.click(await screen.findByRole("button", { name: "Modifier" }));
     await user.clear(screen.getByLabelText("Libellé"));
     await user.type(screen.getByLabelText("Libellé"), "Taxi-moto");
     await user.click(screen.getByRole("button", { name: "Enregistrer la modification" }));
-    expect(await screen.findByText("Ces données ont changé entre-temps.")).toBeInTheDocument();
+    expect(await screen.findByText("Cette opération a changé ailleurs.")).toBeInTheDocument();
+    expect(screen.getByText(/votre saisie est gardée/u)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Taxi aéroport" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Libellé")).toHaveValue("Taxi-moto");
+    await user.click(screen.getByRole("button", { name: "Enregistrer la modification" }));
+    await waitFor(() => expect(PATCH).toHaveBeenCalledTimes(2));
+    expect(PATCH.mock.calls[0]![1].params.header).toEqual({ "If-Match": "3" });
+    expect(PATCH.mock.calls[1]![1].params.header).toEqual({ "If-Match": "4" });
+    expect(PATCH.mock.calls[1]![1].body).toMatchObject({ description: "Taxi-moto" });
   });
 
   it("excludes with a required reason (3 characters at least), with If-Match", async () => {

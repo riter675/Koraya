@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { ChartColumn, House, Plus, UserRound, WalletCards } from "lucide-react";
 import { AddSheetBody } from "@/features/personal/parts/AddSheet";
 import { BottomSheet } from "./BottomSheet";
+import { OfflineBanner } from "./States";
 
 const TABS = [
   { href: "/app/personnel", label: "Accueil", icon: House },
@@ -36,7 +37,7 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
   };
   return (
     <div className="ps-shell" data-nav={spaceOpen ? "on" : "off"}>
-      <main id="main" className="ps-main">{children}</main>
+      <main id="main" className="ps-main"><OfflineBanner />{children}</main>
       {spaceOpen ? (
         <nav className="ps-tabbar" aria-label="Navigation Personnel">
           {left.map(tab)}

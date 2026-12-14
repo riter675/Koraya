@@ -14,6 +14,7 @@ import {
   type Account, type AccountKind, type Choice,
 } from "../onboarding";
 import type { PersonalSpace } from "../space";
+import { SEND_NOW } from "../data";
 
 /** Main currencies offered when opening the space. The backend accepts any ISO 4217 code. */
 const MAIN_CURRENCIES = [
@@ -147,6 +148,7 @@ function AccountsStep({ space, heading, onDone }: {
   }));
 
   const open = useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "arrival", "open"],
     mutationFn: async () => {
       const spaceId = space?.id ?? (await openSpace(main)).id!;

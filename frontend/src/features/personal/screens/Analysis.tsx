@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
+import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import type { Minor } from "@/lib/formatting/money";
 import {
   calendarWeeks, heatLevel, largest, monthAbbr, monthPeriod, monthTitle, parseMonth, periodLabel, share, shiftMonth, sixMonths,
@@ -80,7 +80,7 @@ function AnalysisMonth({ period, today }: { period: MonthPeriod; today: string }
 
       <MonthStrip period={period} today={today} currency={currency} />
 
-      {analytics.isPending ? <Skeleton shape="block" />
+      {analytics.isPending ? <Loading what="de l'analyse du mois"><Skeleton shape="block" /></Loading>
         : analytics.isError ? <ErrorBanner error={analytics.error} onRetry={() => void analytics.refetch()} />
           : !data ? (
             <EmptyState title={`Rien à analyser en ${monthTitle(period.month).toLowerCase()}`}

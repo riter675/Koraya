@@ -23,6 +23,13 @@ export type PersonalAnalytics = PersonalSchemas["PersonalAnalytics"];
 export interface Period { from: string; to: string }
 
 /** Every key of a space starts with ["personal", spaceId]: one invalidation refreshes all its figures. */
+/**
+ * Every Personnel write is sent at once, online or not (P3.6). TanStack's default would hold it while the device says
+ * it is offline and send it later on its own: an offline queue, which P1 does not offer and the screens must not
+ * pretend to. Sent now, it fails now ("Rien n'a été enregistré"), and the person retries with the same idempotency key.
+ */
+export const SEND_NOW = { networkMode: "always" } as const;
+
 export const personalKeys = {
   all: (space: string) => ["personal", space] as const,
   figures: (space: string) => ["personal", space, "figures"] as const,
@@ -262,6 +269,7 @@ export function useDeclareOperation() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: DECLARE_KEY,
     mutationFn: (input: DeclareInput) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transactions/declared", {
       params: { path: { orgId: space.id }, header: { "Idempotency-Key": input.idempotencyKey } },
@@ -281,6 +289,7 @@ export function useCancelOperation() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "cancel"],
     mutationFn: ({ id, version, reason }: { id: string; version: number; reason: string }) =>
       unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transactions/{id}/cancellation", {
@@ -307,6 +316,7 @@ export function useCreateTransfer() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "transfer"],
     mutationFn: (input: TransferInput) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transfers", {
       params: { path: { orgId: space.id }, header: { "Idempotency-Key": input.idempotencyKey } },
@@ -326,6 +336,7 @@ export function useCancelTransfer() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "cancel-transfer"],
     mutationFn: ({ id, reason }: { id: string; reason: string }) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transfers/{id}/cancellation", {
       params: { path: { orgId: space.id, id } }, body: { reason },
@@ -350,6 +361,7 @@ export function useEditDeclared() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "edit-declared"],
     mutationFn: ({ id, version, changes, reason }: { id: string; version: number; changes: DeclaredEdit; reason: string | null }) =>
       unwrapPersonal(personalApi.PATCH("/api/v1/organizations/{orgId}/transactions/{id}/declared", {
@@ -364,6 +376,7 @@ export function useExcludeOperation() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "exclude"],
     mutationFn: ({ id, version, reason }: { id: string; version: number; reason: string }) =>
       unwrapPersonal(personalApi.PUT("/api/v1/organizations/{orgId}/transactions/{id}/exclusion", {
@@ -379,6 +392,7 @@ export function useIncludeOperation() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "include"],
     mutationFn: ({ id, version, reason }: { id: string; version: number; reason: string | null }) =>
       unwrapPersonal(personalApi.DELETE("/api/v1/organizations/{orgId}/transactions/{id}/exclusion", {
@@ -396,6 +410,7 @@ export function useCorrectImported() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "correct"],
     mutationFn: ({ id, version, input }: { id: string; version: number; input: CorrectionInput }) =>
       unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transactions/{id}/corrections", {
@@ -411,6 +426,7 @@ export function useUnlinkTransfer() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "unlink"],
     mutationFn: (id: string) => unwrapPersonal(personalApi.DELETE("/api/v1/organizations/{orgId}/transfers/{id}", { params: { path: { orgId: space.id, id } } })),
     onSettled: confirm,
@@ -423,6 +439,7 @@ export function useDeclareBalance() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "declare-balance"],
     mutationFn: (input: DeclareBalanceInput) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations", {
       params: { path: { orgId: space.id, accountId: input.accountId }, header: { "Idempotency-Key": input.idempotencyKey } },
@@ -437,6 +454,7 @@ export function useWithdrawDeclaration() {
   const space = useOpenSpace();
   const confirm = useConfirmFigures();
   return useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "withdraw-declaration"],
     mutationFn: (id: string) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/balance-declarations/{id}/withdrawal", {
       params: { path: { orgId: space.id, id } },

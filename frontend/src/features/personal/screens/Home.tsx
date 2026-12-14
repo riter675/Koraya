@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AnimatedMoney } from "@/components/personal/AnimatedMoney";
 import { Carousel } from "@/components/personal/Carousel";
 import { Photo } from "@/components/personal/Photo";
-import { ErrorBanner, Skeleton } from "@/components/personal/States";
+import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useSession } from "@/features/session/useSession";
 import {
   useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfersFor,
@@ -45,7 +45,7 @@ export function Home() {
       </header>
 
       {balances.isPending ? (
-        <div className="ps-stack" data-gap="12" aria-busy="true"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></div>
+        <Loading what="de vos comptes"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></Loading>
       ) : balances.isError ? (
         <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />
       ) : (
@@ -242,7 +242,8 @@ function Recent() {
       <h2 id="ps-recent" className="ps-heading ps-section-title">Récemment</h2>
       <TransferDetailsNotice lookup={transfers} rows={rows} />
       {rows.length === 0 ? (
-        <p className="ps-support">Aucune opération pour l&apos;instant.</p>
+        // First day (P2 states board): the space is open, an account exists, nothing is noted yet.
+        <EmptyState title="Votre première opération apparaîtra ici" text="Touchez + pour noter une dépense, une entrée ou un virement entre vos comptes. Elle compte dès qu'elle est enregistrée." />
       ) : (
         <ul className="ps-card ps-rows ps-ops">
           {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount />)}

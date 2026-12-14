@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeftRight, ChevronLeft, History as HistoryIcon } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
-import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
+import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { isApiError } from "@/lib/errors/api-error";
 import {
   useCorrectImported, useEditDeclared, useExcludeOperation, useIncludeOperation, useOperationDetail, useTransfersFor, useUnlinkTransfer,
@@ -38,7 +38,7 @@ export function OperationDetail({ id }: { id: string }) {
 
 function Loaded({ id }: { id: string }) {
   const detail = useOperationDetail(id);
-  if (detail.isPending) return <div className="ps-stack" data-gap="12" aria-busy="true"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></div>;
+  if (detail.isPending) return <Loading what="de l'opération"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></Loading>;
   if (detail.isError) {
     if (isApiError(detail.error) && (detail.error.status === 404 || detail.error.status === 400)) return <NotFound />;
     return <ErrorBanner error={detail.error} onRetry={() => void detail.refetch()} />;

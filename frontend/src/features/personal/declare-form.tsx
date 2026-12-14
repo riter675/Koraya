@@ -7,6 +7,7 @@ import { newIdempotencyKey } from "@/lib/api/client";
 import type { PersonalSchemas } from "./api";
 import { entryToMinor, formatPersonalMoney, toApiMinor, withinEntryLimit } from "./money";
 import { todayInLome } from "./onboarding";
+import { SEND_NOW } from "./data";
 
 type Declared = PersonalSchemas["BalanceDeclarationView"];
 export interface DeclareIntent { balanceMinor: number; asOfDate: string; idempotencyKey: string }
@@ -34,6 +35,7 @@ export function useDeclareBalanceForm({ currency, submit, onSaved }: {
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(asOf) && asOf <= today && asOf >= "2000-01-01";
 
   const save = useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "declare-form"],
     mutationFn: () => submit({ balanceMinor: toApiMinor(signed), asOfDate: asOf, idempotencyKey: intentKey }),
     onSuccess: onSaved,

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -63,6 +63,25 @@ describe("personal data layer", () => {
     expect((result.current.declare.error as { code?: string }).code).toBe("CATEGORY_KIND_MISMATCH");
     expect(result.current.pending).toHaveLength(0);
     expect(result.current.balances.data?.totals?.[0]?.estimatedBalanceMinor).toBe(10_000);
+  });
+
+  it("offline, a write is sent at once and fails at once: never held to be sent later on its own (P3.6)", async () => {
+    GET.mockImplementation(() => ok(balances(10_000)));
+    POST.mockImplementation(() => Promise.reject(new TypeError("Failed to fetch")));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.balances.isSuccess).toBe(true));
+    onlineManager.setOnline(false);
+    try {
+      act(() => { result.current.declare.mutate(intent); });
+      await waitFor(() => expect(result.current.declare.isError).toBe(true));
+      expect(result.current.declare.isPaused).toBe(false);
+      expect(POST).toHaveBeenCalledTimes(1);
+    } finally {
+      onlineManager.setOnline(true);
+    }
+    // Back online, nothing is replayed behind the person's back.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(POST).toHaveBeenCalledTimes(1);
   });
 
   it("keeps one idempotency key per intent, so a retry is recorded once by the backend", () => {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
+import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useAccounts, useCategories, useHistory, useTransfersFor } from "../data";
 import { EMPTY_FILTER, MAX_QUERY, historySearch, isFiltered, type HistoryFilter, type HistoryKind, type HistoryState } from "../history";
 import { todayInLome } from "../onboarding";
@@ -112,7 +112,7 @@ function Results({ filter, onReset }: { filter: HistoryFilter; onReset: () => vo
   const transfers = useTransfersFor(items);
   const today = todayInLome();
 
-  if (history.isPending) return <div aria-busy="true"><Skeleton shape="block" /></div>;
+  if (history.isPending) return <Loading what="de l'historique"><Skeleton shape="block" /></Loading>;
   if (history.isError && !history.data) return <ErrorBanner error={history.error} onRetry={() => void history.refetch()} />;
   const rows = items ?? [];
   const total = history.data?.totalItems ?? 0;

@@ -9,6 +9,7 @@ import { ACCOUNT_KINDS, OTHER_CURRENCIES, addAccount, type AccountKind } from ".
 import { useOpenSpace } from "../space";
 import { PocketGlyph } from "./Pocket";
 import type { Module } from "../present";
+import { SEND_NOW } from "../data";
 
 const MAX_NAME = 120;
 
@@ -34,6 +35,7 @@ function AddAccountBody({ onDone }: { onDone: () => void }) {
   const trimmed = name.trim();
 
   const create = useMutation({
+    ...SEND_NOW,
     mutationKey: ["personal", "add-account"],
     mutationFn: () => addAccount(space.id, { kind, name: trimmed, currency }),
     onSuccess: (account) => {
