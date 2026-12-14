@@ -1,4 +1,6 @@
 fincore:
+  personal:
+    enabled: true
   crypto:
     # Tests run the re-encryption job explicitly.
     reencrypt-enabled: false

@@ -11,11 +11,12 @@ import java.sql.DriverManager
 import java.util.UUID
 
 /**
- * The V20/V19 rollback script (deploy/rollback) on a fresh database: it refuses while personal data exists and
+ * The V21 then V20/V19 rollback scripts (deploy/rollback) on a fresh database: it refuses while personal data exists and
  * changes nothing; on a schema without personal data it returns to version 18 exactly, and V19 + V20 apply again.
  */
 class PersonalRollbackIT {
     private val script = File("deploy/rollback/R20-R19__personal_space.sql").readText()
+    private val scriptV21 = File("deploy/rollback/R21__personal_cancellation.sql").readText()
 
     private fun freshDatabase(): String {
         val c = TestDatabase.container
@@ -32,10 +33,10 @@ class PersonalRollbackIT {
         DriverManager.getConnection(url, TestDatabase.container.username, TestDatabase.container.password).use(block)
 
     /** The whole script in one transaction, like psql --single-transaction. */
-    private fun rollback(url: String) = connect(url) { conn ->
+    private fun rollback(url: String, sql: String = script) = connect(url) { conn ->
         conn.autoCommit = false
         try {
-            conn.createStatement().use { it.execute(script) }
+            conn.createStatement().use { it.execute(sql) }
             conn.commit()
         } catch (e: Exception) {
             conn.rollback(); throw e
@@ -50,7 +51,12 @@ class PersonalRollbackIT {
     fun `rollback returns to version 18 and the migrations apply again`() {
         val url = freshDatabase()
         flyway(url).migrate()
+        assertThat(flyway(url).info().current().version.version).isEqualTo("21")
+
+        rollback(url, scriptV21)
         assertThat(flyway(url).info().current().version.version).isEqualTo("20")
+        assertThat(scalar(url, "SELECT count(*) FROM information_schema.columns WHERE column_name IN ('cancelled_at', 'replaces_transfer_id')")).isEqualTo(0L)
+        assertThat(scalar(url, "SELECT count(*) FROM pg_proc WHERE proname = 'transfer_delete_guard'")).isEqualTo(0L)
 
         rollback(url)
         assertThat(flyway(url).info().current().version.version).isEqualTo("18")
@@ -61,7 +67,7 @@ class PersonalRollbackIT {
         assertThat(scalar(url, "SELECT count(*) FROM pg_proc WHERE proname IN ('purge_personal_space', 'is_personal_space', 'transfer_guard')")).isEqualTo(0L)
 
         flyway(url).migrate()
-        assertThat(flyway(url).info().current().version.version).isEqualTo("20")
+        assertThat(flyway(url).info().current().version.version).isEqualTo("21")
         assertThat(flyway(url).validateWithResult().validationSuccessful).isTrue()
     }
 
@@ -77,6 +83,7 @@ class PersonalRollbackIT {
                               VALUES ('00000000-0000-0000-0000-000000000002', 'Espace personnel', 'TG', '00000000-0000-0000-0000-000000000001', 'PERSONAL')""")
             }
         }
+        rollback(url, scriptV21)
         assertThatThrownBy { rollback(url) }.hasStackTraceContaining("rollback refused: personal spaces exist")
         assertThat(flyway(url).info().current().version.version).isEqualTo("20")
         assertThat(scalar(url, "SELECT count(*) FROM organization WHERE kind = 'PERSONAL'")).isEqualTo(1L)

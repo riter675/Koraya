@@ -4,6 +4,7 @@ import com.fincore.shared.domain.ForbiddenException
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.security.ApiKeyPrincipal
 import com.fincore.shared.security.AuthenticatedUser
+import com.fincore.shared.infrastructure.PersonalFeature
 import com.fincore.shared.security.CurrentPrincipal
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -38,7 +39,7 @@ data class TenancyProperties(
 )
 
 @Component
-class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProperties) {
+class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProperties, private val personal: PersonalFeature) {
     /** Checks membership and permission and enters the tenant context (RLS) for the current transaction. */
     fun require(organizationId: UUID, permission: Permission): OrgAccess = authorize(organizationId, permission).also { enterTenantContext(organizationId) }
 
@@ -55,6 +56,8 @@ class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProper
                 scopes = p.scopes.mapNotNull { s -> Permission.entries.firstOrNull { it.name == s && it.machineAllowed } }.toSet(),
             )
         } ?: throw NotFoundException("Organization not found")
+        // KORAYA Personnel switched off (D3): a personal space does not exist for anyone, owner included.
+        if (access.kind == SpaceKind.PERSONAL && !personal.enabled) throw NotFoundException("Organization not found")
         val principal = CurrentPrincipal.get()
         if (principal is AuthenticatedUser && !satisfiesMfaPolicy(organizationId, principal)) {
             throw ForbiddenException("This organization requires two-factor authentication", "MFA_REQUIRED_BY_ORGANIZATION")

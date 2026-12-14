@@ -6,6 +6,7 @@ import com.fincore.shared.domain.ConflictException
 import com.fincore.shared.domain.CurrencyCodes
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.domain.ValidationException
+import com.fincore.shared.infrastructure.PersonalFeature
 import com.fincore.shared.security.CurrentUser
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Service
@@ -22,11 +23,12 @@ data class PersonalSpaceView(val id: UUID, val defaultCurrency: String, val crea
  * like an organization; the database refuses any other member, invitations, API keys and business features.
  */
 @Service
-class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: AuditService) {
+class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: AuditService, private val feature: PersonalFeature) {
 
     /** Idempotent: concurrent first calls create one space (unique index) and all return it. */
     @Transactional
     fun open(defaultCurrency: String?): PersonalSpaceView {
+        requireEnabled()
         val user = CurrentUser.get()
         val currency = (defaultCurrency ?: "XOF").uppercase()
         if (!CurrencyCodes.isValid(currency)) throw ValidationException("Invalid currency", code = "INVALID_CURRENCY")
@@ -55,7 +57,13 @@ class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: Audi
     }
 
     @Transactional(readOnly = true)
-    fun get(): PersonalSpaceView = mine(CurrentUser.get().userId) ?: throw NotFoundException("No personal space yet", "PERSONAL_SPACE_NOT_FOUND")
+    fun get(): PersonalSpaceView {
+        requireEnabled()
+        return mine(CurrentUser.get().userId) ?: throw NotFoundException("No personal space yet", "PERSONAL_SPACE_NOT_FOUND")
+    }
+
+    /** Off (D3): the feature does not exist, so nothing distinguishes it from an unknown path. */
+    private fun requireEnabled() { if (!feature.enabled) throw NotFoundException() }
 
     private fun mine(userId: UUID): PersonalSpaceView? = jdbc.sql(
         """
