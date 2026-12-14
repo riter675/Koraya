@@ -24,6 +24,9 @@
   --ps-sheet-shadow: 0 -8px 32px rgb(11 23 32 / 0.12);
   --ps-focus: #174B3B;
   --ps-dot: #C7A46A;
+  /* Chart pair (P3.5), checked with the dataviz validator on #FFFDF8: CVD ΔE 8.3, contrast ≥ 3:1. */
+  --ps-chart-in: #1A73A8;
+  --ps-chart-out: #A2487F;
 
   /* Account kinds (decorative glyph tops and cards). */
   --ps-kind-cash: #D9CBB5;
@@ -65,6 +68,9 @@
   --ps-on-action: #0B1720;
   --ps-accent-text: #C7A46A;
   --ps-income: #8FD1AE;
+  /* Dark chart pair (P3.5), validated on #142B37: CVD ΔE 9.1. The Entreprise dark pair failed the validator here. */
+  --ps-chart-in: #3D8FCF;
+  --ps-chart-out: #C95F9E;
   --ps-danger: #F0A39C;
   --ps-story: #E08A64;
   --ps-story-text: #E08A64;
@@ -87,6 +93,9 @@
     --ps-on-action: #0B1720;
     --ps-accent-text: #C7A46A;
     --ps-income: #8FD1AE;
+  /* Dark chart pair (P3.5), validated on #142B37: CVD ΔE 9.1. The Entreprise dark pair failed the validator here. */
+  --ps-chart-in: #3D8FCF;
+  --ps-chart-out: #C95F9E;
     --ps-danger: #F0A39C;
     --ps-story: #E08A64;
     --ps-story-text: #E08A64;
@@ -527,3 +536,83 @@
   [data-space="personal"] .ps-skeleton { animation: ps-fade-in 1ms linear 300ms forwards; }
   [data-space="personal"] .ps-cube-module { animation: ps-fade-in 120ms linear forwards !important; opacity: 0; }
 }
+
+/* ------------------------------------------------------------------ analyse (P3.5) */
+
+[data-space="personal"] .ps-month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+[data-space="personal"] .ps-month-nav .ps-heading { margin: 0; text-align: center; }
+[data-space="personal"] .ps-icon-link {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: var(--ps-ink); background: var(--ps-raised);
+}
+[data-space="personal"] .ps-icon-link[data-disabled] { opacity: .35; }
+[data-space="personal"] a.ps-icon-link:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+[data-space="personal"] .ps-chart-card { padding: 16px; }
+[data-space="personal"] .ps-chart-card .ps-heading { margin: 0; }
+[data-space="personal"] .ps-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; font-size: 15px; }
+[data-space="personal"] .ps-legend li { display: inline-flex; align-items: center; gap: 6px; }
+[data-space="personal"] .ps-swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--ps-chart-in); }
+[data-space="personal"] .ps-swatch[data-series="out"] { background: var(--ps-chart-out); }
+[data-space="personal"] .ps-months { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+[data-space="personal"] .ps-month-col {
+  display: grid; justify-items: center; gap: 6px; padding: 8px 2px 6px; border-radius: 12px; color: var(--ps-ink); text-decoration: none; min-height: 44px;
+}
+[data-space="personal"] .ps-month-col[aria-current="true"] { background: var(--ps-raised); font-weight: 700; }
+[data-space="personal"] .ps-month-col:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 1px; }
+[data-space="personal"] .ps-month-bars { width: 100%; max-width: 44px; height: 112px; overflow: visible; }
+/* The month in progress is marked by « * » and its note, not by fading its bars: faded, they would fall under 3:1 (WCAG 1.4.11). */
+[data-space="personal"] .ps-bar { fill: var(--ps-chart-in); }
+[data-space="personal"] .ps-bar[data-series="out"] { fill: var(--ps-chart-out); }
+[data-space="personal"] .ps-bar[data-series="one"] { fill: var(--ps-action); }
+[data-space="personal"] .ps-bar-empty { fill: var(--ps-rule); }
+[data-space="personal"] .ps-bar-track { fill: var(--ps-raised); }
+@media (prefers-reduced-motion: no-preference) { [data-space="personal"] .ps-bar { transition: height 240ms var(--ps-ease-in), y 240ms var(--ps-ease-in), width 240ms var(--ps-ease-in); } }
+
+[data-space="personal"] .ps-details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--ps-accent-text); }
+[data-space="personal"] .ps-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+[data-space="personal"] .ps-table th, [data-space="personal"] .ps-table td { padding: 8px 4px; text-align: end; border-top: 1px solid var(--ps-rule); overflow-wrap: anywhere; }
+[data-space="personal"] .ps-table th:first-child { text-align: start; }
+
+[data-space="personal"] .ps-flows { list-style: none; margin: 0; padding: 0 16px; }
+[data-space="personal"] .ps-flow-account .ps-flows { padding: 0; }
+[data-space="personal"] .ps-flow-account { padding: 16px; }
+[data-space="personal"] .ps-flow-account .ps-heading, [data-space="personal"] .ps-flow-account h4 { margin: 0; }
+[data-space="personal"] .ps-flow-link {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 0; min-height: 44px;
+  color: inherit; text-decoration: none; border-radius: 10px;
+}
+[data-space="personal"] a.ps-flow-link:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+@media (hover: hover) { [data-space="personal"] a.ps-flow-link:hover .ps-op-title { text-decoration: underline; text-underline-offset: 3px; } }
+[data-space="personal"] .ps-flow-text { display: grid; gap: 2px; min-width: 0; }
+[data-space="personal"] .ps-flow-amount { font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+[data-space="personal"] .ps-flow-bar { grid-column: 1 / -1; width: 100%; height: 6px; }
+
+[data-space="personal"] .ps-calendar { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+[data-space="personal"] .ps-calendar th { font-size: 13px; font-weight: 600; color: var(--ps-muted); padding: 0 0 4px; }
+[data-space="personal"] .ps-calendar abbr { text-decoration: none; }
+[data-space="personal"] .ps-calendar td { padding: 0; }
+[data-space="personal"] .ps-day-cell {
+  width: 100%; aspect-ratio: 1; min-height: 36px; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--ps-ink); background: var(--ps-raised); cursor: pointer;
+}
+/* One hue, more is darker (dataviz: sequential). Shades are classes, never inline styles. */
+[data-space="personal"] [data-level="1"] { background: color-mix(in oklab, var(--ps-action) 22%, var(--ps-surface)); }
+[data-space="personal"] [data-level="2"] { background: color-mix(in oklab, var(--ps-action) 42%, var(--ps-surface)); }
+[data-space="personal"] [data-level="3"] { background: color-mix(in oklab, var(--ps-action) 72%, var(--ps-surface)); color: var(--ps-on-action); }
+[data-space="personal"] [data-level="4"] { background: var(--ps-action); color: var(--ps-on-action); }
+[data-space="personal"] .ps-day-cell:disabled { background: transparent; color: var(--ps-muted); cursor: default; }
+[data-space="personal"] .ps-day-cell[aria-pressed="true"] { outline: 3px solid var(--ps-ink); outline-offset: 1px; }
+[data-space="personal"] .ps-day-cell:focus-visible { outline: 3px solid var(--ps-focus); outline-offset: 1px; }
+[data-space="personal"] .ps-heat-legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+[data-space="personal"] .ps-day-swatch { width: 18px; height: 18px; border-radius: 5px; background: var(--ps-raised); }
+[data-space="personal"] .ps-day-panel { padding: 16px; }
+[data-space="personal"] .ps-day-panel .ps-heading { margin: 0; }
+[data-space="personal"] .ps-day-list { list-style: none; margin: 0; padding: 0; }
+[data-space="personal"] .ps-day-list .ps-row { gap: 12px; font-size: 15px; }
+[data-space="personal"] .ps-day-list .ps-row span:last-child { text-align: end; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+[data-space="personal"] .ps-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+[data-space="personal"] .ps-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--ps-boundary);
+  background: var(--ps-surface); color: var(--ps-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: start;
+}
+[data-space="personal"] .ps-chip:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }

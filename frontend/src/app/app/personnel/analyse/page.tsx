@@ -1,10 +1,6 @@
-import { EmptyState } from "@/components/personal/States";
+import { Analysis } from "@/features/personal/screens/Analysis";
 
-export default function PersonalAnalyse() {
-  return (
-    <div className="ps-stack" data-gap="20">
-      <h1 className="ps-title">Analyse</h1>
-      <EmptyState title="Bientôt ici" text="Cet écran arrive avec le lot P3.5." />
-    </div>
-  );
+/** The month comes from the URL (`?mois=2026-12`); it is validated on the client against today in Lomé. */
+export default async function PersonalAnalyse({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return <Analysis requestedMonth={(await searchParams).mois} />;
 }

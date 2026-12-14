@@ -7,7 +7,7 @@ const ACCOUNT = "3f0c2a5e-9b1d-4c7e-8a6f-1d2e3f4a5b6c";
 describe("history filter — URL ⇄ backend parameters", () => {
   it("reads a complete filter from the URL and writes it back unchanged", () => {
     const f = parseHistoryFilter({ q: "marché", compte: ACCOUNT, sens: "sorties", etat: "exclues" });
-    expect(f).toEqual({ q: "marché", accountId: ACCOUNT, kind: "out", state: "excluded" });
+    expect(f).toEqual({ ...EMPTY_FILTER, q: "marché", accountId: ACCOUNT, kind: "out", state: "excluded" });
     expect(parseHistoryFilter(new URLSearchParams(historySearch(f).slice(1)))).toEqual(f);
   });
 
@@ -33,6 +33,27 @@ describe("history filter — URL ⇄ backend parameters", () => {
   it("maps the direction and trims the search", () => {
     expect(historyQuery({ ...EMPTY_FILTER, kind: "out", q: "  taxi " })).toEqual({ direction: "DEBIT", q: "taxi" });
     expect(historyQuery({ ...EMPTY_FILTER, kind: "in", accountId: ACCOUNT })).toEqual({ direction: "CREDIT", accountId: ACCOUNT });
+  });
+});
+
+describe("history filter — category and period, set from the analysis (P3.5)", () => {
+  const CAT = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d";
+
+  it("reads a category or « sans », and a period, then writes them back", () => {
+    const f = parseHistoryFilter({ categorie: CAT, du: "2026-12-01", au: "2026-12-14", sens: "sorties" });
+    expect(f).toEqual({ ...EMPTY_FILTER, category: CAT, from: "2026-12-01", to: "2026-12-14", kind: "out" });
+    expect(parseHistoryFilter(new URLSearchParams(historySearch(f).slice(1)))).toEqual(f);
+    expect(parseHistoryFilter({ categorie: "sans" }).category).toBe("none");
+  });
+
+  it("maps them onto categoryId / uncategorized and from / to", () => {
+    expect(historyQuery({ ...EMPTY_FILTER, category: CAT, from: "2026-12-02", to: "2026-12-02" })).toEqual({ categoryId: CAT, from: "2026-12-02", to: "2026-12-02" });
+    expect(historyQuery({ ...EMPTY_FILTER, category: "none" })).toEqual({ uncategorized: true });
+  });
+
+  it("ignores a malformed category, an impossible date and a reversed period", () => {
+    expect(parseHistoryFilter({ categorie: "Alimentation", du: "2026-13-01" })).toEqual(EMPTY_FILTER);
+    expect(parseHistoryFilter({ du: "2026-12-14", au: "2026-12-01" })).toEqual(EMPTY_FILTER);
   });
 });
 

@@ -16,9 +16,15 @@ export interface HistoryFilter {
   accountId: string | null;
   kind: HistoryKind;
   state: HistoryState;
+  /** A category id, or "none" for operations without a category (set from the analysis, P3.5). */
+  category: string | null;
+  /** Booking dates, inclusive (set from the analysis: a month, or one day of the calendar). */
+  from: string | null;
+  to: string | null;
 }
 
-export const EMPTY_FILTER: HistoryFilter = { q: "", accountId: null, kind: "all", state: "all" };
+export const EMPTY_FILTER: HistoryFilter = { q: "", accountId: null, kind: "all", state: "all", category: null, from: null, to: null };
+const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 /** Longest search sent; the field itself stops there too. */
 export const MAX_QUERY = 100;
@@ -40,11 +46,19 @@ const read = (p: Params, key: string): string | undefined => {
 export function parseHistoryFilter(params: Params): HistoryFilter {
   const q = (read(params, "q") ?? "").slice(0, MAX_QUERY);
   const account = read(params, "compte");
+  const category = read(params, "categorie");
+  const day = (key: string) => { const v = read(params, key); return v && DAY.test(v) ? v : null; };
+  let from = day("du");
+  let to = day("au");
+  if (from && to && from > to) { from = null; to = null; }
   return {
     q,
     accountId: account && UUID.test(account) ? account.toLowerCase() : null,
     kind: KIND_OF[read(params, "sens") ?? ""] ?? "all",
     state: STATE_OF[read(params, "etat") ?? ""] ?? "all",
+    category: category === "sans" ? "none" : category && UUID.test(category) ? category.toLowerCase() : null,
+    from,
+    to,
   };
 }
 
@@ -55,6 +69,9 @@ export function historySearch(f: HistoryFilter): string {
   if (f.accountId) p.set("compte", f.accountId);
   if (f.kind !== "all") p.set("sens", KIND_PARAM[f.kind]);
   if (f.state !== "all") p.set("etat", STATE_PARAM[f.state]);
+  if (f.category) p.set("categorie", f.category === "none" ? "sans" : f.category);
+  if (f.from) p.set("du", f.from);
+  if (f.to) p.set("au", f.to);
   const s = p.toString();
   return s ? `?${s}` : "";
 }
@@ -65,6 +82,10 @@ export interface HistoryQuery {
   direction?: "CREDIT" | "DEBIT";
   excluded?: boolean;
   cancelled?: boolean;
+  categoryId?: string;
+  uncategorized?: boolean;
+  from?: string;
+  to?: string;
 }
 
 /**
@@ -83,10 +104,19 @@ export function historyQuery(f: HistoryFilter): HistoryQuery {
   if (f.state === "counted") q.excluded = false;
   if (f.state === "excluded") { q.excluded = true; q.cancelled = false; }
   if (f.state === "cancelled") q.cancelled = true;
+  if (f.category === "none") q.uncategorized = true;
+  else if (f.category) q.categoryId = f.category;
+  if (f.from) q.from = f.from;
+  if (f.to) q.to = f.to;
   return q;
 }
 
 export const isFiltered = (f: HistoryFilter) => historySearch(f) !== "";
+
+/** The history link for one line of the analysis: what the backend counted there, over the same period. */
+export function historyHref(f: Partial<HistoryFilter>): string {
+  return `/app/personnel/historique${historySearch({ ...EMPTY_FILTER, ...f })}`;
+}
 
 // ------------------------------------------------------------------ amount fields of the edit forms
 

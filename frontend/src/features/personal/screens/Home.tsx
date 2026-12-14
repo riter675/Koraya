@@ -130,7 +130,7 @@ function Pockets({ accounts, onAdd }: { accounts: AccountBalance[]; onAdd: () =>
   );
 }
 
-function MonthCard({ period, currency }: { period: { from: string; to: string; label: string }; currency: string }) {
+export function MonthCard({ period, currency }: { period: { from: string; to: string; label: string }; currency: string }) {
   const overview = usePersonalOverview(period);
   if (overview.isPending) return <Skeleton shape="block" />;
   if (overview.isError) return <ErrorBanner error={overview.error} onRetry={() => void overview.refetch()} />;

@@ -258,6 +258,57 @@ test.describe("Personnel — the P2 fictional ledger", () => {
       await expect(page.getByRole("heading", { name: "Compte introuvable" })).toBeVisible();
     }
   });
+  test("Analyse (P3.5) repeats the backend's month, categories, accounts and days, and opens their operations", async ({ page }) => {
+    const problems = watchConsole(page);
+    const { person } = sharedLedger();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    await page.goto("/app/personnel/analyse?mois=2026-12");
+    await expect(page.locator(".ps-month").getByRole("heading")).toHaveText("Vous avez gardé 188 850 FCFA ce mois-ci.");
+    await expect(page.getByText(/^Dépenses du mois/)).toHaveText(loose("Dépenses du mois : 95 650 FCFA, et 500 FCFA de frais de virement comptés à part."));
+    // Categories: the backend's order and totals (P2 ledger), largest first; the excluded airport taxi counts nowhere.
+    const categories = page.locator(".ps-flows .ps-flow");
+    await expect(categories).toHaveText([
+      loose("Famille et solidarité2 opérations32 000 FCFA"), loose("Alimentation4 opérations24 500 FCFA"), loose("Logement1 opération20 000 FCFA"),
+      loose("Transport3 opérations9 000 FCFA"), loose("Santé1 opération8 150 FCFA"), loose("Téléphone et internet1 opération2 000 FCFA"),
+      loose("Frais de virementcomptés à part, sans catégorie500 FCFA"),
+    ]);
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `analyse ${scheme} ${p.width}`); }
+      await expectAccessible(page, `analyse / categories ${scheme}`);
+      for (const tab of ["Flux", "Jours"]) {
+        await page.getByRole("tab", { name: tab }).click();
+        for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `analyse ${tab} ${scheme} ${p.width}`); }
+        await expectAccessible(page, `analyse / ${tab} ${scheme}`);
+      }
+      await page.getByRole("tab", { name: "Catégories" }).click();
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+
+    // A category opens its operations of the month in the history, filtered by the backend.
+    await page.getByRole("link", { name: /^Alimentation/ }).click();
+    await page.waitForURL(/historique\?sens=sorties&etat=comptees&categorie=.+&du=2026-12-01&au=2026-12-14/);
+    await expect(page.getByRole("status").filter({ hasText: "opération" })).toHaveText("4 opérations");
+    await expect(page.getByRole("button", { name: /Catégorie : Alimentation/ })).toBeVisible();
+
+    // Flux: an account's backend totals, then where its money went (days to come are covered by the unit tests: they depend on today).
+    await page.goto("/app/personnel/analyse?mois=2026-12");
+    await page.getByRole("tab", { name: "Flux" }).click();
+    const bank = page.getByRole("region", { name: "Banque" });
+    await expect(bank.locator(".ps-row").first()).toHaveText(loose("Entrées+ 285 000 FCFA"));
+    await expect(bank.getByRole("link", { name: /^Famille et solidarité/ })).toBeVisible();
+
+    // Jours: the rent day is the darkest; a day opens its operations.
+    await page.getByRole("tab", { name: "Jours" }).click();
+    const rent = page.getByRole("button", { name: loose("Mercredi 2 décembre 2026 : dépenses 20 000 FCFA") });
+    await expect(rent).toHaveAttribute("data-level", "4");
+    await rent.click();
+    await page.getByRole("link", { name: "Voir les opérations de ce jour" }).click();
+    await page.waitForURL(/historique\?du=2026-12-02&au=2026-12-02/);
+    await expect(page.locator(".ps-op")).toHaveText([/Loyer décembre/]);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe("Personnel — saisir (P3.3)", () => {

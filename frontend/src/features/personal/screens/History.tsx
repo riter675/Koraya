@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Search } from "lucide-react";
+import { ChevronLeft, Search, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
-import { useAccounts, useHistory, useTransfersFor } from "../data";
+import { useAccounts, useCategories, useHistory, useTransfersFor } from "../data";
 import { EMPTY_FILTER, MAX_QUERY, historySearch, isFiltered, type HistoryFilter, type HistoryKind, type HistoryState } from "../history";
 import { todayInLome } from "../onboarding";
-import { currencyLabel, dayHeading, groupByDay } from "../present";
+import { currencyLabel, dayHeading, groupByDay, longDate, shortDate } from "../present";
 import { OperationRow } from "../parts/OperationRow";
 import { TransferDetailsNotice } from "../parts/TransferDetailsNotice";
 
@@ -98,6 +98,7 @@ export function History({ initial }: { initial: HistoryFilter }) {
           </select>
         </div>
         <p className="ps-caption ps-muted">Un virement entre vos comptes apparaît deux fois, une ligne par compte, du côté de son sens.</p>
+        <AnalysisFilters filter={filter} onClear={(patch) => set(patch)} />
       </div>
 
       <Results filter={filter} onReset={() => { setText(""); setFilter(EMPTY_FILTER); }} />
@@ -146,5 +147,33 @@ function Results({ filter, onReset }: { filter: HistoryFilter; onReset: () => vo
         </button>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * Category and period come from the analysis (P3.5): « voir les opérations » of a category or of a day. They are shown,
+ * and each can be removed; there is no picker for them here (the analysis is where they are chosen).
+ */
+function AnalysisFilters({ filter, onClear }: { filter: HistoryFilter; onClear: (patch: Partial<HistoryFilter>) => void }) {
+  const categories = useCategories();
+  if (!filter.category && !filter.from && !filter.to) return null;
+  const categoryName = filter.category === "none" ? "Sans catégorie"
+    : categories.data?.find((c) => c.id === filter.category)?.name ?? (categories.isPending ? "…" : "Catégorie archivée ou inconnue");
+  const period = filter.from && filter.to && filter.from === filter.to ? longDate(filter.from)
+    : filter.from && filter.to ? `du ${shortDate(filter.from)} au ${shortDate(filter.to)}`
+      : filter.from ? `depuis le ${shortDate(filter.from)}` : `jusqu'au ${shortDate(filter.to!)}`;
+  return (
+    <ul className="ps-chips" aria-label="Filtres venus de l'analyse">
+      {filter.category ? (
+        <li><button type="button" className="ps-chip" onClick={() => onClear({ category: null })}>
+          Catégorie : {categoryName}<X aria-hidden size={16} /><span className="sr-only"> (retirer ce filtre)</span>
+        </button></li>
+      ) : null}
+      {filter.from || filter.to ? (
+        <li><button type="button" className="ps-chip" onClick={() => onClear({ from: null, to: null })}>
+          Période : {period}<X aria-hidden size={16} /><span className="sr-only"> (retirer ce filtre)</span>
+        </button></li>
+      ) : null}
+    </ul>
   );
 }
