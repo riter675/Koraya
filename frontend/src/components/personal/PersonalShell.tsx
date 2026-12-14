@@ -34,7 +34,7 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
     );
   };
   return (
-    <div className="ps-shell">
+    <div className="ps-shell" data-nav={spaceOpen ? "on" : "off"}>
       <main id="main" className="ps-main">{children}</main>
       {spaceOpen ? (
         <nav className="ps-tabbar" aria-label="Navigation Personnel">

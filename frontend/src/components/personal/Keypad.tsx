@@ -4,7 +4,8 @@ import { minorDigits } from "@/lib/formatting/money";
 import { pressKey, type KeypadKey } from "@/features/personal/money";
 
 /**
- * In-app numeric keypad (3 × 4, keys 56 high). It edits the typed text only; [pressKey] enforces the currency's
+ * In-app numeric keypad (3 × 4, keys 56 high). Keys are named by their visible text (WCAG 2.5.3, so voice control can
+ * say « 000 »); only the symbol keys get a spoken name. It edits the typed text only; [pressKey] enforces the currency's
  * decimals and the backend's maximum. A physical keyboard works too (digits, comma, Backspace).
  */
 export function Keypad({ value, currency, onChange }: { value: string; currency: string; onChange: (next: string) => void }) {
@@ -32,7 +33,7 @@ export function Keypad({ value, currency, onChange }: { value: string; currency:
       }}
     >
       {keys.map((k) => (
-        <button key={k} type="button" className="ps-key" onClick={() => press(k)} aria-label={k === "back" ? "Effacer le dernier chiffre" : k === "000" ? "Trois zéros" : k === "," ? "Virgule" : undefined}>
+        <button key={k} type="button" className="ps-key" onClick={() => press(k)} aria-label={k === "back" ? "Effacer le dernier chiffre" : k === "," ? "Virgule" : undefined}>
           {k === "back" ? <Delete aria-hidden size={24} /> : k}
         </button>
       ))}

@@ -5,6 +5,7 @@
  * The alt texts are the script's, so both stay in step.
  */
 export const PHOTOS = {
+  commercante: { alt: "Une commerçante vérifie un paiement sur son téléphone derrière le comptoir de sa boutique de tissus", w: 1120, h: 1400, widths: [480, 800, 1120] },
   "a-vous-seul": { alt: "Une femme seule près d'une fenêtre consulte son téléphone", w: 1200, h: 1200 },
   "famille-et-solidarite": { alt: "Un homme montre son téléphone à sa mère, assis côte à côte dans la cour", w: 1200, h: 900 },
   "importez-votre-releve-tmoney": { alt: "Des mains tiennent un téléphone devant un kiosque de mobile money", w: 1200, h: 900 },
@@ -15,8 +16,12 @@ export const PHOTOS = {
 } as const;
 
 export type PhotoName = keyof typeof PHOTOS;
-const WIDTHS = [480, 800, 1200] as const;
-const srcSet = (name: PhotoName, fmt: "avif" | "webp") => WIDTHS.map((w) => `/photos/${name}-${w}.${fmt} ${w}w`).join(", ");
+const DEFAULT_WIDTHS = [480, 800, 1200] as const;
+const widths = (name: PhotoName): readonly number[] => {
+  const p = PHOTOS[name];
+  return "widths" in p ? p.widths : DEFAULT_WIDTHS;
+};
+const srcSet = (name: PhotoName, fmt: "avif" | "webp") => widths(name).map((w) => `/photos/${name}-${w}.${fmt} ${w}w`).join(", ");
 
 interface Props {
   name: PhotoName;

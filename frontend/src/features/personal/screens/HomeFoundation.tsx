@@ -1,27 +1,17 @@
 "use client";
 import { AnimatedMoney } from "@/components/personal/AnimatedMoney";
-import { Photo } from "@/components/personal/Photo";
 import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
 import { useBalances, useFiguresSettling, usePendingOperations } from "../data";
 import { formatPersonalMoney } from "../money";
-import { usePersonalSpace } from "../space";
+import { useOpenSpace } from "../space";
 
 /**
- * P3.0 home: proves the foundations end to end (gate, space, data layer, states) with the backend's own figures.
+ * Home foundation: the backend's estimated balance, pending saves and states.
  * The full home (pockets, « À la une ») is lot P3.2.
  */
 export function HomeFoundation() {
-  const space = usePersonalSpace();
-  if (!space) {
-    return (
-      <div className="ps-stack" data-gap="20">
-        <Photo name="premier-jour" priority />
-        <p className="ps-voice">Vos comptes, à vous seul.</p>
-        <p className="ps-support">L&apos;ouverture de votre espace et le choix de vos comptes arrivent avec le lot P3.1.</p>
-      </div>
-    );
-  }
-  return <OpenHome currency={space.defaultCurrency} />;
+  // The layout shows the arrival flow while there is no space or no account: here the space is always open.
+  return <OpenHome currency={useOpenSpace().defaultCurrency} />;
 }
 
 function OpenHome({ currency }: { currency: string }) {

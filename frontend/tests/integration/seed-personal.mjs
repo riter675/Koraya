@@ -1,10 +1,13 @@
-// Seeds a synthetic KORAYA Personnel space through the BFF, against the local docker compose stack + Mailpit (D6).
-// One fictional person, three accounts (cash, mobile money, bank), a declared balance, everyday operations, a
-// transfer with a fee and a cancelled operation. Synthetic data only; never point this at a shared or production
+// Seeds the P2 fictional ledger (docs/personal/p2-mockups/ledger.py, 1-13 December 2026) as a KORAYA Personnel space,
+// through the BFF, against the local docker compose stack + Mailpit (D6): three accounts, declarations, imported and
+// declared operations, an excluded duplicate, two transfers (one with a 500 fee). It then reads the backend's figures
+// back and fails unless they equal the ledger's (248 350 estimated, net + 188 850).
+// One deliberate difference with the mockups: the backend counts operations dated strictly after a declaration
+// (« au soir du »), so the declarations the mockups date « 1 déc. » are made on the evening of 30 November. Synthetic data only; never point this at a shared or production
 // backend. The backend must run with PERSONAL_ENABLED=true (the local compose default).
-// Usage: node tests/integration/seed-personal.mjs [baseUrl] > <file outside the repo>
+// Usage: node tests/integration/seed-personal.mjs [baseUrl] [--arrival] > <file outside the repo>
 // The generated test credentials are written to stdout as JSON, nowhere else.
-const BASE = process.argv[2] ?? "http://localhost:3000";
+const BASE = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "http://localhost:3000";
 const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8025";
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) throw new Error("seed-personal only runs against a local BFF");
 
@@ -59,37 +62,88 @@ const password = `Perso-${run.toString(36)}-Ledger-Quartz`;
 const person = { email: `personnel+${run}@example.test`, password };
 const call = client();
 await user(call, person.email, password, "Afi", "Lawson");
+// --arrival: a verified person with no personal space yet, to walk through the arrival flow (P3.1).
+if (process.argv.includes("--arrival")) {
+  process.stdout.write(JSON.stringify({ base: BASE, person }, null, 2) + "\n");
+  process.exit(0);
+}
 
 const space = await call("POST", "/bff/api/v1/me/personal-space", { defaultCurrency: "XOF" });
 const base = `/bff/api/v1/organizations/${space.id}`;
-const day = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+const key = () => ({ "Idempotency-Key": crypto.randomUUID() });
+const d = (day) => `2026-12-${String(day).padStart(2, "0")}`;
+const fr = (day) => `${String(day).padStart(2, "0")}/12/2026`;
+const assertEq = (label, got, want) => { if (got !== want) throw new Error(`${label}: backend says ${got}, ledger says ${want}`); };
+
+// The same names as the onboarding creates (features/personal/onboarding.ts).
 async function account(type, name) {
-  const src = await call("POST", `${base}/sources`, { name: `${name} (source)`, type });
+  const src = await call("POST", `${base}/sources`, { name, type });
   return (await call("POST", `${base}/accounts`, { sourceId: src.id, name, currency: "XOF" })).id;
 }
-const cash = await account("CASH", "Espèces");
-const momo = await account("MOBILE_MONEY", "T-Money");
-const bank = await account("BANK", "Compte Orabank");
+const acc = { momo: await account("MOBILE_MONEY", "Mobile money"), bank: await account("BANK", "Banque"), cash: await account("CASH", "Espèces") };
 const cats = Object.fromEntries((await call("GET", `${base}/categories`)).map((c) => [c.name, c.id]));
-const key = () => ({ "Idempotency-Key": crypto.randomUUID() });
 
-await call("POST", `${base}/accounts/${cash}/balance-declarations`, { balanceMinor: 45_000, asOfDate: day(20) }, key());
-await call("POST", `${base}/accounts/${momo}/balance-declarations`, { balanceMinor: 120_000, asOfDate: day(20) }, key());
-await call("POST", `${base}/accounts/${bank}/balance-declarations`, { balanceMinor: 850_000, asOfDate: day(20) }, key());
-const ops = [
-  [bank, 350_000, 15, "Salaire décembre", "Salaire et revenus"],
-  [cash, -2_500, 12, "Taxi-moto", "Transport"],
-  [cash, -6_000, 10, "Marché d'Adawlato", "Alimentation"],
-  [momo, -10_000, 9, "Recharge internet", "Téléphone et internet"],
-  [momo, -25_000, 7, "Envoi à maman", "Famille et solidarité"],
-  [cash, -10_000, 5, "Cotisation tontine", "Tontine"],
-  [cash, -1_500, 2, "Pain et lait", "Alimentation"],
-];
-for (const [acc, amountMinor, n, description, cat] of ops) {
-  await call("POST", `${base}/transactions/declared`, { accountId: acc, bookingDate: day(n), amountMinor, description, categoryId: cats[cat] }, key());
+for (const [a, minor] of [["momo", 42_000], ["bank", 3_500], ["cash", 14_000]]) {
+  await call("POST", `${base}/accounts/${acc[a]}/balance-declarations`, { balanceMinor: minor, asOfDate: "2026-11-30" }, key());
 }
-await call("POST", `${base}/transfers`, { fromAccountId: bank, toAccountId: momo, amountMinor: 50_000, receivedAmountMinor: 49_500, bookingDate: day(8), description: "Approvisionnement T-Money" }, key());
-const dup = await call("POST", `${base}/transactions/declared`, { accountId: cash, bookingDate: day(2), amountMinor: -1_500, description: "Pain et lait (doublon)", categoryId: cats["Alimentation"] }, key());
-await call("POST", `${base}/transactions/${dup.id}/cancellation`, { reason: "Saisie en double" }, { "If-Match": String(dup.version) });
 
-process.stdout.write(JSON.stringify({ base: BASE, person, spaceId: space.id }, null, 2) + "\n");
+// (day, account, label, category, amount, imported, excluded) — ledger.py OPS
+const OPS = [
+  [1, "bank", "Salaire novembre", "Salaire et revenus", 285000, true, false],
+  [1, "cash", "Marché de Bè", "Alimentation", -6000, false, false],
+  [2, "bank", "Loyer décembre", "Logement", -20000, true, false],
+  [3, "cash", "Boulangerie du quartier", "Alimentation", -3500, false, false],
+  [4, "momo", "Envoi à maman", "Famille et solidarité", -13500, true, false],
+  [5, "cash", "Zémidjan Adidogomé", "Transport", -2500, false, false],
+  [6, "cash", "Courses de la semaine", "Alimentation", -9000, false, false],
+  [7, "bank", "Aide à Kossi", "Famille et solidarité", -18500, true, false],
+  [9, "momo", "Pharmacie du Grand Marché", "Santé", -8150, true, false],
+  [9, "momo", "Taxi-moto Bè", "Transport", -3000, true, false],
+  [9, "momo", "Taxi aéroport", "Transport", -4000, true, true],
+  [10, "cash", "Poisson et légumes", "Alimentation", -6000, false, false],
+  [12, "cash", "Taxi-moto Tokoin", "Transport", -3500, false, false],
+  [13, "momo", "Recharge crédit", "Téléphone et internet", -2000, false, false],
+];
+
+const mapping = JSON.stringify({ bookingDate: "Date", description: "Libellé", amount: "Montant", reference: "Référence", dateFormat: "dd/MM/yyyy", delimiter: ";" });
+async function importCsv(account, rows) {
+  const csv = ["Date;Libellé;Montant;Référence", ...rows.map(([day, , label, , amount], i) => `${fr(day)};${label};${amount};REF-${account}-${i + 1}`)].join("\n");
+  const fd = new FormData();
+  fd.append("file", new Blob([csv], { type: "text/csv" }), `releve-${account}.csv`);
+  let job = await call("POST", `${base}/imports?accountId=${acc[account]}&mapping=${encodeURIComponent(mapping)}`, fd, key());
+  for (let i = 0; i < 60 && ["PENDING", "PROCESSING"].includes(job.status); i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    job = await call("GET", `${base}/imports/${job.id}`);
+  }
+  if (job.status !== "COMPLETED") throw new Error(`import ${account}: ${job.status}`);
+}
+for (const a of ["bank", "momo"]) await importCsv(a, OPS.filter((o) => o[5] && o[1] === a));
+
+const imported = (await call("GET", `${base}/transactions?size=200`)).items ?? [];
+for (const [, a, label, cat, , , excluded] of OPS.filter((o) => o[5])) {
+  const row = imported.find((t) => t.accountId === acc[a] && t.description === label);
+  if (!row) throw new Error(`imported row not found: ${label}`);
+  const categorized = await call("PATCH", `${base}/transactions/${row.id}/category`, { categoryId: cats[cat], version: row.version });
+  if (excluded) await call("PUT", `${base}/transactions/${row.id}/exclusion`, { reason: "Doublon du relevé" }, { "If-Match": `"${categorized.version}"` });
+}
+for (const [day, a, label, cat, amount] of OPS.filter((o) => !o[5])) {
+  await call("POST", `${base}/transactions/declared`, { accountId: acc[a], bookingDate: d(day), amountMinor: amount, description: label, categoryId: cats[cat] }, key());
+}
+// (day, from, to, sent, received, label) — ledger.py TRANSFERS
+for (const [day, from, to, sent, received, label] of [[5, "bank", "cash", 35000, 35000, "Retrait au guichet"], [11, "bank", "momo", 50000, 49500, "Banque → Mobile money"]]) {
+  await call("POST", `${base}/transfers`, { fromAccountId: acc[from], toAccountId: acc[to], amountMinor: sent, receivedAmountMinor: received, bookingDate: d(day), description: label }, key());
+}
+
+// The backend's figures must be the ledger's: the seed fails otherwise.
+const balances = await call("GET", `${base}/balances`);
+const byName = Object.fromEntries(balances.accounts.map((x) => [x.accountName, x.estimatedBalanceMinor]));
+assertEq("mobile money", byName["Mobile money"], 64_850);
+assertEq("banque", byName["Banque"], 165_000);
+assertEq("espèces", byName["Espèces"], 18_500);
+assertEq("total", balances.totals.find((t) => t.currency === "XOF").estimatedBalanceMinor, 248_350);
+const flows = (await call("GET", `${base}/personal-overview?from=2026-12-01&to=2026-12-31`)).byCurrency.find((f) => f.currency === "XOF");
+assertEq("entrées", flows.incomeMinor, 285_000);
+assertEq("dépenses", flows.expensesMinor, 95_650);
+assertEq("frais de virement", flows.transferFeesMinor, 500);
+assertEq("net du mois", flows.netMinor, 188_850);
+process.stdout.write(JSON.stringify({ base: BASE, person, spaceId: space.id, accounts: acc }, null, 2) + "\n");

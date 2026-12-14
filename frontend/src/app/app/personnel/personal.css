@@ -286,6 +286,64 @@
 [data-space="personal"] .ps-skeleton[data-shape="line"] { height: 20px; width: 100%; }
 [data-space="personal"] .ps-skeleton[data-shape="block"] { height: 120px; width: 100%; border-radius: 22px; }
 
+/* ------------------------------------------------------------------ arrival (P3.1) */
+
+/* Without navigation the column keeps no room for the tab bar; the arrival fills exactly one screen. */
+[data-space="personal"] .ps-shell[data-nav="off"] .ps-main { padding-bottom: calc(24px + var(--ps-safe-bottom)); }
+@media (min-width: 900px) {
+  [data-space="personal"] .ps-shell[data-nav="off"] { padding-left: 0; }
+  [data-space="personal"] .ps-shell[data-nav="off"] .ps-arrival { min-height: calc(100dvh - 88px); }
+}
+[data-space="personal"] .ps-arrival { min-height: calc(100dvh - 40px - var(--ps-safe-top) - var(--ps-safe-bottom)); display: flex; flex-direction: column; gap: 20px; }
+[data-space="personal"] .ps-arrival-body { display: grid; gap: 14px; align-content: start; }
+[data-space="personal"] .ps-arrival-actions { margin-top: auto; display: grid; gap: 12px; padding-bottom: 8px; }
+[data-space="personal"] .ps-arrival-actions .ps-button { width: 100%; }
+[data-space="personal"] .ps-arrival h1 { margin: 0; font-family: var(--font-sans); font-size: 30px; line-height: 1.12; font-weight: 650; font-stretch: 108%; }
+[data-space="personal"] .ps-arrival h1:focus { outline: none; }
+[data-space="personal"] .ps-arrival h1:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 4px; border-radius: 6px; }
+[data-space="personal"] .ps-kicker { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ps-story-text); }
+[data-space="personal"] .ps-arrival .ps-voice { color: var(--ps-story-text); }
+[data-space="personal"] .ps-arrival-photo { aspect-ratio: 4 / 3; }
+[data-space="personal"] .ps-arrival-photo img { object-position: 50% 22%; }
+[data-space="personal"] .ps-arrival-hero { position: relative; }
+/* The chip sits on the photo in both themes: fixed ivory and navy (6.9:1+), not theme tokens. */
+[data-space="personal"] .ps-brand-chip {
+  position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: 14px; background: rgb(246 241 231 / .94); color: #0B1720; font-weight: 700; letter-spacing: .22em; font-size: 12px;
+}
+[data-space="personal"] .ps-steps { display: flex; gap: 6px; justify-content: center; }
+[data-space="personal"] .ps-steps > span { width: 6px; height: 6px; border-radius: 3px; background: var(--ps-boundary); }
+[data-space="personal"] .ps-steps > span[aria-current="step"] { width: 22px; background: var(--ps-story); }
+[data-space="personal"] .ps-ready { text-align: center; justify-items: center; padding-top: 48px; }
+
+[data-space="personal"] .ps-modules { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; }
+[data-space="personal"] .ps-module {
+  display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 0 16px; border-radius: 18px; cursor: pointer;
+  background: var(--ps-surface); border: 1px solid var(--ps-rule);
+}
+[data-space="personal"] .ps-module:has(input:checked) { border: 2px solid var(--ps-action); padding: 0 15px; }
+[data-space="personal"] .ps-module:has(input:focus-visible) { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+[data-space="personal"] .ps-module input { width: 22px; height: 22px; margin: 0; accent-color: var(--ps-action); flex-shrink: 0; }
+[data-space="personal"] .ps-module-text { flex: 1; display: grid; gap: 2px; }
+[data-space="personal"] .ps-module-text > span:first-child { font-size: 16px; font-weight: 600; }
+[data-space="personal"] .ps-pocket { width: 24px; height: 28px; flex-shrink: 0; }
+[data-space="personal"] .ps-pocket[data-module="sand"] { color: #D9CBB5; }
+[data-space="personal"] .ps-pocket[data-module="champagne"] { color: #C7A46A; }
+[data-space="personal"] .ps-pocket[data-module="forest"] { color: #174B3B; }
+[data-space="personal"] .ps-pocket[data-module="night"] { color: #8E9A93; }
+[data-space="personal"][data-personal-theme="dark"] .ps-pocket[data-module="forest"] { color: #3E7D66; }
+[data-space="personal"] .ps-select-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--ps-rule); font-size: 15px; }
+[data-space="personal"] .ps-select-row select, [data-space="personal"] .ps-select-row input {
+  min-height: 44px; border: 0; background: transparent; color: var(--ps-ink); font: 600 15px var(--font-sans); text-align: right;
+}
+[data-space="personal"] .ps-amount { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-height: 64px; }
+[data-space="personal"] .ps-amount output { font-size: min(56px, 13cqi); font-weight: 650; font-stretch: 112%; letter-spacing: -.02em; }
+
+[data-space="personal"] .ps-cube-module { transform-box: view-box; animation: ps-cube-in 620ms cubic-bezier(.34, 1.45, .64, 1) both; }
+[data-space="personal"] .ps-cube-module[data-module="1"] { animation-delay: 90ms; }
+[data-space="personal"] .ps-cube-module[data-module="2"] { animation-delay: 180ms; }
+@keyframes ps-cube-in { from { opacity: 0; transform: translateY(14px); } }
+
 /* ------------------------------------------------------------------ photos */
 
 [data-space="personal"] .ps-photo { display: block; overflow: hidden; border-radius: 22px; background: var(--ps-raised); }
@@ -302,4 +360,5 @@
   }
   [data-space="personal"] .ps-sheet, [data-space="personal"] .ps-toast { animation-name: ps-fade-in; opacity: 0; animation-fill-mode: forwards; }
   [data-space="personal"] .ps-skeleton { animation: ps-fade-in 1ms linear 300ms forwards; }
+  [data-space="personal"] .ps-cube-module { animation: ps-fade-in 120ms linear forwards !important; opacity: 0; }
 }

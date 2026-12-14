@@ -2,7 +2,7 @@
 
 | # | Screen | Main endpoints | States to design |
 |---|---|---|---|
-| 1 | Welcome / onboarding (3 pages) | none (static) | reduced motion |
+| 1 | Arrival (P3.1): welcome, privacy, account choice, ready (cube), optional declarations | `POST /me/personal-space` (idempotent), `GET`+`POST /sources`, `/accounts` (resumable: re-read then create what is missing), `POST …/balance-declarations` (Idempotency-Key) | reduced motion; shown by the layout while there is no space or no active account |
 | 2 | Space creation | `POST /me/personal-space` (idempotent), `GET` | creating, already exists (returns it), error |
 | 3 | Home | `GET /balances`, `GET /personal-overview`, `GET /transactions?size=5` | loading, no account, no declaration, offline |
 | 4 | Accounts | `GET /sources`, `GET /accounts`, `POST /sources` (+account), `GET /balances` | empty |

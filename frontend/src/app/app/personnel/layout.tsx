@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { PersonalShell } from "@/components/personal/PersonalShell";
 import { PersonalToastProvider } from "@/components/personal/PersonalToast";
+import { Arrival } from "@/features/personal/screens/Arrival";
 import { PersonalSpaceProvider } from "@/features/personal/space";
 import { PERSONAL_THEME_COOKIE, parsePersonalTheme } from "@/features/personal/theme";
 import { requirePersonalAccess } from "@/lib/server/personal";
@@ -16,13 +17,14 @@ export const viewport: Viewport = { viewportFit: "cover", themeColor: [{ media: 
  * off this whole subtree answers 404. The Entreprise space (/app/[orgId]) shares nothing with it but the session.
  */
 export default async function PersonalLayout({ children }: { children: ReactNode }) {
-  const space = await requirePersonalAccess();
+  const { space, arriving } = await requirePersonalAccess();
   const theme = parsePersonalTheme((await cookies()).get(PERSONAL_THEME_COOKIE)?.value);
   return (
     <div data-space="personal" data-personal-theme={theme}>
       <PersonalSpaceProvider space={space}>
         <PersonalToastProvider>
-          <PersonalShell spaceOpen={space !== null}>{children}</PersonalShell>
+          {/* While arriving, every Personnel URL shows the arrival flow; navigation appears once an account exists. */}
+          <PersonalShell spaceOpen={!arriving}>{arriving ? <Arrival space={space} /> : children}</PersonalShell>
         </PersonalToastProvider>
       </PersonalSpaceProvider>
     </div>
