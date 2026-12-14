@@ -186,6 +186,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/transfers/{id}/replacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct a transfer: the old one is cancelled and the corrected one recorded in one step. Supports Idempotency-Key. */
+        post: operations["replaceTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transfers/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a transfer of declared operations: the transfer and both legs are kept, excluded from every total, atomically. */
+        post: operations["cancelTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/transfers/links": {
         parameters: {
             query?: never;
@@ -230,6 +264,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transactions/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a declared operation for good: kept with its history, excluded from every total, never editable again. Requires If-Match. */
+        post: operations["cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -505,7 +556,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -686,7 +737,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Declare what an account held at the end of a day. */
+        /** Declare what an account held at the end of a day. Supports Idempotency-Key. */
         post: operations["declareBalance"];
         delete?: never;
         options?: never;
@@ -1223,6 +1274,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["transfer"];
+        put?: never;
+        post?: never;
+        /** Unlink a transfer. Both operations stay and count again as income and expense. A cancelled transfer is kept (409). */
+        delete: operations["unlinkTransfer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/transactions": {
         parameters: {
             query?: never;
@@ -1429,6 +1497,23 @@ export interface paths {
         };
         /** Income, expenses and transfers of a period (default: current month), per currency. */
         get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/personal-analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Breakdowns of a period (default: current month) per currency: by category, account, account and category, day and month. Same rules as the overview, so each adds up to it. */
+        get: operations["analytics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1666,23 +1751,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organizations/{orgId}/transfers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Unlink a transfer. Both operations stay and count again as income and expense. */
-        delete: operations["unlinkTransfer"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}": {
         parameters: {
             query?: never;
@@ -1797,6 +1865,9 @@ export interface components {
             correctedByTransactionId?: string | null;
             /** Format: uuid */
             transferId?: string | null;
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            cancellationReason?: string | null;
         };
         SecurityPolicyRequest: {
             requireMfa: boolean | null;
@@ -1815,6 +1886,9 @@ export interface components {
             lastName: string;
             phone?: string | null;
         };
+        UserFeatures: {
+            personalSpace?: boolean;
+        };
         UserProfile: {
             /** Format: uuid */
             id?: string;
@@ -1826,6 +1900,7 @@ export interface components {
             mfaEnabled?: boolean;
             /** Format: date-time */
             createdAt?: string;
+            features?: components["schemas"]["UserFeatures"];
         };
         PushDeviceRequest: {
             token: string | null;
@@ -1949,11 +2024,22 @@ export interface components {
             receivedAmountMinor?: number | null;
             description?: string | null;
         };
-        TransferLinkRequest: {
+        TransferReplacementRequest: {
             /** Format: uuid */
-            outgoingTransactionId: string | null;
+            fromAccountId: string | null;
             /** Format: uuid */
-            incomingTransactionId: string | null;
+            toAccountId: string | null;
+            /** Format: int64 */
+            amountMinor: number | null;
+            /** Format: date */
+            bookingDate: string | null;
+            /** Format: int64 */
+            receivedAmountMinor?: number | null;
+            description?: string | null;
+            reason?: string | null;
+        };
+        CancellationRequest: {
+            reason: string | null;
         };
         TransferView: {
             /** Format: uuid */
@@ -1964,6 +2050,19 @@ export interface components {
             feeMinor?: number | null;
             /** Format: date-time */
             createdAt?: string;
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            cancellationReason?: string | null;
+            /** Format: uuid */
+            replacesTransferId?: string | null;
+            /** Format: uuid */
+            replacedByTransferId?: string | null;
+        };
+        TransferLinkRequest: {
+            /** Format: uuid */
+            outgoingTransactionId: string | null;
+            /** Format: uuid */
+            incomingTransactionId: string | null;
         };
         CorrectionRequest: {
             /** Format: date */
@@ -2868,6 +2967,76 @@ export interface components {
             /** Format: date-time */
             lastImportAt?: string | null;
         };
+        AccountCategoryFlow: {
+            /** Format: uuid */
+            accountId?: string;
+            /** Format: uuid */
+            categoryId?: string | null;
+            categoryName?: string | null;
+            /** @enum {string} */
+            direction?: "IN" | "OUT";
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+            transferFees?: boolean;
+        };
+        AccountFlow: {
+            /** Format: uuid */
+            accountId?: string;
+            accountName?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+        };
+        CategoryFlow: {
+            /** Format: uuid */
+            categoryId?: string | null;
+            categoryName?: string | null;
+            categoryKind?: string | null;
+            /** @enum {string} */
+            direction?: "IN" | "OUT";
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+        };
+        CurrencyAnalytics: {
+            currency?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+            byCategory?: components["schemas"]["CategoryFlow"][];
+            byAccount?: components["schemas"]["AccountFlow"][];
+            byAccountCategory?: components["schemas"]["AccountCategoryFlow"][];
+            byDay?: components["schemas"]["PeriodFlow"][];
+            byMonth?: components["schemas"]["PeriodFlow"][];
+        };
+        PeriodFlow: {
+            period?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+        };
+        PersonalAnalytics: {
+            nature?: string;
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            byCurrency?: components["schemas"]["CurrencyAnalytics"][];
+        };
         PageResponseImportJobView: {
             items?: components["schemas"]["ImportJobView"][];
             /** Format: int32 */
@@ -2961,6 +3130,8 @@ export interface components {
             nature?: string;
             accounts?: components["schemas"]["AccountBalance"][];
             totals?: components["schemas"]["CurrencyTotal"][];
+            /** Format: int32 */
+            archivedAccountsLeftOut?: number;
         };
         CurrencyTotal: {
             currency?: string;
@@ -3496,6 +3667,62 @@ export interface operations {
             };
         };
     };
+    replaceTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferReplacementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    cancelTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
     linkTransfer: {
         parameters: {
             query?: never;
@@ -3574,6 +3801,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
                 };
             };
         };
@@ -4143,7 +4399,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4543,7 +4799,9 @@ export interface operations {
     declareBalance: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
             path: {
                 orgId: string;
                 accountId: string;
@@ -4556,13 +4814,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BalanceDeclarationView"];
+                    "application/json": string;
                 };
             };
         };
@@ -5728,6 +5986,50 @@ export interface operations {
             };
         };
     };
+    transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    unlinkTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_2: {
         parameters: {
             query?: {
@@ -5748,6 +6050,8 @@ export interface operations {
                 reconciliation?: "RECONCILED" | "UNRECONCILED";
                 /** @description Absent: every row. false: rows that count in totals. true: excluded rows only. */
                 excluded?: boolean;
+                /** @description Absent: every row. true: cancelled declared operations only. false: every other row. */
+                cancelled?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -6086,6 +6390,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonalOverview"];
+                };
+            };
+        };
+    };
+    analytics: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalAnalytics"];
                 };
             };
         };
@@ -6437,27 +6766,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessionView"][];
                 };
-            };
-        };
-    };
-    unlinkTransfer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

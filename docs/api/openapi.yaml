@@ -440,6 +440,77 @@ paths:
             application/json:
               schema:
                 type: string
+  /api/v1/organizations/{orgId}/transfers/{id}/replacement:
+    post:
+      tags:
+      - Personal space
+      summary: "Correct a transfer: the old one is cancelled and the corrected one\
+        \ recorded in one step. Supports Idempotency-Key."
+      operationId: replaceTransfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferReplacementRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+  /api/v1/organizations/{orgId}/transfers/{id}/cancellation:
+    post:
+      tags:
+      - Personal space
+      summary: "Cancel a transfer of declared operations: the transfer and both legs\
+        \ are kept, excluded from every total, atomically."
+      operationId: cancelTransfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancellationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferView"
   /api/v1/organizations/{orgId}/transfers/links:
     post:
       tags:
@@ -536,6 +607,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CommentView"
+  /api/v1/organizations/{orgId}/transactions/{id}/cancellation:
+    post:
+      tags:
+      - Personal space
+      summary: "Cancel a declared operation for good: kept with its history, excluded\
+        \ from every total, never editable again. Requires If-Match."
+      operationId: cancel
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancellationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionView"
   /api/v1/organizations/{orgId}/transactions/declared:
     post:
       tags:
@@ -1249,7 +1358,7 @@ paths:
     post:
       tags:
       - Business finance
-      operationId: cancel
+      operationId: cancel_1
       parameters:
       - name: orgId
         in: path
@@ -1677,7 +1786,7 @@ paths:
     post:
       tags:
       - Personal space
-      summary: Declare what an account held at the end of a day.
+      summary: Declare what an account held at the end of a day. Supports Idempotency-Key.
       operationId: declareBalance
       parameters:
       - name: orgId
@@ -1692,6 +1801,11 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
       requestBody:
         content:
           application/json:
@@ -1699,12 +1813,12 @@ paths:
               $ref: "#/components/schemas/BalanceDeclarationRequest"
         required: true
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BalanceDeclarationView"
+                type: string
   /api/v1/organizations/{id}/members:
     get:
       tags:
@@ -2834,6 +2948,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseDeliveryView"
+  /api/v1/organizations/{orgId}/transfers/{id}:
+    get:
+      tags:
+      - Personal space
+      operationId: transfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferView"
+    delete:
+      tags:
+      - Personal space
+      summary: Unlink a transfer. Both operations stay and count again as income and
+        expense. A cancelled transfer is kept (409).
+      operationId: unlinkTransfer
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
   /api/v1/organizations/{orgId}/transactions:
     get:
       tags:
@@ -2940,6 +3101,13 @@ paths:
         in: query
         description: "Absent: every row. false: rows that count in totals. true: excluded\
           \ rows only."
+        required: false
+        schema:
+          type: boolean
+      - name: cancelled
+        in: query
+        description: "Absent: every row. true: cancelled declared operations only.\
+          \ false: every other row."
         required: false
         schema:
           type: boolean
@@ -3506,6 +3674,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PersonalOverview"
+  /api/v1/organizations/{orgId}/personal-analytics:
+    get:
+      tags:
+      - Personal space
+      summary: "Breakdowns of a period (default: current month) per currency: by category,\
+        \ account, account and category, day and month. Same rules as the overview,\
+        \ so each adds up to it."
+      operationId: analytics
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalAnalytics"
   /api/v1/organizations/{orgId}/imports/{id}:
     get:
       tags:
@@ -3915,29 +4117,6 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SessionView"
-  /api/v1/organizations/{orgId}/transfers/{id}:
-    delete:
-      tags:
-      - Personal space
-      summary: Unlink a transfer. Both operations stay and count again as income and
-        expense.
-      operationId: unlinkTransfer
-      parameters:
-      - name: orgId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "204":
-          description: No Content
   /api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}:
     delete:
       tags:
@@ -4134,6 +4313,15 @@ components:
           - string
           - "null"
           format: uuid
+        cancelledAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        cancellationReason:
+          type:
+          - string
+          - "null"
     SecurityPolicyRequest:
       type: object
       properties:
@@ -4188,6 +4376,11 @@ components:
       required:
       - firstName
       - lastName
+    UserFeatures:
+      type: object
+      properties:
+        personalSpace:
+          type: boolean
     UserProfile:
       type: object
       properties:
@@ -4211,6 +4404,8 @@ components:
         createdAt:
           type: string
           format: date-time
+        features:
+          $ref: "#/components/schemas/UserFeatures"
     PushDeviceRequest:
       type: object
       properties:
@@ -4551,22 +4746,62 @@ components:
       - bookingDate
       - fromAccountId
       - toAccountId
-    TransferLinkRequest:
+    TransferReplacementRequest:
       type: object
       properties:
-        outgoingTransactionId:
+        fromAccountId:
           type:
           - string
           - "null"
           format: uuid
-        incomingTransactionId:
+        toAccountId:
           type:
           - string
           - "null"
           format: uuid
+        amountMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        bookingDate:
+          type:
+          - string
+          - "null"
+          format: date
+        receivedAmountMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        description:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 0
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 3
       required:
-      - incomingTransactionId
-      - outgoingTransactionId
+      - amountMinor
+      - bookingDate
+      - fromAccountId
+      - toAccountId
+    CancellationRequest:
+      type: object
+      properties:
+        reason:
+          type:
+          - string
+          - "null"
+          maxLength: 500
+          minLength: 3
+      required:
+      - reason
     TransferView:
       type: object
       properties:
@@ -4585,6 +4820,41 @@ components:
         createdAt:
           type: string
           format: date-time
+        cancelledAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        cancellationReason:
+          type:
+          - string
+          - "null"
+        replacesTransferId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        replacedByTransferId:
+          type:
+          - string
+          - "null"
+          format: uuid
+    TransferLinkRequest:
+      type: object
+      properties:
+        outgoingTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        incomingTransactionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - incomingTransactionId
+      - outgoingTransactionId
     CorrectionRequest:
       type: object
       properties:
@@ -6722,6 +6992,144 @@ components:
           - string
           - "null"
           format: date-time
+    AccountCategoryFlow:
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - "null"
+        direction:
+          type: string
+          enum:
+          - IN
+          - OUT
+        amountMinor:
+          type: integer
+          format: int64
+        operations:
+          type: integer
+          format: int64
+        transferFees:
+          type: boolean
+    AccountFlow:
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        accountName:
+          type: string
+        incomeMinor:
+          type: integer
+          format: int64
+        expensesMinor:
+          type: integer
+          format: int64
+        transferFeesMinor:
+          type: integer
+          format: int64
+        operations:
+          type: integer
+          format: int64
+    CategoryFlow:
+      type: object
+      properties:
+        categoryId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - "null"
+        categoryKind:
+          type:
+          - string
+          - "null"
+        direction:
+          type: string
+          enum:
+          - IN
+          - OUT
+        amountMinor:
+          type: integer
+          format: int64
+        operations:
+          type: integer
+          format: int64
+    CurrencyAnalytics:
+      type: object
+      properties:
+        currency:
+          type: string
+        incomeMinor:
+          type: integer
+          format: int64
+        expensesMinor:
+          type: integer
+          format: int64
+        transferFeesMinor:
+          type: integer
+          format: int64
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryFlow"
+        byAccount:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountFlow"
+        byAccountCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountCategoryFlow"
+        byDay:
+          type: array
+          items:
+            $ref: "#/components/schemas/PeriodFlow"
+        byMonth:
+          type: array
+          items:
+            $ref: "#/components/schemas/PeriodFlow"
+    PeriodFlow:
+      type: object
+      properties:
+        period:
+          type: string
+        incomeMinor:
+          type: integer
+          format: int64
+        expensesMinor:
+          type: integer
+          format: int64
+        transferFeesMinor:
+          type: integer
+          format: int64
+    PersonalAnalytics:
+      type: object
+      properties:
+        nature:
+          type: string
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        byCurrency:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurrencyAnalytics"
     PageResponseImportJobView:
       type: object
       properties:
@@ -6898,6 +7306,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CurrencyTotal"
+        archivedAccountsLeftOut:
+          type: integer
+          format: int32
     CurrencyTotal:
       type: object
       properties:

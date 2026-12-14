@@ -125,6 +125,27 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | WEBHOOK_DISABLED | Ping or redelivery on a disabled endpoint |
 | EXPORT_TOO_LARGE / AGGREGATE_OVERFLOW | Export above the row cap, or a sum outside the 64-bit range |
 
+## Personal space (KORAYA Personnel, ADR-0024/0025)
+When the server runs with `fincore.personal.enabled=false`, every personal path answers `404 NOT_FOUND`, exactly like an unknown organization.
+
+| Status | Code | Meaning |
+|---|---|---|
+| 403 | NOT_AVAILABLE_FOR_SPACE_KIND | The operation exists in business organizations only (or personal spaces only) |
+| 404 | PERSONAL_SPACE_NOT_FOUND | `GET /me/personal-space` before the space is opened |
+| 409 | IMPORTED_IS_IMMUTABLE / EDIT_INSTEAD | An imported operation is corrected, never edited; a declared one is edited, never corrected |
+| 409 | EXCLUDED / ALREADY_EXCLUDED / NOT_EXCLUDED | Exclusion state does not allow the action |
+| 409 | CANCELLED | The operation or transfer is cancelled: it never changes again and a cancelled transfer is never unlinked |
+| 409 | ALREADY_CANCELLED | Second cancellation, or replacement of a transfer already cancelled or replaced |
+| 409 | IMPORTED_NOT_CANCELLABLE | An imported operation is excluded or corrected, never cancelled |
+| 409 | IMPORTED_LEG | A transfer with an imported leg is unlinked, not cancelled |
+| 409 | ALREADY_LINKED / ALREADY_WITHDRAWN | Operation already a transfer leg; balance declaration already withdrawn |
+| 422 | TRANSFER_LEG / TRANSFER_LEG_DIRECTION | Acting on one leg alone (exclude, correct, cancel) or flipping its direction; act on the transfer |
+| 422 | TRANSFER_DIRECTION / TRANSFER_AMOUNT_MISMATCH / SAME_ACCOUNT / SAME_TRANSACTION | Transfer shape: debit to credit, received never above sent in one currency, two different accounts |
+| 422 | RECEIVED_AMOUNT_REQUIRED | Transfer across currencies without the received amount (no rate is invented) |
+| 422 | HAS_ACTIVE_CORRECTION / CORRECTED_ROW_INCLUDED | Re-including would count the same money twice |
+| 422 | CATEGORY_KIND_MISMATCH | An INCOME category holds money in only, an EXPENSE category money out only (ANY: both); also refused when a kind change or an archive reassignment would contradict existing operations |
+| 422 | PERIOD_TOO_LONG | Overview or analytics period above 5 years, or too much detail for one analytics answer |
+
 ## 429 Too Many Requests
 | Code | Meaning |
 |---|---|
