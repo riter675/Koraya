@@ -145,7 +145,8 @@ class PrivacyService(
             """SELECT t.id, t.account_id AS "accountId", t.origin, t.booking_date AS "bookingDate", t.value_date AS "valueDate",
                       t.amount_minor AS "amountMinor", t.currency, t.description, t.transaction_type AS "transactionType",
                       c.name AS category, t.internal_reference AS "reference", t.excluded_at AS "excludedAt", t.exclusion_reason AS "exclusionReason",
-                      t.corrects_transaction_id AS "correctsTransactionId", t.created_at AS "createdAt"
+                      t.corrects_transaction_id AS "correctsTransactionId", t.cancelled_at AS "cancelledAt",
+                      t.cancellation_reason AS "cancellationReason", t.created_at AS "createdAt"
                FROM financial_transaction t LEFT JOIN transaction_category c ON c.id = t.category_id
                WHERE t.organization_id = :s ORDER BY t.booking_date, t.id LIMIT :lim""",
             userId, "s" to space, "lim" to PersonalDataExport.PERSONAL_TRANSACTION_LIMIT + 1,
@@ -160,7 +161,8 @@ class PrivacyService(
             "transactions" to transactions.take(PersonalDataExport.PERSONAL_TRANSACTION_LIMIT),
             "transactionsTruncated" to (transactions.size > PersonalDataExport.PERSONAL_TRANSACTION_LIMIT),
             "transfers" to rows(
-                """SELECT id, outgoing_transaction_id AS "outgoingTransactionId", incoming_transaction_id AS "incomingTransactionId", created_at AS "createdAt"
+                """SELECT id, outgoing_transaction_id AS "outgoingTransactionId", incoming_transaction_id AS "incomingTransactionId", created_at AS "createdAt",
+                          cancelled_at AS "cancelledAt", cancellation_reason AS "cancellationReason", replaces_transfer_id AS "replacesTransferId"
                    FROM transfer WHERE organization_id = :s ORDER BY created_at""", userId, "s" to space),
             "balanceDeclarations" to rows(
                 """SELECT account_id AS "accountId", balance_minor AS "balanceMinor", currency, as_of_date AS "asOfDate", note,

@@ -197,7 +197,7 @@ class BalanceService(
             FROM transfer x
             JOIN financial_transaction o ON o.id = x.outgoing_transaction_id
             JOIN financial_transaction i ON i.id = x.incoming_transaction_id
-            WHERE x.organization_id = :org AND o.booking_date BETWEEN :from AND :to
+            WHERE x.organization_id = :org AND x.cancelled_at IS NULL AND o.booking_date BETWEEN :from AND :to
             GROUP BY o.currency
             """.trimIndent(),
         ).param("org", orgId).param("from", Date.valueOf(start)).param("to", Date.valueOf(end))

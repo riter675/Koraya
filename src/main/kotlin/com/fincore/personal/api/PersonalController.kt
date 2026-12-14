@@ -88,6 +88,19 @@ data class TransferRequest(
     @field:Size(max = 500) val description: String? = null,
 )
 
+data class CancellationRequest(@field:NotBlank @field:Size(min = 3, max = 500) val reason: String?)
+
+/** The corrected transfer, plus why the old one is cancelled (default « Corrigé »). */
+data class TransferReplacementRequest(
+    @field:NotNull val fromAccountId: UUID?,
+    @field:NotNull val toAccountId: UUID?,
+    @field:NotNull val amountMinor: Long?,
+    @field:NotNull val bookingDate: LocalDate?,
+    val receivedAmountMinor: Long? = null,
+    @field:Size(max = 500) val description: String? = null,
+    @field:Size(min = 3, max = 500) val reason: String? = null,
+)
+
 data class TransferLinkRequest(@field:NotNull val outgoingTransactionId: UUID?, @field:NotNull val incomingTransactionId: UUID?)
 
 data class BalanceDeclarationRequest(
@@ -163,6 +176,12 @@ class PersonalController(
     ): TransactionView = declared.correct(orgId, id, ifMatchVersion(ifMatch),
         CorrectionValues(b.bookingDate!!, b.amountMinor!!, b.description!!, b.valueDate, b.transactionType), b.reason!!)
 
+    @Operation(summary = "Cancel a declared operation for good: kept with its history, excluded from every total, never editable again. Requires If-Match.")
+    @PostMapping("/organizations/{orgId}/transactions/{id}/cancellation")
+    fun cancel(
+        @PathVariable orgId: UUID, @PathVariable id: UUID, @RequestHeader("If-Match") ifMatch: String, @Valid @RequestBody b: CancellationRequest,
+    ): ResponseEntity<TransactionView> = declared.cancel(orgId, id, ifMatchVersion(ifMatch), b.reason!!).tagged()
+
     // --- Transfers ---------------------------------------------------------------------------
 
     @Operation(summary = "Record a transfer between two of your accounts (two declared legs). Supports Idempotency-Key.")
@@ -188,18 +207,44 @@ class PersonalController(
     @GetMapping("/organizations/{orgId}/transfers")
     fun listTransfers(@PathVariable orgId: UUID, @RequestParam(required = false) limit: Int?): List<TransferView> = transfers.list(orgId, limit ?: 200)
 
-    @Operation(summary = "Unlink a transfer. Both operations stay and count again as income and expense.")
+    @GetMapping("/organizations/{orgId}/transfers/{id}")
+    fun transfer(@PathVariable orgId: UUID, @PathVariable id: UUID): TransferView = transfers.get(orgId, id)
+
+    @Operation(summary = "Cancel a transfer of declared operations: the transfer and both legs are kept, excluded from every total, atomically.")
+    @PostMapping("/organizations/{orgId}/transfers/{id}/cancellation")
+    fun cancelTransfer(@PathVariable orgId: UUID, @PathVariable id: UUID, @Valid @RequestBody b: CancellationRequest): TransferView =
+        transfers.cancel(orgId, id, b.reason!!)
+
+    @Operation(summary = "Correct a transfer: the old one is cancelled and the corrected one recorded in one step. Supports Idempotency-Key.")
+    @PostMapping("/organizations/{orgId}/transfers/{id}/replacement")
+    fun replaceTransfer(
+        @PathVariable orgId: UUID, @PathVariable id: UUID,
+        @Valid @RequestBody b: TransferReplacementRequest,
+        @RequestHeader("Idempotency-Key", required = false) key: String?,
+    ): ResponseEntity<String> {
+        val op = {
+            StoredResponse(201, Json.write(transfers.replace(orgId, id, TransferInput(b.fromAccountId!!, b.toAccountId!!, b.amountMinor!!, b.bookingDate!!,
+                b.receivedAmountMinor, b.description), b.reason)))
+        }
+        return replayable(if (key != null) idempotency.execute("transfer.replace", CurrentPrincipal.get().subjectId, key, "$orgId|$id|${Json.write(b)}", op) else op())
+    }
+
+    @Operation(summary = "Unlink a transfer. Both operations stay and count again as income and expense. A cancelled transfer is kept (409).")
     @DeleteMapping("/organizations/{orgId}/transfers/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun unlinkTransfer(@PathVariable orgId: UUID, @PathVariable id: UUID) = transfers.unlink(orgId, id)
 
     // --- Balances ----------------------------------------------------------------------------
 
-    @Operation(summary = "Declare what an account held at the end of a day.")
+    @Operation(summary = "Declare what an account held at the end of a day. Supports Idempotency-Key.")
     @PostMapping("/organizations/{orgId}/accounts/{accountId}/balance-declarations")
-    @ResponseStatus(HttpStatus.CREATED)
-    fun declareBalance(@PathVariable orgId: UUID, @PathVariable accountId: UUID, @Valid @RequestBody b: BalanceDeclarationRequest): BalanceDeclarationView =
-        balances.declare(orgId, accountId, b.balanceMinor!!, b.asOfDate!!, b.note)
+    fun declareBalance(
+        @PathVariable orgId: UUID, @PathVariable accountId: UUID, @Valid @RequestBody b: BalanceDeclarationRequest,
+        @RequestHeader("Idempotency-Key", required = false) key: String?,
+    ): ResponseEntity<String> {
+        val op = { StoredResponse(201, Json.write(balances.declare(orgId, accountId, b.balanceMinor!!, b.asOfDate!!, b.note))) }
+        return replayable(if (key != null) idempotency.execute("balance.declare", CurrentPrincipal.get().subjectId, key, "$orgId|$accountId|${Json.write(b)}", op) else op())
+    }
 
     @GetMapping("/organizations/{orgId}/balance-declarations")
     fun declarations(@PathVariable orgId: UUID, @RequestParam(required = false) accountId: UUID?): List<BalanceDeclarationView> =

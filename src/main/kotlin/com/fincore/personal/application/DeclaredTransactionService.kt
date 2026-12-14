@@ -76,7 +76,7 @@ class DeclaredTransactionService(
         val clean = validate(op.bookingDate, op.amountMinor, op.description, op.valueDate, op.transactionType)
         val reference = op.reference?.trim()?.takeIf { it.isNotEmpty() }
         if ((reference?.length ?: 0) > 140) throw ValidationException("reference exceeds 140 characters")
-        op.categoryId?.let { requireCategory(orgId, it) }
+        op.categoryId?.let { TransactionService.checkCategoryKind(requireCategory(orgId, it), op.amountMinor) }
         val id = insertDeclared(orgId, access.userId, op.accountId, account.currency, op.bookingDate, op.valueDate, op.amountMinor,
             clean.description, clean.type, op.categoryId, reference, corrects = null)
         audit.record(AuditEntry("transaction.recorded", actorUserId = access.userId, organizationId = orgId, objectType = "transaction",
@@ -92,6 +92,7 @@ class DeclaredTransactionService(
         if (current.origin != TransactionOrigin.MANUAL) {
             throw ConflictException("An imported operation never changes; correct it with a declared operation instead", "IMPORTED_IS_IMMUTABLE")
         }
+        refuseCancelled(current)
         if (current.excluded) throw ConflictException("Include the operation again before editing it", "EXCLUDED")
         if (current.version != expectedVersion) throw concurrent()
         val nextDate = patch.bookingDate ?: current.bookingDate
@@ -103,6 +104,10 @@ class DeclaredTransactionService(
             throw BusinessRuleException("A transfer leg keeps its direction; unlink the transfer first", "TRANSFER_LEG_DIRECTION")
         }
         if (current.transferId != null && nextAmount != current.amountMinor) checkTransferAmounts(orgId, current, nextAmount)
+        // A direction change must keep the category truthful (R3): recategorize first.
+        if (current.categoryId != null && (nextAmount > 0) != (current.amountMinor > 0)) {
+            TransactionService.checkCategoryKind(categoryKind(orgId, current.categoryId), nextAmount)
+        }
         val changes = linkedMapOf<String, Pair<String?, String?>>()
         fun track(field: String, old: Any?, new: Any?) { if (old != new) changes[field] = old?.toString() to new?.toString() }
         track("bookingDate", current.bookingDate, nextDate)
@@ -134,6 +139,7 @@ class DeclaredTransactionService(
         val access = guard.require(orgId, Permission.TRANSACTION_RECORD)
         val why = requiredReason(reason)
         val current = lock(orgId, id)
+        refuseCancelled(current)
         if (current.excluded) throw ConflictException("The operation is already excluded", "ALREADY_EXCLUDED")
         if (current.transferId != null) throw BusinessRuleException("Unlink the transfer before excluding one of its legs", "TRANSFER_LEG")
         if (current.version != expectedVersion) throw concurrent()
@@ -153,6 +159,7 @@ class DeclaredTransactionService(
         val access = guard.require(orgId, Permission.TRANSACTION_RECORD)
         checkReason(reason)
         val current = lock(orgId, id)
+        refuseCancelled(current)
         if (!current.excluded) throw ConflictException("The operation is not excluded", "NOT_EXCLUDED")
         if (current.version != expectedVersion) throw concurrent()
         if (current.correctedByTransactionId != null) {
@@ -199,6 +206,7 @@ class DeclaredTransactionService(
         if (target.version != expectedVersion) throw concurrent()
         accounts.findAccount(orgId, target.accountId, lockForShare = true)
         val clean = validate(values.bookingDate, values.amountMinor, values.description, values.valueDate, values.transactionType)
+        target.categoryId?.let { TransactionService.checkCategoryKind(categoryKind(orgId, it), values.amountMinor) }
 
         setExcluded(orgId, importedId, expectedVersion, why)
         history(orgId, importedId, access.userId, "excluded", "false", "true", why)
@@ -209,7 +217,57 @@ class DeclaredTransactionService(
         return transactions.get(orgId, id)
     }
 
+    /**
+     * Cancels a declared operation for good (D1): it is kept with its values and history, records who cancelled it,
+     * when and why, and leaves every total at once. It can never be included, edited or cancelled again. A transfer
+     * leg is cancelled with its transfer; an imported operation is excluded or corrected instead.
+     */
+    @Transactional
+    fun cancel(orgId: UUID, id: UUID, expectedVersion: Long, reason: String): TransactionView {
+        val access = guard.require(orgId, Permission.TRANSACTION_RECORD)
+        val why = requiredReason(reason)
+        val current = lock(orgId, id)
+        if (current.cancelledAt != null) throw ConflictException("The operation is already cancelled", "ALREADY_CANCELLED")
+        if (current.origin != TransactionOrigin.MANUAL) {
+            throw ConflictException("An imported operation is excluded or corrected, never cancelled", "IMPORTED_NOT_CANCELLABLE")
+        }
+        if (current.transferId != null) throw BusinessRuleException("Cancel the transfer this operation belongs to", "TRANSFER_LEG")
+        if (current.version != expectedVersion) throw concurrent()
+        markCancelled(orgId, id, access.userId, why, expectedVersion)
+        audit.record(AuditEntry("transaction.cancelled", actorUserId = access.userId, organizationId = orgId, objectType = "transaction",
+            objectId = id.toString(), metadata = mapOf("fromVersion" to expectedVersion)))
+        return transactions.get(orgId, id)
+    }
+
+    /**
+     * Cancels one leg of a transfer being cancelled. Internal: the caller holds the transfer lock and has already
+     * marked the transfer cancelled, which is what lets the database exclude a leg.
+     */
+    internal fun cancelTransferLeg(orgId: UUID, id: UUID, actor: UUID, reason: String) {
+        val current = lock(orgId, id)
+        markCancelled(orgId, id, actor, reason, current.version)
+    }
+
     // ---------------------------------------------------------------- internals
+
+    /** Same instant for both marks: a cancelled row is excluded from the moment it is cancelled, never in between. */
+    private fun markCancelled(orgId: UUID, id: UUID, actor: UUID, reason: String, version: Long) {
+        val n = jdbc.sql(
+            """
+            UPDATE financial_transaction
+               SET cancelled_at = now(), cancelled_by = :u, cancellation_reason = :r,
+                   excluded_at = coalesce(excluded_at, now()), exclusion_reason = coalesce(exclusion_reason, :r),
+                   updated_at = now(), version = version + 1
+            WHERE id = :id AND organization_id = :org AND version = :v AND origin = 'MANUAL' AND cancelled_at IS NULL
+            """.trimIndent(),
+        ).param("u", actor).param("r", reason).param("id", id).param("org", orgId).param("v", version).update()
+        if (n == 0) throw concurrent()
+        history(orgId, id, actor, "cancelled", "false", "true", reason)
+    }
+
+    private fun refuseCancelled(t: TransactionView) {
+        if (t.cancelledAt != null) throw ConflictException("A cancelled operation never changes", "CANCELLED")
+    }
 
     private data class Clean(val description: String, val type: String?)
 
@@ -244,10 +302,15 @@ class DeclaredTransactionService(
         if (received > sent) throw BusinessRuleException("More cannot arrive than left in the same currency", "TRANSFER_AMOUNT_MISMATCH")
     }
 
-    private fun requireCategory(orgId: UUID, categoryId: UUID) {
-        jdbc.sql("SELECT id FROM transaction_category WHERE id = :c AND organization_id = :org AND archived_at IS NULL")
-            .param("c", categoryId).param("org", orgId).query(UUID::class.java).optional().orElseThrow { NotFoundException("Category not found") }
-    }
+    /** An active category of the space; returns its kind. */
+    private fun requireCategory(orgId: UUID, categoryId: UUID): String =
+        jdbc.sql("SELECT kind FROM transaction_category WHERE id = :c AND organization_id = :org AND archived_at IS NULL")
+            .param("c", categoryId).param("org", orgId).query(String::class.java).optional().orElseThrow { NotFoundException("Category not found") }
+
+    /** Kind of a category a row already carries, archived or not. */
+    private fun categoryKind(orgId: UUID, categoryId: UUID): String =
+        jdbc.sql("SELECT kind FROM transaction_category WHERE id = :c AND organization_id = :org")
+            .param("c", categoryId).param("org", orgId).query(String::class.java).single()
 
     @Suppress("LongParameterList")
     private fun insertDeclared(

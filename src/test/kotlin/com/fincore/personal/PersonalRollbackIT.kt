@@ -88,4 +88,33 @@ class PersonalRollbackIT {
         assertThat(flyway(url).info().current().version.version).isEqualTo("20")
         assertThat(scalar(url, "SELECT count(*) FROM organization WHERE kind = 'PERSONAL'")).isEqualTo(1L)
     }
+
+    @Test
+    fun `the V21 rollback refuses and changes nothing while a cancellation exists`() {
+        val url = freshDatabase()
+        flyway(url).migrate()
+        connect(url) { conn ->
+            conn.createStatement().use {
+                it.execute("""INSERT INTO app_user (id, email, email_normalized, password_hash, first_name, last_name, status)
+                              VALUES ('00000000-0000-0000-0000-000000000001', 'a@example.test', 'a@example.test', 'x', 'Test', 'Fictif', 'ACTIVE')""")
+                it.execute("""INSERT INTO organization (id, legal_name, country, created_by, kind)
+                              VALUES ('00000000-0000-0000-0000-000000000002', 'Espace personnel', 'TG', '00000000-0000-0000-0000-000000000001', 'PERSONAL')""")
+                it.execute("""INSERT INTO financial_source (id, organization_id, name, type, created_by)
+                              VALUES ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002', 'Espèces', 'CASH', '00000000-0000-0000-0000-000000000001')""")
+                it.execute("""INSERT INTO financial_account (id, organization_id, source_id, name, currency, created_by)
+                              VALUES ('00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003',
+                                      'Espèces', 'XOF', '00000000-0000-0000-0000-000000000001')""")
+                it.execute("""INSERT INTO financial_transaction (id, organization_id, account_id, origin, recorded_by, booking_date, amount_minor, currency,
+                                                                 description, dedup_fingerprint, original_data)
+                              VALUES ('00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000004',
+                                      'MANUAL', '00000000-0000-0000-0000-000000000001', current_date, -100, 'XOF', 'Test', repeat('a', 64), '{}')""")
+                it.execute("""UPDATE financial_transaction SET cancelled_at = now(), cancelled_by = '00000000-0000-0000-0000-000000000001',
+                                     cancellation_reason = 'Doublon', excluded_at = now(), exclusion_reason = 'Doublon'
+                              WHERE id = '00000000-0000-0000-0000-000000000005'""")
+            }
+        }
+        assertThatThrownBy { rollback(url, scriptV21) }.hasStackTraceContaining("rollback refused: cancelled operations or transfers exist")
+        assertThat(flyway(url).info().current().version.version).isEqualTo("21")
+        assertThat(scalar(url, "SELECT count(*) FROM financial_transaction WHERE cancelled_at IS NOT NULL")).isEqualTo(1L)
+    }
 }

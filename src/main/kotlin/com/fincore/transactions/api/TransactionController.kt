@@ -52,9 +52,10 @@ class TransactionController(private val service: TransactionService) {
     @Suppress("LongParameterList")
     private fun filter(from: LocalDate?, to: LocalDate?, minAmount: Long?, maxAmount: Long?, currency: String?, accountId: UUID?,
                        sourceId: UUID?, categoryId: UUID?, uncategorized: Boolean, type: String?, direction: Direction?, reference: String?,
-                       q: String?, importJobId: UUID?, reconciliation: ReconciliationFilter?, excluded: Boolean? = null) =
+                       q: String?, importJobId: UUID?, reconciliation: ReconciliationFilter?, excluded: Boolean? = null,
+                       cancelled: Boolean? = null) =
         TransactionFilter(from, to, minAmount, maxAmount, currency?.uppercase(), accountId, sourceId, categoryId, uncategorized, type,
-            direction, reference, q, importJobId, reconciliation, excluded)
+            direction, reference, q, importJobId, reconciliation, excluded, cancelled)
 
     @GetMapping("/transactions")
     fun list(
@@ -67,9 +68,10 @@ class TransactionController(private val service: TransactionService) {
         @RequestParam reference: String?, @RequestParam q: String?, @RequestParam importJobId: UUID?,
         @RequestParam reconciliation: ReconciliationFilter?,
         @Parameter(description = "Absent: every row. false: rows that count in totals. true: excluded rows only.") @RequestParam excluded: Boolean?,
+        @Parameter(description = "Absent: every row. true: cancelled declared operations only. false: every other row.") @RequestParam cancelled: Boolean?,
         @RequestParam page: Int?, @RequestParam size: Int?,
     ): PageResponse<TransactionView> = service.list(orgId,
-        filter(from, to, minAmount, maxAmount, currency, accountId, sourceId, categoryId, uncategorized, type, direction, reference, q, importJobId, reconciliation, excluded),
+        filter(from, to, minAmount, maxAmount, currency, accountId, sourceId, categoryId, uncategorized, type, direction, reference, q, importJobId, reconciliation, excluded, cancelled),
         PageRequest.of(page, size))
 
     @GetMapping("/transactions/summary")
