@@ -51,6 +51,8 @@ data class BalanceOverview(
     val accounts: List<AccountBalance>,
     /** Per currency: amounts in different currencies are never added together. */
     val totals: List<CurrencyTotal>,
+    /** Archived accounts that still hold a declaration or counted operations: left out of [accounts] and [totals] (R5). */
+    val archivedAccountsLeftOut: Int = 0,
 )
 
 /** [expensesMinor] excludes transfer fees, which are shown apart and included in [netMinor]. */
@@ -162,7 +164,15 @@ class BalanceService(
             val known = list.filter { it.estimatedBalanceMinor != null }
             CurrencyTotal(currency, known.fold(0L) { acc, b -> add(acc, b.estimatedBalanceMinor!!) }, known.size, list.size - known.size)
         }
-        return BalanceOverview(accounts = rows, totals = totals)
+        val archived = jdbc.sql(
+            """
+            SELECT count(*) FROM financial_account a
+            WHERE a.organization_id = :org AND a.archived_at IS NOT NULL
+              AND (EXISTS (SELECT 1 FROM balance_declaration d WHERE d.account_id = a.id AND d.organization_id = a.organization_id AND d.withdrawn_at IS NULL)
+                   OR EXISTS (SELECT 1 FROM financial_transaction t WHERE t.account_id = a.id AND t.organization_id = a.organization_id AND t.excluded_at IS NULL))
+            """.trimIndent(),
+        ).param("org", orgId).query(Int::class.java).single()
+        return BalanceOverview(accounts = rows, totals = totals, archivedAccountsLeftOut = archived)
     }
 
     /**

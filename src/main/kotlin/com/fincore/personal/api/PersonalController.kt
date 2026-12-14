@@ -7,6 +7,8 @@ import com.fincore.personal.application.CorrectionValues
 import com.fincore.personal.application.DeclaredOperation
 import com.fincore.personal.application.DeclaredPatch
 import com.fincore.personal.application.DeclaredTransactionService
+import com.fincore.personal.application.PersonalAnalytics
+import com.fincore.personal.application.PersonalAnalyticsService
 import com.fincore.personal.application.PersonalOverview
 import com.fincore.personal.application.PersonalSpaceService
 import com.fincore.personal.application.PersonalSpaceView
@@ -117,6 +119,7 @@ class PersonalController(
     private val declared: DeclaredTransactionService,
     private val transfers: TransferService,
     private val balances: BalanceService,
+    private val analytics: PersonalAnalyticsService,
     private val idempotency: IdempotencyService,
 ) {
     // --- The space ---------------------------------------------------------------------------
@@ -265,6 +268,14 @@ class PersonalController(
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) from: LocalDate?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) to: LocalDate?,
     ): PersonalOverview = balances.overview(orgId, from, to)
+
+    @Operation(summary = "Breakdowns of a period (default: current month) per currency: by category, account, account and category, day and month. Same rules as the overview, so each adds up to it.")
+    @GetMapping("/organizations/{orgId}/personal-analytics")
+    fun analytics(
+        @PathVariable orgId: UUID,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) from: LocalDate?,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) to: LocalDate?,
+    ): PersonalAnalytics = analytics.analytics(orgId, from, to)
 
     private fun replayable(r: StoredResponse): ResponseEntity<String> {
         val builder = ResponseEntity.status(r.status).contentType(MediaType.APPLICATION_JSON)
