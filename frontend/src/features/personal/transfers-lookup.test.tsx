@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const GET = vi.fn();
-vi.mock("@/lib/api/client", async (original) => ({ ...(await original<typeof import("@/lib/api/client")>()), api: { GET } }));
+vi.mock("@/features/personal/api", async (original) => ({ ...(await original<typeof import("@/features/personal/api")>()), personalApi: { GET } }));
 const { useTransfersFor } = await import("./data");
 const { PersonalSpaceProvider } = await import("./space");
 const { OperationRow } = await import("./parts/OperationRow");

@@ -1,6 +1,6 @@
 import { ArrowLeftRight } from "lucide-react";
 import type { Operation, TransferDetail } from "../data";
-import { formatPersonalMoney } from "../money";
+import { direction, formatPersonalMoney } from "../money";
 import { operationCaption, rowStatus, transferCounterpart } from "../present";
 
 /**
@@ -33,7 +33,7 @@ export function OperationRow({ op, transfer: detail, withAccount }: { op: Operat
         <span className="ps-op-title">{title}</span>
         <span className="ps-caption ps-muted">{caption}</span>
       </span>
-      <span className={`ps-op-amount ${(op.amountMinor ?? 0) > 0 && !status ? "ps-income" : ""}`}>
+      <span className={`ps-op-amount ${direction(op.amountMinor ?? 0) === "in" && !status ? "ps-income" : ""}`}>
         {status ? <s>{amount}</s> : amount}
         {status ? <span className="sr-only"> (ne compte pas)</span> : null}
       </span>

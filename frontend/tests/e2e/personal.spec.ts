@@ -430,3 +430,41 @@ test.describe("Personnel — saisir (P3.3)", () => {
     expect(problems).toEqual([]);
   });
 });
+
+test.describe("Personnel — amounts beyond 2^53 − 1, from a real import (lossless reading)", () => {
+  // Two imported lines of 2^53 − 1 FCFA (the backend's per-line cap) on a bank account declared at 1 FCFA: the real
+  // backend sums them to 18 014 398 509 481 983, which no JavaScript number holds (JSON.parse would give …984).
+  test("the home, the accounts and the account page show every digit the backend sent", async ({ page }) => {
+    const problems = watchConsole(page);
+    const { person, accounts } = seedPersonal("--large-import");
+    await page.setViewportSize(PHONES[1]!);
+    await login(page, person, "/app/personnel");
+    await page.waitForURL((u) => u.pathname === "/app/personnel");
+
+    await expect(page.locator(".ps-display .sr-only")).toHaveText(loose("18 014 398 509 481 983 FCFA"));
+    await expect(page.locator(".ps-display [aria-hidden]")).toHaveText(loose("18 014 398 509 481 983 FCFA"));
+    await expect(page.locator(".ps-op").filter({ hasText: "Vente terrain A" })).toContainText(loose("+9 007 199 254 740 991 FCFA"));
+    await expectAccessible(page, "home / beyond 2^53");
+    for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `home beyond 2^53 ${p.width}`); }
+    await page.setViewportSize(PHONES[1]!);
+
+    await page.goto("/app/personnel/comptes");
+    await expect(page.locator(".ps-total .ps-figure")).toHaveText([loose("18 014 398 509 481 983 FCFA")]);
+    for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `accounts beyond 2^53 ${p.width}`); }
+    await page.setViewportSize(PHONES[1]!);
+
+    await page.goto(`/app/personnel/comptes/${accounts!.bank}`);
+    await expect(page.locator(".ps-account-head .ps-display")).toHaveText(loose("18 014 398 509 481 983 FCFA"));
+    const calc = page.getByRole("region", { name: "Comment ce solde est estimé" });
+    await expect(calc).toContainText(loose("1 FCFA"));
+    await expect(calc).toContainText(loose("+18 014 398 509 481 982 FCFA"));
+    await expect(page.locator(".ps-op").filter({ hasText: /Vente terrain/ })).toHaveCount(2);
+    for (const row of await page.locator(".ps-op").filter({ hasText: /Vente terrain/ }).all()) {
+      await expect(row).toContainText(loose("+9 007 199 254 740 991 FCFA"));
+    }
+    expect(await page.locator("main").innerText()).not.toMatch(/481\s?984/);
+    await expectAccessible(page, "account / beyond 2^53");
+    for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `account beyond 2^53 ${p.width}`); }
+    expect(problems).toEqual([]);
+  });
+});

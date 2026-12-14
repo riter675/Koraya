@@ -389,7 +389,9 @@
 [data-space="personal"] .ps-month-sentence strong { font-weight: 700; white-space: nowrap; }
 [data-space="personal"] .ps-month .ps-caption { color: #D9CBB5; }
 [data-space="personal"] dl { margin: 0; }
-[data-space="personal"] dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Amounts keep their no-break spaces, so a row that fits renders as before; only a value wider than its row (a sum beyond
+   2^53, say) breaks, inside its digits, instead of pushing the page sideways. */
+[data-space="personal"] dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; text-align: end; }
 
 [data-space="personal"] .ps-story { width: min(80cqi, 320px); border-radius: 22px; overflow: hidden; background: var(--ps-surface); display: grid; }
 [data-space="personal"] .ps-story-photo { aspect-ratio: 16 / 10; border-radius: 0; }

@@ -11,7 +11,8 @@ import {
   useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfersFor,
   type AccountBalance, type CurrencyTotal, type Operation,
 } from "../data";
-import { formatPersonalMoney } from "../money";
+import type { Minor } from "@/lib/formatting/money";
+import { direction, formatPersonalMoney } from "../money";
 import { todayInLome } from "../onboarding";
 import { accountType, byWalletOrder, currencyLabel, greeting, monthToDate, shortDate } from "../present";
 import { useOpenSpace } from "../space";
@@ -142,7 +143,7 @@ function MonthCard({ period, currency }: { period: { from: string; to: string; l
       {main ? (
         <>
           <h2 id="ps-month-title" className="ps-heading ps-month-sentence">
-            {(main.netMinor ?? 0) >= 0 ? (
+            {direction(main.netMinor ?? 0) !== "out" ? (
               <>Vous avez gardé <strong>{formatPersonalMoney(main.netMinor ?? 0, currency)}</strong> ce mois-ci.</>
             ) : (
               <>Ce mois-ci, vos sorties dépassent vos entrées : <strong>{formatPersonalMoney(main.netMinor ?? 0, currency, { signed: true })}</strong>.</>
@@ -151,7 +152,7 @@ function MonthCard({ period, currency }: { period: { from: string; to: string; l
           <dl className="ps-rows">
             <FlowRow label="Entrées" minor={main.incomeMinor ?? 0} currency={currency} direction="in" />
             <FlowRow label="Dépenses" minor={main.expensesMinor ?? 0} currency={currency} direction="out" />
-            {(main.transferFeesMinor ?? 0) > 0 ? <FlowRow label="Frais de virement" minor={main.transferFeesMinor!} currency={currency} direction="out" /> : null}
+            {direction(main.transferFeesMinor ?? 0) === "in" ? <FlowRow label="Frais de virement" minor={main.transferFeesMinor!} currency={currency} direction="out" /> : null}
           </dl>
         </>
       ) : (
@@ -167,7 +168,7 @@ function MonthCard({ period, currency }: { period: { from: string; to: string; l
 }
 
 /** One line of the month: the backend's amount, shown with the sign of its direction (display only, no arithmetic). */
-function FlowRow({ label, minor, currency, direction }: { label: string; minor: number; currency: string; direction: "in" | "out" }) {
+function FlowRow({ label, minor, currency, direction }: { label: string; minor: Minor; currency: string; direction: "in" | "out" }) {
   const text = formatPersonalMoney(minor, currency);
   return (
     <div className="ps-row">

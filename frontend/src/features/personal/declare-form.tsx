@@ -3,11 +3,12 @@ import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Keypad } from "@/components/personal/Keypad";
 import { ErrorBanner } from "@/components/personal/States";
-import { newIdempotencyKey, type Schemas } from "@/lib/api/client";
+import { newIdempotencyKey } from "@/lib/api/client";
+import type { PersonalSchemas } from "./api";
 import { entryToMinor, formatPersonalMoney, toApiMinor, withinEntryLimit } from "./money";
 import { todayInLome } from "./onboarding";
 
-type Declared = Schemas["BalanceDeclarationView"];
+type Declared = PersonalSchemas["BalanceDeclarationView"];
 export interface DeclareIntent { balanceMinor: number; asOfDate: string; idempotencyKey: string }
 
 /**

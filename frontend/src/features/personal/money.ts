@@ -28,10 +28,13 @@ export type KeypadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9
 /**
  * Largest amount the web lets anyone type or send, in minor units, inclusive: 10^15 (10 000 milliards de FCFA).
  *
- * Not the backend's limit: the backend accepts up to 10^18 (`DeclaredTransactionService.MAX_AMOUNT`). The web stays
- * below on purpose, because JSON numbers are read as JavaScript doubles: 10^15 is under Number.MAX_SAFE_INTEGER
- * (2^53 − 1 ≈ 9.007 × 10^15), so every amount the web sends is an exact integer. Raising it would need amounts carried as
- * strings end to end, which is a contract change, not a frontend one.
+ * The backend's own limit for what a person enters: `DeclaredTransactionService.MAX_AMOUNT` = 10^15, applied to declared
+ * operations, transfers and balance declarations. It is below Number.MAX_SAFE_INTEGER (2^53 − 1 ≈ 9.007 × 10^15), so
+ * every amount the web sends is an exact JSON number.
+ *
+ * What the web READS can be larger: an imported line may reach 2^53 − 1 (`Money.MAX_EXACT_MINOR`) and a balance or a
+ * total sums many lines with no such cap. Those are read without loss by the Personnel client (lib/api/lossless-json.ts)
+ * and formatted from BigInt.
  */
 export const MAX_ENTRY_MINOR = 10n ** 15n;
 

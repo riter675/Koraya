@@ -37,7 +37,7 @@ describe("keypad entry", () => {
   });
 });
 
-describe("amount limits (10^15 minor units, inclusive; the backend accepts up to 10^18)", () => {
+describe("amount limits (10^15 minor units, inclusive, as the backend's MAX_AMOUNT)", () => {
   const ONE_E15 = 1_000_000_000_000_000;
 
   it("keeps the limit below Number.MAX_SAFE_INTEGER, so every amount sent is exact", () => {
@@ -83,5 +83,26 @@ describe("amount limits (10^15 minor units, inclusive; the backend accepts up to
     expect(() => toApiMinor(2n ** 53n + 1n)).toThrow(RangeError);
     expect(() => toApiMinor(10n ** 18n)).toThrow(RangeError);
     expect(() => toApiMinor(1500 as unknown as bigint)).toThrow(TypeError);
+  });
+});
+
+describe("amounts beyond 2^53 − 1 read from the backend (sums of imported lines)", () => {
+  // fr-FR spaces are U+202F / U+00A0: compared as plain spaces, the digits are what matters here.
+  const plain = (s: string) => s.replace(/[\u202f\u00a0]/g, " ");
+
+  it("formats the decimal string digit for digit, in FCFA and in euros", () => {
+    expect(plain(formatPersonalMoney("18014398509481983", "XOF"))).toBe("18 014 398 509 481 983 FCFA");
+    expect(plain(formatPersonalMoney("-9007199254740993", "EUR"))).toBe("−90 071 992 547 409,93 €");
+    expect(plain(formatPersonalMoney("9223372036854775807", "XOF", { signed: true }))).toBe("+9 223 372 036 854 775 807 FCFA");
+  });
+
+  it("reads the direction from the exact value", () => {
+    expect(direction("18014398509481983")).toBe("in");
+    expect(direction("-18014398509481983")).toBe("out");
+  });
+
+  it("refuses a number that has already lost digits, and anything that is not an integer", () => {
+    expect(() => formatPersonalMoney(18014398509481984, "XOF")).toThrow(RangeError);
+    for (const bad of ["1.5", "", "12a", "1e20", " 12"]) expect(() => formatPersonalMoney(bad, "XOF")).toThrow(RangeError);
   });
 });

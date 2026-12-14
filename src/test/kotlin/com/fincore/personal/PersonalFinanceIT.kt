@@ -315,6 +315,33 @@ class PersonalFinanceIT : IntegrationTest() {
         assertThat(adminJdbc.sql("SELECT count(*) FROM transaction_change WHERE transaction_id = :i").param("i", op.id()).query(Long::class.java).single()).isEqualTo(1)
     }
 
+    @Test
+    fun `sums of imported lines beyond 2^53 are written as exact JSON integers`() {
+        // Each imported line is capped at 2^53 - 1 (Money.MAX_EXACT_MINOR); a balance or a total is a sum, so it is not.
+        // The web reads such sums losslessly (frontend lib/api/lossless-json.ts); this pins what the backend sends it.
+        val p = api.personal()
+        val t = p.owner.accessToken
+        assertThat(api.post("${p.path}/accounts/${p.bank}/balance-declarations", mapOf("balanceMinor" to 1, "asOfDate" to today.minusDays(10).toString()), t).status)
+            .isIn(200, 201)
+        val day = today.minusDays(2).let { "%02d/%02d/%d".format(it.dayOfMonth, it.monthValue, it.year) }
+        val first = importOne(p, "$day;Vente terrain A;9007199254740991")
+        importOne(p, "$day;Vente terrain B;9 007 199 254 740 991")
+        assertThat(row(first)["amount_minor"]).isEqualTo("9007199254740991")
+
+        // 1 + 2 x (2^53 - 1) = 18 014 398 509 481 983: odd and above 2^53, so no IEEE double holds it.
+        val raw = api.get("${p.path}/balances", t).also { assertThat(it.status).isEqualTo(200) }.raw
+        assertThat(raw).contains("\"flowsSinceMinor\":18014398509481982", "\"estimatedBalanceMinor\":18014398509481983")
+        assertThat(raw).`as`("never the rounded double").doesNotContain("18014398509481984", "E16")
+        val overview = api.get("${p.path}/personal-overview?from=${today.minusDays(30)}&to=$today", t).raw
+        assertThat(overview).contains("\"incomeMinor\":18014398509481982")
+
+        // One line above 2^53 - 1 is refused by the import, never stored rounded.
+        val ref = UUID.randomUUID().toString().take(8)
+        api.importCsv(p.asOrg(), p.bank, "Date;Libelle;Montant;Reference\n$day;Trop grand;9007199254740992;R-$ref\n", allowPartial = true)
+        outbox.drain()
+        assertThat(api.get("${p.path}/transactions?accountId=${p.bank}&reference=R-$ref", t).json("items").size()).isZero()
+    }
+
     private companion object {
         const val DECLARED_MAX = 1_000_000_000_000_000L
     }

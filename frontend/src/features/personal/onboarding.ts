@@ -1,4 +1,4 @@
-import { api, unwrap, type Schemas } from "@/lib/api/client";
+import { personalApi, unwrapPersonal, type PersonalSchemas } from "./api";
 
 /**
  * Arrival (lot P3.1): open the space, create the accounts the person ticked, optionally declare their balances.
@@ -10,9 +10,9 @@ import { api, unwrap, type Schemas } from "@/lib/api/client";
  */
 
 export type AccountKind = "cash" | "momo" | "bank" | "other";
-type SourceType = NonNullable<Schemas["CreateSourceRequest"]["type"]>;
-export type Account = Schemas["AccountView"];
-type Source = Schemas["SourceView"];
+type SourceType = NonNullable<PersonalSchemas["CreateSourceRequest"]["type"]>;
+export type Account = PersonalSchemas["AccountView"];
+type Source = PersonalSchemas["SourceView"];
 
 export interface KindSpec { kind: AccountKind; label: string; hint: string; sourceType: SourceType; module: string }
 
@@ -59,11 +59,11 @@ export function planAccounts(choices: readonly Choice[], accounts: readonly Acco
 }
 
 export async function openSpace(defaultCurrency: string) {
-  return unwrap(api.POST("/api/v1/me/personal-space", { body: { defaultCurrency } }));
+  return unwrapPersonal(personalApi.POST("/api/v1/me/personal-space", { body: { defaultCurrency } }));
 }
 
 export async function listAccounts(spaceId: string) {
-  return unwrap(api.GET("/api/v1/organizations/{orgId}/accounts", { params: { path: { orgId: spaceId } } }));
+  return unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/accounts", { params: { path: { orgId: spaceId } } }));
 }
 
 /** Creates what is missing and returns the backend's accounts, in the order the person ticked them. */
@@ -71,7 +71,7 @@ export async function ensureAccounts(spaceId: string, choices: readonly Choice[]
   const path = { orgId: spaceId };
   const [accounts, sources] = await Promise.all([
     listAccounts(spaceId),
-    unwrap(api.GET("/api/v1/organizations/{orgId}/sources", { params: { path } })),
+    unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/sources", { params: { path } })),
   ]);
   const result: Account[] = [];
   // Sequential on purpose: a failure stops at a known point and the next attempt resumes from there.
@@ -80,8 +80,8 @@ export async function ensureAccounts(spaceId: string, choices: readonly Choice[]
     const name = accountName(step.choice);
     const sourceId = step.action === "create-account"
       ? step.sourceId
-      : (await unwrap(api.POST("/api/v1/organizations/{orgId}/sources", { params: { path }, body: { name, type: spec(step.choice.kind).sourceType } }))).id!;
-    result.push(await unwrap(api.POST("/api/v1/organizations/{orgId}/accounts", {
+      : (await unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/sources", { params: { path }, body: { name, type: spec(step.choice.kind).sourceType } }))).id!;
+    result.push(await unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/accounts", {
       params: { path }, body: { sourceId, name, currency: step.choice.currency },
     })));
   }
@@ -91,7 +91,7 @@ export async function ensureAccounts(spaceId: string, choices: readonly Choice[]
 export interface DeclarationIntent { accountId: string; balanceMinor: number; asOfDate: string; idempotencyKey: string }
 
 export async function declareBalance(spaceId: string, intent: DeclarationIntent) {
-  return unwrap(api.POST("/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations", {
+  return unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations", {
     params: { path: { orgId: spaceId, accountId: intent.accountId }, header: { "Idempotency-Key": intent.idempotencyKey } },
     body: { balanceMinor: intent.balanceMinor, asOfDate: intent.asOfDate },
   }));
@@ -118,9 +118,9 @@ export function modulesSentence(accounts: readonly Account[]): string {
 export async function addAccount(spaceId: string, input: { kind: AccountKind; name: string; currency: string }): Promise<Account> {
   const path = { orgId: spaceId };
   const type = spec(input.kind).sourceType;
-  const sources = await unwrap(api.GET("/api/v1/organizations/{orgId}/sources", { params: { path } }));
+  const sources = await unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/sources", { params: { path } }));
   const existing = sources.find((s) => !s.archived && s.type === type);
   const sourceId = existing?.id
-    ?? (await unwrap(api.POST("/api/v1/organizations/{orgId}/sources", { params: { path }, body: { name: spec(input.kind).label, type } }))).id!;
-  return unwrap(api.POST("/api/v1/organizations/{orgId}/accounts", { params: { path }, body: { sourceId, name: input.name.trim(), currency: input.currency } }));
+    ?? (await unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/sources", { params: { path }, body: { name: spec(input.kind).label, type } }))).id!;
+  return unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/accounts", { params: { path }, body: { sourceId, name: input.name.trim(), currency: input.currency } }));
 }

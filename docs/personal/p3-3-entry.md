@@ -90,10 +90,10 @@ On screen (`OperationRow`, new `TransferDetailsNotice`, used by Accueil › Réc
 - Used for the balance declaration, the expense or income, and both transfer amounts. Save buttons stay disabled outside
   the limit. If a conversion is still refused, nothing is sent and the add sheet says « Ce montant dépasse la limite de
   saisie : rien n'a été envoyé ».
-- **The backend's limit is 10^18, not 10^15** (`DeclaredTransactionService.MAX_AMOUNT`). The review asked to align on
-  10^15 as the backend limit; that premise was wrong. The web keeps 10^15 on purpose, below `Number.MAX_SAFE_INTEGER`
-  (≈ 9.007 × 10^15). Aligning on 10^18 would make amounts inexact in JavaScript; lowering the backend would change a
-  business rule. The old comment that called 10^15 « the backend's MAX_AMOUNT » is corrected.
+- **Erratum.** This bullet first said « the backend's limit is 10^18, not 10^15 » and that the review's premise was
+  wrong. That was a misreading of `1_000_000_000_000_000L`, which is **10^15**: the review was right. The web's limit
+  equals the backend's `DeclaredTransactionService.MAX_AMOUNT` (declared operations, transfers, balance declarations),
+  and both are below `Number.MAX_SAFE_INTEGER` (≈ 9.007 × 10^15). See « Second correction after review ».
 
 ### Tests run for the correction
 
@@ -114,15 +114,116 @@ On screen (`OperationRow`, new `TransferDetailsNotice`, used by Accueil › Réc
 
 ### Limits of the correction
 
-- The « Ce montant dépasse la limite de saisie » message is defence in depth: the keypad cannot produce such an amount,
-  and no UI test reaches it (only `toApiMinor` itself is tested). In the balance declaration the same refusal would
-  show the generic error banner; it is equally unreachable from the keypad.
+- The « Ce montant dépasse la limite de saisie » message is defence in depth: the keypad cannot produce such an amount.
+  At this stage no UI test reached it; one was added in the second correction. In the balance declaration the same
+  refusal would show the generic error banner; it is equally unreachable from the keypad.
 - When a transfer's details failed, its two legs are not collapsed on Accueil › Récemment: both may appear, each marked
   « détails indisponibles ».
-- Amounts the backend returns above 2^53 (possible up to 10^18, for instance by import) are read inexactly by the
-  browser's JSON parser. This is a limit of the P1 contract (amounts as JSON numbers), not fixed here; it needs amounts
-  as strings end to end, a contract decision.
+- ~~Amounts the backend returns above 2^53 (possible up to 10^18, for instance by import) are read inexactly.~~ The
+  range was wrong (see the erratum) and the defect is fixed in the second correction, without a contract change.
 - The 503 behaviour was simulated by request interception; a real backend outage was not tested.
+
+## Second correction after review: amounts beyond 2^53 and the limit message
+
+Frontend and tests only. No backend business rule, no API contract, no Entreprise screen changed.
+
+### What the backend really allows (investigation)
+
+| Amount | Limit | Where |
+| --- | --- | --- |
+| An operation, a transfer or a balance that a person enters | ±10^15 minor units | `DeclaredTransactionService.MAX_AMOUNT`, used by `TransferService` and `BalanceService` |
+| One imported line | ±(2^53 − 1) | `Money.fromDecimal` / `Money.MAX_EXACT_MINOR`; imports are allowed in a personal space (`IMPORT_CREATE` is not business-only) |
+| A sum: estimated balance, flows since a declaration, totals per currency, monthly income/expenses/fees, analytics | the Kotlin `Long` range (≈ ±9.22 × 10^18), overflow refused by `Math.addExact` / `longValueExact` | `BalanceService`, `PersonalAnalyticsService` |
+
+So no single operation exceeds 2^53 − 1. A sum can: two imported lines of 2^53 − 1 already give 18 014 398 509 481 982.
+Jackson writes a `Long` as its exact digits (pinned by the new backend test). The loss happened in the browser:
+`JSON.parse` turns every number into a double. Before this correction such a figure was **not shown wrong but refused**:
+`toBigInt` rejects any unsafe number, so the screen showing it broke with a RangeError (reproduced by the new UI test
+with the reader switched off).
+
+### How amounts are now read
+
+- `lib/api/lossless-json.ts`: before parsing, every **integer literal outside ±(2^53 − 1)** in a JSON response is
+  rewritten as a JSON string with the same digits. String contents (descriptions, references, keys) are skipped,
+  decimals and exponents are left alone, and safe integers stay numbers. It runs as an openapi-fetch `onResponse`
+  middleware.
+- `features/personal/api.ts`: `personalApi`, the client every Personnel query and mutation now uses (same BFF, same CSRF
+  header, plus that middleware). Entreprise keeps the shared `api` client, unchanged (only `csrf` is now exported).
+- Types: `PersonalSchemas` / `LosslessAmounts` type every `…Minor` field as `number | string`. The compiler then refuses
+  `amount > 0` or arithmetic on them. The three comparisons it found (`OperationRow`, and the net and fees of the month
+  block on `Home`) now use `direction()`, which works in BigInt; `FlowRow` and `AnimatedMoney` take a `Minor`.
+- Display: `Minor` (lib/formatting/money.ts) also accepts a decimal string. `toBigInt` converts it exactly, refuses
+  anything that is not an integer, and still refuses an unsafe *number* (one that has already lost digits).
+  `formatMoney` formats the decimal string itself. `AnimatedMoney` compares values in BigInt and animates only between
+  safe integers; larger ones just change.
+- Requests do not change. Everything the web sends is ≤ 10^15 and travels as an exact JSON number through `toApiMinor`.
+  « Decimal strings » exist only inside the web, between the reader and the formatter.
+- Layout: `dd` no longer forbids wrapping. Rows that fit render as before, because amounts only contain no-break spaces.
+  An amount wider than its row now breaks inside its digits instead of widening the page (found by the new e2e test:
+  29 px of overflow at 360 px).
+- Why not strings in the API: that is a contract change for every client (Entreprise web, mobile app, API keys). The
+  backend already sends exact digits, so reading them without loss is enough here.
+
+### The limit message, through the interface
+
+`parts/AddSheet.limit.test.tsx` (3 tests) shows « Ce montant dépasse la limite de saisie : rien n'a été envoyé. » as an
+alert, for an expense, an income and a transfer (after the review step). It also checks that nothing is posted and the
+sheet does not close, and that the message goes away once the amount changes. The keypad and the save buttons both stop
+at 10^15, so the test switches off only that first line of defence: the save buttons' limit check is mocked to accept,
+and each typed digit is worth 10^15. The refusing conversion is the real `toApiMinor`.
+
+### Failure recovery
+
+The retry tests are kept, with only their module mock now pointing at `personalApi`: 10 unit tests in `transfers-lookup.test.tsx` and the Playwright test « a transfer
+whose details cannot be loaded says so, and « Réessayer » brings them back ». **The 503 in that test is simulated:**
+`page.route` intercepts the browser's requests and answers 503 itself. The real backend never failed. A genuine outage
+(backend stopped, network cut, proxy timeout) has not been tested.
+
+### Tests run for the second correction
+
+- Backend, run with Gradle and Testcontainers. These are new tests only; no backend code changed.
+  - `PersonalFinanceIT` 8/8, including the new « sums of imported lines beyond 2^53 are written as exact JSON
+    integers ».
+  - In that test, two real CSV imports of 2^53 − 1 FCFA (one written « 9 007 199 254 740 991 ») go into a personal
+    account declared at 1 FCFA.
+  - The raw `/balances` text contains `"flowsSinceMinor":18014398509481982` and
+    `"estimatedBalanceMinor":18014398509481983`, and never `…984`.
+  - The raw `/personal-overview` text contains `"incomeMinor":18014398509481982`.
+  - An imported line of 2^53 is refused and not stored.
+  - `MoneyTest` 5/5 (per-line cap, unchanged).
+- Web unit tests (`npm run check`): 0 errors, the same 2 config warnings, **Vitest 133/133** (115 before):
+  - `lib/api/lossless-json.test.ts` (10):
+    - it first shows the defect (`JSON.parse` gives …984);
+    - ±(2^53 − 1) stay numbers, and 2^53, 10^18 and the Long bounds become strings;
+    - it works in arrays, nested objects and with whitespace, and digits inside strings, escaped quotes and keys are
+      left untouched;
+    - decimals and exponents are left untouched, and the text is unchanged when there is nothing to do;
+    - for the middleware: status and headers are kept, problem+json bodies are read, and non-JSON and 204 responses are
+      left to openapi-fetch.
+  - `money.test.ts` (+3): decimal strings are formatted digit for digit in FCFA and EUR (up to the Long maximum);
+    `direction()` reads them; an already-rounded number and non-integers are refused.
+  - `large-amounts.test.tsx` (2): the account page, rendered through the real `personalApi`, from raw JSON text, shows
+    18 014 398 509 481 983, +18 014 398 509 481 982 and two lines of +9 007 199 254 740 991, never …984. With the
+    reader switched off this test fails (RangeError). `AnimatedMoney` shows decimal-string amounts exactly, both
+    on screen and to screen readers.
+  - `parts/AddSheet.limit.test.tsx` (3), as above.
+- `npm run build`, then the full `npx playwright test`: **33/33** (32 before), Entreprise suites included.
+  - New e2e test « Personnel — amounts beyond 2^53 − 1, from a real import ».
+  - `seed-personal.mjs --large-import` imports the two lines into the local compose backend and checks the raw JSON.
+  - In Chrome, the test checks that the home (both the drawn figure and the screen-reader text), Comptes and the account
+    page show every digit, never …984.
+  - It also checks that no page overflows at 360, 393 and 412 px, and that axe passes.
+
+### Remaining limits
+
+- An amount beyond 10^16 FCFA breaks inside its digits on a phone (« 18 014 398 509 48 / 1 983 FCFA », even « F / CFA »
+  in the calculation card). This is readable and exact, but not pretty. A smaller font for very long figures would be a
+  design decision.
+- The reader is a hand-written scanner in the response path of every Personnel request. It is covered by the tests above,
+  not by fuzzing.
+- Only the Personnel web reads losslessly. Entreprise web, the mobile app and API consumers still parse amounts as
+  doubles. That is out of scope here, and Entreprise figures stay subject to its own limits.
+- Nothing the web sends exceeds 10^15. Raising that limit would be a backend business rule, not a web change.
 
 ## Not verified
 

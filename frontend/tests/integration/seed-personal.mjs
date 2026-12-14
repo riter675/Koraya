@@ -5,7 +5,7 @@
 // One deliberate difference with the mockups: the backend counts operations dated strictly after a declaration
 // (« au soir du »), so the declarations the mockups date « 1 déc. » are made on the evening of 30 November. Synthetic data only; never point this at a shared or production
 // backend. The backend must run with PERSONAL_ENABLED=true (the local compose default).
-// Usage: node tests/integration/seed-personal.mjs [baseUrl] [--arrival] > <file outside the repo>
+// Usage: node tests/integration/seed-personal.mjs [baseUrl] [--arrival | --large-import] > <file outside the repo>
 // The generated test credentials are written to stdout as JSON, nowhere else.
 const BASE = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "http://localhost:3000";
 const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8025";
@@ -21,7 +21,7 @@ function client() {
       if (attrs.some((a) => /max-age=0/i.test(a)) || v.join("=") === "") jar.delete(k.trim()); else jar.set(k.trim(), v.join("="));
     }
   };
-  return async function call(method, path, body, extraHeaders = {}) {
+  return async function call(method, path, body, extraHeaders = {}, asText = false) {
     const headers = { cookie: cookie(), ...extraHeaders };
     if (method !== "GET") { headers["x-koraya-csrf"] = "1"; headers.origin = BASE; }
     let payload;
@@ -36,6 +36,7 @@ function client() {
     }
     store(res);
     const text = await res.text();
+    if (asText && res.status < 400) return text;
     let json = null;
     try { json = JSON.parse(text); } catch { /* not JSON */ }
     if (res.status >= 400) throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 300)}`);
@@ -89,6 +90,32 @@ async function account(type, name) {
 const acc = { momo: await account("MOBILE_MONEY", "Mobile money"), bank: await account("BANK", "Banque"), cash: await account("CASH", "Espèces") };
 const cats = Object.fromEntries((await call("GET", `${base}/categories`)).map((c) => [c.name, c.id]));
 
+const mapping = JSON.stringify({ bookingDate: "Date", description: "Libellé", amount: "Montant", reference: "Référence", dateFormat: "dd/MM/yyyy", delimiter: ";" });
+/** Imports [day, label, amount] lines into one account and waits for the job to complete. */
+async function upload(account, lines) {
+  const csv = ["Date;Libellé;Montant;Référence", ...lines.map(([day, label, amount], i) => `${fr(day)};${label};${amount};REF-${account}-${i + 1}`)].join("\n");
+  const fd = new FormData();
+  fd.append("file", new Blob([csv], { type: "text/csv" }), `releve-${account}.csv`);
+  let job = await call("POST", `${base}/imports?accountId=${acc[account]}&mapping=${encodeURIComponent(mapping)}`, fd, key());
+  for (let i = 0; i < 60 && ["PENDING", "PROCESSING"].includes(job.status); i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    job = await call("GET", `${base}/imports/${job.id}`);
+  }
+  if (job.status !== "COMPLETED") throw new Error(`import ${account}: ${job.status}`);
+}
+
+// --large-import: the bank account declared at 1 FCFA, then two imported lines of 2^53 − 1 FCFA each (the backend's
+// per-line import cap). The estimate, 18 014 398 509 481 983, is beyond 2^53: no JavaScript number holds it, so it is
+// checked in the backend's raw JSON text, digit for digit, before the browser has to show it.
+if (process.argv.includes("--large-import")) {
+  await call("POST", `${base}/accounts/${acc.bank}/balance-declarations`, { balanceMinor: 1, asOfDate: "2026-11-30" }, key());
+  await upload("bank", [[10, "Vente terrain A", "9007199254740991"], [10, "Vente terrain B", "9007199254740991"]]);
+  const raw = await call("GET", `${base}/balances`, undefined, {}, true);
+  if (!raw.includes('"estimatedBalanceMinor":18014398509481983')) throw new Error(`large import: unexpected balances ${raw.slice(0, 300)}`);
+  process.stdout.write(JSON.stringify({ base: BASE, person, spaceId: space.id, accounts: acc }, null, 2) + "\n");
+  process.exit(0);
+}
+
 for (const [a, minor] of [["momo", 42_000], ["bank", 3_500], ["cash", 14_000]]) {
   await call("POST", `${base}/accounts/${acc[a]}/balance-declarations`, { balanceMinor: minor, asOfDate: "2026-11-30" }, key());
 }
@@ -111,17 +138,8 @@ const OPS = [
   [13, "momo", "Recharge crédit", "Téléphone et internet", -2000, false, false],
 ];
 
-const mapping = JSON.stringify({ bookingDate: "Date", description: "Libellé", amount: "Montant", reference: "Référence", dateFormat: "dd/MM/yyyy", delimiter: ";" });
 async function importCsv(account, rows) {
-  const csv = ["Date;Libellé;Montant;Référence", ...rows.map(([day, , label, , amount], i) => `${fr(day)};${label};${amount};REF-${account}-${i + 1}`)].join("\n");
-  const fd = new FormData();
-  fd.append("file", new Blob([csv], { type: "text/csv" }), `releve-${account}.csv`);
-  let job = await call("POST", `${base}/imports?accountId=${acc[account]}&mapping=${encodeURIComponent(mapping)}`, fd, key());
-  for (let i = 0; i < 60 && ["PENDING", "PROCESSING"].includes(job.status); i++) {
-    await new Promise((r) => setTimeout(r, 500));
-    job = await call("GET", `${base}/imports/${job.id}`);
-  }
-  if (job.status !== "COMPLETED") throw new Error(`import ${account}: ${job.status}`);
+  await upload(account, rows.map(([day, , label, , amount]) => [day, label, amount]));
 }
 for (const a of ["bank", "momo"]) await importCsv(a, OPS.filter((o) => o[5] && o[1] === a));
 

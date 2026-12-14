@@ -1,6 +1,7 @@
 "use client";
 import { useIsFetching, useIsMutating, useMutation, useMutationState, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ifMatch, newIdempotencyKey, unwrap, type Schemas } from "@/lib/api/client";
+import { ifMatch, newIdempotencyKey } from "@/lib/api/client";
+import { personalApi, unwrapPersonal, type PersonalSchemas } from "./api";
 import { useOpenSpace } from "./space";
 
 /**
@@ -14,10 +15,10 @@ import { useOpenSpace } from "./space";
  * back, because nothing was written into the cache.
  */
 
-export type Operation = Schemas["TransactionView"];
-export type BalanceOverview = Schemas["BalanceOverview"];
-export type PersonalOverview = Schemas["PersonalOverview"];
-export type PersonalAnalytics = Schemas["PersonalAnalytics"];
+export type Operation = PersonalSchemas["TransactionView"];
+export type BalanceOverview = PersonalSchemas["BalanceOverview"];
+export type PersonalOverview = PersonalSchemas["PersonalOverview"];
+export type PersonalAnalytics = PersonalSchemas["PersonalAnalytics"];
 export interface Period { from: string; to: string }
 
 /** Every key of a space starts with ["personal", spaceId]: one invalidation refreshes all its figures. */
@@ -35,11 +36,11 @@ export const personalKeys = {
   categories: (space: string) => ["personal", space, "categories"] as const,
 };
 
-export type AccountBalance = Schemas["AccountBalance"];
-export type CurrencyTotal = Schemas["CurrencyTotal"];
-export type Declaration = Schemas["BalanceDeclarationView"];
-export type Transfer = Schemas["TransferView"];
-export type Category = Schemas["CategoryView"];
+export type AccountBalance = PersonalSchemas["AccountBalance"];
+export type CurrencyTotal = PersonalSchemas["CurrencyTotal"];
+export type Declaration = PersonalSchemas["BalanceDeclarationView"];
+export type Transfer = PersonalSchemas["TransferView"];
+export type Category = PersonalSchemas["CategoryView"];
 
 export const DECLARE_KEY = ["personal", "declare"] as const;
 
@@ -47,7 +48,7 @@ export function useBalances() {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.balances(space.id),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/balances", { params: { path: { orgId: space.id } }, signal })),
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/balances", { params: { path: { orgId: space.id } }, signal })),
   });
 }
 
@@ -55,7 +56,7 @@ export function usePersonalOverview(period: Period) {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.overview(space.id, period),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/personal-overview", {
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/personal-overview", {
       params: { path: { orgId: space.id }, query: { from: period.from, to: period.to } }, signal,
     })),
   });
@@ -65,7 +66,7 @@ export function usePersonalAnalytics(period: Period) {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.analytics(space.id, period),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/personal-analytics", {
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/personal-analytics", {
       params: { path: { orgId: space.id }, query: { from: period.from, to: period.to } }, signal,
     })),
   });
@@ -76,7 +77,7 @@ export function useOperations(filter: { accountId?: string; size: number }) {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.operations(space.id, filter),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transactions", {
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/transactions", {
       params: { path: { orgId: space.id }, query: { size: filter.size, ...(filter.accountId ? { accountId: filter.accountId } : {}) } }, signal,
     })),
   });
@@ -89,7 +90,7 @@ export function useTransfers() {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.transfers(space.id),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transfers", { params: { path: { orgId: space.id }, query: { limit: 200 } }, signal })),
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/transfers", { params: { path: { orgId: space.id }, query: { limit: 200 } }, signal })),
     select: (list) => new Map(list.filter((t) => t.id).map((t) => [t.id!, t])),
   });
 }
@@ -129,7 +130,7 @@ export function useTransfersFor(rows: readonly Operation[] | undefined): Transfe
   const older = useQueries({
     queries: missing.map((id) => ({
       queryKey: personalKeys.transfer(space.id, id),
-      queryFn: ({ signal }: { signal: AbortSignal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transfers/{id}", { params: { path: { orgId: space.id, id } }, signal })),
+      queryFn: ({ signal }: { signal: AbortSignal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/transfers/{id}", { params: { path: { orgId: space.id, id } }, signal })),
       staleTime: 60_000,
     })),
   });
@@ -168,7 +169,7 @@ export function useCategories() {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.categories(space.id),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/categories", { params: { path: { orgId: space.id } }, signal })),
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/categories", { params: { path: { orgId: space.id } }, signal })),
     select: (list) => list.filter((c) => !c.archived),
     staleTime: 5 * 60_000,
   });
@@ -178,7 +179,7 @@ export function useDeclarations(accountId: string) {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.declarations(space.id, accountId),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/balance-declarations", {
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/balance-declarations", {
       params: { path: { orgId: space.id }, query: { accountId } }, signal,
     })),
   });
@@ -189,7 +190,7 @@ export function useAccounts() {
   const space = useOpenSpace();
   return useQuery({
     queryKey: personalKeys.accounts(space.id),
-    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/accounts", { params: { path: { orgId: space.id } }, signal })),
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/accounts", { params: { path: { orgId: space.id } }, signal })),
   });
 }
 
@@ -221,7 +222,7 @@ export function useDeclareOperation() {
   const confirm = useConfirmFigures();
   return useMutation({
     mutationKey: DECLARE_KEY,
-    mutationFn: (input: DeclareInput) => unwrap(api.POST("/api/v1/organizations/{orgId}/transactions/declared", {
+    mutationFn: (input: DeclareInput) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transactions/declared", {
       params: { path: { orgId: space.id }, header: { "Idempotency-Key": input.idempotencyKey } },
       body: {
         accountId: input.accountId, bookingDate: input.bookingDate, amountMinor: input.amountMinor,
@@ -241,7 +242,7 @@ export function useCancelOperation() {
   return useMutation({
     mutationKey: ["personal", "cancel"],
     mutationFn: ({ id, version, reason }: { id: string; version: number; reason: string }) =>
-      unwrap(api.POST("/api/v1/organizations/{orgId}/transactions/{id}/cancellation", {
+      unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transactions/{id}/cancellation", {
         params: { path: { orgId: space.id, id }, header: ifMatch(version) as { "If-Match": string } },
         body: { reason },
       })),
@@ -266,7 +267,7 @@ export function useCreateTransfer() {
   const confirm = useConfirmFigures();
   return useMutation({
     mutationKey: ["personal", "transfer"],
-    mutationFn: (input: TransferInput) => unwrap(api.POST("/api/v1/organizations/{orgId}/transfers", {
+    mutationFn: (input: TransferInput) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transfers", {
       params: { path: { orgId: space.id }, header: { "Idempotency-Key": input.idempotencyKey } },
       body: {
         fromAccountId: input.fromAccountId, toAccountId: input.toAccountId, amountMinor: input.amountMinor,
@@ -285,7 +286,7 @@ export function useCancelTransfer() {
   const confirm = useConfirmFigures();
   return useMutation({
     mutationKey: ["personal", "cancel-transfer"],
-    mutationFn: ({ id, reason }: { id: string; reason: string }) => unwrap(api.POST("/api/v1/organizations/{orgId}/transfers/{id}/cancellation", {
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transfers/{id}/cancellation", {
       params: { path: { orgId: space.id, id } }, body: { reason },
     })),
     onSettled: confirm,
@@ -299,7 +300,7 @@ export function useDeclareBalance() {
   const confirm = useConfirmFigures();
   return useMutation({
     mutationKey: ["personal", "declare-balance"],
-    mutationFn: (input: DeclareBalanceInput) => unwrap(api.POST("/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations", {
+    mutationFn: (input: DeclareBalanceInput) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations", {
       params: { path: { orgId: space.id, accountId: input.accountId }, header: { "Idempotency-Key": input.idempotencyKey } },
       body: { balanceMinor: input.balanceMinor, asOfDate: input.asOfDate },
     })),
@@ -313,7 +314,7 @@ export function useWithdrawDeclaration() {
   const confirm = useConfirmFigures();
   return useMutation({
     mutationKey: ["personal", "withdraw-declaration"],
-    mutationFn: (id: string) => unwrap(api.POST("/api/v1/organizations/{orgId}/balance-declarations/{id}/withdrawal", {
+    mutationFn: (id: string) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/balance-declarations/{id}/withdrawal", {
       params: { path: { orgId: space.id, id } },
     })),
     onSettled: confirm,
