@@ -4,18 +4,36 @@ import { expectAccessible, login, watchConsole } from "./helpers";
 
 // KORAYA Personnel against the local docker compose backend (PERSONAL_ENABLED=true there), synthetic data only.
 // Each test seeds its own fictional person through the BFF (tests/integration/seed-personal.mjs).
-interface PersonalSeed { person: { email: string; password: string }; spaceId?: string }
+interface PersonalSeed {
+  person: { email: string; password: string };
+  spaceId?: string;
+  accounts?: { momo: string; bank: string; cash: string };
+}
 const seedPersonal = (...args: string[]): PersonalSeed => {
   const base = test.info().project.use.baseURL!;
-  return JSON.parse(execFileSync(process.execPath, ["tests/integration/seed-personal.mjs", base, ...args], { encoding: "utf8", timeout: 120_000 }));
+  return JSON.parse(execFileSync(process.execPath, ["tests/integration/seed-personal.mjs", base, ...args], { encoding: "utf8", timeout: 200_000 }));
 };
+
+/** Matches a text whatever the spaces between its words (money uses no-break spaces; adjacent cells have none). */
+const loose = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s*"));
 
 /** The three phone sizes of the P3 definition of done. */
 const PHONES = [{ width: 360, height: 780 }, { width: 393, height: 852 }, { width: 412, height: 915 }];
 
+/**
+ * Nothing wider than the screen, and no block wider than the column: an overflow clipped by a parent does not widen the
+ * document, so the second check catches what the first misses (a carousel once widened the column to 950 px).
+ */
 async function noHorizontalOverflow(page: Page, label: string) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow, `horizontal overflow on ${label}`).toBeLessThanOrEqual(0);
+  const r = await page.evaluate(() => {
+    const main = document.querySelector(".ps-main")!.getBoundingClientRect();
+    const blocks = [...document.querySelectorAll(".ps-main > * > *, .ps-main > * > * > section")]
+      .filter((el) => el.getBoundingClientRect().right > main.right + 1)
+      .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 60));
+    return { page: document.documentElement.scrollWidth - window.innerWidth, blocks };
+  });
+  expect(r.page, `horizontal overflow on ${label}`).toBeLessThanOrEqual(0);
+  expect(r.blocks, `blocks wider than the column on ${label}`).toEqual([]);
 }
 
 test.describe("Personnel — arrival (P3.1)", () => {
@@ -57,7 +75,7 @@ test.describe("Personnel — arrival (P3.1)", () => {
     await page.waitForURL((u) => u.pathname === "/app/personnel");
     await expect(page.getByRole("navigation", { name: "Navigation Personnel" })).toBeVisible();
     await expect(page.locator(".ps-display .sr-only")).toHaveText("18 500 FCFA");
-    await expect(page.getByText("Déclarations et opérations de 1 compte(s), jamais un solde bancaire vérifié.")).toBeVisible();
+    await expect(page.getByText("2 compte(s) sans solde déclaré, non compté(s) : KORAYA n'invente aucun solde.")).toBeVisible();
     expect(problems).toEqual([]);
   });
 
@@ -77,9 +95,14 @@ test.describe("Personnel — arrival (P3.1)", () => {
 });
 
 test.describe("Personnel — the P2 fictional ledger", () => {
+  // The read-only tests share one seeded person (registration is rate-limited); the declare test seeds its own.
+  let ledger: PersonalSeed;
+  const sharedLedger = () => (ledger ??= seedPersonal());
+  test.describe.configure({ timeout: 240_000 });
+
   test("the home shows the backend's 248 350 FCFA, accessible in light and dark at three phone sizes", async ({ page }) => {
     const problems = watchConsole(page);
-    const { person } = seedPersonal();
+    const { person } = sharedLedger();
     await login(page, person, "/app/personnel");
     await page.waitForURL("**/app/personnel");
     for (const scheme of ["light", "dark"] as const) {
@@ -93,5 +116,117 @@ test.describe("Personnel — the P2 fictional ledger", () => {
       await expectAccessible(page, `home ${scheme}`);
     }
     expect(problems).toEqual([]);
+  });
+
+  test("the home repeats the backend's month and pockets, never a sum of its own", async ({ page }) => {
+    const problems = watchConsole(page);
+    const { person } = sharedLedger();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    const pockets = page.getByRole("list", { name: "Vos comptes" });
+    await expect(pockets.getByRole("link")).toHaveText([loose("Mobile money 64 850 FCFA estimé"), loose("Banque 165 000 FCFA estimé"), loose("Espèces 18 500 FCFA estimé")]);
+    await expect(pockets.getByRole("button", { name: "Ajouter un compte" })).toBeVisible();
+    // Income, expenses and transfer fees are three backend lines; the net is the backend's netMinor.
+    const month = page.locator(".ps-month");
+    await expect(month.getByRole("heading")).toHaveText("Vous avez gardé 188 850 FCFA ce mois-ci.");
+    await expect(month.locator(".ps-row")).toHaveText([loose("Entrées + 285 000 FCFA"), loose("Dépenses − 95 650 FCFA"), loose("Frais de virement − 500 FCFA")]);
+    // A transfer is one line, named by its other side, with the backend's fee.
+    const recent = page.getByRole("region", { name: "Récemment" });
+    await expect(recent.getByRole("listitem")).toHaveCount(3);
+    await expect(recent.getByText(loose("Virement · ni entrée ni sortie · 500 FCFA de frais"))).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: "À la une" })).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test("comptes and an account page show the backend's estimate and how it was built", async ({ page }) => {
+    const problems = watchConsole(page);
+    const { person, accounts } = sharedLedger();
+    await login(page, person, "/app/personnel/comptes");
+    await page.waitForURL("**/app/personnel/comptes");
+    await expect(page.locator(".ps-total .ps-figure")).toHaveText(["248 350 FCFA"]);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Mobile money", "Banque", "Espèces"]);
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `comptes ${scheme} ${p.width}`); }
+      await expectAccessible(page, `comptes ${scheme}`);
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+
+    await page.getByRole("link", { name: loose("Mobile money Mobile money · FCFA 64 850 FCFA estimé") }).click();
+    await page.waitForURL(`**/comptes/${accounts!.momo}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Mobile money" })).toBeVisible();
+    await expect(page.getByText("Estimé, pas un relevé vérifié")).toBeVisible();
+    const calc = page.getByRole("region", { name: "Comment ce solde est estimé" });
+    await expect(calc.locator(".ps-row")).toHaveText([loose("Déclaré le 30 nov. 42 000 FCFA"), loose("5 opération(s) depuis +22 850 FCFA"), loose("= estimé 64 850 FCFA")]);
+    // The excluded import stays visible, marked, and counts nowhere.
+    await expect(page.getByText("Transport · importée · exclue des totaux")).toBeVisible();
+    await expect(page.getByText("Depuis Banque")).toBeVisible();
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `account ${scheme} ${p.width}`); }
+      await expectAccessible(page, `account ${scheme}`);
+    }
+    // Arrow keys move between the two tabs.
+    await page.getByRole("tab", { name: "Opérations" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Déclarations (1)" })).toBeFocused();
+    await expect(page.getByRole("tab", { name: "Déclarations (1)" })).toHaveAttribute("aria-selected", "true");
+    expect(problems).toEqual([]);
+  });
+
+  test("declaring restarts the estimate from the backend, Annuler withdraws it, and a withdrawal asks first", async ({ page }) => {
+    const problems = watchConsole(page);
+    const { person, accounts } = seedPersonal();
+    await login(page, person, `/app/personnel/comptes/${accounts!.cash}`);
+    await page.waitForURL(`**/comptes/${accounts!.cash}`);
+    const estimate = page.locator(".ps-account-head .ps-display");
+    await expect(estimate).toHaveText("18 500 FCFA");
+
+    await page.getByRole("button", { name: "Déclarer un solde" }).click();
+    const sheet = page.getByRole("dialog", { name: "Déclarer un solde" });
+    for (const k of ["2", "0", "0", "0", "0"]) await sheet.getByRole("button", { name: k, exact: true }).click();
+    // The backend's estimate beside the typed value; no client-side difference.
+    await expect(sheet.locator(".ps-compare .ps-row")).toHaveText([loose("Estimé aujourd'hui 18 500 FCFA"), loose("Votre déclaration 20 000 FCFA")]);
+    await expect(sheet.getByText(/Écart/)).toHaveCount(0);
+    await expectAccessible(page, "declare sheet");
+    await sheet.getByRole("button", { name: "Déclarer ce solde" }).click();
+    await expect(page.getByText("Solde déclaré : 20 000 FCFA")).toBeVisible();
+    await expect(estimate).toHaveText("20 000 FCFA");
+
+    // « Annuler » is a real withdrawal: the estimate goes back to the backend's previous one.
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(page.getByText("Déclaration retirée")).toBeVisible();
+    await expect(estimate).toHaveText("18 500 FCFA");
+
+    // An overdraft is a negative declaration, typed as a positive amount.
+    await page.getByRole("button", { name: "Déclarer un solde" }).click();
+    for (const k of ["1", "5", "0", "0"]) await sheet.getByRole("button", { name: k, exact: true }).click();
+    await sheet.getByRole("checkbox", { name: "Solde négatif (découvert)" }).check();
+    await expect(sheet.getByLabel("Montant saisi")).toHaveText("−1 500 FCFA");
+    await sheet.getByRole("button", { name: "Déclarer ce solde" }).click();
+    await expect(page.getByText("Solde déclaré : −1 500 FCFA")).toBeVisible();
+    await expect(estimate).toHaveText("−1 500 FCFA");
+
+    // Withdrawing from the history is definitive, so it needs a second, explicit tap.
+    await page.getByRole("tab", { name: /Déclarations/ }).click();
+    await page.getByRole("button", { name: "Retirer cette déclaration" }).first().click();
+    const confirm = page.getByRole("group", { name: "Confirmer le retrait" });
+    await expect(confirm.getByText(/Le retrait est définitif/)).toBeVisible();
+    await expect(estimate).toHaveText("−1 500 FCFA");
+    await expectAccessible(page, "withdraw confirmation");
+    await confirm.getByRole("button", { name: "Retirer définitivement" }).click();
+    await expect(estimate).toHaveText("18 500 FCFA");
+    await expect(page.locator(".ps-decl[data-status=withdrawn]")).toHaveCount(2);
+    expect(problems).toEqual([]);
+  });
+
+  test("an unknown or malformed account id shows « Compte introuvable »", async ({ page }) => {
+    const { person } = sharedLedger();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    for (const id of ["00000000-0000-4000-8000-000000000000", "not-a-uuid"]) {
+      await page.goto(`/app/personnel/comptes/${id}`);
+      await expect(page.getByRole("heading", { name: "Compte introuvable" })).toBeVisible();
+    }
   });
 });

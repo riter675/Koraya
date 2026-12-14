@@ -1,5 +1,5 @@
-import { HomeFoundation } from "@/features/personal/screens/HomeFoundation";
+import { Home } from "@/features/personal/screens/Home";
 
 export default function PersonalHome() {
-  return <HomeFoundation />;
+  return <Home />;
 }

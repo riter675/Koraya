@@ -4,14 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ModularCubeMark } from "@/components/brand/ModularCubeMark";
 import { CubeAssembly } from "@/components/personal/CubeAssembly";
-import { Keypad } from "@/components/personal/Keypad";
 import { Photo } from "@/components/personal/Photo";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { ErrorBanner } from "@/components/personal/States";
-import { newIdempotencyKey } from "@/lib/api/client";
-import { entryToMinor, formatPersonalMoney } from "../money";
+import { useDeclareBalanceForm } from "../declare-form";
+import { formatPersonalMoney } from "../money";
 import {
-  ACCOUNT_KINDS, OTHER_CURRENCIES, declareBalance, ensureAccounts, modulesSentence, openSpace, todayInLome,
+  ACCOUNT_KINDS, OTHER_CURRENCIES, declareBalance, ensureAccounts, modulesSentence, openSpace,
   type Account, type AccountKind, type Choice,
 } from "../onboarding";
 import type { PersonalSpace } from "../space";
@@ -256,38 +255,25 @@ function DeclareStep({ spaceId, account, position, heading, onNext }: {
   const finish = useFinish();
   const notify = usePersonalToast();
   const currency = account.currency ?? "XOF";
-  const today = todayInLome();
-  const [entry, setEntry] = useState("");
-  const [asOf, setAsOf] = useState(today);
-  // One key per intent: kept while the amount and date stay the same, so a retry is recorded once.
-  const [intentKey, setIntentKey] = useState(newIdempotencyKey);
-  const dateId = useId();
   const last = position.index + 1 === position.count;
   const advance = () => (last ? finish() : onNext());
-
-  const save = useMutation({
-    mutationKey: ["personal", "arrival", "declare"],
-    mutationFn: () => declareBalance(spaceId, {
-      accountId: account.id!, balanceMinor: Number(entryToMinor(entry, currency)), asOfDate: asOf, idempotencyKey: intentKey,
-    }),
-    onSuccess: (declared) => {
+  const form = useDeclareBalanceForm({
+    currency,
+    submit: (intent) => declareBalance(spaceId, { accountId: account.id!, ...intent }),
+    onSaved: (declared) => {
       // The confirmation repeats the backend's recorded value, not what was typed.
       notify({ text: `Solde déclaré : ${formatPersonalMoney(declared.balanceMinor ?? 0, declared.currency ?? currency)}` });
       advance();
     },
   });
-  const edit = (apply: () => void) => { apply(); setIntentKey(newIdempotencyKey()); save.reset(); };
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(asOf) && asOf <= today && asOf >= "2000-01-01";
 
   return (
     <Screen
       actions={
         <>
-          {save.isError ? <ErrorBanner error={save.error} onRetry={() => save.mutate()} /> : null}
-          <button type="button" className="ps-button" disabled={entry === "" || !validDate || save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? "Enregistrement…" : "Enregistrer ce solde"}
-          </button>
-          <button type="button" className="ps-button" data-variant="quiet" disabled={save.isPending} onClick={advance}>
+          {form.error}
+          {form.saveButton("Enregistrer ce solde")}
+          <button type="button" className="ps-button" data-variant="quiet" disabled={form.pending} onClick={advance}>
             {last ? "Terminer sans déclarer" : "Passer ce compte"}
           </button>
         </>
@@ -296,17 +282,7 @@ function DeclareStep({ spaceId, account, position, heading, onNext }: {
       <p className="ps-kicker">Compte {position.index + 1} sur {position.count}</p>
       <h1 ref={heading} tabIndex={-1}>{account.name}</h1>
       <p className="ps-voice">Combien avez-vous, en ce moment ?</p>
-      <div className="ps-amount">
-        <output aria-live="polite" aria-label="Montant saisi">
-          {formatPersonalMoney(entry === "" ? 0 : entryToMinor(entry, currency), currency)}
-        </output>
-      </div>
-      <Keypad value={entry} currency={currency} onChange={(v) => edit(() => setEntry(v))} />
-      <div className="ps-select-row">
-        <label htmlFor={dateId} className="ps-muted">Au soir du</label>
-        <input id={dateId} type="date" value={asOf} min="2000-01-01" max={today} onChange={(e) => edit(() => setAsOf(e.target.value))} />
-      </div>
-      {!validDate ? <p className="ps-support" role="alert">Choisissez une date entre le 1er janvier 2000 et aujourd&apos;hui.</p> : null}
+      {form.fields}
       <p className="ps-caption ps-muted">
         Les opérations datées après ce jour s&apos;ajouteront à ce solde. Vous pourrez le retirer ou en déclarer un autre plus tard.
       </p>

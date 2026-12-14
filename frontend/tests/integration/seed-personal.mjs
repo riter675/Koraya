@@ -27,7 +27,13 @@ function client() {
     let payload;
     if (body instanceof FormData) payload = body;
     else if (body !== undefined) { headers["content-type"] = "application/json"; payload = JSON.stringify(body); }
-    const res = await fetch(BASE + path, { method, headers, body: payload, redirect: "manual" });
+    let res = await fetch(BASE + path, { method, headers, body: payload, redirect: "manual" });
+    // The backend allows 5 registrations a minute per address (fixed window). Several seeds in a row may reach it:
+    // wait for the next window once, rather than weakening the limit for tests.
+    if (res.status === 429 && path.endsWith("/auth/register")) {
+      await new Promise((r) => setTimeout(r, 61_000));
+      res = await fetch(BASE + path, { method, headers, body: payload, redirect: "manual" });
+    }
     store(res);
     const text = await res.text();
     let json = null;

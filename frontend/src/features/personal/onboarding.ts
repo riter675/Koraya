@@ -109,3 +109,18 @@ export function modulesSentence(accounts: readonly Account[]): string {
   const names = accounts.map((a) => (a.name ?? "").replace(/^Compte en /, "compte en ").replace(/^(Espèces|Mobile money|Banque)$/, (m) => m.toLowerCase()));
   return accounts.length === 0 ? `${head}.` : `${head} : ${names.join(", ")}.`;
 }
+
+/**
+ * Adds one account after the arrival (Comptes › Ajouter). Reuses the active source of that type when there is one,
+ * otherwise creates it. Not idempotent on the backend: the button is disabled while saving, and a retry after a lost
+ * answer meets DUPLICATE_NAME instead of creating a second account.
+ */
+export async function addAccount(spaceId: string, input: { kind: AccountKind; name: string; currency: string }): Promise<Account> {
+  const path = { orgId: spaceId };
+  const type = spec(input.kind).sourceType;
+  const sources = await unwrap(api.GET("/api/v1/organizations/{orgId}/sources", { params: { path } }));
+  const existing = sources.find((s) => !s.archived && s.type === type);
+  const sourceId = existing?.id
+    ?? (await unwrap(api.POST("/api/v1/organizations/{orgId}/sources", { params: { path }, body: { name: spec(input.kind).label, type } }))).id!;
+  return unwrap(api.POST("/api/v1/organizations/{orgId}/accounts", { params: { path }, body: { sourceId, name: input.name.trim(), currency: input.currency } }));
+}

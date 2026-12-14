@@ -2,6 +2,7 @@
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { isApiError } from "@/lib/errors/api-error";
+import { errorMessage, hasKnownMessage } from "@/lib/errors/messages";
 
 /**
  * Skeleton in the shape of what loads; it appears after 300 ms so fast answers never flash. Shapes are classes,
@@ -29,6 +30,10 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
 
 function describe(error: unknown): { title: string; hint: string } {
   if (isApiError(error)) {
+    // A business refusal (409/422) with a known code says exactly what to change: show the backend's reason in French.
+    if ((error.status === 409 || error.status === 422) && error.code !== "CONCURRENT_MODIFICATION" && hasKnownMessage(error.code)) {
+      return { title: errorMessage(error), hint: "Rien n'a été enregistré. Corrigez, puis réessayez." };
+    }
     if (error.status === 0) return { title: "Pas de connexion au serveur.", hint: "Vérifiez votre connexion, puis réessayez. Rien n'a été enregistré en double." };
     if (error.status === 409) return { title: "Ces données ont changé entre-temps.", hint: "Rechargez pour voir la dernière version avant de recommencer." };
     if (error.status === 404) return { title: "Introuvable.", hint: "L'élément n'existe plus ou n'est pas accessible." };
@@ -38,10 +43,12 @@ function describe(error: unknown): { title: string; hint: string } {
 }
 
 /** One illustration (or none), one sentence, one action. */
-export function EmptyState({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+/** `level` makes the title a heading when the empty state is the whole page (it then carries the page's h1). */
+export function EmptyState({ title, text, action, level }: { title: string; text: string; action?: ReactNode; level?: 1 | 2 }) {
+  const Title = level ? (`h${level}` as const) : "p";
   return (
     <div className="ps-card ps-empty">
-      <p className="ps-heading">{title}</p>
+      <Title className="ps-heading">{title}</Title>
       <p className="ps-support">{text}</p>
       {action}
     </div>

@@ -4,14 +4,14 @@
 |---|---|---|---|
 | 1 | Arrival (P3.1): welcome, privacy, account choice, ready (cube), optional declarations | `POST /me/personal-space` (idempotent), `GET`+`POST /sources`, `/accounts` (resumable: re-read then create what is missing), `POST …/balance-declarations` (Idempotency-Key) | reduced motion; shown by the layout while there is no space or no active account |
 | 2 | Space creation | `POST /me/personal-space` (idempotent), `GET` | creating, already exists (returns it), error |
-| 3 | Home | `GET /balances`, `GET /personal-overview`, `GET /transactions?size=5` | loading, no account, no declaration, offline |
-| 4 | Accounts | `GET /sources`, `GET /accounts`, `POST /sources` (+account), `GET /balances` | empty |
-| 5 | Account detail | `GET /balances`, `GET /transactions?accountId=`, `GET /balance-declarations` | no declaration, no operation |
+| 3 | Home (P3.2) | `GET /balances`, `GET /personal-overview` (1st of month → today, Lomé), `GET /personal-analytics` (stories), `GET /transactions?size=8`, `GET /transfers` | loading, no declaration (« aucun solde » counted out), other currencies apart, no story, no operation; transfer legs collapsed to one line |
+| 4 | Accounts (P3.2) | `GET /balances`; add: `GET /sources`, `POST /sources` only when no active source of that type, `POST /accounts` | empty, archived left out, DUPLICATE_NAME on the name field |
+| 5 | Account detail (P3.2) `/comptes/[accountId]` | `GET /balances`, `GET /transactions?accountId=&size=100`, `GET /balance-declarations?accountId=`, `GET /transfers` | malformed / unknown / archived id → « Compte introuvable » (h1), basis NONE, excluded and cancelled rows marked, more than 100 rows |
 | 6 | History | `GET /transactions` (filters: account, category, dates, excluded, search) | empty filter result |
 | 7 | Operation detail | `GET /transactions/{id}` (changes, corrected_by, transfer) | imported, declared, excluded, correction, transfer leg |
 | 8 | Add income / expense | `POST /transactions/declared` (Idempotency-Key) | validation, offline retry |
 | 9 | Internal transfer | `POST /transfers`, `POST /transfers/links`, `DELETE /transfers/{id}` | cross-currency (received amount required) |
-| 10 | Balance declaration | `POST /accounts/{id}/balance-declarations`, `POST …/withdrawal` | withdraw |
+| 10 | Balance declaration (P3.2, shared form) | `POST …/balance-declarations` (Idempotency-Key per intent), `POST …/withdrawal` | overdraft switch (negative), backend estimate beside the typed value (no computed gap), toast « Annuler » = withdrawal, withdrawal confirmed first (definitive) |
 | 11 | Analytics | `GET /personal-overview?from&to` (one call per month), `GET /transactions` for categories | no data, several currencies |
 | 12 | Profile & settings | `/auth/sessions`, `/auth/mfa/*`, `/auth/password/change`, `/me/data-export`, `/me/close`, push devices | close-account confirmation |
 

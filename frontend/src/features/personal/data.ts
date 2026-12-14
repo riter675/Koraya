@@ -28,7 +28,15 @@ export const personalKeys = {
   overview: (space: string, p: Period) => ["personal", space, "figures", "overview", p.from, p.to] as const,
   analytics: (space: string, p: Period) => ["personal", space, "figures", "analytics", p.from, p.to] as const,
   operations: (space: string, filter: Record<string, unknown>) => ["personal", space, "figures", "operations", filter] as const,
+  declarations: (space: string, accountId: string) => ["personal", space, "figures", "declarations", accountId] as const,
+  transfers: (space: string) => ["personal", space, "figures", "transfers"] as const,
+  accounts: (space: string) => ["personal", space, "figures", "accounts"] as const,
 };
+
+export type AccountBalance = Schemas["AccountBalance"];
+export type CurrencyTotal = Schemas["CurrencyTotal"];
+export type Declaration = Schemas["BalanceDeclarationView"];
+export type Transfer = Schemas["TransferView"];
 
 export const DECLARE_KEY = ["personal", "declare"] as const;
 
@@ -60,13 +68,45 @@ export function usePersonalAnalytics(period: Period) {
   });
 }
 
-export function useRecentOperations(size = 20) {
+/** Latest operations of the space, or of one account; every row, excluded and cancelled ones included (shown as such). */
+export function useOperations(filter: { accountId?: string; size: number }) {
   const space = useOpenSpace();
   return useQuery({
-    queryKey: personalKeys.operations(space.id, { size }),
+    queryKey: personalKeys.operations(space.id, filter),
     queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transactions", {
-      params: { path: { orgId: space.id }, query: { size } }, signal,
+      params: { path: { orgId: space.id }, query: { size: filter.size, ...(filter.accountId ? { accountId: filter.accountId } : {}) } }, signal,
     })),
+  });
+}
+
+export const useRecentOperations = (size = 20) => useOperations({ size });
+
+/** Transfers, to show both sides of a leg and the backend's fee. */
+export function useTransfers() {
+  const space = useOpenSpace();
+  return useQuery({
+    queryKey: personalKeys.transfers(space.id),
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transfers", { params: { path: { orgId: space.id }, query: { limit: 200 } }, signal })),
+    select: (list) => new Map(list.filter((t) => t.id).map((t) => [t.id!, t])),
+  });
+}
+
+export function useDeclarations(accountId: string) {
+  const space = useOpenSpace();
+  return useQuery({
+    queryKey: personalKeys.declarations(space.id, accountId),
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/balance-declarations", {
+      params: { path: { orgId: space.id }, query: { accountId } }, signal,
+    })),
+  });
+}
+
+/** The space's accounts (ids, sources, archived flag); figures come from [useBalances]. */
+export function useAccounts() {
+  const space = useOpenSpace();
+  return useQuery({
+    queryKey: personalKeys.accounts(space.id),
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/accounts", { params: { path: { orgId: space.id } }, signal })),
   });
 }
 
@@ -122,6 +162,34 @@ export function useCancelOperation() {
         params: { path: { orgId: space.id, id }, header: ifMatch(version) as { "If-Match": string } },
         body: { reason },
       })),
+    onSettled: confirm,
+  });
+}
+
+export interface DeclareBalanceInput { accountId: string; balanceMinor: number; asOfDate: string; idempotencyKey: string }
+
+export function useDeclareBalance() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "declare-balance"],
+    mutationFn: (input: DeclareBalanceInput) => unwrap(api.POST("/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations", {
+      params: { path: { orgId: space.id, accountId: input.accountId }, header: { "Idempotency-Key": input.idempotencyKey } },
+      body: { balanceMinor: input.balanceMinor, asOfDate: input.asOfDate },
+    })),
+    onSettled: confirm,
+  });
+}
+
+/** Withdrawing is definitive on the backend (no restore): the screen asks before calling it. */
+export function useWithdrawDeclaration() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "withdraw-declaration"],
+    mutationFn: (id: string) => unwrap(api.POST("/api/v1/organizations/{orgId}/balance-declarations/{id}/withdrawal", {
+      params: { path: { orgId: space.id, id } },
+    })),
     onSettled: confirm,
   });
 }

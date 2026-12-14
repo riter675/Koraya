@@ -234,15 +234,18 @@
 [data-space="personal"] .ps-carousel::-webkit-scrollbar { display: none; }
 [data-space="personal"] .ps-carousel > li { scroll-snap-align: start; flex: 0 0 auto; }
 [data-space="personal"] .ps-carousel[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-[data-space="personal"] .ps-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+[data-space="personal"] .ps-dots { display: flex; justify-content: center; gap: 0; margin-top: 8px; }
+/* The button is the 24 × 24 target (WCAG 2.5.8, measured by axe on the element itself); the visible dot is drawn inside. */
 [data-space="personal"] .ps-dot {
-  width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; background: var(--ps-boundary);
-  transition: width 200ms var(--ps-ease-in), background 200ms; cursor: pointer;
+  display: grid; place-items: center; width: 24px; height: 24px; border: 0; padding: 0; background: transparent; cursor: pointer;
 }
-/* Visible dot stays 8 px but the hit area reaches 24 px (WCAG 2.5.8). */
-[data-space="personal"] .ps-dot { position: relative; }
-[data-space="personal"] .ps-dot::before { content: ""; position: absolute; inset: -8px; }
-[data-space="personal"] .ps-dot[aria-current="true"] { width: 22px; background: var(--ps-action); }
+[data-space="personal"] .ps-dot::before {
+  content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--ps-boundary);
+  transition: width 200ms var(--ps-ease-in), background 200ms;
+}
+[data-space="personal"] .ps-dot[aria-current="true"] { width: 34px; }
+[data-space="personal"] .ps-dot[aria-current="true"]::before { width: 22px; background: var(--ps-action); }
+[data-space="personal"] .ps-dot:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: -2px; border-radius: 999px; }
 
 /* ------------------------------------------------------------------ toast */
 
@@ -266,13 +269,16 @@
    The CSP (style-src without 'unsafe-inline') blocks every server-rendered style="" attribute, so components never
    use inline styles: everything below is a scoped class. */
 
-[data-space="personal"] .ps-stack { display: grid; gap: 16px; }
+[data-space="personal"] .ps-stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+/* Grid items default to min-width: auto, so a carousel's track would widen the column past the screen. */
+[data-space="personal"] .ps-stack > * { min-width: 0; }
 [data-space="personal"] .ps-stack[data-gap="12"] { gap: 12px; }
 [data-space="personal"] .ps-stack[data-gap="20"] { gap: 20px; }
 [data-space="personal"] .ps-stack[data-gap="24"] { gap: 24px; }
 [data-space="personal"] .ps-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; }
 [data-space="personal"] .ps-grow { flex: 1; min-width: 0; }
 [data-space="personal"] .ps-empty { display: grid; gap: 12px; justify-items: center; text-align: center; }
+[data-space="personal"] .ps-empty .ps-heading { margin: 0; }
 [data-space="personal"] .ps-banner-icon { flex-shrink: 0; margin-top: 2px; }
 [data-space="personal"] .ps-button[data-size="small"] { min-height: 44px; padding: 0 14px; border-radius: 14px; }
 [data-space="personal"] .ps-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -343,6 +349,114 @@
 [data-space="personal"] .ps-cube-module[data-module="1"] { animation-delay: 90ms; }
 [data-space="personal"] .ps-cube-module[data-module="2"] { animation-delay: 180ms; }
 @keyframes ps-cube-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ------------------------------------------------------------------ home, accounts, account (P3.2) */
+
+[data-space="personal"] .ps-section-title { margin: 0 0 12px; }
+[data-space="personal"] h1, [data-space="personal"] h2, [data-space="personal"] h3 { font-family: var(--font-sans); }
+[data-space="personal"] .ps-page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+[data-space="personal"] .ps-page-head .ps-title, [data-space="personal"] header .ps-title { margin: 0; }
+[data-space="personal"] .ps-hero { display: grid; gap: 6px; }
+
+/* Pocket cards carry their kind's colour (P2: « pas tout beige »); text colours are fixed per card, so contrast holds
+   in both themes: ink on sand and champagne (≥ 7:1), ivory on forest and night (≥ 9:1). */
+[data-space="personal"] .ps-pocket-card {
+  display: grid; align-content: space-between; gap: 10px; width: min(72cqi, 260px); min-height: 150px; padding: 16px;
+  border-radius: 22px; border: 0; text-align: left; font: inherit; cursor: pointer; text-decoration: none;
+}
+[data-space="personal"] .ps-pocket-card[data-module="sand"] { background: #D9CBB5; color: #0B1720; }
+[data-space="personal"] .ps-pocket-card[data-module="champagne"] { background: #C7A46A; color: #0B1720; }
+[data-space="personal"] .ps-pocket-card[data-module="forest"] { background: #174B3B; color: #F6F1E7; }
+[data-space="personal"] .ps-pocket-card[data-module="night"] { background: #0B1720; color: #F6F1E7; }
+[data-space="personal"][data-personal-theme="dark"] .ps-pocket-card[data-module="night"] { background: #22404F; }
+[data-space="personal"] .ps-pocket-card .ps-pocket { color: currentColor; opacity: .9; }
+[data-space="personal"] .ps-pocket-card .ps-caption { color: inherit; }
+[data-space="personal"] .ps-pocket-card:focus-visible { outline: 3px solid var(--ps-focus); outline-offset: 3px; }
+[data-space="personal"] .ps-pocket-head { display: flex; align-items: center; gap: 8px; }
+[data-space="personal"] .ps-pocket-name { font-size: 17px; font-weight: 650; }
+[data-space="personal"] .ps-pocket-figure { display: grid; font-size: 26px; font-weight: 650; font-stretch: 108%; letter-spacing: -.01em; }
+[data-space="personal"] .ps-pocket-empty { font-size: 17px; }
+[data-space="personal"] .ps-pocket-add {
+  background: transparent; color: var(--ps-ink); border: 1.5px dashed var(--ps-boundary); place-content: center; justify-items: center;
+  width: min(44cqi, 160px);
+}
+
+[data-space="personal"] .ps-month { display: grid; gap: 12px; padding: 20px; border-radius: 22px; background: #174B3B; color: #F6F1E7; }
+[data-space="personal"] .ps-month .ps-label { color: #D9CBB5; }
+[data-space="personal"] .ps-month .ps-rows > * + * { border-top-color: rgb(246 241 231 / .2); }
+[data-space="personal"] .ps-month .ps-income { color: #A9E2C4; }
+[data-space="personal"] .ps-month-sentence { margin: 0; font-weight: 500; }
+[data-space="personal"] .ps-month-sentence strong { font-weight: 700; white-space: nowrap; }
+[data-space="personal"] .ps-month .ps-caption { color: #D9CBB5; }
+[data-space="personal"] dl { margin: 0; }
+[data-space="personal"] dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+[data-space="personal"] .ps-story { width: min(80cqi, 320px); border-radius: 22px; overflow: hidden; background: var(--ps-surface); display: grid; }
+[data-space="personal"] .ps-story-photo { aspect-ratio: 16 / 10; border-radius: 0; }
+[data-space="personal"] .ps-story-body { display: grid; gap: 6px; padding: 14px 16px 16px; }
+[data-space="personal"] .ps-story-title { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 650; }
+[data-space="personal"] .ps-story-link {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--ps-accent-text); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+
+[data-space="personal"] .ps-ops { list-style: none; margin: 0; padding: 0 16px; }
+[data-space="personal"] .ps-op { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; }
+[data-space="personal"] .ps-op-badge {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center;
+  background: var(--ps-raised); color: var(--ps-ink); font-weight: 700;
+}
+[data-space="personal"] .ps-op-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+[data-space="personal"] .ps-op-title { font-weight: 600; overflow-wrap: anywhere; }
+[data-space="personal"] .ps-op-amount { display: grid; justify-items: end; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-space="personal"] .ps-op[data-status] .ps-op-title, [data-space="personal"] .ps-op[data-status] .ps-op-amount { color: var(--ps-muted); }
+
+[data-space="personal"] .ps-totals { display: grid; gap: 12px; }
+[data-space="personal"] .ps-total { display: grid; gap: 4px; }
+[data-space="personal"] .ps-wallet-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+[data-space="personal"] .ps-wallet ul { list-style: none; margin: 0; padding: 0 16px; }
+[data-space="personal"] .ps-account-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; color: inherit; text-decoration: none; }
+[data-space="personal"] .ps-account-row:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; border-radius: 8px; }
+
+[data-space="personal"] .ps-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ps-ink); font-weight: 600; text-decoration: none; justify-self: start; }
+[data-space="personal"] .ps-account-head { display: grid; gap: 6px; }
+[data-space="personal"] .ps-badge {
+  justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+  background: var(--ps-raised); color: var(--ps-ink); font-size: 13px; font-weight: 600; margin: 0;
+}
+[data-space="personal"] .ps-calc dl { display: grid; }
+[data-space="personal"] .ps-calc-total dt, [data-space="personal"] .ps-calc-total dd { font-weight: 700; }
+[data-space="personal"] .ps-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+[data-space="personal"] .ps-actions .ps-button { flex: 1 1 auto; }
+[data-space="personal"] .ps-button[data-tone="danger"] { background: var(--ps-danger); color: #FFFFFF; }
+[data-space="personal"][data-personal-theme="dark"] .ps-button[data-tone="danger"] { color: #0B1720; }
+
+[data-space="personal"] .ps-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--ps-raised); margin-bottom: 16px; }
+[data-space="personal"] .ps-tab-btn {
+  flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--ps-muted);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+[data-space="personal"] .ps-tab-btn[aria-selected="true"] { background: var(--ps-surface); color: var(--ps-ink); }
+[data-space="personal"] .ps-tab-btn:focus-visible, [data-space="personal"] .ps-tabpanel:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+[data-space="personal"] .ps-day { margin: 0 0 8px; }
+
+[data-space="personal"] .ps-decl { padding: 10px 0; display: grid; gap: 4px; list-style: none; }
+[data-space="personal"] .ps-card.ps-rows:has(> .ps-decl) { list-style: none; margin: 0; padding: 4px 16px; }
+[data-space="personal"] .ps-decl[data-status="withdrawn"] .ps-op-title, [data-space="personal"] .ps-decl[data-status="withdrawn"] .ps-op-amount { color: var(--ps-muted); }
+[data-space="personal"] .ps-link-button {
+  justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ps-danger);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+[data-space="personal"] .ps-confirm { display: grid; gap: 12px; padding: 12px; border-radius: 14px; background: var(--ps-raised); }
+
+[data-space="personal"] .ps-field { display: grid; gap: 6px; }
+[data-space="personal"] .ps-input {
+  min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--ps-boundary); background: var(--ps-surface);
+  color: var(--ps-ink); font: inherit; font-size: 17px;
+}
+[data-space="personal"] .ps-input:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 1px; }
+[data-space="personal"] .ps-input[aria-invalid="true"] { border-color: var(--ps-danger); }
+[data-space="personal"] .ps-compare { padding: 2px 16px; }
 
 /* ------------------------------------------------------------------ photos */
 

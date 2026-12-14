@@ -1,0 +1,95 @@
+"use client";
+import Link from "next/link";
+import { ChevronRight, Plus } from "lucide-react";
+import { useState } from "react";
+import { ErrorBanner, Skeleton } from "@/components/personal/States";
+import { useBalances, type AccountBalance } from "../data";
+import { formatPersonalMoney } from "../money";
+import { TYPE_ORDER, accountType, byWalletOrder, currencyLabel } from "../present";
+import { AddAccountSheet } from "../parts/AddAccountSheet";
+import { PocketGlyph } from "../parts/Pocket";
+
+/**
+ * Comptes (F-Accounts, lot P3.2): one total per currency as the backend gives it (never converted), then the wallet
+ * stacked by kind of pocket. Each account opens its page.
+ */
+export function Accounts() {
+  const balances = useBalances();
+  const [adding, setAdding] = useState(false);
+  return (
+    <div className="ps-stack" data-gap="24">
+      <header className="ps-page-head">
+        <h1 className="ps-title">Comptes</h1>
+        <button type="button" className="ps-button" data-variant="quiet" data-size="small" onClick={() => setAdding(true)}>
+          <Plus aria-hidden size={18} />Ajouter
+        </button>
+      </header>
+      {balances.isPending ? (
+        <div className="ps-stack" data-gap="12" aria-busy="true"><Skeleton shape="block" /><Skeleton shape="block" /></div>
+      ) : balances.isError ? (
+        <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />
+      ) : (
+        <>
+          <section aria-label="Totaux par devise" className="ps-totals">
+            {(balances.data.totals ?? []).map((t) => {
+              const n = t.accountsWithEstimate ?? 0;
+              return (
+                <div key={t.currency} className="ps-card ps-total">
+                  <p className="ps-label">{currencyLabel(t.currency ?? "")} · {n > 0 ? `${n} compte(s) estimé(s)` : `${t.accountsWithoutBalance ?? 0} compte(s)`}</p>
+                  {n > 0 ? <p className="ps-figure">{formatPersonalMoney(t.estimatedBalanceMinor ?? 0, t.currency ?? "XOF")}</p> : <p className="ps-heading">Aucun solde déclaré</p>}
+                  {n > 0 && (t.accountsWithoutBalance ?? 0) > 0 ? <p className="ps-caption ps-muted">+ {t.accountsWithoutBalance} compte(s) sans solde déclaré, non compté(s)</p> : null}
+                </div>
+              );
+            })}
+          </section>
+          <Wallet accounts={balances.data.accounts ?? []} />
+          {(balances.data.archivedAccountsLeftOut ?? 0) > 0 ? (
+            <p className="ps-caption ps-muted">{balances.data.archivedAccountsLeftOut} compte(s) archivé(s), hors des totaux.</p>
+          ) : null}
+        </>
+      )}
+      <AddAccountSheet open={adding} onClose={() => setAdding(false)} />
+    </div>
+  );
+}
+
+function Wallet({ accounts }: { accounts: AccountBalance[] }) {
+  const sorted = [...accounts].sort(byWalletOrder);
+  const groups = [...TYPE_ORDER, "OTHER"].map((type) => ({
+    type,
+    rows: sorted.filter((a) => (TYPE_ORDER.includes(a.sourceType ?? "") ? a.sourceType === type : type === "OTHER")),
+  })).filter((g) => g.rows.length > 0);
+  if (groups.length === 0) return <p className="ps-support">Aucun compte actif. Ajoutez-en un pour commencer.</p>;
+  return (
+    <div className="ps-stack" data-gap="20">
+      {groups.map((g) => {
+        const type = accountType(g.type);
+        return (
+          <section key={g.type} aria-labelledby={`ps-wallet-${g.type}`} className="ps-wallet" data-module={type.module}>
+            <h2 id={`ps-wallet-${g.type}`} className="ps-label ps-wallet-head"><PocketGlyph module={type.module} size={18} />{type.label}</h2>
+            <ul className="ps-card ps-rows">
+              {g.rows.map((a) => {
+                const estimated = a.basis === "DECLARED_PLUS_FLOWS" && a.estimatedBalanceMinor != null;
+                return (
+                  <li key={a.accountId}>
+                    <Link href={`/app/personnel/comptes/${a.accountId}`} className="ps-account-row">
+                      <span className="ps-op-text">
+                        <span className="ps-op-title">{a.accountName}</span>
+                        <span className="ps-caption ps-muted">{type.label} · {currencyLabel(a.currency ?? "")}</span>
+                      </span>
+                      <span className="ps-op-amount">
+                        {estimated ? formatPersonalMoney(a.estimatedBalanceMinor!, a.currency ?? "XOF") : "—"}
+                        <span className="ps-caption ps-muted">{estimated ? "estimé" : "non déclaré"}</span>
+                      </span>
+                      <ChevronRight aria-hidden size={18} className="ps-muted" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
