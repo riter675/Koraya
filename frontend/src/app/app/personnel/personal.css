@@ -403,7 +403,13 @@
 }
 
 [data-space="personal"] .ps-ops { list-style: none; margin: 0; padding: 0 16px; }
-[data-space="personal"] .ps-op { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; }
+[data-space="personal"] .ps-op { min-height: 64px; }
+/* The whole row opens the operation (P3.4). No chevron: on 360 px a long amount already uses the width (see UX-1). */
+[data-space="personal"] .ps-op-link {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; color: inherit; text-decoration: none; border-radius: 10px;
+}
+[data-space="personal"] .ps-op-link:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+@media (hover: hover) { [data-space="personal"] .ps-op-link:hover .ps-op-title { text-decoration: underline; text-underline-offset: 3px; } }
 [data-space="personal"] .ps-op-badge {
   width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center;
   background: var(--ps-raised); color: var(--ps-ink); font-weight: 700;
@@ -459,6 +465,26 @@
 [data-space="personal"] .ps-input:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 1px; }
 [data-space="personal"] .ps-input[aria-invalid="true"] { border-color: var(--ps-danger); }
 [data-space="personal"] .ps-compare { padding: 2px 16px; }
+
+/* ------------------------------------------------------------------ history and operation (P3.4) */
+
+[data-space="personal"] textarea.ps-input { min-height: 72px; padding: 12px 14px; resize: vertical; line-height: 1.4; }
+[data-space="personal"] .ps-input-amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+[data-space="personal"] .ps-search { position: relative; display: grid; }
+[data-space="personal"] .ps-search .ps-input { padding-inline-start: 44px; }
+[data-space="personal"] .ps-search-icon { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; color: var(--ps-muted); pointer-events: none; }
+[data-space="personal"] .ps-inline-link {
+  color: var(--ps-accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  /* The link sits inside text; its line box gives it height, padding gives a 44 px target without moving the text. */
+  padding-block: 12px; margin-block: -12px;
+}
+[data-space="personal"] .ps-inline-link:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; border-radius: 4px; }
+[data-space="personal"] .ps-op-head .ps-display { margin: 4px 0; }
+[data-space="personal"] .ps-status-note { padding: 14px 16px; border-inline-start: 4px solid var(--ps-boundary); }
+[data-space="personal"] .ps-op-form { padding: 16px; }
+[data-space="personal"] .ps-section-title:has(svg) { display: flex; align-items: center; gap: 8px; }
+[data-space="personal"] .ps-history { list-style: none; margin: 0; padding: 4px 16px; }
+[data-space="personal"] .ps-history-item { display: grid; gap: 2px; padding: 10px 0; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------ add sheet (P3.3) */
 

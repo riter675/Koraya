@@ -126,7 +126,8 @@ function AccountOperations({ accountId }: { accountId: string }) {
           </ul>
         </section>
       ))}
-      {(ops.data.totalItems ?? 0) > items.length ? <p className="ps-caption ps-muted">Les {items.length} plus récentes. L&apos;historique complet arrive avec le lot P3.4.</p> : null}
+      {(ops.data.totalItems ?? 0) > items.length ? <p className="ps-caption ps-muted">Les {items.length} plus récentes.</p> : null}
+      <Link href={`/app/personnel/historique?compte=${accountId}`} className="ps-story-link">Rechercher dans l&apos;historique de ce compte</Link>
     </div>
   );
 }

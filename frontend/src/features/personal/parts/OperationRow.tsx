@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowLeftRight } from "lucide-react";
 import type { Operation, TransferDetail } from "../data";
 import { direction, formatPersonalMoney } from "../money";
@@ -8,6 +9,7 @@ import { operationCaption, rowStatus, transferCounterpart } from "../present";
  * other side and carries the backend's fee; it is neither income nor expense. Cancelled and excluded rows stay visible,
  * marked, with their amount struck through (they count nowhere). While a transfer's details are loading, or when they
  * could not be loaded, the row says so: it never shows a leg without its other side as if that were all there is.
+ * Every row opens the operation's page (P3.4), where it can be corrected, edited, excluded or unlinked.
  */
 export function OperationRow({ op, transfer: detail, withAccount }: { op: Operation; transfer?: TransferDetail; withAccount: boolean }) {
   const status = rowStatus(op);
@@ -26,6 +28,7 @@ export function OperationRow({ op, transfer: detail, withAccount }: { op: Operat
   const amount = formatPersonalMoney(op.amountMinor ?? 0, currency, { signed: true });
   return (
     <li className="ps-op" data-status={status ?? undefined} data-transfer={isTransfer ? detail?.status ?? "loading" : undefined}>
+      <Link href={`/app/personnel/operations/${op.id}`} className="ps-op-link">
       <span className="ps-op-badge" aria-hidden>
         {isTransfer ? <ArrowLeftRight size={18} /> : (op.description ?? "?").trim().charAt(0).toUpperCase()}
       </span>
@@ -37,6 +40,7 @@ export function OperationRow({ op, transfer: detail, withAccount }: { op: Operat
         {status ? <s>{amount}</s> : amount}
         {status ? <span className="sr-only"> (ne compte pas)</span> : null}
       </span>
+      </Link>
     </li>
   );
 }

@@ -89,3 +89,12 @@ export function groupByDay<T extends { bookingDate?: string }>(rows: readonly T[
   }
   return groups;
 }
+
+const longDayFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const stampFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: ZONE, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** « Vendredi 11 décembre 2026 », for a booking date. */
+export const longDate = (iso: string) => cap(longDayFmt.format(parse(iso)));
+
+/** « 13 déc. 2026, 18:52 » in Lomé time, for when something was recorded or changed. */
+export const stamp = (isoInstant: string) => stampFmt.format(new Date(isoInstant));

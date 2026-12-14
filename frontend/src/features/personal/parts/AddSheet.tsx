@@ -312,7 +312,7 @@ function AmountButton({ label, active, onClick, children }: { label: string; act
   );
 }
 
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+export function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="ps-field">
       <label htmlFor={id} className="ps-label">{label}</label>
@@ -326,7 +326,7 @@ function Row({ term, children }: { term: string; children: ReactNode }) {
 }
 
 /** Runs a conversion that refuses rather than rounds; on refusal nothing is sent and the form says why. */
-function guarded<T>(convert: () => T, onRefused: () => void): T | null {
+export function guarded<T>(convert: () => T, onRefused: () => void): T | null {
   try {
     return convert();
   } catch (e) {
@@ -335,8 +335,8 @@ function guarded<T>(convert: () => T, onRefused: () => void): T | null {
   }
 }
 
-function OutOfRange() {
+export function OutOfRange() {
   return <p className="ps-support" role="alert">Ce montant dépasse la limite de saisie : rien n&apos;a été envoyé.</p>;
 }
 
-const isValidDate = (d: string, today: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= "2000-01-01" && d <= today;
+export const isValidDate = (d: string, today: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= "2000-01-01" && d <= today;

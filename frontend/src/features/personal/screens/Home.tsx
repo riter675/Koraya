@@ -248,6 +248,7 @@ function Recent() {
           {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount />)}
         </ul>
       )}
+      <Link href="/app/personnel/historique" className="ps-story-link">Tout l&apos;historique</Link>
     </section>
   );
 }

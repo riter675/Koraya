@@ -1,7 +1,8 @@
 "use client";
-import { useIsFetching, useIsMutating, useMutation, useMutationState, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useIsFetching, useIsMutating, useMutation, useMutationState, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ifMatch, newIdempotencyKey } from "@/lib/api/client";
 import { personalApi, unwrapPersonal, type PersonalSchemas } from "./api";
+import { historyQuery, type HistoryFilter } from "./history";
 import { useOpenSpace } from "./space";
 
 /**
@@ -33,6 +34,8 @@ export const personalKeys = {
   transfers: (space: string) => ["personal", space, "figures", "transfers"] as const,
   accounts: (space: string) => ["personal", space, "figures", "accounts"] as const,
   transfer: (space: string, id: string) => ["personal", space, "figures", "transfer", id] as const,
+  history: (space: string, filter: HistoryFilter) => ["personal", space, "figures", "history", filter] as const,
+  operation: (space: string, id: string) => ["personal", space, "figures", "operation", id] as const,
   categories: (space: string) => ["personal", space, "categories"] as const,
 };
 
@@ -41,6 +44,8 @@ export type CurrencyTotal = PersonalSchemas["CurrencyTotal"];
 export type Declaration = PersonalSchemas["BalanceDeclarationView"];
 export type Transfer = PersonalSchemas["TransferView"];
 export type Category = PersonalSchemas["CategoryView"];
+export type OperationDetail = PersonalSchemas["TransactionDetail"];
+export type Change = PersonalSchemas["ChangeView"];
 
 export const DECLARE_KEY = ["personal", "declare"] as const;
 
@@ -162,6 +167,42 @@ export function useTransfersFor(rows: readonly Operation[] | undefined): Transfe
       for (const id of failedIds) void byId.get(id)?.refetch();
     },
   };
+}
+
+/** Rows per page of the history; the backend accepts up to 200. */
+export const HISTORY_PAGE = 50;
+
+/**
+ * Historique (P3.4): pages of `GET /transactions` with the person's filter, applied by the backend. Pages are only
+ * concatenated (never re-sorted or filtered here); a row that moved between two page reads is shown once.
+ */
+export function useHistory(filter: HistoryFilter) {
+  const space = useOpenSpace();
+  return useInfiniteQuery({
+    queryKey: personalKeys.history(space.id, filter),
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/transactions", {
+      params: { path: { orgId: space.id }, query: { ...historyQuery(filter), page: pageParam, size: HISTORY_PAGE } }, signal,
+    })),
+    getNextPageParam: (last) => {
+      const page = last.page ?? 0;
+      return page + 1 < (last.totalPages ?? 0) ? page + 1 : undefined;
+    },
+    select: (data) => {
+      const seen = new Set<string>();
+      const items = data.pages.flatMap((p) => p.items ?? []).filter((op) => (op.id && !seen.has(op.id) ? (seen.add(op.id), true) : false));
+      return { items, totalItems: data.pages[0]?.totalItems ?? 0 };
+    },
+  });
+}
+
+/** One operation with its change history (`GET /transactions/{id}`); its version is what If-Match sends. */
+export function useOperationDetail(id: string) {
+  const space = useOpenSpace();
+  return useQuery({
+    queryKey: personalKeys.operation(space.id, id),
+    queryFn: ({ signal }) => unwrapPersonal(personalApi.GET("/api/v1/organizations/{orgId}/transactions/{id}", { params: { path: { orgId: space.id, id } }, signal })),
+  });
 }
 
 /** Categories of the space that can still be chosen (archived ones are left out). */
@@ -289,6 +330,89 @@ export function useCancelTransfer() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) => unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transfers/{id}/cancellation", {
       params: { path: { orgId: space.id, id } }, body: { reason },
     })),
+    onSettled: confirm,
+  });
+}
+
+// ------------------------------------------------------------------ P3.4: change an operation after the fact
+
+/**
+ * Each change below is checked and recorded by the backend (rules in DeclaredTransactionService, unchanged): the
+ * version read with the operation goes in If-Match, so a change made elsewhere in between is refused (409), never
+ * overwritten. Nothing here decides what is allowed; the screen only hides actions the backend would refuse.
+ */
+const ifMatchHeader = (version: number) => ifMatch(version) as { "If-Match": string };
+
+/** Fields of a declared operation that changed; absent fields stay as they are. */
+export interface DeclaredEdit { bookingDate?: string; amountMinor?: number; description?: string }
+
+export function useEditDeclared() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "edit-declared"],
+    mutationFn: ({ id, version, changes, reason }: { id: string; version: number; changes: DeclaredEdit; reason: string | null }) =>
+      unwrapPersonal(personalApi.PATCH("/api/v1/organizations/{orgId}/transactions/{id}/declared", {
+        params: { path: { orgId: space.id, id }, header: ifMatchHeader(version) },
+        body: { ...changes, reason },
+      })),
+    onSettled: confirm,
+  });
+}
+
+export function useExcludeOperation() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "exclude"],
+    mutationFn: ({ id, version, reason }: { id: string; version: number; reason: string }) =>
+      unwrapPersonal(personalApi.PUT("/api/v1/organizations/{orgId}/transactions/{id}/exclusion", {
+        params: { path: { orgId: space.id, id }, header: ifMatchHeader(version) },
+        body: { reason },
+      })),
+    onSettled: confirm,
+  });
+}
+
+/** « Réintégrer »: counts an excluded operation again. Refused by the backend when the same money would count twice. */
+export function useIncludeOperation() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "include"],
+    mutationFn: ({ id, version, reason }: { id: string; version: number; reason: string | null }) =>
+      unwrapPersonal(personalApi.DELETE("/api/v1/organizations/{orgId}/transactions/{id}/exclusion", {
+        params: { path: { orgId: space.id, id }, header: ifMatchHeader(version) },
+        body: { reason },
+      })),
+    onSettled: confirm,
+  });
+}
+
+export interface CorrectionInput { bookingDate: string; amountMinor: number; description: string; reason: string }
+
+/** An imported line never changes: the backend excludes it and records a declared correction pointing to it. */
+export function useCorrectImported() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "correct"],
+    mutationFn: ({ id, version, input }: { id: string; version: number; input: CorrectionInput }) =>
+      unwrapPersonal(personalApi.POST("/api/v1/organizations/{orgId}/transactions/{id}/corrections", {
+        params: { path: { orgId: space.id, id }, header: ifMatchHeader(version) },
+        body: { bookingDate: input.bookingDate, amountMinor: input.amountMinor, description: input.description, reason: input.reason },
+      })),
+    onSettled: confirm,
+  });
+}
+
+/** Unlinks a transfer: both operations stay and count again as income and expense (backend rule). */
+export function useUnlinkTransfer() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "unlink"],
+    mutationFn: (id: string) => unwrapPersonal(personalApi.DELETE("/api/v1/organizations/{orgId}/transfers/{id}", { params: { path: { orgId: space.id, id } } })),
     onSettled: confirm,
   });
 }

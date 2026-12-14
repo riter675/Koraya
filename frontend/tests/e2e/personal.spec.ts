@@ -468,3 +468,117 @@ test.describe("Personnel — amounts beyond 2^53 − 1, from a real import (loss
     expect(problems).toEqual([]);
   });
 });
+
+test.describe("Personnel — historique et opération (P3.4)", () => {
+  test.describe.configure({ timeout: 300_000 });
+
+  /** The backend's estimate on an account page (it is the only source of the figure). */
+  async function estimate(page: Page, accountId: string) {
+    await page.goto(`/app/personnel/comptes/${accountId}`);
+    return page.locator(".ps-account-head .ps-display");
+  }
+
+  test("search and filters are the backend's; correct, edit, exclude, include and unlink go through it", async ({ page }) => {
+    const problems = watchConsole(page);
+    // Its own ledger: this test changes figures that the shared read-only ledger tests check.
+    const { person, accounts } = seedPersonal();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+
+    // From the home to the history: every row of the ledger, both legs of each transfer.
+    await page.getByRole("link", { name: "Tout l'historique" }).click();
+    await page.waitForURL("**/app/personnel/historique");
+    await expect(page.getByRole("heading", { level: 1, name: "Historique" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "opérations" })).toHaveText("18 opérations");
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `history ${scheme} ${p.width}`); }
+      await expectAccessible(page, `history ${scheme}`);
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+
+    // Filters are sent to the backend and kept in the URL.
+    await page.getByLabel("État").selectOption({ label: "Exclues des totaux" });
+    await expect(page).toHaveURL(/etat=exclues/);
+    await expect(page.getByRole("status").filter({ hasText: "opération" })).toHaveText("1 opération");
+    await expect(page.locator(".ps-op")).toHaveText([/Taxi aéroport/]);
+    await page.getByLabel("État").selectOption({ label: "Toutes" });
+    await page.getByLabel("Rechercher").fill("taxi");
+    await expect(page).toHaveURL(/q=taxi/);
+    await expect(page.getByRole("status").filter({ hasText: "opérations" })).toHaveText("3 opérations");
+    await page.getByRole("radio", { name: "Entrées" }).check({ force: true });
+    await expect(page.getByText("Aucune opération ne correspond")).toBeVisible();
+    await page.getByRole("button", { name: "Effacer les filtres" }).click();
+    await expect(page).toHaveURL(/\/historique$/);
+
+    // Imported line: corrected, never edited. The line stays, excluded; the backend's estimate follows the correction.
+    await expect(await estimate(page, accounts!.momo)).toHaveText(loose("64 850 FCFA"));
+    await page.goto("/app/personnel/historique?q=Taxi-moto%20B%C3%A8");
+    await page.getByRole("link", { name: /Taxi-moto Bè/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Taxi-moto Bè" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Modifier" })).toHaveCount(0);
+    for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `operation ${p.width}`); }
+    await expectAccessible(page, "operation / imported");
+    await page.getByRole("button", { name: "Corriger" }).click();
+    await page.getByLabel("Montant (FCFA)").fill("3500");
+    await page.getByLabel("Motif").fill("Montant mal lu sur le relevé");
+    await expectAccessible(page, "operation / correct form");
+    await page.getByRole("button", { name: "Enregistrer la correction" }).click();
+    await expect(page.getByText(/Exclue des totaux : « Montant mal lu sur le relevé »/)).toBeVisible();
+    await page.getByRole("link", { name: "Voir la correction" }).click();
+    await expect(page.getByText("Elle corrige une ligne importée, restée intacte.", { exact: false })).toBeVisible();
+    await expect(page.locator(".ps-op-head .ps-display")).toHaveText(loose("−3 500 FCFA"));
+    await expect(await estimate(page, accounts!.momo)).toHaveText(loose("64 350 FCFA"));
+
+    // Declared operation: edited with If-Match; the old value stays in its history.
+    await expect(await estimate(page, accounts!.cash)).toHaveText(loose("18 500 FCFA"));
+    await page.goto("/app/personnel/historique?q=March%C3%A9%20de%20B%C3%A8");
+    await page.getByRole("link", { name: /Marché de Bè/ }).click();
+    await page.getByRole("button", { name: "Modifier" }).click();
+    await page.getByLabel("Montant (FCFA)").fill("6500");
+    await page.getByLabel("Motif (facultatif)").fill("Ticket retrouvé");
+    await page.getByRole("button", { name: "Enregistrer la modification" }).click();
+    const history = page.getByRole("region", { name: "Historique" });
+    await expect(history.getByText(loose("Montant : −6 000 FCFA → −6 500 FCFA"))).toBeVisible();
+    await expect(history.getByText(/Motif : « Ticket retrouvé »/)).toBeVisible();
+    await expect(await estimate(page, accounts!.cash)).toHaveText(loose("18 000 FCFA"));
+
+    // Exclude with a reason, then include again: the estimate leaves and comes back, from the backend each time.
+    await page.goto("/app/personnel/historique?q=Boulangerie");
+    await page.getByRole("link", { name: /Boulangerie du quartier/ }).click();
+    await page.getByRole("button", { name: "Exclure des totaux" }).click();
+    await page.getByLabel("Motif").fill("Payée par un ami");
+    await page.getByRole("button", { name: "Exclure", exact: true }).click();
+    await expect(page.getByText(/Exclue des totaux : « Payée par un ami »/)).toBeVisible();
+    await expect(await estimate(page, accounts!.cash)).toHaveText(loose("21 500 FCFA"));
+    await page.goBack();
+    await page.getByRole("button", { name: "Réintégrer" }).click();
+    await page.getByRole("form", { name: "Réintégrer" }).getByRole("button", { name: "Réintégrer" }).click();
+    await expect(page.getByRole("button", { name: "Exclure des totaux" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Historique" }).getByText("Réintégrée dans les totaux")).toBeVisible();
+    await expect(await estimate(page, accounts!.cash)).toHaveText(loose("18 000 FCFA"));
+
+    // A transfer leg is unlinked, not excluded: both operations stay and now count as income and expense.
+    await page.goto(`/app/personnel/historique?compte=${accounts!.cash}&sens=entrees`);
+    await page.getByRole("link", { name: /Depuis Banque/ }).click();
+    await expect(page.getByRole("button", { name: "Exclure des totaux" })).toHaveCount(0);
+    await expectAccessible(page, "operation / transfer leg");
+    await page.getByRole("button", { name: "Délier le virement" }).click();
+    await page.getByRole("button", { name: "Délier", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Délier le virement" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Exclure des totaux" })).toBeVisible();
+    await page.goto("/app/personnel");
+    await expect(page.locator(".ps-month .ps-row").first()).toHaveText(loose("Entrées + 320 000 FCFA"));
+    expect(problems).toEqual([]);
+  });
+
+  test("an unknown or malformed operation id says « introuvable »", async ({ page }) => {
+    const { person } = seedPersonal("--large-import");
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    for (const id of ["pas-un-id", "00000000-0000-4000-8000-000000000000"]) {
+      await page.goto(`/app/personnel/operations/${id}`);
+      await expect(page.getByRole("heading", { level: 1, name: "Opération introuvable" })).toBeVisible();
+    }
+  });
+});
