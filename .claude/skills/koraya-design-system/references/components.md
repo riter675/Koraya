@@ -67,4 +67,4 @@ Each entry: purpose · anatomy · states · rules. Build once, share web + Expo 
 - **Add sheet**: Dépense / Entrée / Virement, in-app keypad, account and category chips, label; transfer shows sent and
   received and the computed fee before validation. Toast « Annuler » after save.
 - **Analytics views**: month bars (partial month marked *), Catégories (expand to operations), Flux (account → category
-  sankey, filter by account), Jours (calendar heatmap, tap a day). Client-side aggregation of the loaded month only.
+  sankey, filter by account), Jours (calendar heatmap, tap a day). Every figure comes from `personal-analytics` for the period; the client draws, never aggregates.

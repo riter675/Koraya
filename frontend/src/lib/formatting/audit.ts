@@ -36,6 +36,7 @@ export const AUDIT_GROUPS: { label: string; actions: Record<string, string> }[] 
     "transaction.recorded": "Opération déclarée", "transaction.edited": "Opération déclarée modifiée", "transaction.excluded": "Opération exclue des totaux",
     "transaction.included": "Opération réintégrée", "transaction.corrected": "Opération importée corrigée",
     "transfer.created": "Virement entre comptes enregistré", "transfer.linked": "Opérations liées en virement", "transfer.unlinked": "Virement délié",
+    "transaction.cancelled": "Opération annulée", "transfer.cancelled": "Virement annulé",
     "balance.declared": "Solde déclaré", "balance.withdrawn": "Déclaration de solde retirée",
   } },
   { label: "Rapprochement", actions: {
