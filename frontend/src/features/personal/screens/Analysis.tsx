@@ -96,7 +96,7 @@ function AnalysisMonth({ period, today }: { period: MonthPeriod; today: string }
 function MonthStrip({ period, today, currency }: { period: MonthPeriod; today: string; currency: string }) {
   const six = sixMonths(period.month, today);
   const strip = usePersonalAnalytics({ from: six.from, to: six.to });
-  if (strip.isPending) return <Skeleton shape="block" />;
+  if (strip.isPending) return <Skeleton shape="chart" />;
   if (strip.isError) return <ErrorBanner error={strip.error} onRetry={() => void strip.refetch()} />;
   const byMonth = new Map((strip.data.byCurrency?.find((c) => c.currency === currency)?.byMonth ?? []).map((m) => [m.period, m]));
   const rows = six.months.map((m) => ({ month: m, flow: byMonth.get(m) }));

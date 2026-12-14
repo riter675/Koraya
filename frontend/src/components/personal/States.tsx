@@ -8,7 +8,7 @@ import { errorMessage, hasKnownMessage } from "@/lib/errors/messages";
  * Skeleton in the shape of what loads; it appears after 300 ms so fast answers never flash. Shapes are classes,
  * not inline sizes: the CSP blocks inline style attributes.
  */
-export function Skeleton({ shape }: { shape: "label" | "figure" | "line" | "block" }) {
+export function Skeleton({ shape }: { shape: "label" | "figure" | "line" | "block" | "month" | "chart" | "identity" | "pockets" }) {
   return <div className="ps-skeleton" data-shape={shape} aria-hidden />;
 }
 

@@ -45,7 +45,7 @@ export function Home() {
       </header>
 
       {balances.isPending ? (
-        <Loading what="de vos comptes"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="block" /></Loading>
+        <Loading what="de vos comptes"><Skeleton shape="label" /><Skeleton shape="figure" /><Skeleton shape="pockets" /></Loading>
       ) : balances.isError ? (
         <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />
       ) : (
@@ -132,7 +132,7 @@ function Pockets({ accounts, onAdd }: { accounts: AccountBalance[]; onAdd: () =>
 
 export function MonthCard({ period, currency }: { period: { from: string; to: string; label: string }; currency: string }) {
   const overview = usePersonalOverview(period);
-  if (overview.isPending) return <Skeleton shape="block" />;
+  if (overview.isPending) return <Skeleton shape="month" />;
   if (overview.isError) return <ErrorBanner error={overview.error} onRetry={() => void overview.refetch()} />;
   const flows = overview.data.byCurrency ?? [];
   const main = flows.find((f) => f.currency === currency);

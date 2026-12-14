@@ -34,7 +34,7 @@ export function Profile({ theme }: { theme: PersonalTheme }) {
     <div className="ps-stack" data-gap="24">
       <h1 className="ps-title">Profil</h1>
 
-      {session.isPending ? <Skeleton shape="line" /> : user ? (
+      {session.isPending ? <Skeleton shape="identity" /> : user ? (
         <div className="ps-identity">
           <span className="ps-avatar" aria-hidden>{initials(user.firstName, user.lastName, user.email)}</span>
           <span className="ps-stack" data-gap="4">

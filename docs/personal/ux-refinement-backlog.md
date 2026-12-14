@@ -22,3 +22,6 @@ Rien ici n'est un défaut de calcul : les montants affichés sont exacts.
   - passer la ligne `dt` / `dd` en pile (libellé au-dessus, montant en dessous) quand elle ne tient plus.
 - **À vérifier ensuite** : 360, 393 et 412 px, texte à 200 %, clair et sombre, lecteur d'écran (le montant doit être
   lu d'un seul tenant), et absence de débordement (le test e2e « amounts beyond 2^53 − 1 » le vérifie déjà).
+- **État au 15 décembre 2026 (P3.7)** : partiellement réglé. Une ligne libellé / montant passe désormais le montant
+  entier à la ligne suivante au lieu de le couper (360 px : 26 caractères tiennent). Ne reste que la coupure de dernier
+  recours, pour un montant plus large que la colonne. Détail : `p3-7-finishing.md`.

@@ -359,6 +359,44 @@ test.describe("Personnel — the P2 fictional ledger", () => {
     await expect(page.locator("[data-space='personal']")).toHaveAttribute("data-personal-theme", "auto");
     expect(problems).toEqual([]);
   });
+  test("Finition (P3.7): text at 200 %, a 200 % zoom (180 px) and the keyboard keep every screen usable", async ({ page }) => {
+    const { person } = sharedLedger();
+    await login(page, person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    const screens = ["/app/personnel", "/app/personnel/comptes", "/app/personnel/historique", "/app/personnel/analyse", "/app/personnel/profil"];
+    const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    for (const s of screens) {
+      // The person's text size doubled (Personnel sizes are in rem): bigger text, no sideways scrolling at 360 px.
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.goto(s); await page.waitForLoadState("networkidle");
+      const before = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1")!).fontSize));
+      await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+      expect(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1")!).fontSize)), `${s} text follows the setting`).toBe(before * 2);
+      expect(await sideways(), `${s} at 200 % text`).toBeLessThanOrEqual(1);
+      // A 200 % page zoom on a 360 px phone is a 180 px wide layout.
+      await page.setViewportSize({ width: 180, height: 390 });
+      await page.goto(s); await page.waitForLoadState("networkidle");
+      expect(await sideways(), `${s} at 180 px`).toBeLessThanOrEqual(1);
+      // Keyboard: every focused control is visible and never entirely under the fixed tab bar (WCAG 2.4.7, 2.4.11).
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.goto(s); await page.waitForLoadState("networkidle");
+      for (let k = 0; k < 40; k++) {
+        await page.keyboard.press("Tab");
+        const r = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const cs = getComputedStyle(el);
+          const bar = document.querySelector(".ps-tabbar");
+          const under = bar && !bar.contains(el) ? el.getBoundingClientRect().top >= bar.getBoundingClientRect().top - 1 : false;
+          const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
+          return { name: (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40), under, ring };
+        });
+        if (!r) continue;
+        expect(r.ring, `${s}: focus ring on « ${r.name} »`).toBe(true);
+        expect(r.under, `${s}: « ${r.name} » hidden under the tab bar`).toBe(false);
+      }
+    }
+  });
 });
 
 test.describe("Personnel — saisir (P3.3)", () => {
