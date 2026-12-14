@@ -434,12 +434,12 @@ paths:
               $ref: "#/components/schemas/TransferRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           content:
             application/json:
               schema:
-                type: string
+                $ref: "#/components/schemas/TransferView"
   /api/v1/organizations/{orgId}/transfers/{id}/replacement:
     post:
       tags:
@@ -472,12 +472,12 @@ paths:
               $ref: "#/components/schemas/TransferReplacementRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           content:
             application/json:
               schema:
-                type: string
+                $ref: "#/components/schemas/TransferView"
   /api/v1/organizations/{orgId}/transfers/{id}/cancellation:
     post:
       tags:
@@ -671,12 +671,12 @@ paths:
               $ref: "#/components/schemas/DeclaredOperationRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           content:
             application/json:
               schema:
-                type: string
+                $ref: "#/components/schemas/TransactionView"
   /api/v1/organizations/{orgId}/suppliers:
     get:
       tags:
@@ -1813,12 +1813,12 @@ paths:
               $ref: "#/components/schemas/BalanceDeclarationRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           content:
             application/json:
               schema:
-                type: string
+                $ref: "#/components/schemas/BalanceDeclarationView"
   /api/v1/organizations/{id}/members:
     get:
       tags:
@@ -4746,6 +4746,43 @@ components:
       - bookingDate
       - fromAccountId
       - toAccountId
+    TransferView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        outgoing:
+          $ref: "#/components/schemas/TransactionView"
+        incoming:
+          $ref: "#/components/schemas/TransactionView"
+        feeMinor:
+          type:
+          - integer
+          - "null"
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        cancelledAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        cancellationReason:
+          type:
+          - string
+          - "null"
+        replacesTransferId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        replacedByTransferId:
+          type:
+          - string
+          - "null"
+          format: uuid
     TransferReplacementRequest:
       type: object
       properties:
@@ -4802,43 +4839,6 @@ components:
           minLength: 3
       required:
       - reason
-    TransferView:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        outgoing:
-          $ref: "#/components/schemas/TransactionView"
-        incoming:
-          $ref: "#/components/schemas/TransactionView"
-        feeMinor:
-          type:
-          - integer
-          - "null"
-          format: int64
-        createdAt:
-          type: string
-          format: date-time
-        cancelledAt:
-          type:
-          - string
-          - "null"
-          format: date-time
-        cancellationReason:
-          type:
-          - string
-          - "null"
-        replacesTransferId:
-          type:
-          - string
-          - "null"
-          format: uuid
-        replacedByTransferId:
-          type:
-          - string
-          - "null"
-          format: uuid
     TransferLinkRequest:
       type: object
       properties:

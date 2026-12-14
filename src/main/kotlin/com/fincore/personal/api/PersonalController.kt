@@ -22,6 +22,9 @@ import com.fincore.shared.infrastructure.Json
 import com.fincore.shared.security.CurrentPrincipal
 import com.fincore.transactions.application.TransactionView
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -138,6 +141,7 @@ class PersonalController(
     // --- Declared operations -----------------------------------------------------------------
 
     @Operation(summary = "Declare an operation (cash, or anything no statement shows). Supports Idempotency-Key.")
+    @ApiResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = TransactionView::class))])
     @PostMapping("/organizations/{orgId}/transactions/declared")
     fun record(
         @PathVariable orgId: UUID,
@@ -188,6 +192,7 @@ class PersonalController(
     // --- Transfers ---------------------------------------------------------------------------
 
     @Operation(summary = "Record a transfer between two of your accounts (two declared legs). Supports Idempotency-Key.")
+    @ApiResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = TransferView::class))])
     @PostMapping("/organizations/{orgId}/transfers")
     fun createTransfer(
         @PathVariable orgId: UUID,
@@ -219,6 +224,7 @@ class PersonalController(
         transfers.cancel(orgId, id, b.reason!!)
 
     @Operation(summary = "Correct a transfer: the old one is cancelled and the corrected one recorded in one step. Supports Idempotency-Key.")
+    @ApiResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = TransferView::class))])
     @PostMapping("/organizations/{orgId}/transfers/{id}/replacement")
     fun replaceTransfer(
         @PathVariable orgId: UUID, @PathVariable id: UUID,
@@ -240,6 +246,7 @@ class PersonalController(
     // --- Balances ----------------------------------------------------------------------------
 
     @Operation(summary = "Declare what an account held at the end of a day. Supports Idempotency-Key.")
+    @ApiResponse(responseCode = "201", content = [Content(mediaType = "application/json", schema = Schema(implementation = BalanceDeclarationView::class))])
     @PostMapping("/organizations/{orgId}/accounts/{accountId}/balance-declarations")
     fun declareBalance(
         @PathVariable orgId: UUID, @PathVariable accountId: UUID, @Valid @RequestBody b: BalanceDeclarationRequest,

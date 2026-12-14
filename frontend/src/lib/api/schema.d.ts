@@ -2024,23 +2024,6 @@ export interface components {
             receivedAmountMinor?: number | null;
             description?: string | null;
         };
-        TransferReplacementRequest: {
-            /** Format: uuid */
-            fromAccountId: string | null;
-            /** Format: uuid */
-            toAccountId: string | null;
-            /** Format: int64 */
-            amountMinor: number | null;
-            /** Format: date */
-            bookingDate: string | null;
-            /** Format: int64 */
-            receivedAmountMinor?: number | null;
-            description?: string | null;
-            reason?: string | null;
-        };
-        CancellationRequest: {
-            reason: string | null;
-        };
         TransferView: {
             /** Format: uuid */
             id?: string;
@@ -2057,6 +2040,23 @@ export interface components {
             replacesTransferId?: string | null;
             /** Format: uuid */
             replacedByTransferId?: string | null;
+        };
+        TransferReplacementRequest: {
+            /** Format: uuid */
+            fromAccountId: string | null;
+            /** Format: uuid */
+            toAccountId: string | null;
+            /** Format: int64 */
+            amountMinor: number | null;
+            /** Format: date */
+            bookingDate: string | null;
+            /** Format: int64 */
+            receivedAmountMinor?: number | null;
+            description?: string | null;
+            reason?: string | null;
+        };
+        CancellationRequest: {
+            reason: string | null;
         };
         TransferLinkRequest: {
             /** Format: uuid */
@@ -3656,13 +3656,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": components["schemas"]["TransferView"];
                 };
             };
         };
@@ -3685,13 +3685,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": components["schemas"]["TransferView"];
                 };
             };
         };
@@ -3851,13 +3851,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": components["schemas"]["TransactionView"];
                 };
             };
         };
@@ -4814,13 +4814,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": components["schemas"]["BalanceDeclarationView"];
                 };
             };
         };
