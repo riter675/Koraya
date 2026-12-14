@@ -220,6 +220,35 @@ test.describe("Personnel — the P2 fictional ledger", () => {
     expect(problems).toEqual([]);
   });
 
+  test("a transfer whose details cannot be loaded says so, and « Réessayer » brings them back", async ({ page }) => {
+    const { person, accounts } = sharedLedger();
+    // Simulate transfers older than the latest 200: the list comes back empty, so each leg is looked up by id, and
+    // those lookups fail until the person asks to retry. Nothing is written: reads only.
+    let allowLookups = false;
+    await page.route(/\/bff\/api\/v1\/organizations\/[^/]+\/transfers\?limit=200$/, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/bff\/api\/v1\/organizations\/[^/]+\/transfers\/[0-9a-f-]{36}$/, (route) => (allowLookups
+      ? route.continue()
+      : route.fulfill({ status: 503, json: { status: 503, code: "SERVICE_UNAVAILABLE", title: "Service Unavailable" } })));
+    await login(page, person, `/app/personnel/comptes/${accounts!.momo}`);
+    await page.waitForURL(`**/comptes/${accounts!.momo}`);
+
+    // The app's query client retries a 503 twice before giving up: allow for its backoff.
+    const notice = page.getByRole("alert").filter({ hasText: "n'ont pas pu être chargés" });
+    await expect(notice).toHaveText(/Les détails d'un virement n'ont pas pu être chargés\..*les montants affichés restent exacts/, { timeout: 30_000 });
+    const leg = page.locator('.ps-op[data-transfer="failed"]');
+    await expect(leg).toHaveCount(1);
+    await expect(leg).toContainText("Virement · détails indisponibles (autre compte, frais)");
+    await expect(leg).toContainText(loose("+49 500 FCFA"));
+    await expect(page.getByText("Depuis Banque")).toHaveCount(0);
+    await expectAccessible(page, "transfer details failed");
+
+    allowLookups = true;
+    await notice.getByRole("button", { name: "Réessayer" }).click();
+    await expect(page.getByText("Depuis Banque")).toBeVisible();
+    await expect(page.locator('.ps-op[data-transfer="ready"]')).toContainText("500 FCFA de frais");
+    await expect(notice).toHaveCount(0);
+  });
+
   test("an unknown or malformed account id shows « Compte introuvable »", async ({ page }) => {
     const { person } = sharedLedger();
     await login(page, person, "/app/personnel");

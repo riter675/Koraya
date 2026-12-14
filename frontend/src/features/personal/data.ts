@@ -94,16 +94,38 @@ export function useTransfers() {
   });
 }
 
+/** What a screen knows about the transfer behind one leg. */
+export type TransferDetail =
+  | { status: "ready"; transfer: Transfer }
+  | { status: "loading" }
+  | { status: "failed" };
+
+export interface TransferLookup {
+  /** The transfers known so far, for collapsing legs. Possibly partial: read [detail] before saying anything about one. */
+  known: Map<string, Transfer>;
+  /** Ready, still loading, or failed: never « nothing » presented as complete. */
+  detail: (transferId: string) => TransferDetail;
+  /** Some transfer on screen is still being fetched. */
+  loading: boolean;
+  /** Transfers on screen whose details could not be loaded (after the query client's own retries). */
+  failedIds: string[];
+  /** The first error behind [failedIds], for its trace reference. */
+  error: unknown;
+  /** Fetches again only what failed: the latest-200 list if it failed, otherwise each failed transfer. */
+  retry: () => void;
+}
+
 /**
  * The transfers behind the given rows. The list endpoint returns the latest 200 transfers; a leg whose transfer is
- * older is looked up by id (only for rows on screen), so its other side and fee are never missing.
+ * older is looked up by id (only for rows on screen). Each transfer on screen is in exactly one state — ready, loading
+ * or failed — so a screen can say « détails indisponibles » with a retry instead of showing a partial row as complete.
  */
-export function useTransfersFor(rows: readonly Operation[] | undefined): Map<string, Transfer> | undefined {
+export function useTransfersFor(rows: readonly Operation[] | undefined): TransferLookup {
   const space = useOpenSpace();
   const recent = useTransfers();
-  const missing = recent.data
-    ? [...new Set((rows ?? []).map((r) => r.transferId).filter((id): id is string => Boolean(id) && !recent.data.has(id!)))]
-    : [];
+  const needed = [...new Set((rows ?? []).map((r) => r.transferId).filter((id): id is string => Boolean(id)))];
+  const listed = recent.data;
+  const missing = listed ? needed.filter((id) => !listed.has(id)) : [];
   const older = useQueries({
     queries: missing.map((id) => ({
       queryKey: personalKeys.transfer(space.id, id),
@@ -111,11 +133,34 @@ export function useTransfersFor(rows: readonly Operation[] | undefined): Map<str
       staleTime: 60_000,
     })),
   });
-  if (!recent.data) return undefined;
-  if (older.every((q) => !q.data)) return recent.data;
-  const all = new Map(recent.data);
-  for (const q of older) if (q.data?.id) all.set(q.data.id, q.data);
-  return all;
+  const byId = new Map(missing.map((id, i) => [id, older[i]!] as const));
+  const known = new Map(listed ?? []);
+  for (const q of older) if (q.data?.id) known.set(q.data.id, q.data);
+
+  const detail = (id: string): TransferDetail => {
+    const transfer = known.get(id);
+    if (transfer) return { status: "ready", transfer };
+    // The list itself failed: nothing on screen can be resolved until it is fetched again.
+    if (recent.isError) return recent.isFetching ? { status: "loading" } : { status: "failed" };
+    const q = byId.get(id);
+    if (q?.isError) return q.isFetching ? { status: "loading" } : { status: "failed" };
+    return { status: "loading" };
+  };
+  const states = needed.map((id) => [id, detail(id).status] as const);
+  const failedIds = states.filter(([, s]) => s === "failed").map(([id]) => id);
+  const error = failedIds.length === 0 ? null : recent.isError ? recent.error : failedIds.map((id) => byId.get(id)?.error).find(Boolean) ?? null;
+
+  return {
+    known,
+    detail,
+    loading: states.some(([, s]) => s === "loading"),
+    failedIds,
+    error,
+    retry: () => {
+      if (recent.isError) { void recent.refetch(); return; }
+      for (const id of failedIds) void byId.get(id)?.refetch();
+    },
+  };
 }
 
 /** Categories of the space that can still be chosen (archived ones are left out). */

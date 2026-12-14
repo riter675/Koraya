@@ -46,4 +46,16 @@ describe("useDeclareBalanceForm", () => {
     expect(keys[2]).not.toBe(keys[1]);
     expect((submit.mock.calls[2]![0] as DeclareIntent).balanceMinor).toBe(25);
   });
+
+  it("sends an overdraft of exactly −10^15 as an exact integer", async () => {
+    const submit = vi.fn().mockResolvedValue({ id: "d", balanceMinor: -1, currency: "XOF" });
+    const { user } = setup(submit);
+    await type(user, "1");
+    for (let i = 0; i < 5; i++) await user.click(screen.getByRole("button", { name: /^000$/ }));
+    await type(user, "0");
+    await user.click(screen.getByRole("checkbox", { name: "Solde négatif (découvert)" }));
+    await user.click(screen.getByRole("button", { name: "Déclarer ce solde" }));
+    await waitFor(() => expect(submit).toHaveBeenCalled());
+    expect((submit.mock.calls[0]![0] as DeclareIntent).balanceMinor).toBe(-1_000_000_000_000_000);
+  });
 });

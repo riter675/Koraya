@@ -8,7 +8,7 @@ import {
   TRANSFER_UNDO_REASON, UNDO_REASON, useBalances, useCancelOperation, useCancelTransfer, useCategories, useCreateTransfer,
   useDeclareOperation, type AccountBalance, type Category,
 } from "../data";
-import { entryToMinor, formatPersonalMoney } from "../money";
+import { entryToMinor, formatPersonalMoney, toApiMinor, withinEntryLimit } from "../money";
 import { todayInLome } from "../onboarding";
 import { byWalletOrder, currencyLabel, shortDate } from "../present";
 
@@ -78,31 +78,36 @@ function OperationForm({ kind, accounts, onDone }: { kind: "expense" | "income";
   const category = choices.find((c) => c.id === categoryId);
   const fallbackLabel = category?.name ?? (kind === "expense" ? "Dépense" : "Entrée");
   const validDate = isValidDate(date, today);
-  const canSave = minor > 0n && validDate && !declare.isPending;
+  const canSave = minor > 0n && withinEntryLimit(signed) && validDate && !declare.isPending;
+  const [outOfRange, setOutOfRange] = useState(false);
 
-  const edit = (apply: () => void) => { apply(); setIntentKey(newIdempotencyKey()); declare.reset(); };
-  const save = () => declare.mutate(
-    {
-      accountId, bookingDate: date, amountMinor: Number(signed), currency,
-      description: label.trim() || fallbackLabel, categoryId: categoryId || null, idempotencyKey: intentKey,
-    },
-    {
-      onSuccess: (saved) => {
-        const what = kind === "expense" ? "Dépense enregistrée" : "Entrée enregistrée";
-        notify({
-          text: `${what} : ${formatPersonalMoney(saved.amountMinor ?? 0, saved.currency ?? currency, { signed: true })}`,
-          action: saved.id && saved.version != null ? {
-            label: "Annuler",
-            run: () => cancel.mutateAsync({ id: saved.id!, version: saved.version!, reason: UNDO_REASON }).then(
-              () => notify({ text: "Opération annulée : elle reste dans l'historique, barrée." }),
-              () => notify({ text: "L'annulation a échoué : l'opération est toujours enregistrée." }),
-            ),
-          } : undefined,
-        });
-        onDone();
+  const edit = (apply: () => void) => { apply(); setIntentKey(newIdempotencyKey()); declare.reset(); setOutOfRange(false); };
+  const save = () => {
+    const amountMinor = guarded(() => toApiMinor(signed), () => setOutOfRange(true));
+    if (amountMinor === null) return;
+    declare.mutate(
+      {
+        accountId, bookingDate: date, amountMinor, currency,
+        description: label.trim() || fallbackLabel, categoryId: categoryId || null, idempotencyKey: intentKey,
       },
-    },
-  );
+      {
+        onSuccess: (saved) => {
+          const what = kind === "expense" ? "Dépense enregistrée" : "Entrée enregistrée";
+          notify({
+            text: `${what} : ${formatPersonalMoney(saved.amountMinor ?? 0, saved.currency ?? currency, { signed: true })}`,
+            action: saved.id && saved.version != null ? {
+              label: "Annuler",
+              run: () => cancel.mutateAsync({ id: saved.id!, version: saved.version!, reason: UNDO_REASON }).then(
+                () => notify({ text: "Opération annulée : elle reste dans l'historique, barrée." }),
+                () => notify({ text: "L'annulation a échoué : l'opération est toujours enregistrée." }),
+              ),
+            } : undefined,
+          });
+          onDone();
+        },
+      },
+    );
+  };
 
   return (
     <form className="ps-stack" data-gap="16" onSubmit={(e) => { e.preventDefault(); if (canSave) save(); }}>
@@ -133,6 +138,7 @@ function OperationForm({ kind, accounts, onDone }: { kind: "expense" | "income";
           aria-describedby={`${ids.label}-hint`} onChange={(e) => edit(() => setLabel(e.target.value))} />
         <p id={`${ids.label}-hint`} className="ps-caption ps-muted">Vide, il prendra « {fallbackLabel} ».</p>
       </Field>
+      {outOfRange ? <OutOfRange /> : null}
       {declare.isError ? <ErrorBanner error={declare.error} onRetry={save} /> : null}
       <button type="submit" className="ps-button" disabled={!canSave}>
         {declare.isPending ? "Enregistrement…" : kind === "expense" ? "Enregistrer la dépense" : "Enregistrer l'entrée"}
@@ -177,33 +183,42 @@ function TransferForm({ accounts, onDone }: { accounts: AccountBalance[]; onDone
   const sameAccount = fromId === toId;
   const receivedTooHigh = !crossCurrency && withFee && receivedMinor > sentMinor;
   const validDate = isValidDate(date, today);
-  const ready = sentMinor > 0n && !sameAccount && validDate && (!asksReceived || (receivedMinor > 0n && !receivedTooHigh));
+  const ready = sentMinor > 0n && withinEntryLimit(sentMinor) && !sameAccount && validDate
+    && (!asksReceived || (receivedMinor > 0n && withinEntryLimit(receivedMinor) && !receivedTooHigh));
+  const [outOfRange, setOutOfRange] = useState(false);
 
-  const edit = (apply: () => void) => { apply(); setIntentKey(newIdempotencyKey()); create.reset(); };
+  const edit = (apply: () => void) => { apply(); setIntentKey(newIdempotencyKey()); create.reset(); setOutOfRange(false); };
   const pick = (setter: (id: string) => void, id: string) => edit(() => { setter(id); setSent(""); setReceived(""); setEditing("sent"); });
 
-  const save = () => create.mutate(
-    {
-      fromAccountId: fromId, toAccountId: toId, amountMinor: Number(sentMinor),
-      receivedAmountMinor: asksReceived ? Number(receivedMinor) : null, bookingDate: date, idempotencyKey: intentKey,
-    },
-    {
-      onSuccess: (t) => {
-        const fee = t.feeMinor ? ` · frais ${formatPersonalMoney(t.feeMinor, t.outgoing?.currency ?? fromCur)}` : "";
-        notify({
-          text: `Virement enregistré${fee}`,
-          action: t.id ? {
-            label: "Annuler",
-            run: () => cancel.mutateAsync({ id: t.id!, reason: TRANSFER_UNDO_REASON }).then(
-              () => notify({ text: "Virement annulé : il reste dans l'historique, barré, avec ses frais." }),
-              () => notify({ text: "L'annulation a échoué : le virement est toujours enregistré." }),
-            ),
-          } : undefined,
-        });
-        onDone();
+  const save = () => {
+    const amounts = guarded(
+      () => ({ sent: toApiMinor(sentMinor), received: asksReceived ? toApiMinor(receivedMinor) : null }),
+      () => setOutOfRange(true),
+    );
+    if (amounts === null) return;
+    create.mutate(
+      {
+        fromAccountId: fromId, toAccountId: toId, amountMinor: amounts.sent,
+        receivedAmountMinor: amounts.received, bookingDate: date, idempotencyKey: intentKey,
       },
-    },
-  );
+      {
+        onSuccess: (t) => {
+          const fee = t.feeMinor ? ` · frais ${formatPersonalMoney(t.feeMinor, t.outgoing?.currency ?? fromCur)}` : "";
+          notify({
+            text: `Virement enregistré${fee}`,
+            action: t.id ? {
+              label: "Annuler",
+              run: () => cancel.mutateAsync({ id: t.id!, reason: TRANSFER_UNDO_REASON }).then(
+                () => notify({ text: "Virement annulé : il reste dans l'historique, barré, avec ses frais." }),
+                () => notify({ text: "L'annulation a échoué : le virement est toujours enregistré." }),
+              ),
+            } : undefined,
+          });
+          onDone();
+        },
+      },
+    );
+  };
 
   if (reviewing) {
     return (
@@ -224,6 +239,7 @@ function TransferForm({ accounts, onDone }: { accounts: AccountBalance[]; onDone
           Un virement déplace votre argent : il ne compte ni en entrée ni en sortie. Les frais éventuels sont comptés à part,
           en frais de virement.{crossCurrency ? " Entre deux devises, aucun taux n'est calculé : seuls vos deux montants comptent." : ""}
         </p>
+        {outOfRange ? <OutOfRange /> : null}
         {create.isError ? <ErrorBanner error={create.error} onRetry={save} /> : null}
         <button type="button" className="ps-button" disabled={create.isPending} onClick={save}>
           {create.isPending ? "Enregistrement…" : "Valider le virement"}
@@ -307,6 +323,20 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 
 function Row({ term, children }: { term: string; children: ReactNode }) {
   return <div className="ps-row"><dt className="ps-muted">{term}</dt><dd>{children}</dd></div>;
+}
+
+/** Runs a conversion that refuses rather than rounds; on refusal nothing is sent and the form says why. */
+function guarded<T>(convert: () => T, onRefused: () => void): T | null {
+  try {
+    return convert();
+  } catch (e) {
+    if (e instanceof RangeError || e instanceof TypeError) { onRefused(); return null; }
+    throw e;
+  }
+}
+
+function OutOfRange() {
+  return <p className="ps-support" role="alert">Ce montant dépasse la limite de saisie : rien n&apos;a été envoyé.</p>;
 }
 
 const isValidDate = (d: string, today: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= "2000-01-01" && d <= today;

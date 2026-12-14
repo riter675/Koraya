@@ -10,6 +10,7 @@ import { todayInLome } from "../onboarding";
 import { accountType, currencyLabel, dayHeading, groupByDay, shortDate } from "../present";
 import { DeclareSheet } from "../parts/DeclareSheet";
 import { OperationRow } from "../parts/OperationRow";
+import { TransferDetailsNotice } from "../parts/TransferDetailsNotice";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -116,11 +117,12 @@ function AccountOperations({ accountId }: { accountId: string }) {
   if (items.length === 0) return <p className="ps-support">Aucune opération sur ce compte pour l&apos;instant.</p>;
   return (
     <div className="ps-stack" data-gap="16">
+      <TransferDetailsNotice lookup={transfers} rows={items} />
       {groupByDay(items).map((g) => (
         <section key={g.day} aria-label={dayHeading(g.day, today)}>
           <h3 className="ps-label ps-day">{dayHeading(g.day, today)}</h3>
           <ul className="ps-card ps-rows ps-ops">
-            {g.rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers?.get(op.transferId) : undefined} withAccount={false} />)}
+            {g.rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount={false} />)}
           </ul>
         </section>
       ))}

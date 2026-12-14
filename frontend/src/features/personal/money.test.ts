@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { direction, entryToMinor, formatPersonalMoney, pressKey, type KeypadKey } from "./money";
+import { MAX_ENTRY_MINOR, direction, entryToMinor, formatPersonalMoney, pressKey, toApiMinor, withinEntryLimit, type KeypadKey } from "./money";
 
 const type = (keys: KeypadKey[], currency = "XOF") => keys.reduce((e, k) => pressKey(e, k, currency), "");
 
@@ -34,5 +34,54 @@ describe("keypad entry", () => {
     expect(type(max)).toBe("9".repeat(15));
     expect(type([...max, "9"])).toBe("9".repeat(15));
     expect(() => entryToMinor("1.5", "EUR")).toThrow();
+  });
+});
+
+describe("amount limits (10^15 minor units, inclusive; the backend accepts up to 10^18)", () => {
+  const ONE_E15 = 1_000_000_000_000_000;
+
+  it("keeps the limit below Number.MAX_SAFE_INTEGER, so every amount sent is exact", () => {
+    expect(MAX_ENTRY_MINOR).toBe(10n ** 15n);
+    expect(MAX_ENTRY_MINOR < BigInt(Number.MAX_SAFE_INTEGER)).toBe(true);
+  });
+
+  it("lets the keypad reach exactly 10^15 FCFA and refuses one more digit", () => {
+    const atLimit = type(["1", "000", "000", "000", "000", "000"]);
+    expect(atLimit).toBe("1000000000000000");
+    expect(entryToMinor(atLimit, "XOF")).toBe(10n ** 15n);
+    expect(pressKey(atLimit, "0", "XOF")).toBe(atLimit);
+    expect(pressKey(atLimit, "000", "XOF")).toBe(atLimit);
+    expect(pressKey("999999999999999", "9", "XOF")).toBe("999999999999999");
+  });
+
+  it("applies the same limit in minor units for a currency with cents", () => {
+    // 10^15 cents = 10 000 000 000 000,00 €
+    const atLimit = type(["1", "000", "000", "000", "000", "0"], "EUR");
+    expect(entryToMinor(atLimit, "EUR")).toBe(10n ** 15n);
+    expect(pressKey(atLimit, "0", "EUR")).toBe(atLimit);
+    expect(pressKey(`${atLimit},`, "0", "EUR")).toBe(`${atLimit},0`);
+    expect(pressKey(`${atLimit},0`, "1", "EUR")).toBe(`${atLimit},0`);
+    expect(pressKey("9999999999999,9", "9", "EUR")).toBe("9999999999999,99");
+  });
+
+  it("withinEntryLimit is inclusive on both signs", () => {
+    expect(withinEntryLimit(10n ** 15n)).toBe(true);
+    expect(withinEntryLimit(-(10n ** 15n))).toBe(true);
+    expect(withinEntryLimit(10n ** 15n + 1n)).toBe(false);
+    expect(withinEntryLimit(-(10n ** 15n) - 1n)).toBe(false);
+  });
+
+  it("toApiMinor converts exactly up to the limit, and refuses rather than rounds beyond it", () => {
+    expect(toApiMinor(10n ** 15n)).toBe(ONE_E15);
+    expect(toApiMinor(-(10n ** 15n))).toBe(-ONE_E15);
+    expect(toApiMinor(0n)).toBe(0);
+    expect(toApiMinor(999_999_999_999_999n)).toBe(999_999_999_999_999);
+    expect(() => toApiMinor(10n ** 15n + 1n)).toThrow(RangeError);
+    expect(() => toApiMinor(-(10n ** 15n) - 1n)).toThrow(RangeError);
+    // Beyond 2^53 a plain Number() would silently round: 2^53 + 1 becomes 2^53.
+    expect(Number(2n ** 53n + 1n)).toBe(2 ** 53);
+    expect(() => toApiMinor(2n ** 53n + 1n)).toThrow(RangeError);
+    expect(() => toApiMinor(10n ** 18n)).toThrow(RangeError);
+    expect(() => toApiMinor(1500 as unknown as bigint)).toThrow(TypeError);
   });
 });

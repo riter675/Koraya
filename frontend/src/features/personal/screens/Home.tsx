@@ -18,6 +18,7 @@ import { useOpenSpace } from "../space";
 import { AddAccountSheet } from "../parts/AddAccountSheet";
 import { DeclareSheet } from "../parts/DeclareSheet";
 import { OperationRow } from "../parts/OperationRow";
+import { TransferDetailsNotice } from "../parts/TransferDetailsNotice";
 import { PocketGlyph } from "../parts/Pocket";
 
 /**
@@ -234,15 +235,16 @@ function Recent() {
   const transfers = useTransfersFor(ops.data?.items);
   if (ops.isPending) return <Skeleton shape="block" />;
   if (ops.isError) return <ErrorBanner error={ops.error} onRetry={() => void ops.refetch()} />;
-  const rows = collapseTransferLegs(ops.data.items ?? [], transfers).slice(0, 3);
+  const rows = collapseTransferLegs(ops.data.items ?? [], transfers.known).slice(0, 3);
   return (
     <section aria-labelledby="ps-recent">
       <h2 id="ps-recent" className="ps-heading ps-section-title">Récemment</h2>
+      <TransferDetailsNotice lookup={transfers} rows={rows} />
       {rows.length === 0 ? (
         <p className="ps-support">Aucune opération pour l&apos;instant.</p>
       ) : (
         <ul className="ps-card ps-rows ps-ops">
-          {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers?.get(op.transferId) : undefined} withAccount />)}
+          {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount />)}
         </ul>
       )}
     </section>

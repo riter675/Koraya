@@ -25,8 +25,30 @@ export function direction(amountMinor: Minor): "in" | "out" | "zero" {
  */
 export type KeypadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "000" | "," | "back";
 
-/** 10^15 minor units: the backend's MAX_AMOUNT. The keypad refuses what the backend would refuse. */
-const MAX_MINOR = 10n ** 15n;
+/**
+ * Largest amount the web lets anyone type or send, in minor units, inclusive: 10^15 (10 000 milliards de FCFA).
+ *
+ * Not the backend's limit: the backend accepts up to 10^18 (`DeclaredTransactionService.MAX_AMOUNT`). The web stays
+ * below on purpose, because JSON numbers are read as JavaScript doubles: 10^15 is under Number.MAX_SAFE_INTEGER
+ * (2^53 − 1 ≈ 9.007 × 10^15), so every amount the web sends is an exact integer. Raising it would need amounts carried as
+ * strings end to end, which is a contract change, not a frontend one.
+ */
+export const MAX_ENTRY_MINOR = 10n ** 15n;
+
+/** True when |amount| is within the web's entry limit (so also a safe integer). */
+export const withinEntryLimit = (minor: bigint): boolean => minor <= MAX_ENTRY_MINOR && minor >= -MAX_ENTRY_MINOR;
+
+/**
+ * The only way the web turns a typed amount into the number sent to the backend. Refuses, rather than rounds: a value
+ * outside the entry limit or not exactly representable as a JavaScript number throws a RangeError.
+ */
+export function toApiMinor(minor: bigint): number {
+  if (typeof minor !== "bigint") throw new TypeError("toApiMinor expects a bigint");
+  if (!withinEntryLimit(minor)) throw new RangeError(`Amount out of range: ${minor} minor units`);
+  const n = Number(minor);
+  if (!Number.isSafeInteger(n) || BigInt(n) !== minor) throw new RangeError(`Amount is not a safe integer: ${minor}`);
+  return n;
+}
 
 export function pressKey(entry: string, key: KeypadKey, currency: string): string {
   const digits = minorDigits(currency);
@@ -41,7 +63,7 @@ export function pressKey(entry: string, key: KeypadKey, currency: string): strin
   if (/^0+\d/.test(next)) next = next.replace(/^0+(?=\d)/, "");
   if (next.replace(",", "") === "" ) return entry;
   try {
-    if (entryToMinor(next, currency) >= MAX_MINOR) return entry;
+    if (!withinEntryLimit(entryToMinor(next, currency))) return entry;
   } catch {
     return entry;
   }

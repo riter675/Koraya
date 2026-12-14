@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Keypad } from "@/components/personal/Keypad";
 import { ErrorBanner } from "@/components/personal/States";
 import { newIdempotencyKey, type Schemas } from "@/lib/api/client";
-import { entryToMinor, formatPersonalMoney } from "./money";
+import { entryToMinor, formatPersonalMoney, toApiMinor, withinEntryLimit } from "./money";
 import { todayInLome } from "./onboarding";
 
 type Declared = Schemas["BalanceDeclarationView"];
@@ -34,11 +34,11 @@ export function useDeclareBalanceForm({ currency, submit, onSaved }: {
 
   const save = useMutation({
     mutationKey: ["personal", "declare-form"],
-    mutationFn: () => submit({ balanceMinor: Number(signed), asOfDate: asOf, idempotencyKey: intentKey }),
+    mutationFn: () => submit({ balanceMinor: toApiMinor(signed), asOfDate: asOf, idempotencyKey: intentKey }),
     onSuccess: onSaved,
   });
   const edit = (apply: () => void) => { apply(); setIntentKey(newIdempotencyKey()); save.reset(); };
-  const canSave = entry !== "" && validDate && !save.isPending;
+  const canSave = entry !== "" && withinEntryLimit(signed) && validDate && !save.isPending;
 
   const fields = (
     <>

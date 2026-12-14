@@ -107,6 +107,21 @@ describe("AddSheet — income and expense", () => {
   });
 });
 
+describe("AddSheet — amount limit", () => {
+  it("sends exactly 10^15 typed at the keypad's limit, and the keypad takes no further digit", async () => {
+    POST.mockImplementation((_p: string, init: { body: { amountMinor: number } }) => ok({ id: "t1", version: 0, amountMinor: init.body.amountMinor, currency: "XOF" }, 201));
+    const { user } = setup();
+    await screen.findByLabelText("Compte");
+    await user.click(screen.getByRole("radio", { name: "Entrée" }));
+    await digits(user, "1 000 000 000 000 000");
+    await digits(user, "0");
+    expect(screen.getByLabelText("Montant saisi")).toHaveTextContent("+1 000 000 000 000 000 FCFA");
+    await user.click(screen.getByRole("button", { name: "Enregistrer l'entrée" }));
+    await waitFor(() => expect(bodyOf("/api/v1/organizations/{orgId}/transactions/declared")[0].body.amountMinor).toBe(1_000_000_000_000_000));
+    expect(Number.isSafeInteger(bodyOf("/api/v1/organizations/{orgId}/transactions/declared")[0].body.amountMinor)).toBe(true);
+  });
+});
+
 describe("AddSheet — transfer", () => {
   const toTransfer = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(await screen.findByRole("radio", { name: "Virement" }));
