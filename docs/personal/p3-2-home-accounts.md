@@ -64,5 +64,5 @@ subtracts, converts or derives a percentage.
 - Real devices (only Chromium emulation of the three sizes), VoiceOver / TalkBack.
 - Contrast measured by axe only, not by hand on every state (e.g. hover).
 - The Recompter story's sheet in dark mode at 360 px was not screenshotted by hand.
-- Behaviour with more than 200 transfers (the `/transfers` list is limited to 200: an older leg would read « Virement
-  entre vos comptes » without its fee).
+- ~~Behaviour with more than 200 transfers~~ — addressed in P3.3: a leg whose transfer is not among the latest 200 is
+  looked up by id (`useTransfersFor`, see `p3-3-entry.md`).

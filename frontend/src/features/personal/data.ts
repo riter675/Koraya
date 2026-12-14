@@ -1,5 +1,5 @@
 "use client";
-import { useIsFetching, useIsMutating, useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useIsMutating, useMutation, useMutationState, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ifMatch, newIdempotencyKey, unwrap, type Schemas } from "@/lib/api/client";
 import { useOpenSpace } from "./space";
 
@@ -31,12 +31,15 @@ export const personalKeys = {
   declarations: (space: string, accountId: string) => ["personal", space, "figures", "declarations", accountId] as const,
   transfers: (space: string) => ["personal", space, "figures", "transfers"] as const,
   accounts: (space: string) => ["personal", space, "figures", "accounts"] as const,
+  transfer: (space: string, id: string) => ["personal", space, "figures", "transfer", id] as const,
+  categories: (space: string) => ["personal", space, "categories"] as const,
 };
 
 export type AccountBalance = Schemas["AccountBalance"];
 export type CurrencyTotal = Schemas["CurrencyTotal"];
 export type Declaration = Schemas["BalanceDeclarationView"];
 export type Transfer = Schemas["TransferView"];
+export type Category = Schemas["CategoryView"];
 
 export const DECLARE_KEY = ["personal", "declare"] as const;
 
@@ -88,6 +91,41 @@ export function useTransfers() {
     queryKey: personalKeys.transfers(space.id),
     queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transfers", { params: { path: { orgId: space.id }, query: { limit: 200 } }, signal })),
     select: (list) => new Map(list.filter((t) => t.id).map((t) => [t.id!, t])),
+  });
+}
+
+/**
+ * The transfers behind the given rows. The list endpoint returns the latest 200 transfers; a leg whose transfer is
+ * older is looked up by id (only for rows on screen), so its other side and fee are never missing.
+ */
+export function useTransfersFor(rows: readonly Operation[] | undefined): Map<string, Transfer> | undefined {
+  const space = useOpenSpace();
+  const recent = useTransfers();
+  const missing = recent.data
+    ? [...new Set((rows ?? []).map((r) => r.transferId).filter((id): id is string => Boolean(id) && !recent.data.has(id!)))]
+    : [];
+  const older = useQueries({
+    queries: missing.map((id) => ({
+      queryKey: personalKeys.transfer(space.id, id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/transfers/{id}", { params: { path: { orgId: space.id, id } }, signal })),
+      staleTime: 60_000,
+    })),
+  });
+  if (!recent.data) return undefined;
+  if (older.every((q) => !q.data)) return recent.data;
+  const all = new Map(recent.data);
+  for (const q of older) if (q.data?.id) all.set(q.data.id, q.data);
+  return all;
+}
+
+/** Categories of the space that can still be chosen (archived ones are left out). */
+export function useCategories() {
+  const space = useOpenSpace();
+  return useQuery({
+    queryKey: personalKeys.categories(space.id),
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/organizations/{orgId}/categories", { params: { path: { orgId: space.id } }, signal })),
+    select: (list) => list.filter((c) => !c.archived),
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -162,6 +200,49 @@ export function useCancelOperation() {
         params: { path: { orgId: space.id, id }, header: ifMatch(version) as { "If-Match": string } },
         body: { reason },
       })),
+    onSettled: confirm,
+  });
+}
+
+export interface TransferInput {
+  fromAccountId: string;
+  toAccountId: string;
+  /** What left, positive minor units of the source currency. */
+  amountMinor: number;
+  /** What arrived, in the destination currency; required between currencies (no rate is ever invented). */
+  receivedAmountMinor?: number | null;
+  bookingDate: string;
+  description?: string | null;
+  idempotencyKey: string;
+}
+
+export function useCreateTransfer() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "transfer"],
+    mutationFn: (input: TransferInput) => unwrap(api.POST("/api/v1/organizations/{orgId}/transfers", {
+      params: { path: { orgId: space.id }, header: { "Idempotency-Key": input.idempotencyKey } },
+      body: {
+        fromAccountId: input.fromAccountId, toAccountId: input.toAccountId, amountMinor: input.amountMinor,
+        receivedAmountMinor: input.receivedAmountMinor ?? null, bookingDate: input.bookingDate, description: input.description ?? null,
+      },
+    })),
+    onSettled: confirm,
+  });
+}
+
+/** D1: cancels the transfer and both declared legs atomically, on the backend; the fee goes with it. */
+export const TRANSFER_UNDO_REASON = "Annulé juste après la saisie";
+
+export function useCancelTransfer() {
+  const space = useOpenSpace();
+  const confirm = useConfirmFigures();
+  return useMutation({
+    mutationKey: ["personal", "cancel-transfer"],
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => unwrap(api.POST("/api/v1/organizations/{orgId}/transfers/{id}/cancellation", {
+      params: { path: { orgId: space.id, id } }, body: { reason },
+    })),
     onSettled: confirm,
   });
 }

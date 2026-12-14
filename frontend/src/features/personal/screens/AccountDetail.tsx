@@ -4,7 +4,7 @@ import { ChevronLeft, ShieldAlert, Wallet } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
-import { useBalances, useDeclarations, useOperations, useTransfers, useWithdrawDeclaration, type AccountBalance, type Declaration } from "../data";
+import { useBalances, useDeclarations, useOperations, useTransfersFor, useWithdrawDeclaration, type AccountBalance, type Declaration } from "../data";
 import { formatPersonalMoney } from "../money";
 import { todayInLome } from "../onboarding";
 import { accountType, currencyLabel, dayHeading, groupByDay, shortDate } from "../present";
@@ -108,7 +108,7 @@ function AccountTabs({ account }: { account: AccountBalance }) {
 
 function AccountOperations({ accountId }: { accountId: string }) {
   const ops = useOperations({ accountId, size: 100 });
-  const transfers = useTransfers();
+  const transfers = useTransfersFor(ops.data?.items);
   const today = todayInLome();
   if (ops.isPending) return <Skeleton shape="block" />;
   if (ops.isError) return <ErrorBanner error={ops.error} onRetry={() => void ops.refetch()} />;
@@ -120,7 +120,7 @@ function AccountOperations({ accountId }: { accountId: string }) {
         <section key={g.day} aria-label={dayHeading(g.day, today)}>
           <h3 className="ps-label ps-day">{dayHeading(g.day, today)}</h3>
           <ul className="ps-card ps-rows ps-ops">
-            {g.rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.data?.get(op.transferId) : undefined} withAccount={false} />)}
+            {g.rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers?.get(op.transferId) : undefined} withAccount={false} />)}
           </ul>
         </section>
       ))}

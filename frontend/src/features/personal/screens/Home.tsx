@@ -8,7 +8,7 @@ import { Photo } from "@/components/personal/Photo";
 import { ErrorBanner, Skeleton } from "@/components/personal/States";
 import { useSession } from "@/features/session/useSession";
 import {
-  useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfers,
+  useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfersFor,
   type AccountBalance, type CurrencyTotal, type Operation,
 } from "../data";
 import { formatPersonalMoney } from "../money";
@@ -231,10 +231,10 @@ function Story({ photo, kicker, title, text, action }: {
 /** The three latest operations; both legs of a transfer show as one line (its outgoing leg). */
 function Recent() {
   const ops = useOperations({ size: 8 });
-  const transfers = useTransfers();
+  const transfers = useTransfersFor(ops.data?.items);
   if (ops.isPending) return <Skeleton shape="block" />;
   if (ops.isError) return <ErrorBanner error={ops.error} onRetry={() => void ops.refetch()} />;
-  const rows = collapseTransferLegs(ops.data.items ?? [], transfers.data).slice(0, 3);
+  const rows = collapseTransferLegs(ops.data.items ?? [], transfers).slice(0, 3);
   return (
     <section aria-labelledby="ps-recent">
       <h2 id="ps-recent" className="ps-heading ps-section-title">Récemment</h2>
@@ -242,7 +242,7 @@ function Recent() {
         <p className="ps-support">Aucune opération pour l&apos;instant.</p>
       ) : (
         <ul className="ps-card ps-rows ps-ops">
-          {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.data?.get(op.transferId) : undefined} withAccount />)}
+          {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers?.get(op.transferId) : undefined} withAccount />)}
         </ul>
       )}
     </section>

@@ -458,6 +458,29 @@
 [data-space="personal"] .ps-input[aria-invalid="true"] { border-color: var(--ps-danger); }
 [data-space="personal"] .ps-compare { padding: 2px 16px; }
 
+/* ------------------------------------------------------------------ add sheet (P3.3) */
+
+[data-space="personal"] .ps-segmented { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--ps-raised); }
+[data-space="personal"] .ps-segment { flex: 1; position: relative; display: grid; }
+[data-space="personal"] .ps-segment input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+[data-space="personal"] .ps-segment span {
+  display: grid; place-items: center; min-height: 44px; border-radius: 12px; color: var(--ps-muted); font-weight: 600;
+}
+[data-space="personal"] .ps-segment input:checked + span { background: var(--ps-surface); color: var(--ps-ink); }
+[data-space="personal"] .ps-segment input:focus-visible + span { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+[data-space="personal"] .ps-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+[data-space="personal"] .ps-pair select { min-width: 0; width: 100%; }
+/* Account names must stay readable: below 480 px the two pickers stack. */
+@media (max-width: 479px) { [data-space="personal"] .ps-pair-fields { grid-template-columns: minmax(0, 1fr); } }
+[data-space="personal"] .ps-amount-button {
+  display: grid; gap: 4px; justify-items: start; min-height: 72px; padding: 12px 14px; border-radius: 16px;
+  border: 1.5px solid var(--ps-boundary); background: var(--ps-surface); color: var(--ps-ink); font: inherit; text-align: left; cursor: pointer;
+}
+[data-space="personal"] .ps-amount-button[aria-pressed="true"] { border: 2px solid var(--ps-action); }
+[data-space="personal"] .ps-amount-button:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+[data-space="personal"] .ps-amount-value { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+[data-space="personal"] .ps-review-title { margin: 0; }
+
 /* ------------------------------------------------------------------ photos */
 
 [data-space="personal"] .ps-photo { display: block; overflow: hidden; border-radius: 22px; background: var(--ps-raised); }

@@ -230,3 +230,174 @@ test.describe("Personnel — the P2 fictional ledger", () => {
     }
   });
 });
+
+test.describe("Personnel — saisir (P3.3)", () => {
+  // One seeded person for the whole block (registration is rate-limited). Each test undoes what it records with the
+  // toast's « Annuler » (the backend's traced cancellation) and checks the ledger figures are back.
+  test.describe.configure({ mode: "serial", timeout: 240_000 });
+  let seed: PersonalSeed;
+  const pocket = (page: Page, text: string) => page.getByRole("list", { name: "Vos comptes" }).getByRole("link", { name: loose(text) });
+  const month = (page: Page) => page.locator(".ps-month .ps-row");
+  const openAdd = async (page: Page) => {
+    await page.getByRole("button", { name: "Ajouter une opération" }).click();
+    return page.getByRole("dialog", { name: "Ajouter une opération" });
+  };
+  const typeDigits = async (scope: ReturnType<Page["getByRole"]>, digits: string) => {
+    for (const d of digits.split(" ")) await scope.getByRole("button", { name: d, exact: true }).click();
+  };
+
+  test.beforeAll(() => { seed = seedPersonal(); });
+
+  test("an expense is saved by the backend, then « Annuler » cancels it and the ledger figures come back", async ({ page }) => {
+    const problems = watchConsole(page);
+    await login(page, seed.person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    await expect(pocket(page, "Espèces 18 500 FCFA estimé")).toBeVisible();
+
+    const sheet = await openAdd(page);
+    await expect(sheet.getByRole("radio", { name: "Dépense" })).toBeChecked();
+    await typeDigits(sheet, "6 5 0 0");
+    await expect(sheet.getByLabel("Montant saisi")).toHaveText("−6 500 FCFA");
+    await expect(sheet.getByLabel("Compte")).toHaveValue(seed.accounts!.cash);
+    // Expense categories only (and « ANY » ones): an income category is not offered.
+    await expect(sheet.getByLabel("Catégorie").locator("option", { hasText: "Salaire et revenus" })).toHaveCount(0);
+    await sheet.getByLabel("Catégorie").selectOption({ label: "Alimentation" });
+    await sheet.getByLabel("Libellé").fill("Marché d'Adawlato");
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `add expense ${scheme} ${p.width}`); }
+      await expectAccessible(page, `add expense ${scheme}`);
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+    await sheet.getByRole("button", { name: "Enregistrer la dépense" }).click();
+
+    await expect(page.getByText("Dépense enregistrée : −6 500 FCFA")).toBeVisible();
+    await expect(sheet).toHaveCount(0);
+    await expect(pocket(page, "Espèces 12 000 FCFA estimé")).toBeVisible();
+    await expect(month(page).nth(1)).toHaveText(loose("Dépenses − 102 150 FCFA"));
+
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(page.getByText("Opération annulée : elle reste dans l'historique, barrée.")).toBeVisible();
+    await expect(pocket(page, "Espèces 18 500 FCFA estimé")).toBeVisible();
+    await expect(month(page).nth(1)).toHaveText(loose("Dépenses − 95 650 FCFA"));
+
+    // Still visible on the account, marked, counting nowhere.
+    await page.goto(`/app/personnel/comptes/${seed.accounts!.cash}`);
+    await expect(page.locator(".ps-op[data-status=cancelled]").filter({ hasText: "Marché d'Adawlato" })).toHaveCount(1);
+    await expect(page.locator(".ps-account-head .ps-display")).toHaveText("18 500 FCFA");
+    expect(problems).toEqual([]);
+  });
+
+  test("an income goes to the chosen account; its label falls back to the category", async ({ page }) => {
+    const problems = watchConsole(page);
+    await login(page, seed.person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    const sheet = await openAdd(page);
+    await sheet.getByRole("radio", { name: "Entrée" }).check();
+    await sheet.getByLabel("Compte").selectOption(seed.accounts!.bank);
+    await typeDigits(sheet, "1 0 000");
+    await expect(sheet.getByLabel("Montant saisi")).toHaveText("+10 000 FCFA");
+    await expect(sheet.getByLabel("Catégorie").locator("option", { hasText: "Alimentation" })).toHaveCount(0);
+    await sheet.getByLabel("Catégorie").selectOption({ label: "Autres revenus" });
+    await expect(sheet.getByText("Vide, il prendra « Autres revenus ».")).toBeVisible();
+    await sheet.getByRole("button", { name: "Enregistrer l'entrée" }).click();
+
+    await expect(page.getByText("Entrée enregistrée : +10 000 FCFA")).toBeVisible();
+    await expect(pocket(page, "Banque 175 000 FCFA estimé")).toBeVisible();
+    await expect(month(page).nth(0)).toHaveText(loose("Entrées + 295 000 FCFA"));
+    await expect(page.getByRole("region", { name: "Récemment" }).getByText("Autres revenus", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(pocket(page, "Banque 165 000 FCFA estimé")).toBeVisible();
+    await expect(month(page).nth(0)).toHaveText(loose("Entrées + 285 000 FCFA"));
+    expect(problems).toEqual([]);
+  });
+
+  test("a transfer shows a summary first; the backend's fee is counted apart and leaves with « Annuler »", async ({ page }) => {
+    const problems = watchConsole(page);
+    await login(page, seed.person, "/app/personnel");
+    await page.waitForURL("**/app/personnel");
+    const sheet = await openAdd(page);
+    await sheet.getByRole("radio", { name: "Virement" }).check();
+    await sheet.getByLabel("De", { exact: true }).selectOption(seed.accounts!.bank);
+    await sheet.getByLabel("Vers", { exact: true }).selectOption(seed.accounts!.bank);
+    await expect(sheet.getByText("Choisissez deux comptes différents.")).toBeVisible();
+    await sheet.getByLabel("Vers", { exact: true }).selectOption(seed.accounts!.momo);
+
+    await sheet.getByRole("checkbox", { name: /Des frais ont été retenus/ }).check();
+    await sheet.getByRole("button", { name: /Envoyé/ }).click();
+    await typeDigits(sheet, "2 0 000");
+    await sheet.getByRole("button", { name: /Reçu/ }).click();
+    await typeDigits(sheet, "2 1 000");
+    await expect(sheet.getByText("Dans une même devise, le montant reçu ne peut pas dépasser le montant envoyé.")).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Vérifier le virement" })).toBeDisabled();
+    for (let i = 0; i < 5; i++) await sheet.getByRole("button", { name: "Effacer le dernier chiffre" }).click();
+    await typeDigits(sheet, "1 9 5 0 0");
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const p of PHONES) { await page.setViewportSize(p); await noHorizontalOverflow(page, `transfer ${scheme} ${p.width}`); }
+      await expectAccessible(page, `transfer ${scheme}`);
+    }
+    await page.emulateMedia({ colorScheme: "light" });
+    await sheet.getByRole("button", { name: "Vérifier le virement" }).click();
+
+    await expect(sheet.locator(".ps-compare .ps-row")).toHaveText([
+      loose("De Banque"), loose("Vers Mobile money"), loose("Envoyé 20 000 FCFA"), loose("Reçu 19 500 FCFA"),
+      loose("Frais prévus 500 FCFA"), loose("Date Aujourd'hui"),
+    ]);
+    await expectAccessible(page, "transfer summary");
+    await sheet.getByRole("button", { name: "Valider le virement" }).click();
+
+    await expect(page.getByText("Virement enregistré · frais 500 FCFA")).toBeVisible();
+    await expect(pocket(page, "Banque 145 000 FCFA estimé")).toBeVisible();
+    await expect(pocket(page, "Mobile money 84 350 FCFA estimé")).toBeVisible();
+    // Neither income nor expense; only the fee line moves (backend values).
+    await expect(month(page)).toHaveText([loose("Entrées + 285 000 FCFA"), loose("Dépenses − 95 650 FCFA"), loose("Frais de virement − 1 000 FCFA")]);
+
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(page.getByText("Virement annulé : il reste dans l'historique, barré, avec ses frais.")).toBeVisible();
+    await expect(pocket(page, "Banque 165 000 FCFA estimé")).toBeVisible();
+    await expect(pocket(page, "Mobile money 64 850 FCFA estimé")).toBeVisible();
+    await expect(month(page).nth(2)).toHaveText(loose("Frais de virement − 500 FCFA"));
+    expect(problems).toEqual([]);
+  });
+
+  test("between two currencies the received amount is asked, no rate and no fee are computed", async ({ page }) => {
+    const problems = watchConsole(page);
+    await login(page, seed.person, "/app/personnel/comptes");
+    await page.waitForURL("**/app/personnel/comptes");
+    // An EUR account, through the P3.2 sheet.
+    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    const add = page.getByRole("dialog", { name: "Ajouter un compte" });
+    await add.getByRole("radio", { name: "Autre" }).check();
+    await add.getByLabel("Nom du compte").fill("Compte en EUR");
+    await add.getByLabel("Devise").selectOption("EUR");
+    await add.getByRole("button", { name: "Ajouter ce compte" }).click();
+    await expect(page.getByText("Compte ajouté : Compte en EUR")).toBeVisible();
+
+    const sheet = await openAdd(page);
+    await sheet.getByRole("radio", { name: "Virement" }).check();
+    await sheet.getByLabel("De", { exact: true }).selectOption(seed.accounts!.bank);
+    await sheet.getByLabel("Vers", { exact: true }).selectOption({ label: "Compte en EUR · EUR" });
+    await expect(sheet.getByRole("checkbox", { name: /Des frais ont été retenus/ })).toHaveCount(0);
+    await expect(sheet.getByText("Vers un compte en EUR, indiquez ce que vous avez reçu : aucun taux n'est inventé.")).toBeVisible();
+    await typeDigits(sheet, "6 5 6 0 0");
+    await expect(sheet.getByRole("button", { name: "Vérifier le virement" })).toBeDisabled();
+    await sheet.getByRole("button", { name: /Reçu/ }).click();
+    await typeDigits(sheet, "1 0 0");
+    await expect(sheet.getByRole("button", { name: /Reçu/ })).toContainText(loose("100,00 €"));
+    await sheet.getByRole("button", { name: "Vérifier le virement" }).click();
+    await expect(sheet.getByText("Frais prévus")).toHaveCount(0);
+    await sheet.getByRole("button", { name: "Valider le virement" }).click();
+    await expect(page.getByText("Virement enregistré", { exact: true })).toBeVisible();
+
+    // Each currency keeps its own total; nothing is converted. The EUR account has flows but no declared balance, so
+    // its total is not invented.
+    await expect(page.locator(".ps-total .ps-figure")).toHaveText([loose("182 750 FCFA")]);
+    await expect(page.locator(".ps-total").filter({ hasText: "EUR" })).toContainText("Aucun solde déclaré");
+    await page.getByRole("link", { name: /Compte en EUR/ }).click();
+    await expect(page.getByText("Depuis Banque")).toBeVisible();
+    await expect(page.locator(".ps-op").filter({ hasText: "Depuis Banque" })).toContainText(loose("+100,00 €"));
+    expect(problems).toEqual([]);
+  });
+});

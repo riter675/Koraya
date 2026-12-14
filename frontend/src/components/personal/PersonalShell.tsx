@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ChartColumn, House, Plus, UserRound, WalletCards } from "lucide-react";
+import { AddSheetBody } from "@/features/personal/parts/AddSheet";
 import { BottomSheet } from "./BottomSheet";
 
 const TABS = [
@@ -45,8 +46,8 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
           {right.map(tab)}
         </nav>
       ) : null}
-      <BottomSheet open={adding} onClose={() => setAdding(false)} title="Ajouter" detent="medium">
-        <p className="ps-support">La saisie d&apos;une dépense, d&apos;une entrée ou d&apos;un virement arrive avec le lot P3.3.</p>
+      <BottomSheet open={adding} onClose={() => setAdding(false)} title="Ajouter une opération" detent="large">
+        <AddSheetBody onDone={() => setAdding(false)} />
       </BottomSheet>
     </div>
   );

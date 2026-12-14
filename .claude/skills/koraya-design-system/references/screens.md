@@ -9,8 +9,8 @@
 | 5 | Account detail (P3.2) `/comptes/[accountId]` | `GET /balances`, `GET /transactions?accountId=&size=100`, `GET /balance-declarations?accountId=`, `GET /transfers` | malformed / unknown / archived id → « Compte introuvable » (h1), basis NONE, excluded and cancelled rows marked, more than 100 rows |
 | 6 | History | `GET /transactions` (filters: account, category, dates, excluded, search) | empty filter result |
 | 7 | Operation detail | `GET /transactions/{id}` (changes, corrected_by, transfer) | imported, declared, excluded, correction, transfer leg |
-| 8 | Add income / expense | `POST /transactions/declared` (Idempotency-Key) | validation, offline retry |
-| 9 | Internal transfer | `POST /transfers`, `POST /transfers/links`, `DELETE /transfers/{id}` | cross-currency (received amount required) |
+| 8 | Add income / expense (P3.3, « + » sheet) | `POST /transactions/declared` (Idempotency-Key per intent), `GET /categories` (filtered by kind), toast « Annuler » = `POST …/transactions/{id}/cancellation` (If-Match, reason « Annulée juste après la saisie ») | categories failed to load (save without), retry keeps the key, invalid date, account change resets the amount |
+| 9 | Internal transfer (P3.3) | `POST /transfers` (Idempotency-Key), summary before validating, toast « Annuler » = `POST /transfers/{id}/cancellation`; links and unlink in P3.4 | same account refused, received > sent refused (same currency), cross-currency: received required, no fee and no rate shown; fewer than two accounts |
 | 10 | Balance declaration (P3.2, shared form) | `POST …/balance-declarations` (Idempotency-Key per intent), `POST …/withdrawal` | overdraft switch (negative), backend estimate beside the typed value (no computed gap), toast « Annuler » = withdrawal, withdrawal confirmed first (definitive) |
 | 11 | Analytics | `GET /personal-overview?from&to` (one call per month), `GET /transactions` for categories | no data, several currencies |
 | 12 | Profile & settings | `/auth/sessions`, `/auth/mfa/*`, `/auth/password/change`, `/me/data-export`, `/me/close`, push devices | close-account confirmation |
