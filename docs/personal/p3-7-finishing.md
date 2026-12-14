@@ -5,7 +5,7 @@ poussé, fusionné ni déployé. Ce lot reste **à valider** par le porteur du p
 
 Le lot suit la ligne P3.7 de `p3-scope.md` : audit d'accessibilité, budget de performance, revue aux trois tailles,
 mouvement réduit et mode sombre. Il a été volontairement **borné** : on mesure, on corrige ce qui relève du code
-Personnel, et on liste le reste. Le backend et KORAYA Entreprise ne sont pas modifiés.
+Personnel, et on liste le reste. Le backend n'est pas modifié. Côté Entreprise, seul le préchargement de deux polices change, dans le layout racine commun (décision du 15 décembre, voir le budget de performance).
 
 ## Méthode
 
@@ -70,16 +70,34 @@ seulement.
 | LCP | 2,7 s | 2,6 s | 2,6 s |
 | Polices | 35 Ko | 35 Ko | 35 Ko |
 
-**Ce n'est pas appliqué**, car cela modifie un fichier commun à l'Entreprise (son chargement de polices). C'est à
-décider par le porteur du projet. Deux options :
-- **(a)** `preload: false` sur ces deux familles dans le layout racine. L'Entreprise les charge alors à la première
-  utilisation plutôt qu'en avance.
-- **(b)** Déclarer Newsreader et Plex Mono dans les layouts Entreprise seulement. Le Personnel ne les reçoit plus du
-  tout, et l'Entreprise garde son préchargement.
+**Décision du 15 décembre 2026 : option (a), appliquée.** `preload: false` sur Newsreader et IBM Plex Mono dans le
+layout racine (deux réglages). Le navigateur charge ces polices quand une page les utilise, et non plus sur toutes les
+pages. L'option (b), les déclarer seulement côté Entreprise, a été écartée : il aurait fallu restructurer les routes de
+l'Entreprise en groupes et modifier `globals.css`. C'est un chantier contraire à la consigne de ne pas modifier
+l'Entreprise.
 
-Même avec (a), le LCP resterait autour de 2,6–2,7 s, un peu au-dessus de 2,5 s. Le reste vient de la chaîne
-HTML → JS → appel au backend. Le réduire demanderait de charger les données côté serveur : un choix d'architecture,
-hors de ce lot.
+Le changement a fait apparaître un nouveau décalage (CLS 0,27 sur l'accueil). Les données arrivant plus vite, la
+section « À la une » s'insérait après coup au-dessus de « Récemment ». Elle garde maintenant sa place pendant le
+chargement.
+
+Mesures avant et après, sur les pages Entreprise aussi : médiane de 3 chargements à froid, mêmes conditions.
+
+| Page | LCP avant | LCP après | CLS après | Polices avant → après |
+|---|---|---|---|---|
+| `/` (public) | 1,50 s | 1,40 s | 0 | 327 → 317 Ko |
+| `/login` | 1,34 s | 1,09 s | 0 | 327 → 307 Ko |
+| `/app/[orgId]` (Entreprise) | 3,93 s | 2,90 s | 0,032 (inchangé) | 327 → 163 Ko |
+| `/app/personnel` | 4,35 s | 2,78 s | 0,006 | 327 → 35 Ko |
+| `/app/personnel/analyse` | 4,23 s | 3,00 s | 0 | 327 → 35 Ko |
+
+Ce qu'il faut en retenir :
+- **Aucune page ne se dégrade.** Les pages publiques et Entreprise qui utilisent Newsreader la chargent toujours, un
+  peu plus tard, avec `display: swap` : le texte s'affiche d'abord dans la police de repli, sans décalage mesuré
+  (CLS inchangé).
+- **Le budget de 2,5 s n'est toujours pas atteint** sur l'accueil (2,8 s) et l'analyse (3,0 s). Le reste vient de la
+  chaîne HTML → JS → appel au backend. Le réduire demanderait de charger les données côté serveur, un choix
+  d'architecture hors de ce lot.
+- **Polices du Personnel : 35 Ko,** dans le budget de 50 Ko.
 
 ## Vérifié, sans correction nécessaire
 
@@ -101,6 +119,7 @@ hors de ce lot.
   - `npm run check` : 0 erreur (2 avertissements préexistants), Vitest 196/196 ;
   - `npm run build` : OK ;
   - `npx playwright test` : 40/40 en 4,8 min (39 avant le lot), Entreprise comprise.
+  - Après la décision sur les polices : `npm run check` 196/196, build OK, `npx playwright test` 40/40 en 3,8 min.
 - **Tests backend** : non relancés, aucun fichier du backend n'est modifié.
 
 ## Limites connues (non traitées dans ce lot)
@@ -110,7 +129,7 @@ hors de ce lot.
     environnement. Les noms accessibles sont vérifiés par axe et par les tests, ce qui ne remplace pas un essai réel.
   - iOS Safari : la taille de texte du système (Dynamic Type) n'agit pas sur les pages web ; seul le zoom de page
     (vérifié à 180 px) s'applique.
-- **Polices et LCP** : en attente de ta décision, (a) ou (b) ci-dessus.
+- **LCP** de l'accueil et de l'analyse encore au-dessus de 2,5 s (voir plus haut).
 - **Ouverture de la feuille de saisie** à la limite de 200 ms la première fois, sur CPU ralenti 4×.
 - **UX-1, partiellement réglé.** À 360 px, un montant de 26 caractères tient maintenant sur sa propre ligne sans
   coupure. Un montant plus large que la colonne (à 180 px, ou au-delà d'environ 10²⁰) se coupe encore n'importe où.

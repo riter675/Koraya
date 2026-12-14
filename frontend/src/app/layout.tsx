@@ -11,7 +11,10 @@ import "./globals.css";
 // Self-hosted at build time by next/font: no request to a third-party origin at runtime (CSP font-src 'self').
 // Variable fonts: one file each covers every weight (and Newsreader's optical sizes).
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
-const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader", display: "swap" });
+// Newsreader and Plex Mono are not preloaded (P3.7, decided 15 Dec 2026): preloaded here, in the layout every page
+// shares, their 3 files (~290 KB) went to every route, Personnel included, which uses neither but for one italic line,
+// and competed with its data on slow networks. The browser now fetches them when a page first uses them.
+const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader", display: "swap", preload: false });
 // The fr-FR thousands separator is a narrow no-break space (U+202F), drawn too thin by many faces: "1 650 000" reads
 // as "1 650000". This one-glyph font (scripts/make-figure-space-font.py) supplies a 0.22 em space for U+202F only.
 const figureSpace = localFont({
@@ -23,7 +26,7 @@ const figureSpace = localFont({
   adjustFontFallback: false,
   declarations: [{ prop: "unicode-range", value: "U+202F" }],
 });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: { default: "KORAYA · Finance conçue pour vos ambitions", template: "%s · KORAYA" },

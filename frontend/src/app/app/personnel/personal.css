@@ -311,6 +311,7 @@
 [data-space="personal"] .ps-skeleton[data-shape="pockets"] { height: 166px; width: 100%; border-radius: 22px; }
 [data-space="personal"] .ps-skeleton[data-shape="month"] { height: 19rem; width: 100%; border-radius: 22px; }
 [data-space="personal"] .ps-skeleton[data-shape="chart"] { height: 22rem; width: 100%; border-radius: 22px; }
+[data-space="personal"] .ps-skeleton[data-shape="story"] { height: 25rem; width: 100%; border-radius: 22px; }
 [data-space="personal"] .ps-skeleton[data-shape="identity"] { height: 3.5rem; width: 100%; border-radius: 18px; }
 
 /* ------------------------------------------------------------------ arrival (P3.1) */

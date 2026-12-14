@@ -205,6 +205,15 @@ function Stories({ period, currency, accounts, onRecount }: {
     <Story photo="trajets" kicker="Vos trajets" title={`${transport.operations} trajet(s), ${formatPersonalMoney(transport.amountMinor ?? 0, currency)}`}
       text="Zémidjan, taxi-moto, bus : vos déplacements du mois." action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
   ) });
+  // While the month loads, the section keeps its place: inserted later above « Récemment », it pushed the page down (CLS, P3.7).
+  if (analytics.isPending) {
+    return (
+      <section aria-labelledby="ps-stories">
+        <h2 id="ps-stories" className="ps-heading ps-section-title">À la une</h2>
+        <Skeleton shape="story" />
+      </section>
+    );
+  }
   if (analytics.isError || items.length === 0) return null;
   return (
     <section aria-labelledby="ps-stories">
