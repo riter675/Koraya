@@ -289,7 +289,10 @@ test.describe("Personnel — the P2 fictional ledger", () => {
 
     // A category opens its operations of the month in the history, filtered by the backend.
     await page.getByRole("link", { name: /^Alimentation/ }).click();
-    await page.waitForURL(/historique\?sens=sorties&etat=comptees&categorie=.+&du=2026-12-01&au=2026-12-14/);
+    // The month stops at today while it is running (Africa/Lome is UTC), and at its last day once it is over.
+    const today = new Date().toISOString().slice(0, 10);
+    const until = today < "2026-12-31" ? today : "2026-12-31";
+    await page.waitForURL(new RegExp(`historique\\?sens=sorties&etat=comptees&categorie=.+&du=2026-12-01&au=${until}`));
     await expect(page.getByRole("status").filter({ hasText: "opération" })).toHaveText("4 opérations");
     await expect(page.getByRole("button", { name: /Catégorie : Alimentation/ })).toBeVisible();
 
