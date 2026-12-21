@@ -15,6 +15,14 @@ const seedPersonal = (...args: string[]): PersonalSeed => {
   return JSON.parse(execFileSync(process.execPath, ["tests/integration/seed-personal.mjs", base, ...args], { encoding: "utf8", timeout: 200_000 }));
 };
 
+/**
+ * The fictional ledger is dated 1-13 December 2026 and the screens talk about the browser's current month, so the
+ * browser's clock starts the day after the ledger ends (Africa/Lome is UTC). Only Date is moved: timers keep running,
+ * and the backend keeps the real date, which must not be earlier than the ledger.
+ */
+const LEDGER_NOW = new Date("2026-12-14T12:00:00Z");
+test.beforeEach(async ({ context }) => { await context.clock.setSystemTime(LEDGER_NOW); });
+
 /** Matches a text whatever the spaces between its words (money uses no-break spaces; adjacent cells have none). */
 const loose = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s*"));
 
@@ -259,12 +267,17 @@ test.describe("Personnel — the P2 fictional ledger", () => {
       await expect(page.getByRole("heading", { name: "Compte introuvable" })).toBeVisible();
     }
   });
-  test("Analyse (P3.5) repeats the backend's month, categories, accounts and days, and opens their operations", async ({ page }) => {
+  test("Analyse (P3.5) repeats the backend's month, categories, accounts and days, and opens their operations", async ({ page, browser }) => {
     const problems = watchConsole(page);
     const { person } = sharedLedger();
     await login(page, person, "/app/personnel");
     await page.waitForURL("**/app/personnel");
-    await page.goto("/app/personnel/analyse?mois=2026-12");
+    // Opened from the navigation: a direct load is first rendered by the server, whose clock is the real one.
+    const openAnalysis = async () => {
+      await page.getByRole("navigation", { name: "Navigation Personnel" }).getByRole("link", { name: "Analyse" }).click();
+      await page.waitForURL("**/app/personnel/analyse");
+    };
+    await openAnalysis();
     await expect(page.locator(".ps-month").getByRole("heading")).toHaveText("Vous avez gardé 188 850 FCFA ce mois-ci.");
     await expect(page.getByText(/^Dépenses du mois/)).toHaveText(loose("Dépenses du mois : 95 650 FCFA, et 500 FCFA de frais de virement comptés à part."));
     // Categories: the backend's order and totals (P2 ledger), largest first; the excluded airport taxi counts nowhere.
@@ -289,15 +302,13 @@ test.describe("Personnel — the P2 fictional ledger", () => {
 
     // A category opens its operations of the month in the history, filtered by the backend.
     await page.getByRole("link", { name: /^Alimentation/ }).click();
-    // The month stops at today while it is running (Africa/Lome is UTC), and at its last day once it is over.
-    const today = new Date().toISOString().slice(0, 10);
-    const until = today < "2026-12-31" ? today : "2026-12-31";
-    await page.waitForURL(new RegExp(`historique\\?sens=sorties&etat=comptees&categorie=.+&du=2026-12-01&au=${until}`));
+    // The running month stops at the browser's today (LEDGER_NOW).
+    await page.waitForURL(/historique\?sens=sorties&etat=comptees&categorie=.+&du=2026-12-01&au=2026-12-14/);
     await expect(page.getByRole("status").filter({ hasText: "opération" })).toHaveText("4 opérations");
     await expect(page.getByRole("button", { name: /Catégorie : Alimentation/ })).toBeVisible();
 
     // Flux: an account's backend totals, then where its money went (days to come are covered by the unit tests: they depend on today).
-    await page.goto("/app/personnel/analyse?mois=2026-12");
+    await openAnalysis();
     await page.getByRole("tab", { name: "Flux" }).click();
     const bank = page.getByRole("region", { name: "Banque" });
     await expect(bank.locator(".ps-row").first()).toHaveText(loose("Entrées+ 285 000 FCFA"));
@@ -312,6 +323,17 @@ test.describe("Personnel — the P2 fictional ledger", () => {
     await page.waitForURL(/historique\?du=2026-12-02&au=2026-12-02/);
     await expect(page.locator(".ps-op")).toHaveText([/Loyer décembre/]);
     expect(problems).toEqual([]);
+
+    // The month's own address, loaded directly on the real date: server and browser render the same page.
+    const real = await browser.newContext();
+    const direct = await real.newPage();
+    const directProblems = watchConsole(direct);
+    await login(direct, person, "/app/personnel");
+    await direct.goto("/app/personnel/analyse?mois=2026-12");
+    await expect(direct.locator(".ps-month").getByRole("heading")).toHaveText("Vous avez gardé 188 850 FCFA ce mois-ci.");
+    await expect(direct.locator(".ps-flows .ps-flow")).toHaveCount(7);
+    expect(directProblems).toEqual([]);
+    await real.close();
   });
   test("Profil (P3.6): identity masked, KORAYA Entreprise apart, sessions, the backend's export, the theme kept", async ({ page }) => {
     const problems = watchConsole(page);
@@ -765,6 +787,7 @@ test.describe("Personnel — conflit de version et fermeture du compte (P3.6)", 
 
     // Meanwhile, another device (its own session) changes the same operation.
     const other = await browser.newContext();
+    await other.clock.setSystemTime(LEDGER_NOW);
     const second = await other.newPage();
     await login(second, person, "/app/personnel");
     await second.goto(url);
