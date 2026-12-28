@@ -12,6 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { isApiError } from "@/lib/errors/api-error";
 import { AuthFrame } from "./AuthFrame";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./authCalls";
+import { ResendVerification } from "./ResendVerification";
 
 const schema = z.object({
   firstName: z.string().trim().min(1, "Prénom requis").max(100),
@@ -48,6 +49,8 @@ export function RegisterForm() {
           <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-forest-soft text-link"><MailCheck className="size-6" /></span>
           {/* Same message whether or not the address already had an account (the backend does not reveal it). */}
           <p>Si l&apos;adresse <strong>{done}</strong> peut être utilisée, un e-mail de confirmation vient d&apos;y être envoyé. Le lien est valable 24 heures.</p>
+          <p className="text-muted">Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, ou demandez un nouveau lien.</p>
+          <ResendVerification email={done} />
           <Link href="/login" className="w-fit font-semibold text-link underline-offset-4 hover:underline">Aller à la connexion</Link>
         </div>
       </AuthFrame>
