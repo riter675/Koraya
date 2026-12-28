@@ -9,6 +9,7 @@ export const PHOTOS = {
   "takoradi-couturiere": { alt: "Une couturière travaille à sa machine à coudre devant son atelier, à Takoradi", w: 1600, h: 1066, widths: [480, 800, 1200, 1600] },
   "lome-passantes": { alt: "Deux femmes en robe de pagne marchent le long d'un mur, à Lomé", w: 1600, h: 1066, widths: [480, 800, 1200, 1600] },
   "lome-photographe": { alt: "Une photographe sourit derrière son appareil dans un jardin, à Lomé", w: 1600, h: 1067, widths: [480, 800, 1200, 1600] },
+  "abuja-telephone": { alt: "Une personne consulte son téléphone dans une rue d'Abuja", w: 1600, h: 2400, widths: [480, 800, 1200, 1600] },
 } as const;
 
 export type PhotoName = keyof typeof PHOTOS;

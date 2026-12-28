@@ -372,3 +372,19 @@ dialog[open]::backdrop {
 .k-provenance { display: inline-block; border: 0.1875rem solid var(--color-navy); }
 .k-provenance[data-kind="imported"] { background: var(--color-navy); }
 .k-provenance[data-kind="estimated"] { background: repeating-linear-gradient(90deg, transparent 0 0.5rem, var(--color-navy) 0.5rem 0.6875rem); }
+
+/* Opening of the public site: green behind the navigation and the title on small screens; on large ones, green behind the navigation only and paper light on the wall behind the title. Contrast is measured on the photograph (docs/frontend/DESIGN_SYSTEM.md). */
+.k-site-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(8 46 39 / 0.9) 0, rgb(8 46 39 / 0.78) 30%, rgb(8 46 39 / 0.55) 40%, rgb(8 46 39 / 0) 54%);
+}
+@media (min-width: 64rem) {
+  .k-site-veil::after {
+    background:
+      linear-gradient(to bottom, rgb(8 46 39 / 0.88) 0, rgb(8 46 39 / 0.62) 6rem, rgb(8 46 39 / 0) 15rem),
+      radial-gradient(ellipse 34% 32% at 64% 62%, rgb(252 250 243 / 0.62) 0, rgb(252 250 243 / 0.5) 60%, rgb(252 250 243 / 0) 100%);
+  }
+}
