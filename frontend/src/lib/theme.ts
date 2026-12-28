@@ -3,8 +3,8 @@
  * read by the root layout so the first paint already has the right colours. Colours live in app/themes.css.
  */
 export const THEMES = [
-  { id: "signature", name: "Koraya Signature", mode: "light", description: "Ivoire, vert forêt et or : l'identité KORAYA." },
-  { id: "nuit", name: "Koraya Nuit", mode: "dark", description: "Les couleurs de la marque sur fond nuit, pour le soir." },
+  { id: "signature", name: "Koraya Signature", mode: "light", description: "Papier, vert profond et menthe : l'identité KORAYA." },
+  { id: "nuit", name: "Koraya Nuit", mode: "dark", description: "Les mêmes verts sur fond sombre, pour le soir." },
   { id: "sahel", name: "Sahel", mode: "light", description: "Sable chaud et terre cuite, lumineux et doux." },
   { id: "lagune", name: "Lagune", mode: "light", description: "Tons frais d'eau et de bleu-vert, très clairs." },
   { id: "graphite", name: "Graphite", mode: "dark", description: "Sombre et neutre, sans teinte, pour les longues sessions." },

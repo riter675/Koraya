@@ -67,10 +67,10 @@ export type CubeTheme = "color" | "onDark" | "monoDark" | "monoLight";
 
 /** Face colours per theme. Mono themes stay single-hue and keep the faces apart with opacity steps. */
 export const CUBE_PALETTES: Record<CubeTheme, { top: string; left: string; right: string; accent: string; opacity?: Record<FaceKind, number> }> = {
-  // Official palette (2026-12 identity): navy and forest volumes, sand top, the expansion module in champagne.
-  color: { top: "#D9CBB5", left: "#0B1720", right: "#174B3B", accent: "#C7A46A" },
-  onDark: { top: "#F1EBDD", left: "#D9CBB5", right: "#8E9A93", accent: "#C7A46A" },
-  monoDark: { top: "#0B1720", left: "#0B1720", right: "#0B1720", accent: "#0B1720", opacity: { top: 0.35, left: 1, right: 0.7 } },
+  // Estuaire: deep green volumes, mint top, the expansion module in ochre.
+  color: { top: "#C7EFB9", left: "#103F35", right: "#196850", accent: "#D79D4E" },
+  onDark: { top: "#FCFAF3", left: "#C7EFB9", right: "#6CA685", accent: "#D79D4E" },
+  monoDark: { top: "#103F35", left: "#103F35", right: "#103F35", accent: "#103F35", opacity: { top: 0.35, left: 1, right: 0.7 } },
   monoLight: { top: "#FFFFFF", left: "#FFFFFF", right: "#FFFFFF", accent: "#FFFFFF", opacity: { top: 1, left: 0.55, right: 0.8 } },
 };
 
