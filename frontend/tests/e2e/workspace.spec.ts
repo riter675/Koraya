@@ -28,7 +28,25 @@ test("reconciliation: automatic run, then a person confirms the proposal", async
   await expect(stats).toContainText("3");
   await expect(page.getByText("Écart 500 F CFA")).toBeVisible();
   await expectAccessible(page, "reconciliation");
-  await page.getByRole("button", { name: "Confirmer" }).click();
+  // Hold to confirm: a short press decides nothing and says what to do.
+  const hold = page.getByRole("button", { name: "Maintenir pour confirmer" });
+  await hold.click();
+  await expect(page.getByText("Gardez appuyé jusqu'au bout.")).toBeVisible();
+  await expect(page.getByText("Écart 500 F CFA")).toBeVisible();
+  // Keyboard: an ordinary confirmation, which can be refused.
+  await hold.focus();
+  await page.keyboard.press("Enter");
+  const ask = page.getByRole("dialog", { name: "Confirmer ce rapprochement ?" });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByRole("button", { name: "Confirmer le rapprochement" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(ask).toBeHidden();
+  await expect(page.getByText("Écart 500 F CFA")).toBeVisible();
+  // Held to the end, the decision is recorded.
+  await hold.hover();
+  await page.mouse.down();
+  await expect(page.getByText("Aucune proposition à valider")).toBeVisible();
+  await page.mouse.up();
   await expect(page.getByText("Aucune proposition à valider")).toBeVisible();
   // Keyboard: arrow keys move between tabs and activate them (ARIA tabs pattern).
   await page.getByRole("tab", { name: "À valider" }).focus();

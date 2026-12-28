@@ -4,13 +4,26 @@ import { expectAccessible, watchConsole } from "./helpers";
 test("public home states the product's limits and is accessible", async ({ page }) => {
   const problems = watchConsole(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("enfin d'accord");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("D'où vient ce chiffre ?");
   await expect(page.getByText("N'exécute aucun paiement et ne détient aucun fonds.")).toBeVisible();
+  await expect(page.getByText("Vos relevés, vos livres et vos dépenses, enfin d'accord.")).toBeVisible();
+  // The three provenance marks are named, and the example is announced as fictional.
+  for (const mark of ["Importé", "Déclaré", "Estimé"]) await expect(page.getByRole("heading", { level: 3, name: mark })).toBeVisible();
+  await expect(page.getByText("Ce n'est jamais un solde certifié.")).toBeVisible();
+  await expect(page.getByText("Compte d'exemple, chiffres fictifs")).toBeVisible();
   await expect(page.getByText("Extraits d'interface simplifiés, données fictives.")).toBeVisible();
-  // Photographs: lazy, with explicit dimensions (no layout shift) and a description.
-  const photo = page.getByRole("img", { name: /commerçante vérifie un paiement/ });
+  // Photographs: explicit dimensions (no layout shift), a description, and lazy below the first screen.
+  const photo = page.getByRole("img", { name: /couturière travaille/ });
   await expect(photo).toHaveAttribute("loading", "lazy");
-  await expect(photo).toHaveAttribute("width", "1120");
+  await expect(photo).toHaveAttribute("width", "1600");
+  const photos = page.locator("main img[src^='/photos/']");
+  await expect(photos).toHaveCount(4);
+  for (const img of await photos.all()) {
+    expect(await img.getAttribute("alt")).toBeTruthy();
+    expect(Number(await img.getAttribute("height"))).toBeGreaterThan(0);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  }
   await expectAccessible(page, "/");
   expect(problems).toEqual([]);
 });

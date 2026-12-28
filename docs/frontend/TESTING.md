@@ -29,7 +29,20 @@ base URL that is not `localhost` / `127.0.0.1`.
 Accessibility: axe with WCAG 2.0/2.1/2.2 A and AA tags on every page above. **Any** violation fails the test (no
 allow-list). Console: any CSP violation, uncaught error or `pageerror` fails the test.
 
-## Last recorded run (2026-12-09, local)
+## Last recorded run (2026-12-28, local, branch `feature/estuaire`)
+
+| Suite | Result |
+|---|---|
+| ESLint / TypeScript | 0 errors (2 warnings in config files) |
+| Vitest | 215 passed (30 files), theme contrast and `HoldButton` included |
+| Playwright | 40 passed, in two runs: Personnel 20, Entreprise and public site 20 |
+| `next build` | succeeded |
+
+The two runs are separate on purpose: together they exceed the backend's login limits per address and per minute, and
+the 429 answers fail tests that have nothing wrong. The backend and BFF suites were not run again: only the frontend
+interface changed.
+
+## Previous recorded run (2026-12-09, local)
 
 | Suite | Result |
 |---|---|
