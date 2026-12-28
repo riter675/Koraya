@@ -44,14 +44,14 @@ export function LoginForm() {
       eyebrow="Espace client"
       title="Connexion"
       intro={expired ? <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-warning">Votre session a expiré. Reconnectez-vous pour continuer.</p> : "Accédez à l'espace financier de votre organisation."}
-      footer={<p>Pas encore de compte ? <Link href="/register" className="font-semibold text-forest underline-offset-4 hover:underline">Créer un compte</Link></p>}
+      footer={<p>Pas encore de compte ? <Link href="/register" className="font-semibold text-link underline-offset-4 hover:underline">Créer un compte</Link></p>}
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError error={error} />
         <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="username" placeholder="nom@entreprise.com" required error={errors.email?.message} {...register("email")} />
         <PasswordField label="Mot de passe" autoComplete="current-password" required error={errors.password?.message} {...register("password")} />
         <div className="-mt-2 flex justify-end">
-          <Link href="/forgot-password" className="text-sm font-medium text-forest underline-offset-4 hover:underline">Mot de passe oublié ?</Link>
+          <Link href="/forgot-password" className="text-sm font-medium text-link underline-offset-4 hover:underline">Mot de passe oublié ?</Link>
         </div>
         <Button type="submit" size="lg" loading={isSubmitting} className="w-full">Se connecter</Button>
       </form>

@@ -1,259 +1,262 @@
-import { ArrowRight, BookOpenCheck, FileUp, KeyRound, LineChart, Lock, Receipt, ScrollText, ShieldCheck, Users, Webhook } from "lucide-react";
+import { BarChart3, House, Plus, User, Wallet } from "lucide-react";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { CapitalFlows } from "@/components/brand/CapitalFlows";
+import type { ReactNode } from "react";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
+import { SitePhoto } from "@/components/brand/SitePhoto";
+import { cx } from "@/lib/cx";
 
 export const metadata: Metadata = {
-  title: { absolute: "KORAYA · Finance. Connected. Controlled." },
-  description: "Importez vos relevés bancaires et mobile money, rapprochez-les de vos livres, faites approuver vos dépenses et gardez la trace de chaque décision.",
+  title: { absolute: "KORAYA · D'où vient ce chiffre ?" },
+  description: "Pour votre argent et celui de votre entreprise : chaque montant dit s'il est importé, déclaré ou estimé.",
 };
 
-const MODULES = [
-  { n: "01", Icon: FileUp, title: "Importer", text: "Relevés bancaires, mobile money et grand livre en CSV ou Excel. Colonnes associées une fois, doublons détectés, lignes invalides signalées une à une." },
-  { n: "02", Icon: BookOpenCheck, title: "Rapprocher", text: "Le moteur confirme seul les correspondances exactes et propose les autres. Une personne habilitée valide ; chaque écart devient une exception à traiter." },
-  { n: "03", Icon: Receipt, title: "Approuver", text: "Dépenses déclarées, approuvées par une autre personne, puis payées hors plateforme. Budgets par catégorie, avec alerte et justification en cas de dépassement." },
-  { n: "04", Icon: LineChart, title: "Piloter", text: "Flux importés, dépenses et revenus par catégorie, taux de rapprochement. Chaque devise à part, exports CSV et Excel." },
+const MARKS = [
+  { kind: "imported", title: "Importé", text: "Lu dans un relevé de banque ou de mobile money déposé par votre entreprise." },
+  { kind: "declared", title: "Déclaré", text: "Saisi par une personne. KORAYA le note tel quel, sans le vérifier." },
+  { kind: "estimated", title: "Estimé", text: "Calculé à partir de ce qui précède. Ce n'est jamais un solde certifié." },
 ];
 
-const CONTROLS = [
-  { Icon: Lock, title: "Sessions protégées", text: "Jetons conservés côté serveur, cookies HttpOnly, protection CSRF. Double authentification par application (TOTP)." },
-  { Icon: Users, title: "Rôles et séparation des tâches", text: "Sept rôles, de Propriétaire à Lecteur. Une dépense ou un rapprochement avec écart ne peut pas être validé par son auteur." },
-  { Icon: ScrollText, title: "Journal d'audit", text: "Chaque action est enregistrée en ajout seul : l'application ne peut ni modifier ni effacer un événement." },
-  { Icon: KeyRound, title: "Clés d'API limitées", text: "Permissions choisies une à une, jamais plus que celles de leur créateur, révocables à tout moment." },
-  { Icon: Webhook, title: "Webhooks signés", text: "Envois HTTPS signés, adresses internes refusées, nouvelles tentatives puis désactivation automatique." },
-  { Icon: ShieldCheck, title: "Vos données vous appartiennent", text: "Export complet de vos données personnelles et fermeture de compte en libre-service." },
+const STEPS = [
+  { title: "Importer", text: "Relevés bancaires, mobile money et grand livre en CSV ou Excel. Doublons détectés, lignes invalides signalées une à une." },
+  { title: "Rapprocher", text: "Les correspondances exactes sont confirmées, les autres proposées. Une personne habilitée valide." },
+  { title: "Approuver", text: "Dépenses approuvées par une autre personne, puis payées hors plateforme. Budgets par catégorie." },
+  { title: "Piloter", text: "Flux importés, répartition par catégorie, taux de rapprochement. Exports CSV et Excel." },
 ];
 
 const NOT_DONE = [
   "N'exécute aucun paiement et ne détient aucun fonds.",
   "Ne se connecte pas à votre banque : vous importez vos relevés.",
-  "N'affiche jamais un « solde » : des flux importés, nommés comme tels.",
-  "Ne convertit ni n'additionne des montants de devises différentes.",
+  "N'affiche pas de solde en Entreprise : des flux importés, nommés comme tels.",
+  "Ne convertit ni n'additionne des devises différentes.",
 ];
 
-/**
- * Editorial photograph, pre-encoded at three widths in AVIF and WebP (public/photos). The frame fixes the aspect
- * ratio before the file arrives, so loading never shifts the layout; below the fold it loads lazily.
- */
-function Photo({ name, width, height, alt, sizes, className = "", position = "50% 50%", widths = [480, 800, 1120] }: {
-  name: string; width: number; height: number; alt: string; sizes: string; className?: string; position?: string;
-  /** Encoded widths available in public/photos; the middle one is the fallback. */
-  widths?: readonly number[];
-}) {
-  const set = (ext: string) => widths.map((w) => `/photos/${name}-${w}.${ext} ${w}w`).join(", ");
+const CONTROLS = [
+  { title: "Sessions protégées", text: "Jetons conservés côté serveur, cookies HttpOnly, protection CSRF, double authentification." },
+  { title: "Sept rôles", text: "De Propriétaire à Lecteur. Un auteur ne valide pas sa propre dépense." },
+  { title: "Journal d'audit", text: "Écrit en ajout seul : l'application ne peut ni modifier ni effacer un événement." },
+  { title: "Clés d'API limitées", text: "Permissions choisies une à une, révocables à tout moment." },
+  { title: "Webhooks signés", text: "Envois HTTPS signés, adresses internes refusées, tentatives répétées puis arrêt." },
+  { title: "Vos données", text: "Export complet de vos données personnelles et fermeture de compte en libre-service." },
+];
+
+const WRAP = "mx-auto w-full max-w-[82rem] px-5 sm:px-8 lg:px-12";
+const ACTION = "inline-flex min-h-13 items-center justify-center rounded-action px-6 font-bold transition-[background-color,transform] duration-[var(--duration-micro)] active:translate-y-px";
+const PRIMARY = `${ACTION} bg-forest text-on-forest shadow-action hover:bg-forest-hover`;
+
+/** The balance of the example account: what was declared, then what was recorded since (59 500 of 248 350 is 24 %). */
+function EstimateBar({ className }: { className?: string }) {
   return (
-    <figure className={`relative overflow-hidden rounded-lg bg-navy ${className}`}>
-      <picture>
-        <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-        <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
-        <img src={`/photos/${name}-${widths[Math.floor(widths.length / 2)]}.webp`} width={width} height={height} alt={alt} loading="lazy" decoding="async"
-          className="absolute inset-0 size-full object-cover" style={{ objectPosition: position }} />
-      </picture>
-    </figure>
+    <div aria-hidden className={cx("flex gap-1", className)}>
+      <span className="w-[24%] border-2 border-hero-accent" />
+      <span className="flex-1 bg-hero-accent" />
+    </div>
   );
 }
 
-/**
- * Floating, translucent excerpt laid over the photograph: the payment she is checking, as KORAYA would show it once
- * matched. Decorative and fictional; it repeats nothing the page needs.
- */
-function PaymentCard() {
+function Row({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div aria-hidden className="absolute -bottom-2 -left-3 w-[15.5rem] rounded-2xl border border-white/15 bg-deep/70 p-4 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.7)] backdrop-blur-md sm:-left-8 md:bottom-10 md:-left-14">
-      <p className="font-mono text-[10px] tracking-[0.14em] text-mist uppercase">Mobile money · reçu</p>
-      <p className="mt-1.5 font-display text-2xl text-white tabular-nums">+48 500 F</p>
-      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-        <span className="text-mist">Relevé ↔ livres</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-forest/35 px-2.5 py-1 font-medium text-white">
-          <span className="size-1.5 rounded-full bg-[#6fd3a0]" />Rapproché
-        </span>
+    <div className="flex items-baseline justify-between gap-3 border-t border-line py-2">
+      <span className="min-w-0"><span className="block font-bold text-navy">{label}</span>{detail ? <span className="block text-[0.6875rem] text-muted">{detail}</span> : null}</span>
+      <span className="font-bold whitespace-nowrap text-navy tabular">{value}</span>
+    </div>
+  );
+}
+
+/** Simplified excerpt of Personnel, built with the page's own type and colours. Fictional; a visible note says so. */
+function PersonalExcerpt() {
+  return (
+    <div aria-hidden className="w-full max-w-[21rem] overflow-hidden rounded-[1.5rem] border border-line bg-canvas text-xs shadow-raised">
+      <div className="bg-hero px-4 pt-4 pb-5 text-on-hero">
+        <KorayaLogo tone="dark" size={18} />
+        <p className="mt-5 text-hero-muted">Solde estimé au 21 décembre</p>
+        <p className="k-figure mt-1 text-[2.25rem] leading-none">248 350 <span className="font-sans text-xs tracking-normal">FCFA</span></p>
+        <EstimateBar className="mt-4 h-3" />
+        <div className="mt-2 flex justify-between"><span><b className="block tabular">59 500</b><span className="text-hero-muted">déclarés</span></span><span className="text-right"><b className="block tabular">+188 850</b><span className="text-hero-muted">depuis</span></span></div>
+      </div>
+      <div className="px-4 py-3">
+        <div className="flex h-1.5 gap-0.5"><span className="w-[66%] bg-chart-in" /><span className="w-[26%] bg-chart-out" /><span className="flex-1 bg-navy" /></div>
+        <div className="mt-2 mb-3 grid grid-cols-3 gap-2">
+          {[["Banque", "165 000"], ["Mobile money", "64 850"], ["Espèces", "18 500"]].map(([l, v]) => <span key={l}><span className="block text-[0.6875rem] text-muted">{l}</span><b className="text-sm text-navy tabular">{v}</b></span>)}
+        </div>
+        <p className="py-2 font-display text-base text-navy">Récemment</p>
+        <Row label="Recharge crédit" detail="Téléphone · Mobile money · déclarée" value="−2 000" />
+        <Row label="Taxi-moto Tokoin" detail="Transport · Espèces · déclarée" value="−3 500" />
+      </div>
+      <div className="flex items-center justify-between border-t border-line px-5 py-2.5 text-muted">
+        <House className="size-4 text-navy" /><Wallet className="size-4" /><BarChart3 className="size-4" /><User className="size-4" />
+        <span className="flex size-8 items-center justify-center rounded-full bg-forest text-on-forest"><Plus className="size-4" /></span>
       </div>
     </div>
   );
 }
 
-/** Small, simplified excerpt of the real interface under each step. Fictional figures; the list carries a visible note. */
-function StepView({ children }: { children: ReactNode }) {
-  return <div aria-hidden className="rounded-xl border border-line/70 bg-canvas/70 px-3 py-2.5 font-mono text-[11px] leading-5 text-ink">{children}</div>;
+/** Simplified excerpt of Entreprise: one line of a statement beside one entry of the books. Fictional. */
+function BusinessExcerpt() {
+  const side = (title: string, name: string, account: string, ref: string, tone: string) => (
+    <div className={cx("rounded-md border border-line p-4", tone)}>
+      <p className="flex items-center justify-between gap-2"><span className="font-display text-base text-navy">{title}</span><span className="flex items-center gap-1.5 text-[0.6875rem] text-muted"><span className="size-2.5 bg-navy" />Importé</span></p>
+      <p className="k-figure mt-1 mb-3 text-2xl text-navy">−72 500 FCFA</p>
+      <Row label="Libellé" value={name} /><Row label="Compte" value={account} /><Row label="Référence" value={ref} />
+    </div>
+  );
+  return (
+    <div aria-hidden className="flex overflow-hidden rounded-lg border border-line bg-canvas text-xs shadow-raised">
+      <div className="hidden w-36 shrink-0 flex-col gap-1 bg-hero p-3 text-hero-muted md:flex">
+        <KorayaLogo tone="dark" size={16} /><p className="mt-4 mb-2 font-display text-sm text-on-hero">Atelier Nunya</p>
+        {["Vue d'ensemble", "Imports", "Transactions"].map((l) => <span key={l} className="px-2 py-1.5">{l}</span>)}
+        <span className="rounded-sm bg-hero-accent px-2 py-1.5 font-bold text-hero">Rapprochement</span>
+        {["Dépenses", "Budgets"].map((l) => <span key={l} className="px-2 py-1.5">{l}</span>)}
+      </div>
+      <div className="min-w-0 flex-1 p-4 sm:p-6">
+        <p className="font-display text-xl text-navy">S&apos;agit-il de la même opération ?</p>
+        <p className="mt-1 mb-4 text-muted">Comparez la date, le montant et le bénéficiaire.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {side("Livres", "Transport du port", "Banque (521)", "OP-1219", "bg-surface")}
+          {side("Relevé", "PAIEMENT TRANSPORT", "Mobile money", "MM-7248", "bg-ivory")}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="font-bold text-navy">Écart : 0 FCFA</span>
+          <span className="rounded-md bg-forest px-4 py-2.5 font-bold text-on-forest">Maintenir pour confirmer</span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-const STEP_VIEWS: ReactNode[] = [
-  <StepView key="import">
-    <div className="flex justify-between gap-2"><span className="truncate">releve-dec.csv</span><span className="text-muted">248 lignes</span></div>
-    <div className="mt-1 flex justify-between gap-2 border-t border-line pt-1"><span>Doublons écartés</span><span className="tabular-nums">3</span></div>
-    <div className="flex justify-between gap-2"><span>Ligne à corriger</span><span className="text-gold-ink tabular-nums">1</span></div>
-  </StepView>,
-  <StepView key="match">
-    <div className="flex justify-between gap-2"><span>VIR-0001</span><span className="text-muted">↔</span><span>F-101</span></div>
-    <div className="mt-1 flex justify-between gap-2 border-t border-line pt-1"><span className="tabular-nums">1 250 000 F</span><span className="text-forest">Confirmé</span></div>
-  </StepView>,
-  <StepView key="approve">
-    <div className="flex justify-between gap-2"><span>Déclarée</span><span className="text-muted">Awa K.</span></div>
-    <div className="flex justify-between gap-2"><span>Approuvée</span><span className="text-muted">Yao M.</span></div>
-    <div className="mt-1 border-t border-line pt-1 text-forest">Deux personnes distinctes</div>
-  </StepView>,
-  <StepView key="report">
-    <div className="flex items-center gap-2"><span className="w-12 text-muted">Entrées</span><span className="h-1.5 w-[78%] rounded-xs bg-chart-in" /></div>
-    <div className="mt-1.5 flex items-center gap-2"><span className="w-12 text-muted">Sorties</span><span className="h-1.5 w-[52%] rounded-xs bg-chart-out" /></div>
-    <div className="mt-1.5 border-t border-line pt-1">Rapprochement <span className="tabular-nums">92 %</span></div>
-  </StepView>,
-];
+const Note = ({ children }: { children: ReactNode }) => <p className="mt-3 text-xs text-muted">{children}</p>;
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const closed = (await searchParams).account === "closed";
   // The public page always shows the brand as designed, whatever theme the visitor picked in the workspace.
   return (
-    <div data-theme="signature" className="bg-canvas text-ink">
-      <header className="k-dark bg-navy">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
-          <Link href="/" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={26} /></Link>
-          <nav aria-label="Site" className="flex items-center gap-1 text-sm sm:gap-4">
-            <a href="#produit" className="hidden px-2 py-1 text-sand hover:text-white sm:inline">Produit</a>
-            <a href="#securite" className="hidden px-2 py-1 text-sand hover:text-white sm:inline">Sécurité</a>
-            <Link href="/login" className="px-2 py-1 font-medium text-white hover:text-gold">Se connecter</Link>
-            <Link href="/register" className="rounded-sm bg-ivory px-3.5 py-2 font-semibold text-navy hover:bg-white active:translate-y-px transition-[background-color,transform] duration-150">Créer un compte</Link>
-          </nav>
-        </div>
+    <div data-theme="signature" className="overflow-x-clip bg-canvas text-ink">
+      <header className={cx(WRAP, "flex min-h-18 items-center justify-between gap-4")}>
+        <Link href="/" aria-label="KORAYA, accueil" className="block"><KorayaLogo size={28} /></Link>
+        <nav aria-label="Site" className="flex items-center gap-1 text-sm lg:flex-1 lg:justify-end">
+          <span className="hidden gap-2 lg:mx-auto lg:flex">
+            {[["#personnel", "Personnel"], ["#entreprise", "Entreprise"], ["#securite", "Sécurité"]].map(([href, l]) => (
+              <a key={href} href={href} className="inline-flex min-h-11 items-center px-4 font-medium text-navy hover:underline">{l}</a>
+            ))}
+          </span>
+          <Link href="/login" className="inline-flex min-h-11 items-center px-4 font-bold text-navy hover:underline">Se connecter</Link>
+          <Link href="/register" className="hidden min-h-11 items-center rounded-md border border-navy px-5 font-bold text-navy hover:bg-ivory sm:inline-flex">Créer un compte</Link>
+        </nav>
       </header>
 
       <main id="main">
         {closed ? (
-          <p role="status" className="bg-canvas px-6 py-3 text-center text-sm text-navy">Votre compte a été fermé et vos sessions ont été terminées. Merci d&apos;avoir utilisé KORAYA.</p>
+          <p role="status" className="bg-ivory px-6 py-3 text-center text-sm text-navy">Votre compte a été fermé et vos sessions ont été terminées. Merci d&apos;avoir utilisé KORAYA.</p>
         ) : null}
 
-        <section className="k-dark relative overflow-hidden bg-navy text-white">
-          {/* Brand illustration, cropped and faint: capital flows behind the statement. */}
-          {/* Phones and tablets: the globe stays a faint backdrop so the statement comes first. */}
-          <CapitalFlows labels={false} className="pointer-events-none absolute -right-[30%] -bottom-[30%] w-[34rem] opacity-50 select-none lg:hidden" />
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-6 pt-16 pb-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:pt-20 lg:pb-24">
-            <div>
-              <p className="k-eyebrow mb-6 text-gold">African roots · Global financial standards</p>
-              <h1 className="font-display text-4xl leading-[1.08] font-medium tracking-[-0.015em] sm:text-[3.5rem]">
-                Vos relevés, vos livres et vos dépenses, enfin d&apos;accord.
-              </h1>
-              <div className="mt-10 flex flex-wrap items-center gap-4">
-                <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy shadow-[inset_0_-2px_0_var(--color-gold)] hover:bg-white active:translate-y-px transition-[background-color,transform] duration-150">
-                  Créer un espace <ArrowRight aria-hidden className="size-4" />
-                </Link>
-                <Link href="/login" className="inline-flex h-12 items-center px-2 font-medium text-white underline-offset-4 hover:underline">J&apos;ai déjà un compte</Link>
-              </div>
+        <section className="grid sm:grid-cols-[1.25fr_1fr]">
+          <div className="flex flex-col justify-center px-5 pt-10 pb-10 sm:px-8 sm:py-16 lg:py-24 lg:pr-12 lg:pl-[max(3rem,calc((100vw-82rem)/2+3rem))]">
+            <h1 className="max-w-[10ch] font-display text-[clamp(2.75rem,7vw,6rem)] leading-[1.02] tracking-[-0.02em] text-navy">D&apos;où vient ce chiffre ?</h1>
+            <p className="mt-6 max-w-[34rem] text-base leading-relaxed text-muted lg:text-lg">
+              KORAYA répond, pour votre argent et pour celui de votre entreprise. Chaque montant porte sa marque : importé, déclaré ou estimé.
+            </p>
+            <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Link href="/register" className={PRIMARY}>Créer un compte</Link>
+              <Link href="/login" className={`${ACTION} text-navy hover:underline`}>J&apos;ai déjà un compte</Link>
             </div>
-            {/* Large screens: the globe is the hero image, sharp and labelled with the currencies KORAYA keeps apart. */}
-            <div className="relative hidden lg:block">
-              <CapitalFlows className="k-globe pointer-events-none mx-auto w-full max-w-[36rem] select-none" />
+          </div>
+          <SitePhoto name="cotonou-tissus" priority sizes="(min-width: 640px) 45vw, 100vw" className="aspect-[5/4] size-full object-[38%_50%] sm:aspect-auto sm:h-full sm:max-h-[44rem] sm:min-h-[30rem]" />
+        </section>
+
+        <section aria-labelledby="exemple" className="k-dark bg-hero py-12 text-on-hero lg:py-16">
+          <div className={WRAP}>
+            <h2 id="exemple" className="font-sans text-sm font-bold tracking-normal text-hero-accent">Solde estimé au 21 décembre</h2>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+              <p className="k-figure text-[clamp(2.75rem,8vw,5.5rem)] leading-tight">248 350 FCFA</p>
+              <p className="pb-3 text-sm text-hero-muted">Compte d&apos;exemple, chiffres fictifs</p>
             </div>
+            <EstimateBar className="mt-5 h-12 lg:h-16" />
+            <dl className="mt-5 flex gap-8 lg:gap-0">
+              <div className="flex flex-col-reverse justify-end lg:w-[24%]"><dt className="text-sm text-hero-muted">déclarés par vous le 1er décembre</dt><dd className="text-xl font-bold tabular lg:text-3xl">59 500</dd></div>
+              <div className="flex flex-col-reverse justify-end"><dt className="text-sm text-hero-muted">d&apos;opérations enregistrées depuis</dt><dd className="text-xl font-bold tabular lg:text-3xl">+188 850</dd></div>
+            </dl>
           </div>
         </section>
 
-        <section id="produit" aria-labelledby="produit-title" className="relative mx-auto overflow-hidden max-w-6xl px-6 py-20 lg:py-28">
-          {/* The brand sphere, very faint behind the floating cards: their translucency has something to let through. */}
-          <CapitalFlows labels={false} className="pointer-events-none absolute top-16 -right-24 w-[44rem] opacity-50 select-none" />
-          <div className="k-signature mb-6 max-w-xs" aria-hidden />
-          <h2 id="produit-title" className="k-reveal max-w-2xl font-display text-3xl font-semibold tracking-tight text-navy">Quatre étapes, un seul enchaînement vérifiable.</h2>
-          <div aria-hidden className="relative mt-12 hidden h-px bg-line lg:block">
-            <div className="k-thread absolute inset-0 bg-forest" />
-          </div>
-          <ol className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4">
-            {MODULES.map((m, i) => (
-              <li key={m.n} className="k-reveal group flex flex-col gap-4 rounded-[1.25rem] border border-line/70 bg-surface/65 p-6 shadow-[0_1px_2px_rgb(15_31_46/0.04),0_14px_30px_-18px_rgb(15_31_46/0.22)] backdrop-blur-md transition-[background-color,box-shadow] duration-200 hover:bg-surface/90 hover:shadow-[0_1px_2px_rgb(15_31_46/0.05),0_20px_40px_-18px_rgb(15_31_46/0.3)]">
-                <span className="flex items-center justify-between">
-                  <m.Icon aria-hidden className="size-5 text-forest transition-transform duration-200 group-hover:-translate-y-0.5" />
-                  <span className="font-mono text-xs text-muted">{m.n}</span>
-                </span>
-                <h3 className="text-lg font-bold text-navy">{m.title}</h3>
-                <p className="text-sm leading-relaxed text-ink">{m.text}</p>
-                <div className="mt-auto pt-2">{STEP_VIEWS[i]}</div>
-              </li>
-            ))}
-          </ol>
-          <p className="relative mt-4 font-mono text-[11px] text-muted">Extraits d&apos;interface simplifiés, données fictives.</p>
-        </section>
-
-        <section aria-labelledby="equipe-title" className="mx-auto max-w-6xl px-6 pb-20 lg:pb-28">
-          <div className="k-reveal relative">
-            <Photo
-              name="equipe"
-              widths={[640, 1024, 1536]}
-              width={1536}
-              height={1024}
-              alt="Trois collègues autour d'une table de bureau : une femme pointe une ligne d'un relevé imprimé avec son stylo, un jeune homme suit sur la même page, un troisième tient un classeur."
-              sizes="(min-width: 1152px) 1104px, calc(100vw - 3rem)"
-              className="aspect-[4/3] rounded-[1.75rem] shadow-[0_30px_60px_-34px_rgb(15_31_46/0.45)] md:aspect-[16/9]"
-              position="45% 40%"
-            />
-            <div className="relative mx-4 -mt-16 rounded-2xl border border-white/60 bg-surface/85 p-6 shadow-[0_20px_40px_-24px_rgb(15_31_46/0.4)] backdrop-blur-md md:mx-10 lg:absolute lg:bottom-8 lg:left-8 lg:mx-0 lg:mt-0 lg:max-w-md">
-              <p className="k-eyebrow text-gold-ink">Séparation des tâches</p>
-              <h2 id="equipe-title" className="mt-3 font-display text-2xl leading-snug font-medium tracking-tight text-navy">Celui qui déclare une dépense n&apos;est pas celui qui l&apos;approuve.</h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink">Sept rôles, de Propriétaire à Lecteur. Chaque décision porte le nom de la personne qui l&apos;a prise et reste au journal d&apos;audit.</p>
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="limites-title" className="border-y border-line bg-canvas">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1fr_1.4fr]">
-            <div>
-              <p className="k-eyebrow text-gold-ink">Périmètre</p>
-              <h2 id="limites-title" className="mt-3 font-display text-2xl font-semibold tracking-tight text-navy">Ce que KORAYA ne fait pas, volontairement.</h2>
-              <p className="mt-4 text-sm leading-relaxed text-ink">Un outil de contrôle doit dire exactement ce qu&apos;il montre. Ces limites sont des choix de conception.</p>
-            </div>
-            <ul className="k-reveal grid gap-3 sm:grid-cols-2">
-              {NOT_DONE.map((t) => <li key={t} className="rounded-2xl border border-line/70 bg-surface/70 p-5 text-sm leading-relaxed text-navy shadow-[0_10px_24px_-18px_rgb(15_31_46/0.2)]">{t}</li>)}
-            </ul>
-          </div>
-        </section>
-
-        <section id="securite" aria-labelledby="securite-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
-          <div className="k-signature mb-6 max-w-xs" aria-hidden />
-          <h2 id="securite-title" className="k-reveal max-w-2xl font-display text-3xl font-semibold tracking-tight text-navy">Des contrôles intégrés, pas ajoutés après coup.</h2>
-          <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {CONTROLS.map((c) => (
-              <li key={c.title} className="k-reveal border-l-2 border-sand pl-5">
-                <c.Icon aria-hidden className="mb-3 size-5 text-navy" />
-                <h3 className="font-bold text-navy">{c.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink">{c.text}</p>
+        <section aria-labelledby="marques" className={cx(WRAP, "py-16 lg:py-28")}>
+          <h2 id="marques" className="font-display text-3xl text-navy lg:text-[2.75rem] lg:leading-tight">Trois marques, une règle : le doute se voit.</h2>
+          <ul className="mt-10 grid gap-x-12 lg:grid-cols-3">
+            {MARKS.map((m) => (
+              <li key={m.kind} className="flex gap-5 border-t-2 border-navy py-6 lg:flex-col">
+                <span aria-hidden data-kind={m.kind} className="k-provenance size-12 shrink-0 lg:size-16" />
+                <div><h3 className="font-display text-xl text-navy lg:text-2xl">{m.title}</h3><p className="mt-1.5 max-w-[26rem] text-muted">{m.text}</p></div>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="cta-title" className="k-dark relative overflow-hidden bg-deep text-white">
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 py-16 md:grid-cols-[1fr_1.05fr] lg:gap-20 lg:py-24">
-            <div className="k-reveal">
-              <h2 id="cta-title" className="font-display text-3xl leading-[1.12] font-medium tracking-[-0.01em] sm:text-[2.6rem]">
-                Votre entreprise avance.
-                <br />
-                <span className="text-gold italic">Gardez le contrôle de vos finances.</span>
-              </h2>
-              <Link href="/register" className="mt-10 inline-flex h-12 items-center gap-2 rounded-sm bg-ivory px-6 font-semibold text-navy hover:bg-white active:translate-y-px transition-[background-color,transform] duration-150">
-                Créer un espace <ArrowRight aria-hidden className="size-4" />
-              </Link>
+        <section id="personnel" aria-labelledby="personnel-title" className={cx(WRAP, "grid items-center gap-10 pb-20 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr] lg:gap-14 lg:pb-32")}>
+          <SitePhoto name="lome-passantes" sizes="(min-width: 1024px) 460px, (min-width: 768px) 45vw, calc(100vw - 40px)" className="aspect-[5/4] w-full rounded-lg object-[42%_60%] md:aspect-[4/5]" />
+          <div className="order-last md:order-none">
+            <PersonalExcerpt />
+            <Note>Extraits d&apos;interface simplifiés, données fictives.</Note>
+          </div>
+          <div className="md:col-span-2 md:row-start-1 lg:col-span-1 lg:row-auto">
+            <h2 id="personnel-title" className="font-display text-[2.5rem] leading-tight text-navy lg:text-[3.5rem]">Personnel</h2>
+            <p className="mt-4 text-lg font-medium text-navy">Espèces, mobile money, banque : notez ce qui entre et ce qui sort, voyez ce que vous avez gardé.</p>
+            <p className="mt-3 text-muted">Un espace que personne d&apos;autre ne voit. Rien n&apos;y est partagé avec votre entreprise.</p>
+            <Link href="/register" className={`${PRIMARY} mt-7 max-sm:w-full`}>Créer un compte</Link>
+          </div>
+        </section>
+
+        <section id="entreprise" aria-labelledby="entreprise-title" className="bg-ivory py-16 lg:py-28">
+          <div className={WRAP}>
+            <div className="grid items-end gap-10 md:grid-cols-[1fr_1.2fr] lg:gap-20">
+              <div>
+                <h2 id="entreprise-title" className="font-display text-[2.5rem] leading-tight text-navy lg:text-[3.5rem]">Entreprise</h2>
+                <p className="mt-4 text-lg font-medium text-navy">Vos relevés, vos livres et vos dépenses, enfin d&apos;accord.</p>
+                <p className="mt-3 text-muted">Celui qui déclare une dépense n&apos;est pas celui qui l&apos;approuve. Chaque décision porte un nom et reste au journal d&apos;audit.</p>
+                <Link href="/register" className={`${PRIMARY} mt-7 max-sm:w-full`}>Créer un espace</Link>
+              </div>
+              <SitePhoto name="takoradi-couturiere" sizes="(min-width: 768px) 55vw, calc(100vw - 40px)" className="aspect-[3/2] w-full rounded-lg" />
             </div>
-            <div className="k-reveal relative mx-auto w-full max-w-[30rem] pb-8 md:pb-0">
-              <Photo
-                name="commercante"
-                width={1120}
-                height={1400}
-                alt="Une commerçante vérifie un paiement sur son téléphone derrière le comptoir de sa boutique de tissus, son cahier de caisse ouvert devant elle."
-                sizes="(min-width: 1152px) 480px, (min-width: 768px) 45vw, 100vw"
-                className="aspect-[4/5] rounded-[1.75rem] ring-1 ring-white/10 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]"
-                position="50% 30%"
-              />
-              <PaymentCard />
+            <div className="mt-12 grid items-start gap-12 lg:mt-20 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+              <ol>
+                {STEPS.map((s) => <li key={s.title} className="border-t border-navy py-5"><h3 className="font-display text-xl text-navy">{s.title}</h3><p className="mt-1.5 text-sm leading-relaxed text-muted">{s.text}</p></li>)}
+              </ol>
+              <BusinessExcerpt />
             </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="limites" className={cx(WRAP, "grid gap-8 py-16 lg:grid-cols-[1fr_1.8fr] lg:gap-16 lg:py-28")}>
+          <div>
+            <h2 id="limites" className="font-display text-3xl text-navy lg:text-[2.75rem] lg:leading-tight">Ce que KORAYA ne fait pas</h2>
+            <p className="mt-4 text-muted">Un outil de contrôle doit dire exactement ce qu&apos;il montre. Ces limites sont des choix.</p>
+          </div>
+          <ul className="border-b border-line">
+            {NOT_DONE.map((t) => <li key={t} className="border-t border-line py-5 font-display text-xl leading-snug text-navy lg:text-[1.75rem]">{t}</li>)}
+          </ul>
+        </section>
+
+        <section id="securite" aria-labelledby="controles" className={cx(WRAP, "pb-16 lg:pb-28")}>
+          <h2 id="controles" className="font-display text-3xl text-navy lg:text-[2.75rem] lg:leading-tight">Des contrôles intégrés, pas ajoutés après coup</h2>
+          <dl className="mt-8 grid gap-x-16 md:grid-cols-2">
+            {CONTROLS.map((c) => (
+              <div key={c.title} className="grid gap-x-6 gap-y-1 border-t border-line py-5 xl:grid-cols-[12rem_1fr]"><dt className="font-bold text-navy">{c.title}</dt><dd className="text-sm leading-relaxed text-muted">{c.text}</dd></div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="commencer" className="k-dark grid bg-hero text-on-hero sm:grid-cols-[1.2fr_1fr]">
+          <SitePhoto name="lome-photographe" sizes="(min-width: 640px) 46vw, 100vw" className="aspect-[3/2] size-full object-[65%_40%] sm:order-last sm:aspect-auto sm:h-full sm:min-h-[26rem]" />
+          <div className="flex flex-col items-start justify-center px-5 py-12 sm:px-8 lg:py-24 lg:pr-12 lg:pl-[max(3rem,calc((100vw-82rem)/2+3rem))]">
+            <h2 id="commencer" className="font-display max-w-[16ch] text-4xl leading-[1.08] lg:text-[4rem]">Commencez par ce que vous avez en poche.</h2>
+            <p className="mt-5 text-hero-muted lg:text-lg">Un premier compte, un premier montant. Le reste suit.</p>
+            <Link href="/register" className={`${ACTION} mt-8 bg-hero-accent text-hero hover:bg-on-hero max-sm:w-full`}>Créer un compte</Link>
           </div>
         </section>
       </main>
 
-      <footer className="k-dark bg-navy text-sand">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <KorayaLogo tone="dark" size={22} />
-            <p className="mt-3 font-display text-sm italic">Finance conçue pour vos ambitions.</p>
-          </div>
-          <p className="text-xs">© {new Date().getUTCFullYear()} KORAYA</p>
-        </div>
+      <footer className={cx(WRAP, "flex flex-col gap-3 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between")}>
+        <KorayaLogo size={24} />
+        <p>Finance conçue pour vos ambitions.</p>
+        <p>© {new Date().getUTCFullYear()} KORAYA</p>
       </footer>
     </div>
   );

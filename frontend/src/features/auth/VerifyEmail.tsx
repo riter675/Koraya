@@ -32,7 +32,7 @@ export function VerifyEmail() {
         <div className="flex flex-col gap-4 text-sm">
           <CheckCircle2 aria-hidden className="size-8 text-success" />
           <p role="status">Votre adresse e-mail est confirmée. Vous pouvez vous connecter.</p>
-          <Link href="/login" className="font-medium text-forest hover:underline">Se connecter</Link>
+          <Link href="/login" className="font-medium text-link hover:underline">Se connecter</Link>
         </div>
       </AuthFrame>
     );

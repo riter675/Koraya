@@ -26,7 +26,7 @@ export function ForgotPassword() {
   }
   return (
     <AuthFrame eyebrow="Accès" title="Mot de passe oublié" intro="Nous envoyons un lien de réinitialisation valable 30 minutes."
-      footer={<Link href="/login" className="font-semibold text-forest underline-offset-4 hover:underline">Revenir à la connexion</Link>}>
+      footer={<Link href="/login" className="font-semibold text-link underline-offset-4 hover:underline">Revenir à la connexion</Link>}>
       {sent ? (
         <p role="status" className="text-sm text-ink">Si un compte existe pour <strong>{email}</strong>, un lien de réinitialisation vient d&apos;être envoyé.</p>
       ) : (
@@ -75,14 +75,14 @@ export function ResetPassword() {
     return (
       <AuthFrame title="Mot de passe modifié">
         <p role="status" className="text-sm">Votre mot de passe a été changé et toutes vos sessions ont été fermées.</p>
-        <Link href="/login" className="mt-4 inline-block text-sm font-medium text-forest hover:underline">Se connecter</Link>
+        <Link href="/login" className="mt-4 inline-block text-sm font-medium text-link hover:underline">Se connecter</Link>
       </AuthFrame>
     );
   }
   return (
     <AuthFrame eyebrow="Accès" title="Nouveau mot de passe">
       {token === null ? (
-        <p className="text-sm text-muted">Ce lien est incomplet. <Link href="/forgot-password" className="font-semibold text-forest underline-offset-4 hover:underline">Demander un nouveau lien</Link>.</p>
+        <p className="text-sm text-muted">Ce lien est incomplet. <Link href="/forgot-password" className="font-semibold text-link underline-offset-4 hover:underline">Demander un nouveau lien</Link>.</p>
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <FormError error={error} />

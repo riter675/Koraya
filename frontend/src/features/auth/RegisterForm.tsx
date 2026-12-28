@@ -45,10 +45,10 @@ export function RegisterForm() {
     return (
       <AuthFrame eyebrow="Inscription" title="Vérifiez votre boîte de réception">
         <div className="flex flex-col gap-5 text-sm leading-relaxed text-ink">
-          <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-forest-soft text-forest"><MailCheck className="size-6" /></span>
+          <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-forest-soft text-link"><MailCheck className="size-6" /></span>
           {/* Same message whether or not the address already had an account (the backend does not reveal it). */}
           <p>Si l&apos;adresse <strong>{done}</strong> peut être utilisée, un e-mail de confirmation vient d&apos;y être envoyé. Le lien est valable 24 heures.</p>
-          <Link href="/login" className="w-fit font-semibold text-forest underline-offset-4 hover:underline">Aller à la connexion</Link>
+          <Link href="/login" className="w-fit font-semibold text-link underline-offset-4 hover:underline">Aller à la connexion</Link>
         </div>
       </AuthFrame>
     );
@@ -56,7 +56,7 @@ export function RegisterForm() {
 
   return (
     <AuthFrame wide eyebrow="Inscription" title="Créer un compte" intro="Vous pourrez ensuite créer votre organisation ou rejoindre celle qui vous a invité."
-      footer={<p>Déjà inscrit ? <Link href="/login" className="font-semibold text-forest underline-offset-4 hover:underline">Se connecter</Link></p>}>
+      footer={<p>Déjà inscrit ? <Link href="/login" className="font-semibold text-link underline-offset-4 hover:underline">Se connecter</Link></p>}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <p className="-mt-2 text-xs text-muted">Les champs marqués <span aria-hidden className="text-danger">*</span><span className="sr-only">d&apos;un astérisque</span> sont obligatoires.</p>
         <FormError error={error} />
