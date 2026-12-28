@@ -14,6 +14,9 @@ interface Props {
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/** What the keyboard can reach: the grabber is not displayed on wide screens, where the sheet is a centred dialog. */
+const focusables = (node: HTMLElement | null) =>
+  Array.from(node?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((el) => getComputedStyle(el).display !== "none");
 const CLOSE_DRAG_PX = 120;
 
 /**
@@ -38,13 +41,13 @@ function SheetBody({ onClose, title, children, detent = "medium", footer }: Prop
     if (closing) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setClosing(true);
-    window.setTimeout(() => { setClosing(false); onClose(); }, reduced ? 120 : 220);
+    window.setTimeout(() => { setClosing(false); onClose(); }, reduced ? 120 : 180);
   }, [closing, onClose]);
 
   useEffect(() => {
     restore.current = document.activeElement as HTMLElement | null;
     const node = ref.current;
-    (node?.querySelector<HTMLElement>("[data-autofocus]") ?? node?.querySelector<HTMLElement>(FOCUSABLE) ?? node)?.focus();
+    (node?.querySelector<HTMLElement>("[data-autofocus]") ?? focusables(node)[0] ?? node)?.focus();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -56,7 +59,7 @@ function SheetBody({ onClose, title, children, detent = "medium", footer }: Prop
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.stopPropagation(); close(); return; }
     if (e.key !== "Tab" || !ref.current) return;
-    const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const items = focusables(ref.current);
     if (items.length === 0) { e.preventDefault(); return; }
     const first = items[0]!, last = items[items.length - 1]!;
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

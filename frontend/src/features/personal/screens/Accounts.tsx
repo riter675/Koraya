@@ -5,16 +5,22 @@ import { useState } from "react";
 import { ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useBalances, type AccountBalance } from "../data";
 import { formatPersonalMoney } from "../money";
-import { TYPE_ORDER, accountType, byWalletOrder, currencyLabel } from "../present";
+import { TYPE_ORDER, accountType, byWalletOrder, currencyLabel, shortDate } from "../present";
 import { AddAccountSheet } from "../parts/AddAccountSheet";
+import { AccountsBar } from "../parts/AccountsBar";
 import { PocketGlyph } from "../parts/Pocket";
+import { useOpenSpace } from "../space";
 
 /**
- * Comptes (F-Accounts, lot P3.2): one total per currency as the backend gives it (never converted), then the wallet
- * stacked by kind of pocket. Each account opens its page.
+ * Comptes: one total per currency as the backend gives it (never converted), then the accounts
+ * by kind. Each account opens its page.
  */
 export function Accounts() {
+  const { defaultCurrency } = useOpenSpace();
   const balances = useBalances();
+  // The main currency first, in the dark band; every other one below, apart.
+  const totals = [...(balances.data?.totals ?? [])].sort((a, b) => Number(b.currency === defaultCurrency) - Number(a.currency === defaultCurrency));
+  const accounts = [...(balances.data?.accounts ?? [])].sort(byWalletOrder);
   const [adding, setAdding] = useState(false);
   return (
     <div className="ps-stack" data-gap="24">
@@ -31,18 +37,23 @@ export function Accounts() {
       ) : (
         <>
           <section aria-label="Totaux par devise" className="ps-totals">
-            {(balances.data.totals ?? []).map((t) => {
+            {totals.map((t, i) => {
               const n = t.accountsWithEstimate ?? 0;
               return (
-                <div key={t.currency} className="ps-card ps-total">
+                <div key={t.currency} className={`ps-total ${i === 0 ? "ps-onhero ps-band" : "ps-note"}`}>
                   <p className="ps-label">{currencyLabel(t.currency ?? "")} · {n > 0 ? `${n} compte(s) estimé(s)` : `${t.accountsWithoutBalance ?? 0} compte(s)`}</p>
                   {n > 0 ? <p className="ps-figure">{formatPersonalMoney(t.estimatedBalanceMinor ?? 0, t.currency ?? "XOF")}</p> : <p className="ps-heading">Aucun solde déclaré</p>}
+                  {n > 0 ? <AccountsBar accounts={accounts} total={t} /> : null}
                   {n > 0 && (t.accountsWithoutBalance ?? 0) > 0 ? <p className="ps-caption ps-muted">+ {t.accountsWithoutBalance} compte(s) sans solde déclaré, non compté(s)</p> : null}
                 </div>
               );
             })}
           </section>
-          <Wallet accounts={balances.data.accounts ?? []} />
+          <Wallet accounts={accounts} />
+          <div className="ps-note">
+            <p className="ps-label">Pourquoi un total estimé ?</p>
+            <p className="ps-support">KORAYA part des soldes que vous avez déclarés et y ajoute vos opérations. Ce n&apos;est pas un relevé vérifié.</p>
+          </div>
           {(balances.data.archivedAccountsLeftOut ?? 0) > 0 ? (
             <p className="ps-caption ps-muted">{balances.data.archivedAccountsLeftOut} compte(s) archivé(s), hors des totaux.</p>
           ) : null}
@@ -54,10 +65,9 @@ export function Accounts() {
 }
 
 function Wallet({ accounts }: { accounts: AccountBalance[] }) {
-  const sorted = [...accounts].sort(byWalletOrder);
   const groups = [...TYPE_ORDER, "OTHER"].map((type) => ({
     type,
-    rows: sorted.filter((a) => (TYPE_ORDER.includes(a.sourceType ?? "") ? a.sourceType === type : type === "OTHER")),
+    rows: accounts.filter((a) => (TYPE_ORDER.includes(a.sourceType ?? "") ? a.sourceType === type : type === "OTHER")),
   })).filter((g) => g.rows.length > 0);
   if (groups.length === 0) return <p className="ps-support">Aucun compte actif. Ajoutez-en un pour commencer.</p>;
   return (
@@ -65,8 +75,8 @@ function Wallet({ accounts }: { accounts: AccountBalance[] }) {
       {groups.map((g) => {
         const type = accountType(g.type);
         return (
-          <section key={g.type} aria-labelledby={`ps-wallet-${g.type}`} className="ps-wallet" data-module={type.module}>
-            <h2 id={`ps-wallet-${g.type}`} className="ps-label ps-wallet-head"><PocketGlyph module={type.module} size={18} />{type.label}</h2>
+          <section key={g.type} aria-labelledby={`ps-wallet-${g.type}`} className="ps-wallet ps-ledger" data-module={type.module}>
+            <h2 id={`ps-wallet-${g.type}`} className="ps-label ps-wallet-head"><PocketGlyph module={type.module} />{type.label}</h2>
             <ul className="ps-card ps-rows">
               {g.rows.map((a) => {
                 const estimated = a.basis === "DECLARED_PLUS_FLOWS" && a.estimatedBalanceMinor != null;
@@ -81,6 +91,12 @@ function Wallet({ accounts }: { accounts: AccountBalance[] }) {
                         {estimated ? formatPersonalMoney(a.estimatedBalanceMinor!, a.currency ?? "XOF") : "—"}
                         <span className="ps-caption ps-muted">{estimated ? "estimé" : "non déclaré"}</span>
                       </span>
+                      {estimated && a.declaredAsOf ? (
+                        <span className="ps-account-declared">
+                          {formatPersonalMoney(a.declaredBalanceMinor ?? 0, a.currency ?? "XOF")}
+                          <span className="ps-caption"> déclaré le {shortDate(a.declaredAsOf)}</span>
+                        </span>
+                      ) : null}
                       <ChevronRight aria-hidden size={18} className="ps-muted" />
                     </Link>
                   </li>

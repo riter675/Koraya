@@ -3,6 +3,7 @@ import { useId, useState, type ReactNode } from "react";
 import { Keypad } from "@/components/personal/Keypad";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { ErrorBanner, Skeleton } from "@/components/personal/States";
+import { Segmented } from "@/components/personal/Segmented";
 import { newIdempotencyKey } from "@/lib/api/client";
 import {
   TRANSFER_UNDO_REASON, UNDO_REASON, useBalances, useCancelOperation, useCancelTransfer, useCategories, useCreateTransfer,
@@ -13,10 +14,10 @@ import { todayInLome } from "../onboarding";
 import { byWalletOrder, currencyLabel, shortDate } from "../present";
 
 export type AddKind = "expense" | "income" | "transfer";
-const KINDS: { kind: AddKind; label: string }[] = [
-  { kind: "expense", label: "Dépense" },
-  { kind: "income", label: "Entrée" },
-  { kind: "transfer", label: "Virement" },
+const KINDS: { value: AddKind; label: string }[] = [
+  { value: "expense", label: "Dépense" },
+  { value: "income", label: "Entrée" },
+  { value: "transfer", label: "Virement" },
 ];
 
 /**
@@ -27,21 +28,12 @@ const KINDS: { kind: AddKind; label: string }[] = [
 export function AddSheetBody({ onDone, initialKind = "expense" }: { onDone: () => void; initialKind?: AddKind }) {
   const [kind, setKind] = useState<AddKind>(initialKind);
   const balances = useBalances();
-  const groupId = useId();
   if (balances.isPending) return <Skeleton shape="block" />;
   if (balances.isError) return <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />;
   const accounts = [...(balances.data.accounts ?? [])].sort(byWalletOrder);
   return (
     <div className="ps-stack" data-gap="16">
-      <div role="radiogroup" aria-labelledby={groupId} className="ps-segmented">
-        <span id={groupId} className="sr-only">Type d&apos;opération</span>
-        {KINDS.map((k) => (
-          <label key={k.kind} className="ps-segment">
-            <input type="radio" name={`${groupId}-kind`} checked={kind === k.kind} onChange={() => setKind(k.kind)} />
-            <span>{k.label}</span>
-          </label>
-        ))}
-      </div>
+      <Segmented label="Type d'opération" value={kind} onChange={setKind} options={KINDS} />
       {kind === "transfer" ? (
         accounts.length < 2
           ? <p className="ps-support">Un virement relie deux de vos comptes : ajoutez d&apos;abord un deuxième compte.</p>
@@ -140,7 +132,7 @@ function OperationForm({ kind, accounts, onDone }: { kind: "expense" | "income";
       </Field>
       {outOfRange ? <OutOfRange /> : null}
       {declare.isError ? <ErrorBanner error={declare.error} onRetry={save} /> : null}
-      <button type="submit" className="ps-button" disabled={!canSave}>
+      <button aria-busy={declare.isPending} type="submit" className="ps-button" disabled={!canSave}>
         {declare.isPending ? "Enregistrement…" : kind === "expense" ? "Enregistrer la dépense" : "Enregistrer l'entrée"}
       </button>
       <p className="ps-caption ps-muted">Déclarée par vous. Annulée, elle reste visible dans l&apos;historique, barrée, et ne compte plus.</p>
@@ -241,7 +233,7 @@ function TransferForm({ accounts, onDone }: { accounts: AccountBalance[]; onDone
         </p>
         {outOfRange ? <OutOfRange /> : null}
         {create.isError ? <ErrorBanner error={create.error} onRetry={save} /> : null}
-        <button type="button" className="ps-button" disabled={create.isPending} onClick={save}>
+        <button aria-busy={create.isPending} type="button" className="ps-button" disabled={create.isPending} onClick={save}>
           {create.isPending ? "Enregistrement…" : "Valider le virement"}
         </button>
         <button type="button" className="ps-button" data-variant="quiet" disabled={create.isPending} onClick={() => { setReviewing(false); create.reset(); }}>

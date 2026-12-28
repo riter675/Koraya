@@ -4,6 +4,7 @@ import { BriefcaseBusiness, ChevronRight, FileDown, KeyRound, MonitorSmartphone,
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { BottomSheet } from "@/components/personal/BottomSheet";
+import { Segmented } from "@/components/personal/Segmented";
 import { ErrorBanner, Skeleton } from "@/components/personal/States";
 import { useSession } from "@/features/session/useSession";
 import { downloadFile, unwrap } from "@/lib/api/client";
@@ -31,7 +32,7 @@ export function Profile({ theme }: { theme: PersonalTheme }) {
   const close = () => setSheet(null);
 
   return (
-    <div className="ps-stack" data-gap="24">
+    <div className="ps-stack ps-profile" data-gap="24">
       <h1 className="ps-title">Profil</h1>
 
       {session.isPending ? <Skeleton shape="identity" /> : user ? (
@@ -140,14 +141,7 @@ function ThemeChoice({ initial }: { initial: PersonalTheme }) {
       <h2 id="ps-group-prefs" className="ps-label">Préférences</h2>
       <div className="ps-card ps-stack" data-gap="12">
         <p id="ps-theme-label" className="ps-body">Thème</p>
-        <div role="radiogroup" aria-labelledby="ps-theme-label" className="ps-segmented">
-          {THEME_ORDER.filter((t) => PERSONAL_THEMES.includes(t)).map((t) => (
-            <label key={t} className="ps-segment">
-              <input type="radio" name="ps-theme" value={t} checked={theme === t} onChange={() => choose(t)} />
-              <span>{THEME_LABELS[t]}</span>
-            </label>
-          ))}
-        </div>
+        <Segmented labelledBy="ps-theme-label" value={theme} onChange={choose} options={THEME_ORDER.filter((t) => PERSONAL_THEMES.includes(t)).map((t) => ({ value: t, label: THEME_LABELS[t] }))} />
         <p className="ps-caption ps-muted">{theme === "auto" ? "Suit le réglage de votre appareil." : "Gardé sur cet appareil."}</p>
       </div>
     </section>

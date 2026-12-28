@@ -10,7 +10,7 @@ import { requirePersonalAccess } from "@/lib/server/personal";
 import "./personal.css";
 
 export const metadata: Metadata = { title: "Personnel", robots: { index: false, follow: false } };
-export const viewport: Viewport = { viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0B1720" }, { color: "#F6F1E7" }] };
+export const viewport: Viewport = { viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0c211b" }, { color: "#fcfaf3" }] };
 
 /**
  * KORAYA Personnel (D5): its own route, layout and theme. The server asks the backend first (D3): when the feature is

@@ -75,7 +75,7 @@ function AddAccountBody({ onDone }: { onDone: () => void }) {
         </select>
       </div>
       {create.isError && !duplicate ? <ErrorBanner error={create.error} onRetry={() => create.mutate()} /> : null}
-      <button type="submit" className="ps-button" disabled={!trimmed || create.isPending}>
+      <button aria-busy={create.isPending} type="submit" className="ps-button" disabled={!trimmed || create.isPending}>
         {create.isPending ? "Ajout…" : "Ajouter ce compte"}
       </button>
     </form>

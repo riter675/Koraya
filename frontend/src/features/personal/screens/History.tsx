@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Search, X } from "lucide-react";
+import { Segmented } from "@/components/personal/Segmented";
 import { useEffect, useId, useState } from "react";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useAccounts, useCategories, useHistory, useTransfersFor } from "../data";
@@ -11,10 +12,10 @@ import { currencyLabel, dayHeading, groupByDay, longDate, shortDate } from "../p
 import { OperationRow } from "../parts/OperationRow";
 import { TransferDetailsNotice } from "../parts/TransferDetailsNotice";
 
-const KINDS: { kind: HistoryKind; label: string }[] = [
-  { kind: "all", label: "Tout" },
-  { kind: "out", label: "Sorties" },
-  { kind: "in", label: "Entrées" },
+const KINDS: { value: HistoryKind; label: string }[] = [
+  { value: "all", label: "Tout" },
+  { value: "out", label: "Sorties" },
+  { value: "in", label: "Entrées" },
 ];
 
 const STATES: { state: HistoryState; label: string }[] = [
@@ -36,7 +37,7 @@ export function History({ initial }: { initial: HistoryFilter }) {
   const router = useRouter();
   const [filter, setFilter] = useState(initial);
   const [text, setText] = useState(initial.q);
-  const ids = { q: useId(), account: useId(), kind: useId(), state: useId() };
+  const ids = { q: useId(), account: useId(), state: useId() };
 
   // The search text joins the filter once typing pauses.
   useEffect(() => {
@@ -55,11 +56,10 @@ export function History({ initial }: { initial: HistoryFilter }) {
 
   return (
     <div className="ps-stack" data-gap="24">
-      <Link href="/app/personnel" className="ps-back"><ChevronLeft aria-hidden size={20} />Accueil</Link>
-      <h1 className="ps-title">Historique</h1>
-
-      <div role="search" className="ps-stack ps-filters" data-gap="12" aria-label="Filtrer l'historique">
-        <div className="ps-field">
+      <Link href="/app/personnel" className="ps-back ps-narrow-only"><ChevronLeft aria-hidden size={20} />Accueil</Link>
+      <div className="ps-search-head">
+        <h1 className="ps-title">Historique</h1>
+        <div role="search" className="ps-field ps-search-field">
           <label htmlFor={ids.q} className="ps-label">Rechercher</label>
           <div className="ps-search">
             <Search aria-hidden size={20} className="ps-search-icon" />
@@ -70,7 +70,9 @@ export function History({ initial }: { initial: HistoryFilter }) {
             />
           </div>
         </div>
+      </div>
 
+      <div role="group" className="ps-stack ps-filters" data-gap="12" aria-label="Filtrer l'historique">
         <div className="ps-field">
           <label htmlFor={ids.account} className="ps-label">Compte</label>
           <select id={ids.account} className="ps-input" value={filter.accountId ?? ""} onChange={(e) => set({ accountId: e.target.value || null })}>
@@ -81,15 +83,7 @@ export function History({ initial }: { initial: HistoryFilter }) {
           </select>
         </div>
 
-        <div role="radiogroup" aria-labelledby={ids.kind} className="ps-segmented">
-          <span id={ids.kind} className="sr-only">Sens de l&apos;opération</span>
-          {KINDS.map((k) => (
-            <label key={k.kind} className="ps-segment">
-              <input type="radio" name={`${ids.kind}-kind`} checked={filter.kind === k.kind} onChange={() => set({ kind: k.kind })} />
-              <span>{k.label}</span>
-            </label>
-          ))}
-        </div>
+        <Segmented label="Sens de l'opération" value={filter.kind} onChange={(kind) => set({ kind })} options={KINDS} />
 
         <div className="ps-field">
           <label htmlFor={ids.state} className="ps-label">État</label>
@@ -133,7 +127,7 @@ function Results({ filter, onReset }: { filter: HistoryFilter; onReset: () => vo
       </p>
       <TransferDetailsNotice lookup={transfers} rows={rows} />
       {groupByDay(rows).map((g) => (
-        <section key={g.day} aria-label={dayHeading(g.day, today)}>
+        <section key={g.day} className="ps-ledger" aria-label={dayHeading(g.day, today)}>
           <h2 className="ps-label ps-day">{dayHeading(g.day, today)}</h2>
           <ul className="ps-card ps-rows ps-ops">
             {g.rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount={!filter.accountId} />)}
@@ -142,7 +136,7 @@ function Results({ filter, onReset }: { filter: HistoryFilter; onReset: () => vo
       ))}
       {history.isFetchNextPageError ? <ErrorBanner error={history.error} onRetry={() => void history.fetchNextPage()} /> : null}
       {history.hasNextPage ? (
-        <button type="button" className="ps-button" data-variant="quiet" disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>
+        <button type="button" className="ps-button" data-variant="quiet" disabled={history.isFetchingNextPage} aria-busy={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()}>
           {history.isFetchingNextPage ? "Chargement…" : "Voir plus"}
         </button>
       ) : null}

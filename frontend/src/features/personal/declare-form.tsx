@@ -62,7 +62,7 @@ export function useDeclareBalanceForm({ currency, submit, onSaved }: {
   );
   const error = save.isError ? <ErrorBanner error={save.error} onRetry={() => save.mutate()} /> : null;
   const saveButton = (label: string) => (
-    <button type="button" className="ps-button" disabled={!canSave} onClick={() => save.mutate()}>
+    <button aria-busy={save.isPending} type="button" className="ps-button" disabled={!canSave} onClick={() => save.mutate()}>
       {save.isPending ? "Enregistrement…" : label}
     </button>
   );

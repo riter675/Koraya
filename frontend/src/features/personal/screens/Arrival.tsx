@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ModularCubeMark } from "@/components/brand/ModularCubeMark";
-import { CubeAssembly } from "@/components/personal/CubeAssembly";
+import { PocketGlyph } from "../parts/Pocket";
+import type { Module } from "../present";
 import { Photo } from "@/components/personal/Photo";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { ErrorBanner } from "@/components/personal/States";
@@ -32,7 +33,7 @@ type Stage =
   | { name: "declare"; spaceId: string; accounts: Account[]; index: number };
 
 /**
- * Arrival (lot P3.1): welcome, privacy, account choice, then the cube assembles and the person may declare a balance
+ * Arrival (lot P3.1): welcome, privacy, account choice, then the person may declare a balance
  * per account. Shown by the layout while there is no space or no active account; an interrupted arrival resumes at the
  * account choice. Nothing here computes money: the figures shown after saving are the backend's.
  */
@@ -51,10 +52,7 @@ export function Arrival({ space }: { space: PersonalSpace | null }) {
     case "welcome":
       return (
         <Screen step={1} actions={<button type="button" className="ps-button" onClick={() => setStage({ name: "private" })}>Commencer</button>}>
-          <div className="ps-arrival-hero">
-            <Photo name="commercante" priority decorative className="ps-arrival-photo" sizes="(min-width: 900px) 440px, calc(100vw - 40px)" />
-            <span className="ps-brand-chip"><ModularCubeMark size={21} />KORAYA</span>
-          </div>
+          <Photo name="lome-passantes" priority decorative className="ps-arrival-photo" sizes="(min-width: 600px) 520px, calc(100vw - 40px)" />
           <p className="ps-voice">Akwaba.</p>
           <h1 ref={heading} tabIndex={-1}>Tout votre argent, enfin au même endroit.</h1>
           <p className="ps-support">Espèces, mobile money, banque : suivez ce qui entre, ce qui sort, et ce qu&apos;il vous reste.</p>
@@ -63,7 +61,7 @@ export function Arrival({ space }: { space: PersonalSpace | null }) {
     case "private":
       return (
         <Screen step={2} actions={<button type="button" className="ps-button" onClick={() => setStage({ name: "accounts" })}>Continuer</button>}>
-          <Photo name="a-vous-seul" decorative className="ps-arrival-photo" />
+          <Photo name="lome-photographe" decorative className="ps-arrival-photo ps-arrival-photo-end" sizes="(min-width: 600px) 520px, calc(100vw - 40px)" />
           <p className="ps-kicker">À vous seul</p>
           <h1 ref={heading} tabIndex={-1}>Un espace personnel que personne d&apos;autre ne voit.</h1>
           <p className="ps-support">
@@ -106,16 +104,6 @@ function Screen({ step, children, actions, className }: { step?: number; childre
         {actions}
       </div>
     </div>
-  );
-}
-
-function Pocket({ module }: { module: string }) {
-  return (
-    <svg className="ps-pocket" data-module={module} viewBox="0 0 24 28" aria-hidden focusable="false">
-      <polygon points="12,0 24,7 12,14 0,7" fill="currentColor" />
-      <polygon points="0,7 12,14 12,28 0,21" fill="currentColor" fillOpacity=".55" />
-      <polygon points="12,14 24,7 24,21 12,28" fill="currentColor" fillOpacity=".8" />
-    </svg>
   );
 }
 
@@ -170,7 +158,7 @@ function AccountsStep({ space, heading, onDone }: {
         <>
           {open.isError ? <ErrorBanner error={open.error} onRetry={() => open.mutate()} /> : null}
           {choices.length === 0 ? <p className="ps-support" id={`${mainId}-hint`}>Cochez au moins un compte.</p> : null}
-          <button
+          <button aria-busy={open.isPending}
             type="button"
             className="ps-button"
             disabled={choices.length === 0 || open.isPending}
@@ -189,7 +177,7 @@ function AccountsStep({ space, heading, onDone }: {
         <legend className="sr-only">Vos comptes</legend>
         {ACCOUNT_KINDS.map((k) => (
           <label key={k.kind} className="ps-module">
-            <Pocket module={k.module} />
+            <PocketGlyph module={k.module as Module} />
             <span className="ps-module-text">
               <span>{k.label}</span>
               <span className="ps-caption ps-muted" id={`${mainId}-${k.kind}`}>{k.hint}</span>
@@ -236,7 +224,7 @@ function ReadyStep({ accounts, heading, onDeclare }: { accounts: Account[]; head
         </>
       }
     >
-      <CubeAssembly />
+      <ModularCubeMark size={112} />
       <p className="ps-voice" role="status">Votre espace est prêt.</p>
       <h1 ref={heading} tabIndex={-1}>{modulesSentence(accounts)}</h1>
       <p className="ps-support">

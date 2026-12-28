@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowLeftRight } from "lucide-react";
 import type { Operation, TransferDetail } from "../data";
 import { direction, formatPersonalMoney } from "../money";
 import { operationCaption, rowStatus, transferCounterpart } from "../present";
@@ -29,9 +28,6 @@ export function OperationRow({ op, transfer: detail, withAccount }: { op: Operat
   return (
     <li className="ps-op" data-status={status ?? undefined} data-transfer={isTransfer ? detail?.status ?? "loading" : undefined}>
       <Link href={`/app/personnel/operations/${op.id}`} className="ps-op-link">
-      <span className="ps-op-badge" aria-hidden>
-        {isTransfer ? <ArrowLeftRight size={18} /> : (op.description ?? "?").trim().charAt(0).toUpperCase()}
-      </span>
       <span className="ps-op-text">
         <span className="ps-op-title">{title}</span>
         <span className="ps-caption ps-muted">{caption}</span>

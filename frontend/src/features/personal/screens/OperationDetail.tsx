@@ -4,6 +4,7 @@ import { ArrowLeftRight, ChevronLeft, History as HistoryIcon } from "lucide-reac
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
+import { Segmented } from "@/components/personal/Segmented";
 import { isApiError } from "@/lib/errors/api-error";
 import {
   useCorrectImported, useEditDeclared, useExcludeOperation, useIncludeOperation, useOperationDetail, useTransfersFor, useUnlinkTransfer,
@@ -83,10 +84,11 @@ function OperationView({ op, changes }: { op: Operation; changes: Change[] }) {
   const close = () => { setMode(null); setUnlinking(null); };
 
   return (
-    <div className="ps-stack" data-gap="24">
+    <div className="ps-stack ps-two" data-gap="24">
       <Link href="/app/personnel/historique" className="ps-back"><ChevronLeft aria-hidden size={20} />Historique</Link>
+      <div className="ps-stack" data-gap="24">
 
-      <header className="ps-stack ps-op-head" data-gap="8">
+      <header className="ps-stack ps-op-head ps-onhero ps-band" data-gap="8">
         <p className="ps-badge">{isTransfer ? <><ArrowLeftRight aria-hidden size={16} />Virement</> : imported ? "Importée" : "Déclarée par vous"}</p>
         <h1 className="ps-title">{title}</h1>
         <p className={`ps-display ${direction(op.amountMinor ?? 0) === "in" && !status ? "ps-income" : ""}`}>
@@ -111,6 +113,8 @@ function OperationView({ op, changes }: { op: Operation; changes: Change[] }) {
 
       {isTransfer ? <TransferCard op={op} lookup={lookup} retry={transfers.retry} error={transfers.error} /> : null}
 
+      </div>
+      <div className="ps-stack" data-gap="24">
       <section className="ps-stack" data-gap="12" aria-labelledby="ps-op-actions">
         <h2 id="ps-op-actions" className="ps-heading ps-section-title">Que voulez-vous faire ?</h2>
         {mode === null ? (
@@ -131,6 +135,7 @@ function OperationView({ op, changes }: { op: Operation; changes: Change[] }) {
       </section>
 
       <ChangeHistory op={op} changes={changes} />
+      </div>
     </div>
   );
 }
@@ -231,7 +236,7 @@ function AmountForm({ kind, op, onDone }: { kind: "edit" | "correct"; op: Operat
   const [reason, setReason] = useState("");
   const [outOfRange, setOutOfRange] = useState(false);
   const [unchanged, setUnchanged] = useState(false);
-  const ids = { sens: useId(), amount: useId(), date: useId(), label: useId(), reason: useId() };
+  const ids = { amount: useId(), date: useId(), label: useId(), reason: useId() };
 
   const parsed = parseEntry(entry, currency);
   const signed = parsed === null ? null : incoming ? parsed : -parsed;
@@ -272,11 +277,7 @@ function AmountForm({ kind, op, onDone }: { kind: "edit" | "correct"; op: Operat
         <p className="ps-support">La ligne importée ne change pas : elle sera exclue des totaux et remplacée par une opération déclarée, avec les valeurs ci-dessous.</p>
       ) : null}
       {!op.transferId ? (
-        <div role="radiogroup" aria-labelledby={ids.sens} className="ps-segmented">
-          <span id={ids.sens} className="sr-only">Sens</span>
-          <label className="ps-segment"><input type="radio" name={ids.sens} checked={!incoming} onChange={() => touch(setIncoming)(false)} /><span>Sortie</span></label>
-          <label className="ps-segment"><input type="radio" name={ids.sens} checked={incoming} onChange={() => touch(setIncoming)(true)} /><span>Entrée</span></label>
-        </div>
+        <Segmented label="Sens" value={incoming ? "in" : "out"} onChange={(v) => touch(setIncoming)(v === "in")} options={[{ value: "out", label: "Sortie" }, { value: "in", label: "Entrée" }]} />
       ) : (
         <p className="ps-caption ps-muted">Une opération de virement garde son sens ({startIn ? "entrée" : "sortie"}).</p>
       )}
@@ -303,7 +304,7 @@ function AmountForm({ kind, op, onDone }: { kind: "edit" | "correct"; op: Operat
       {unchanged ? <p className="ps-support" role="status">Rien n&apos;a changé : il n&apos;y a rien à enregistrer.</p> : null}
       {mutation.isError ? <ErrorBanner error={mutation.error} /> : null}
       <div className="ps-actions">
-        <button type="submit" className="ps-button" disabled={!ready || tooLarge}>
+        <button aria-busy={mutation.isPending} type="submit" className="ps-button" disabled={!ready || tooLarge}>
           {mutation.isPending ? "Enregistrement…" : kind === "edit" ? "Enregistrer la modification" : "Enregistrer la correction"}
         </button>
         <button type="button" className="ps-button" data-variant="quiet" disabled={mutation.isPending} onClick={onDone}>Fermer</button>
@@ -339,7 +340,7 @@ function ExcludeForm({ op, onDone }: { op: Operation; onDone: () => void }) {
       </Field>
       {exclude.isError ? <ErrorBanner error={exclude.error} /> : null}
       <div className="ps-actions">
-        <button type="submit" className="ps-button" data-tone="danger" disabled={!ok || exclude.isPending}>{exclude.isPending ? "Exclusion…" : "Exclure"}</button>
+        <button aria-busy={exclude.isPending} type="submit" className="ps-button" data-tone="danger" disabled={!ok || exclude.isPending}>{exclude.isPending ? "Exclusion…" : "Exclure"}</button>
         <button type="button" className="ps-button" data-variant="quiet" disabled={exclude.isPending} onClick={onDone}>Garder</button>
       </div>
     </form>
@@ -362,7 +363,7 @@ function IncludeForm({ op, onDone }: { op: Operation; onDone: () => void }) {
       </Field>
       {include.isError ? <ErrorBanner error={include.error} /> : null}
       <div className="ps-actions">
-        <button type="submit" className="ps-button" disabled={include.isPending}>{include.isPending ? "Réintégration…" : "Réintégrer"}</button>
+        <button aria-busy={include.isPending} type="submit" className="ps-button" disabled={include.isPending}>{include.isPending ? "Réintégration…" : "Réintégrer"}</button>
         <button type="button" className="ps-button" data-variant="quiet" disabled={include.isPending} onClick={onDone}>Garder exclue</button>
       </div>
     </form>
@@ -382,7 +383,7 @@ function UnlinkForm({ transfer, onDone }: { transfer: Transfer; onDone: () => vo
       </p>
       {unlink.isError ? <ErrorBanner error={unlink.error} /> : null}
       <div className="ps-actions">
-        <button type="button" className="ps-button" data-tone="danger" disabled={unlink.isPending}
+        <button aria-busy={unlink.isPending} type="button" className="ps-button" data-tone="danger" disabled={unlink.isPending}
           onClick={() => unlink.mutate(transfer.id!, { onSuccess: () => { notify({ text: "Virement délié : les deux opérations comptent de nouveau." }); onDone(); } })}>
           {unlink.isPending ? "Déliaison…" : "Délier"}
         </button>

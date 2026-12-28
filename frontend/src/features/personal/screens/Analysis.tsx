@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Segmented } from "@/components/personal/Segmented";
+import { useIndicator } from "@/lib/useIndicator";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import type { Minor } from "@/lib/formatting/money";
@@ -44,10 +46,9 @@ function AnalysisMonth({ period, today }: { period: MonthPeriod; today: string }
     : currencies.includes(space.defaultCurrency) ? space.defaultCurrency : currencies[0] ?? space.defaultCurrency;
   const data = analytics.data?.byCurrency?.find((c) => c.currency === currency);
   const current = period.month === today.slice(0, 7);
-  const groupId = useId();
 
   return (
-    <div className="ps-stack" data-gap="24">
+    <div className="ps-stack ps-analysis" data-gap="24">
       <h1 className="ps-title">Analyse</h1>
       <nav className="ps-month-nav" aria-label="Choisir le mois">
         <Link className="ps-icon-link" href={analyse$(shiftMonth(period.month, -1))} aria-label={`Mois précédent : ${monthTitle(shiftMonth(period.month, -1))}`}>
@@ -62,16 +63,8 @@ function AnalysisMonth({ period, today }: { period: MonthPeriod; today: string }
       </nav>
 
       {currencies.length > 1 ? (
-        <div className="ps-stack" data-gap="8">
-          <div role="radiogroup" aria-labelledby={groupId} className="ps-segmented">
-            <span id={groupId} className="sr-only">Devise affichée</span>
-            {currencies.map((c) => (
-              <label key={c} className="ps-segment">
-                <input type="radio" name={`${groupId}-cur`} checked={c === currency} onChange={() => setPicked(c)} />
-                <span>{currencyLabel(c)}</span>
-              </label>
-            ))}
-          </div>
+        <div className="ps-stack ps-full" data-gap="8">
+          <Segmented label="Devise affichée" value={currency} onChange={setPicked} options={currencies.map((c) => ({ value: c, label: currencyLabel(c) }))} />
           <p className="ps-caption ps-muted">Chaque devise est montrée à part : KORAYA ne les additionne jamais et n&apos;invente aucun taux.</p>
         </div>
       ) : null}
@@ -164,6 +157,7 @@ const VIEWS: { id: View; label: string }[] = [{ id: "categories", label: "Catég
 function Views({ data, period, currency }: { data: CurrencyAnalytics; period: MonthPeriod; currency: string }) {
   const [view, setView] = useState<View>("categories");
   const base = useId();
+  const bar = useIndicator<HTMLDivElement>(view, "[aria-selected='true']");
   const refs = useRef<Record<View, HTMLButtonElement | null>>({ categories: null, flows: null, days: null });
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -174,7 +168,7 @@ function Views({ data, period, currency }: { data: CurrencyAnalytics; period: Mo
   };
   return (
     <section aria-label="Détail du mois">
-      <div role="tablist" aria-label="Vues de l'analyse" className="ps-tabs" onKeyDown={onKey}>
+      <div ref={bar} role="tablist" aria-label="Vues de l'analyse" className="ps-tabs" onKeyDown={onKey}>
         {VIEWS.map((v) => (
           <button key={v.id} ref={(el) => { refs.current[v.id] = el; }} type="button" role="tab" id={`${base}-${v.id}`} aria-controls={`${base}-${v.id}-panel`}
             aria-selected={view === v.id} tabIndex={view === v.id ? 0 : -1} className="ps-tab-btn" onClick={() => setView(v.id)}>
@@ -201,8 +195,8 @@ function FlowLine({ name, count, amount, fraction, href, note }: { name: string;
       </span>
       <span className="ps-flow-amount">{amount}</span>
       <svg className="ps-flow-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden focusable="false">
-        <rect x={0} y={0} width={100} height={6} rx={3} className="ps-bar-track" />
-        {fraction > 0 ? <rect x={0} y={0} width={Math.max(fraction * 100, 2)} height={6} rx={3} className="ps-bar" data-series="one" /> : null}
+        <rect x={0} y={0} width={100} height={6} className="ps-bar-track" />
+        {fraction > 0 ? <rect x={0} y={0} width={Math.max(fraction * 100, 2)} height={6} className="ps-bar" data-series="one" /> : null}
       </svg>
     </>
   );
@@ -214,22 +208,13 @@ const MAX_SHOWN = 6;
 function Categories({ data, period, currency }: { data: CurrencyAnalytics; period: MonthPeriod; currency: string }) {
   const [dir, setDir] = useState<"OUT" | "IN">("OUT");
   const [all, setAll] = useState(false);
-  const id = useId();
   const list = (data.byCategory ?? []).filter((c) => c.direction === dir);
   const max = largest(list.map((c) => c.amountMinor ?? 0));
   const shown = all ? list : list.slice(0, MAX_SHOWN);
   const fees = dir === "OUT" && direction(data.transferFeesMinor ?? 0) === "in";
   return (
     <div className="ps-stack" data-gap="12">
-      <div role="radiogroup" aria-labelledby={id} className="ps-segmented">
-        <span id={id} className="sr-only">Sens</span>
-        {(["OUT", "IN"] as const).map((d) => (
-          <label key={d} className="ps-segment">
-            <input type="radio" name={`${id}-dir`} checked={dir === d} onChange={() => { setDir(d); setAll(false); }} />
-            <span>{d === "OUT" ? "Dépenses" : "Entrées"}</span>
-          </label>
-        ))}
-      </div>
+      <Segmented label="Sens" value={dir} onChange={(d) => { setDir(d); setAll(false); }} options={[{ value: "OUT", label: "Dépenses" }, { value: "IN", label: "Entrées" }]} />
       <p className="ps-support">
         {dir === "OUT" ? "Dépenses" : "Entrées"} du mois :{" "}
         <strong>{formatPersonalMoney(dir === "OUT" ? data.expensesMinor ?? 0 : data.incomeMinor ?? 0, currency)}</strong>

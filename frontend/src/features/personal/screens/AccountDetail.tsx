@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ChevronLeft, ShieldAlert, Wallet } from "lucide-react";
+import { useIndicator } from "@/lib/useIndicator";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
@@ -32,9 +33,10 @@ export function AccountDetail({ accountId }: { accountId: string }) {
   const estimated = account.basis === "DECLARED_PLUS_FLOWS" && account.estimatedBalanceMinor != null;
 
   return (
-    <div className="ps-stack" data-gap="24">
+    <div className="ps-stack ps-two" data-gap="24">
       <Link href="/app/personnel/comptes" className="ps-back"><ChevronLeft aria-hidden size={20} />Comptes</Link>
-      <header className="ps-account-head" data-module={type.module}>
+      <div className="ps-stack" data-gap="24">
+      <header className="ps-account-head ps-onhero ps-band" data-module={type.module}>
         <p className="ps-badge"><ShieldAlert aria-hidden size={16} />Estimé, pas un relevé vérifié</p>
         <h1 className="ps-title">{account.accountName}</h1>
         <p className="ps-support">{type.label} · {currencyLabel(currency)}</p>
@@ -55,6 +57,7 @@ export function AccountDetail({ accountId }: { accountId: string }) {
 
       <div className="ps-actions">
         <button type="button" className="ps-button" onClick={() => setDeclaring(true)}><Wallet aria-hidden size={20} />Déclarer un solde</button>
+      </div>
       </div>
 
       <AccountTabs account={account} />
@@ -79,6 +82,7 @@ function AccountTabs({ account }: { account: AccountBalance }) {
   const [tab, setTab] = useState<"ops" | "decl">("ops");
   const base = useId();
   const refs = { ops: useRef<HTMLButtonElement>(null), decl: useRef<HTMLButtonElement>(null) };
+  const bar = useIndicator<HTMLDivElement>(`${tab}-${declarations.data?.length ?? ""}`, "[aria-selected='true']");
   const count = declarations.data?.length;
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -96,7 +100,7 @@ function AccountTabs({ account }: { account: AccountBalance }) {
   );
   return (
     <section>
-      <div role="tablist" aria-label="Contenu du compte" className="ps-tabs" onKeyDown={onKey}>
+      <div ref={bar} role="tablist" aria-label="Contenu du compte" className="ps-tabs" onKeyDown={onKey}>
         {tabButton("ops", "Opérations")}
         {tabButton("decl", count === undefined ? "Déclarations" : `Déclarations (${count})`)}
       </div>
@@ -119,7 +123,7 @@ function AccountOperations({ accountId }: { accountId: string }) {
     <div className="ps-stack" data-gap="16">
       <TransferDetailsNotice lookup={transfers} rows={items} />
       {groupByDay(items).map((g) => (
-        <section key={g.day} aria-label={dayHeading(g.day, today)}>
+        <section key={g.day} className="ps-day-group" aria-label={dayHeading(g.day, today)}>
           <h3 className="ps-label ps-day">{dayHeading(g.day, today)}</h3>
           <ul className="ps-card ps-rows ps-ops">
             {g.rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount={false} />)}
@@ -171,7 +175,7 @@ function DeclarationRow({ d, currency }: { d: Declaration; currency: string }) {
           </p>
           {withdraw.isError ? <ErrorBanner error={withdraw.error} /> : null}
           <div className="ps-actions">
-            <button type="button" className="ps-button" data-tone="danger" disabled={withdraw.isPending}
+            <button type="button" className="ps-button" data-tone="danger" disabled={withdraw.isPending} aria-busy={withdraw.isPending}
               onClick={() => withdraw.mutate(d.id!, { onSuccess: () => { setConfirming(false); notify({ text: "Déclaration retirée" }); } })}>
               {withdraw.isPending ? "Retrait…" : "Retirer définitivement"}
             </button>

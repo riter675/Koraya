@@ -101,7 +101,7 @@ export function PasswordForm({ onDone }: { onDone: () => void }) {
       </Field>
       {call.error ? <ErrorBanner error={call.error} /> : null}
       <div className="ps-actions">
-        <button type="submit" className="ps-button" disabled={call.busy || !current || next.length < PASSWORD_MIN}>
+        <button aria-busy={call.busy} type="submit" className="ps-button" disabled={call.busy || !current || next.length < PASSWORD_MIN}>
           {call.busy ? "Enregistrement…" : "Changer le mot de passe"}
         </button>
       </div>
@@ -166,7 +166,7 @@ export function MfaPanel({ enabled }: { enabled: boolean }) {
         {codeField}
         {call.error ? <ErrorBanner error={call.error} /> : null}
         <div className="ps-actions">
-          <button type="submit" className="ps-button" disabled={call.busy || !code.trim()}>{call.busy ? "Vérification…" : "Activer"}</button>
+          <button aria-busy={call.busy} type="submit" className="ps-button" disabled={call.busy || !code.trim()}>{call.busy ? "Vérification…" : "Activer"}</button>
           <button type="button" className="ps-button" data-variant="quiet" onClick={() => go({ kind: "idle" })}>Annuler</button>
         </div>
       </form>
@@ -201,7 +201,7 @@ export function MfaPanel({ enabled }: { enabled: boolean }) {
         {codeField}
         {call.error ? <ErrorBanner error={call.error} /> : null}
         <div className="ps-actions">
-          <button type="submit" className="ps-button" data-tone={disabling ? "danger" : undefined} disabled={call.busy || !code.trim() || (disabling && !password)}>
+          <button aria-busy={call.busy} type="submit" className="ps-button" data-tone={disabling ? "danger" : undefined} disabled={call.busy || !code.trim() || (disabling && !password)}>
             {call.busy ? "Envoi…" : disabling ? "Désactiver" : "Générer de nouveaux codes"}
           </button>
           <button type="button" className="ps-button" data-variant="quiet" onClick={() => go({ kind: "idle" })}>Annuler</button>
@@ -225,7 +225,7 @@ export function MfaPanel({ enabled }: { enabled: boolean }) {
             <button type="button" className="ps-button" data-variant="quiet" onClick={() => go({ kind: "disable" })}>Désactiver</button>
           </>
         ) : (
-          <button type="button" className="ps-button" disabled={call.busy} onClick={() => void call.run(async () => {
+          <button aria-busy={call.busy} type="button" className="ps-button" disabled={call.busy} onClick={() => void call.run(async () => {
             const r = await unwrap(personalApi.POST("/api/v1/auth/mfa/totp/enroll"));
             setStep({ kind: "enrolling", secret: r.secret, otpauthUri: r.otpauthUri });
           })}>{call.busy ? "Préparation…" : "Activer la double authentification"}</button>
@@ -297,7 +297,7 @@ export function CloseAccountForm({ mfaEnabled, onCancel }: { mfaEnabled: boolean
       </Field>
       {call.error ? <ErrorBanner error={call.error} /> : null}
       <div className="ps-actions">
-        <button type="submit" className="ps-button" data-tone="danger" disabled={call.busy || !ready}>{call.busy ? "Fermeture…" : "Fermer définitivement mon compte"}</button>
+        <button aria-busy={call.busy} type="submit" className="ps-button" data-tone="danger" disabled={call.busy || !ready}>{call.busy ? "Fermeture…" : "Fermer définitivement mon compte"}</button>
         <button type="button" className="ps-button" data-variant="quiet" onClick={onCancel}>Annuler</button>
       </div>
     </form>
