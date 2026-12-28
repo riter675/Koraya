@@ -124,9 +124,9 @@ function Nature({ nature, generatedAt }: { nature?: string; generatedAt?: string
 
 function ViewToggle({ table, onChange }: { table: boolean; onChange: (t: boolean) => void }) {
   return (
-    <div className="inline-flex rounded-sm border border-line text-xs" role="group" aria-label="Présentation">
-      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("px-2.5 py-1", !table ? "bg-strong text-on-strong" : "text-muted")}>Graphique</button>
-      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("px-2.5 py-1", table ? "bg-strong text-on-strong" : "text-muted")}>Tableau</button>
+    <div className="inline-flex gap-1 rounded-md bg-ivory p-1 text-sm" role="group" aria-label="Présentation">
+      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("min-h-9 rounded-sm px-3", !table ? "bg-strong font-bold text-on-strong" : "text-muted hover:text-navy")}>Graphique</button>
+      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("min-h-9 rounded-sm px-3", table ? "bg-strong font-bold text-on-strong" : "text-muted hover:text-navy")}>Tableau</button>
     </div>
   );
 }
@@ -151,16 +151,17 @@ function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
         const cur = s.currency ?? "XOF";
         const data = (s.buckets ?? []).map((b) => ({ label: formatDate(b.periodStart), b, in: b.inflowMinor ?? 0, out: Math.abs(b.outflowMinor ?? 0) }));
         return (
-          <Panel key={cur} className="mb-6 p-5">
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-              <h2 className="text-lg font-bold text-navy">{cur}</h2>
-              <ViewToggle table={table} onChange={setTable} />
+          <section key={cur} aria-label={`Flux importés en ${cur}`} className="mb-10">
+            <div className="k-hero mb-4 grid gap-x-6 gap-y-4 px-5 py-6 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto] lg:items-end">
+              <FinancialMetric label={`Flux net · ${cur}`} amountMinor={s.totals?.netMinor ?? 0} currency={cur} signed emphasis onHero />
+              <FinancialMetric label="Entrées importées" amountMinor={s.totals?.inflowMinor ?? 0} currency={cur} onHero />
+              <FinancialMetric label="Sorties importées" amountMinor={s.totals?.outflowMinor ?? 0} currency={cur} onHero />
+              <FinancialMetric label="Transactions" value={(s.totals?.transactionCount ?? 0).toLocaleString("fr-FR")} onHero />
             </div>
-            <div className="mb-5 grid gap-4 sm:grid-cols-4">
-              <FinancialMetric label="Entrées importées" amountMinor={s.totals?.inflowMinor ?? 0} currency={cur} />
-              <FinancialMetric label="Sorties importées" amountMinor={s.totals?.outflowMinor ?? 0} currency={cur} />
-              <FinancialMetric label="Flux net" amountMinor={s.totals?.netMinor ?? 0} currency={cur} signed emphasis />
-              <FinancialMetric label="Transactions" value={(s.totals?.transactionCount ?? 0).toLocaleString("fr-FR")} />
+            <Panel className="p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+              <h2 className="k-section text-navy">Par période · {cur}</h2>
+              <ViewToggle table={table} onChange={setTable} />
             </div>
             {table ? (
               <div className="relative overflow-x-auto">
@@ -193,7 +194,8 @@ function CashFlow({ orgId, query }: { orgId: string; query: Q }) {
                 </ResponsiveContainer>
               </figure>
             )}
-          </Panel>
+            </Panel>
+          </section>
         );
       })}
     </>
@@ -233,7 +235,7 @@ function Breakdown({ orgId, kind, query }: { orgId: string; kind: "expenses-by-c
         return (
           <Panel key={cur} className="mb-6 p-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-bold text-navy">{cur}</h2>
+              <h2 className="k-section text-navy">{cur}</h2>
               <p className="text-sm text-muted tabular">Total {formatMoney(s.totalMinor ?? 0, cur)} · {plural(s.count ?? 0, "transaction", "transactions")}</p>
             </div>
             {/* Ranked horizontal bars drawn in HTML: exact labels, readable on mobile, a table by construction. */}
@@ -244,7 +246,7 @@ function Breakdown({ orgId, kind, query }: { orgId: string; kind: "expenses-by-c
                 const share = (l.shareBasisPoints ?? 0) / 100;
                 return (
                   <tr key={l.categoryId ?? "none"} className="border-t border-line/60">
-                    <td className="py-2 pr-3">{l.uncategorized ? <span className="text-muted italic">Non catégorisé</span> : l.categoryName}<span className="ml-1 text-xs text-muted">({l.count})</span></td>
+                    <td className="py-2 pr-3">{l.uncategorized ? <span className="text-muted">Non catégorisé</span> : l.categoryName}<span className="ml-1 text-xs text-muted">({l.count})</span></td>
                     <td className="py-2 pr-3" aria-hidden><span className="block h-2 rounded-r-[4px] bg-chart-single" style={{ width: `${Math.max(share, 0.5)}%` }} /></td>
                     <td className="py-2 pr-3 text-right">{formatMoney(l.amountMinor ?? 0, cur)}</td>
                     <td className="py-2 text-right text-muted">{share.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %</td>
@@ -273,13 +275,13 @@ function Reconciliation({ orgId, query }: { orgId: string; query: Q }) {
       <Nature nature={q.data.nature} generatedAt={q.data.generatedAt} />
       {(q.data.totals ?? []).length === 0 ? <Panel><ModularEmptyState title="Aucune transaction sur la période" description="Le taux de rapprochement apparaîtra après vos premiers imports." /></Panel> : null}
       {(q.data.totals ?? []).map((t) => (
-        <Panel key={t.currency} className="mb-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-          <FinancialMetric label={`Taux de rapprochement · ${t.currency}`} value={rate(t.reconciliationRateBasisPoints)} emphasis />
-          <FinancialMetric label="Rapprochées" value={`${t.reconciledCount} / ${t.transactionCount}`} />
-          <FinancialMetric label="Montant rapproché" amountMinor={t.reconciledAmountMinor ?? 0} currency={t.currency} />
-          <FinancialMetric label="Montant non rapproché" amountMinor={t.unreconciledAmountMinor ?? 0} currency={t.currency} />
-          <FinancialMetric label="Exceptions ouvertes" value={String(t.openExceptionCount ?? 0)} />
-        </Panel>
+        <div key={t.currency} className="k-hero mb-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+          <FinancialMetric label={`Taux de rapprochement · ${t.currency}`} value={rate(t.reconciliationRateBasisPoints)} emphasis onHero />
+          <FinancialMetric label="Rapprochées" value={`${t.reconciledCount} / ${t.transactionCount}`} onHero />
+          <FinancialMetric label="Montant rapproché" amountMinor={t.reconciledAmountMinor ?? 0} currency={t.currency} onHero />
+          <FinancialMetric label="Montant non rapproché" amountMinor={t.unreconciledAmountMinor ?? 0} currency={t.currency} onHero />
+          <FinancialMetric label="Exceptions ouvertes" value={String(t.openExceptionCount ?? 0)} onHero />
+        </div>
       ))}
       {(q.data.accounts ?? []).length > 0 ? (
         <Panel className="relative overflow-x-auto">

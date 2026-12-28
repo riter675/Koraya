@@ -41,7 +41,7 @@ export function ExpensesPage() {
     <>
       <ArchitecturalSectionHeader eyebrow="Dépenses" title="Dépenses"
         description="Déclaration, approbation par une autre personne, puis enregistrement du paiement. KORAYA n'exécute aucun paiement : il en garde la trace et, si possible, la preuve dans un relevé importé."
-        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
+        actions={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex min-h-11 items-center gap-2 rounded-action bg-forest px-5 shadow-action text-sm font-medium text-on-forest hover:bg-forest-hover"><Plus aria-hidden className="size-4" />Nouvelle dépense</Link> : null} />
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <SelectField label="Statut" className="w-56" value={state.status} onChange={(e) => set({ status: e.target.value })}>
           <option value="">Tous</option>
@@ -57,7 +57,7 @@ export function ExpensesPage() {
         </label>
         {permissions.has("EXPENSE_APPROVE") ? (
           <Button size="sm" variant="secondary" aria-pressed={state.status === "SUBMITTED"}
-            className={cx("h-10", state.status === "SUBMITTED" && "border-forest bg-forest-soft text-forest")}
+            className={cx("h-10", state.status === "SUBMITTED" && "border-forest bg-forest-soft text-link")}
             onClick={() => set(state.status === "SUBMITTED" ? { status: null } : { status: "SUBMITTED", mine: null })}>
             <CheckCheck aria-hidden className="size-4" />À approuver
           </Button>
@@ -70,17 +70,17 @@ export function ExpensesPage() {
               action={<Button variant="secondary" onClick={() => set({ status: null, supplierId: null, mine: null })}>Retirer les filtres</Button>} />
           ) : (
             <ModularEmptyState title="Aucune dépense pour l'instant" description="Déclarez une dépense : une autre personne l'approuve, puis le paiement est enregistré. Chaque étape reste tracée."
-              action={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex h-10 items-center gap-2 rounded-sm border border-field bg-surface px-4 text-sm font-semibold text-navy hover:border-navy"><Plus aria-hidden className="size-4" />Déclarer une dépense</Link> : undefined} />
+              action={permissions.has("EXPENSE_CREATE") ? <Link href={`/app/${orgId}/expenses/new`} className="inline-flex min-h-11 items-center gap-2 rounded-second border border-field bg-surface px-5 text-sm font-semibold text-navy hover:border-navy"><Plus aria-hidden className="size-4" />Déclarer une dépense</Link> : undefined} />
           )
         ) : (
           <>
             <DataTable<Schemas["ExpenseView"]> caption="Dépenses" rows={q.data.items ?? []} rowKey={(x) => x.id!}
               onRowClick={(x) => router.push(`/app/${orgId}/expenses/${x.id}`)} rowLabel={(x) => `Ouvrir la dépense ${x.description}`}
               columns={[
-                { key: "desc", header: "Description", cell: (x) => <><span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span><span className="tabular text-xs text-muted md:hidden">{formatDate(x.expenseDate)}</span></> },
+                { key: "desc", header: "Description", cell: (x) => <><span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span><span className="tabular text-xs text-muted md:hidden">{formatDate(x.expenseDate)}</span><span className="mt-1 block md:hidden"><StatusBadge status={x.status} /></span></> },
                 { key: "supplier", header: "Fournisseur", secondary: true, cell: (x) => x.supplierName ?? <span className="text-muted">Aucun</span> },
                 { key: "date", header: "Date", secondary: true, cell: (x) => <span className="tabular">{formatDate(x.expenseDate)}</span> },
-                { key: "status", header: "Statut", cell: (x) => { const s = statusOf(EXPENSE_STATUS, x.status); return <Badge tone={s.tone}>{s.label}</Badge>; } },
+                { key: "status", header: "Statut", secondary: true, cell: (x) => <StatusBadge status={x.status} /> },
                 { key: "amount", header: "Montant", align: "right", cell: (x) => <span className="font-medium">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</span> },
               ]} />
             <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 25} onPage={(p) => set({ page: p })} />
@@ -89,4 +89,9 @@ export function ExpensesPage() {
       </Panel>
     </>
   );
+}
+
+function StatusBadge({ status }: { status?: string }) {
+  const s = statusOf(EXPENSE_STATUS, status);
+  return <Badge tone={s.tone}>{s.label}</Badge>;
 }

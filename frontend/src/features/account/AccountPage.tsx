@@ -27,7 +27,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
   return (
     <section id={id} className="scroll-mt-20 grid gap-6 border-t border-line py-8 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[16rem_1fr]">
       <div>
-        <h2 className="text-base font-semibold text-navy">{title}</h2>
+        <h2 className="k-section text-navy">{title}</h2>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
       <div className="min-w-0">{children}</div>
@@ -151,7 +151,7 @@ function Sessions() {
   if (q.isPending) return <TableSkeleton rows={2} cols={3} />;
   if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} />;
   return (
-    <ul className="flex flex-col divide-y divide-line k-panel shadow-raised">
+    <ul className="flex flex-col divide-y divide-line k-panel">
       {q.data.map((s) => (
         <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
           <Laptop aria-hidden className="size-5 text-muted" />
@@ -204,7 +204,7 @@ function RecoveryCodesList({ codes }: { codes: string[] }) {
       <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-sm text-warning">
         Conservez ces codes hors ligne. Ils ne seront plus affichés. Chaque code permet une connexion si vous perdez votre téléphone.
       </p>
-      <ul className="grid grid-cols-2 gap-2 k-panel shadow-raised p-4 font-mono text-sm sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2 k-panel p-4 font-mono text-sm sm:grid-cols-3">
         {codes.map((c) => <li key={c}>{c}</li>)}
       </ul>
       <div><Button variant="secondary" size="sm" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))}>Copier les codes</Button></div>
@@ -287,7 +287,7 @@ function TotpSecret({ secret, otpauthUri }: { secret?: string; otpauthUri?: stri
     catch { notify({ kind: "error", text: "Copie impossible : affichez la clé et recopiez-la." }); }
   }
   return (
-    <div className="flex flex-col gap-4 k-panel p-4 shadow-raised sm:flex-row sm:items-start">
+    <div className="flex flex-col gap-4 k-panel p-4 sm:flex-row sm:items-start">
       {otpauthUri ? (
         <div className="shrink-0 self-center rounded-sm bg-white p-2 ring-1 ring-line">
           <QRCodeSVG value={otpauthUri} size={176} level="M" marginSize={2} fgColor="#0b1720" bgColor="#FFFFFF"

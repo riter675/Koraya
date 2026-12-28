@@ -84,7 +84,7 @@ export function SourcesPage() {
               <Panel key={s.id} className={cx("flex min-w-0 flex-col", s.archived && "border-dashed")}>
                 <div className="flex flex-wrap items-start gap-3 border-b border-line px-5 py-4">
                   <span className={cx("flex size-9 shrink-0 items-center justify-center rounded-sm text-on-strong", s.archived ? "bg-muted" : "bg-strong")}><Icon aria-hidden className="size-4" /></span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[10rem] flex-1">
                     <h2 className="flex items-center gap-2 font-semibold text-navy"><span className="truncate">{s.name}</span>{s.archived ? <Badge tone="neutral">Archivée</Badge> : null}</h2>
                     <p className="text-xs text-muted">{SOURCE_TYPE[s.type ?? "OTHER"]} · déclarée le {formatDate(s.createdAt)}</p>
                   </div>
@@ -101,13 +101,13 @@ export function SourcesPage() {
                 {list.length === 0 ? <p className="px-5 py-4 text-sm text-muted">Aucun compte.</p> : (
                   <ul className="divide-y divide-line">
                     {list.map((a) => (
-                      <li key={a.id} className={cx("flex items-center gap-3 px-5 py-3 text-sm", a.archived && "text-muted")}>
-                        <span className="min-w-0 flex-1">
+                      <li key={a.id} className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm", a.archived && "text-muted")}>
+                        <span className="min-w-[10rem] flex-1">
                           <span className="flex items-center gap-2 font-medium"><span className="truncate">{a.name}</span>{a.archived ? <Badge tone="neutral" icon={false}>Archivé</Badge> : null}</span>
                           <span className="font-mono text-xs text-muted">{a.identifierLast4 ? `•••• ${a.identifierLast4}` : "Sans identifiant"}</span>
                         </span>
                         <span className="rounded-xs bg-canvas px-1.5 py-0.5 font-mono text-xs">{a.currency}</span>
-                        <Link className="text-xs font-medium text-forest hover:underline" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
+                        <Link className="text-xs font-medium text-link hover:underline" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
                         {canManage ? (a.archived ? (
                           s.archived ? null : <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "restore-account", item: a })} aria-label={`Restaurer ${a.name}`} title="Restaurer"><ArchiveRestore aria-hidden className="size-4" /></Button>
                         ) : (

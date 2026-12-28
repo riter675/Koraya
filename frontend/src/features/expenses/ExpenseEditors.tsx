@@ -35,7 +35,7 @@ export function EditExpense() {
       <ArchitecturalSectionHeader eyebrow="Dépenses" title="Modifier le brouillon" />
       {q.data.status === "DRAFT" ? <ExpenseForm orgId={orgId} defaultCurrency={currency} expense={q.data} /> : <Panel className="flex flex-wrap items-center justify-between gap-3 p-5">
         <p className="text-sm text-muted">Cette dépense n&apos;est plus un brouillon : seuls les brouillons peuvent être modifiés.</p>
-        <Link href={`/app/${orgId}/expenses/${q.data.id}`} className="text-sm font-semibold text-forest underline-offset-4 hover:underline">Voir la dépense</Link>
+        <Link href={`/app/${orgId}/expenses/${q.data.id}`} className="text-sm font-semibold text-link underline-offset-4 hover:underline">Voir la dépense</Link>
       </Panel>}
     </>
   );
