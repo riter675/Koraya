@@ -113,7 +113,7 @@ export function TransactionsPage() {
         ) : (
           <>
             <DataTable<Schemas["TransactionView"]> caption="Transactions importées" rows={q.data.items ?? []} rowKey={(t) => t.id!}
-              onRowClick={(t) => setOpenId(t.id!)} rowLabel={(t) => `Détail : ${t.description}`}
+              onRowClick={(t) => setOpenId(t.id!)} rowAction="Détail :"
               columns={[
                 { key: "desc", header: "Libellé", cell: (t) => <><span className="block max-w-[28rem] truncate font-medium text-navy" title={t.description}>{t.description}</span><span className="tabular text-xs text-muted md:hidden">{formatDate(t.bookingDate)}</span></> },
                 { key: "date", header: "Date", secondary: true, cell: (t) => <span className="tabular whitespace-nowrap">{formatDate(t.bookingDate)}</span> },

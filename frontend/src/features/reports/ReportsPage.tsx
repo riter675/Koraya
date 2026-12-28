@@ -296,7 +296,7 @@ function Reconciliation({ orgId, query }: { orgId: string; query: Q }) {
               return (
                 <tr key={a.accountId} className="border-b border-line/60">
                   <td className="px-4 py-2"><span className="font-medium text-navy">{a.accountName}</span> <span className="text-xs text-muted">{a.currency}</span></td>
-                  <td className="px-4 py-2"><span className="flex items-center gap-2"><span className="block h-2 w-24 overflow-hidden rounded-full bg-line" aria-hidden><span className="block h-full bg-chart-single" style={{ width: `${pct}%` }} /></span>{rate(a.reconciliationRateBasisPoints)}</span></td>
+                  <td className="px-4 py-2"><span className="flex items-center gap-2"><span className="k-track block h-2 w-24 overflow-hidden rounded-full" aria-hidden><span className="block h-full bg-chart-single" style={{ width: `${pct}%` }} /></span>{rate(a.reconciliationRateBasisPoints)}</span></td>
                   <td className="px-4 py-2 text-right">{formatMoney(a.unreconciledAmountMinor ?? 0, a.currency ?? "XOF")} <span className="text-xs text-muted">({a.unreconciledCount})</span></td>
                   <td className="px-4 py-2 text-right">{a.pendingProposalCount}</td>
                   <td className="px-4 py-2 text-right">{exceptions}</td>

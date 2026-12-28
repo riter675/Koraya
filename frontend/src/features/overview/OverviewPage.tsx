@@ -151,10 +151,10 @@ function MonthFlows({ orgId, from, to }: { orgId: string; from: string; to: stri
             </div>
             <dl className="mt-7 grid max-w-xl grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-sm">
               <dt className="text-muted">Entrées</dt>
-              <dd className="h-2 bg-line"><span aria-hidden className="block h-full bg-chart-in transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(inflow / max) * 100}%` }} /></dd>
+              <dd className="k-track h-2"><span aria-hidden className="block h-full bg-chart-in transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(inflow / max) * 100}%` }} /></dd>
               <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.inflowMinor ?? 0, cur)}</dd>
               <dt className="text-muted">Sorties</dt>
-              <dd className="h-2 bg-line"><span aria-hidden className="block h-full bg-chart-out transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(outflow / max) * 100}%` }} /></dd>
+              <dd className="k-track h-2"><span aria-hidden className="block h-full bg-chart-out transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(outflow / max) * 100}%` }} /></dd>
               <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.outflowMinor ?? 0, cur)}</dd>
             </dl>
             <p className="mt-3 text-xs text-muted">{plural(c.totals?.transactionCount ?? 0, "transaction importée", "transactions importées")}</p>

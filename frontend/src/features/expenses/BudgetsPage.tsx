@@ -32,7 +32,7 @@ function Gauge({ b }: { b: Budget }) {
   const overcommitted = b.health === "OVERCOMMITTED";
   const threshold = b.warningThresholdPct ?? 80;
   return (
-    <div className="relative h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+    <div className="k-track relative h-2 overflow-hidden rounded-full" aria-hidden>
       <span className={cx("absolute inset-y-0 left-0", b.health === "EXCEEDED" ? "bg-danger" : b.health === "WARNING" ? "bg-warning" : "bg-strong")} style={{ width: `${used}%` }} />
       <span className={cx("absolute inset-y-0", overcommitted ? "bg-warning/60" : "bg-forest/40")} style={{ left: `${used}%`, width: `${committed}%` }} />
       <span className="absolute inset-y-0 w-px bg-ink" style={{ left: `${threshold}%` }} />

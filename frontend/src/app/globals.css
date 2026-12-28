@@ -364,6 +364,10 @@ dialog[open]::backdrop {
   }
 }
 
+/* Empty part of a bar. High contrast uses dark rules, so there the track is pale with an outline: the filled part must stand out. */
+.k-track { background: var(--color-line); }
+[data-theme="contraste"] .k-track { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); }
+
 /* Where a figure comes from: solid when imported, outlined when declared, striped when estimated. Always next to its word. */
 .k-provenance { display: inline-block; border: 0.1875rem solid var(--color-navy); }
 .k-provenance[data-kind="imported"] { background: var(--color-navy); }

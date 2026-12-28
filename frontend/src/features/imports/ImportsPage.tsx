@@ -58,7 +58,7 @@ export function ImportsPage() {
           <>
             <DataTable<Schemas["ImportJobView"]>
               caption="Imports de relevés" rows={q.data.items ?? []} rowKey={(j) => j.id!}
-              onRowClick={(j) => router.push(`/app/${orgId}/imports/${j.id}`)} rowLabel={(j) => `Ouvrir l'import ${j.fileName}`}
+              onRowClick={(j) => router.push(`/app/${orgId}/imports/${j.id}`)} rowAction="Ouvrir l'import"
               columns={[
                 { key: "file", header: "Fichier", cell: (j) => <span className="font-medium text-navy">{j.fileName}</span> },
                 { key: "account", header: "Compte", cell: (j) => accountName(j.accountId), secondary: true },

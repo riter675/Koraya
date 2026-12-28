@@ -31,7 +31,7 @@ export function ImportProgress({ job }: { job: Job }) {
         </div>
       ) : total > 0 ? (
         <>
-          <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-line">
+          <div aria-hidden className="k-track flex h-1.5 overflow-hidden rounded-full">
             <span className="bg-success" style={{ width: seg(job.acceptedRows) }} />
             <span className="bg-sand" style={{ width: seg(job.duplicateRows) }} />
             <span className="bg-danger" style={{ width: seg(job.rejectedRows) }} />

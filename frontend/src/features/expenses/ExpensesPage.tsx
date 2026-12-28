@@ -75,7 +75,7 @@ export function ExpensesPage() {
         ) : (
           <>
             <DataTable<Schemas["ExpenseView"]> caption="Dépenses" rows={q.data.items ?? []} rowKey={(x) => x.id!}
-              onRowClick={(x) => router.push(`/app/${orgId}/expenses/${x.id}`)} rowLabel={(x) => `Ouvrir la dépense ${x.description}`}
+              onRowClick={(x) => router.push(`/app/${orgId}/expenses/${x.id}`)} rowAction="Ouvrir la dépense"
               columns={[
                 { key: "desc", header: "Description", cell: (x) => <><span className="block max-w-[26rem] truncate font-medium text-navy">{x.description}</span><span className="tabular text-xs text-muted md:hidden">{formatDate(x.expenseDate)}</span><span className="mt-1 block md:hidden"><StatusBadge status={x.status} /></span></> },
                 { key: "supplier", header: "Fournisseur", secondary: true, cell: (x) => x.supplierName ?? <span className="text-muted">Aucun</span> },
