@@ -44,7 +44,7 @@ export function ApprovalTimeline({ expense, people }: { expense: Expense; people
         <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
           {i < shown.length - 1 ? <span aria-hidden className={cx("absolute top-6 left-[11px] h-[calc(100%-1.25rem)] w-px", s.state === "done" ? "bg-strong" : "bg-line")} /> : null}
           <span className={cx("relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface",
-            s.state === "done" && "border-navy text-navy", s.state === "current" && "border-forest text-forest",
+            s.state === "done" && "border-navy text-navy", s.state === "current" && "border-forest text-link",
             s.state === "todo" && "border-line text-muted", s.state === "stopped" && "border-danger text-danger")}>
             {s.state === "current" ? <CircleDot aria-hidden className="size-3.5" /> : <s.Icon aria-hidden className="size-3.5" />}
           </span>

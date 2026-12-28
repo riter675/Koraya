@@ -1,10 +1,9 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
+import { Ellipsis, LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CapitalFlows } from "@/components/brand/CapitalFlows";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
 import { OrganizationSwitcher } from "@/components/finance/OrganizationSwitcher";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
@@ -13,6 +12,8 @@ import { useSession } from "@/features/session/useSession";
 import { onUnauthorized } from "@/lib/api/client";
 import { isApiError } from "@/lib/errors/api-error";
 import { cx } from "@/lib/cx";
+import type { Permission } from "@/lib/permissions";
+import { useIndicator } from "@/lib/useIndicator";
 import { NAV, routeRequirement } from "./nav";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { LinkPending } from "@/components/ui/LinkPending";
@@ -68,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         if (items.length === 0) return null;
         return (
           <div key={g.label}>
-            <p className="mb-1.5 px-2.5 text-[0.66rem] font-semibold tracking-[0.16em] text-shell-muted uppercase">{g.label}</p>
+            <p className="mb-1.5 px-2.5 text-xs font-semibold tracking-[0.07em] text-shell-muted uppercase">{g.label}</p>
             <ul className="flex flex-col gap-0.5">
               {items.map((i) => {
                 const href = base + i.href;
@@ -76,10 +77,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 return (
                   <li key={i.href}>
                     <Link href={href} aria-current={active ? "page" : undefined} data-tour={`nav-${i.href === "" ? "overview" : i.href.slice(1).replaceAll("/", "-")}`}
-                      className={cx("relative flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-[var(--duration-micro)]",
-                        active ? "bg-shell-active font-semibold text-shell-ink" : "text-shell-muted hover:bg-shell-hover hover:text-shell-ink")}>
-                      {active ? <span aria-hidden className="k-marker absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-shell-marker" /> : null}
-                      <i.Icon aria-hidden className={cx("size-4", active ? "text-shell-marker" : "")} />
+                      className={cx("relative flex items-center gap-2.5 min-h-10 rounded-sm px-2.5 py-2 text-sm transition-colors duration-[var(--duration-micro)]",
+                        active ? "bg-shell-active font-bold text-shell-active-ink" : "text-shell-muted hover:bg-shell-hover hover:text-shell-ink")}>
+                      <i.Icon aria-hidden className={cx("size-4", active ? "text-shell-active-ink" : "")} />
                       {i.label}
                       <LinkPending />
                     </Link>
@@ -94,19 +94,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-6 border-r border-shell-edge/25 bg-shell px-3 py-6">
-      <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="light" size={24} /></Link></div>
+    <div className="k-shell flex h-full flex-col gap-6 border-r border-shell-edge/25 bg-shell px-3 py-6">
+      <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble"><KorayaLogo tone="shell" size={28} /></Link></div>
       <OrganizationSwitcher currentId={orgId} />
       <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
       <div className="flex flex-col gap-0.5 border-t border-shell-edge/20 pt-3">
-        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
+        <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <LifeBuoy aria-hidden className="size-4" />Aide et réclamations<LinkPending />
         </Link>
-        <Link href="/app/account" className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
+        <Link href="/app/account" className="flex items-center gap-2.5 min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <Settings aria-hidden className="size-4" />
           <span className="min-w-0 truncate">{user ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || "Mon compte" : "Mon compte"}</span>
         </Link>
-        <button type="button" onClick={signOut} className="flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink text-left">
+        <button type="button" onClick={signOut} className="flex items-center gap-2.5 min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink text-left">
           <LogOut aria-hidden className="size-4" />Se déconnecter
         </button>
       </div>
@@ -120,33 +120,60 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Fermer la navigation" className="absolute inset-0 bg-scrim/50" onClick={() => setMobileOpen(false)} />
           <div className="relative h-full w-72 max-w-[85%]">{sidebar}</div>
-          <button type="button" aria-label="Fermer la navigation" onClick={() => setMobileOpen(false)} className="absolute top-4 right-4 rounded-sm bg-surface p-1.5 text-navy">
+          <button type="button" aria-label="Fermer la navigation" onClick={() => setMobileOpen(false)} className="absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-surface text-navy">
             <X aria-hidden className="size-5" />
           </button>
         </div>
       ) : null}
       <div className="relative isolate flex min-w-0 flex-1 flex-col">
-        {/* The brand sphere, barely there, behind the floating panels: their translucency has something to let through. */}
-        <CapitalFlows labels={false} className="pointer-events-none fixed -right-48 -bottom-56 -z-10 w-[52rem] opacity-30 select-none max-md:hidden" />
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line/70 bg-surface/85 px-4 py-2.5 backdrop-blur-md lg:hidden">
-          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation" className="rounded-sm p-1.5 text-navy hover:bg-canvas">
+        <header className="k-shell sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-shell-edge/25 bg-shell px-4 py-2 lg:hidden">
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir la navigation" className="-ml-2.5 flex size-11 items-center justify-center rounded-full text-shell-ink hover:bg-shell-hover">
             <Menu aria-hidden className="size-5" />
           </button>
-          <KorayaLogo size={20} />
-          <span className="w-8" />
+          <KorayaLogo tone="shell" size={24} />
+          <span className="min-w-0 max-w-[45%] truncate text-right text-sm font-semibold text-shell-ink">{org?.tradeName || org?.legalName}</span>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 focus:outline-none md:px-8 md:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[90rem] flex-1 px-4 pt-6 pb-28 focus:outline-none md:px-8 md:pt-10 lg:px-12 lg:pb-12">
           {isError && isApiError(error) && error.code === "MFA_REQUIRED_BY_ORGANIZATION" ? (
             <ModularEmptyState title="Double authentification requise"
               description="Cette organisation exige la double authentification de tous ses membres. Activez-la sur votre compte : l'accès revient aussitôt, sans vous reconnecter."
-              action={<Link href="/app/account#double-authentification" className="inline-flex h-10 items-center gap-2 rounded-sm bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-hover">Activer la double authentification</Link>} />
+              action={<Link href="/app/account#double-authentification" className="inline-flex min-h-11 items-center gap-2 rounded-action bg-forest px-5 shadow-action text-sm font-medium text-on-forest hover:bg-forest-hover">Activer la double authentification</Link>} />
           ) : isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
             : forbidden ? <ModularEmptyState title="Accès réservé" description={`Votre rôle dans cette organisation ne donne pas accès à « ${forbidden.label} ». Demandez à un administrateur si vous en avez besoin.`} />
             : isPending && required?.needs ? <TableSkeleton />
-            : <div key={pathname} className="k-page">{children}</div>}
+            : <div key={pathname} className="k-handoff">{children}</div>}
         </main>
+        <ShortcutBar base={base} pathname={pathname} can={(p) => permissions.has(p)} ready={!isPending && !isError} onMore={() => setMobileOpen(true)} />
       </div>
       <ProductTour permissions={permissions} ready={!isPending && !isError} role={org?.myRole} />
     </div>
+  );
+}
+
+const SHORTCUTS = [
+  { href: "", label: "Aperçu" },
+  { href: "/transactions", label: "Opérations", needs: "TRANSACTION_READ" },
+  { href: "/budgets", label: "Budgets", needs: "BUDGET_READ" },
+] as const;
+
+/**
+ * Phones and tablets: the three pages opened most, within thumb reach, then « Plus » for the whole navigation. An entry
+ * the role cannot use is not shown, as in the navigation itself.
+ */
+function ShortcutBar({ base, pathname, can, ready, onMore }: { base: string; pathname: string; can: (p: Permission) => boolean; ready: boolean; onMore: () => void }) {
+  const items = SHORTCUTS.filter((s) => !("needs" in s) || (ready && can(s.needs)));
+  const current = items.find((s) => (s.href === "" ? pathname === base : pathname.startsWith(base + s.href)));
+  const bar = useIndicator<HTMLElement>(current?.href ?? "none", "[data-current]");
+  const cls = "flex min-h-14 items-center justify-center px-1 text-sm";
+  return (
+    <nav ref={bar} aria-label="Raccourcis" className="k-tabs k-shortcuts fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-ivory lg:hidden">
+      {items.map((s) => {
+        const on = s === current;
+        return <Link key={s.href} href={base + s.href} aria-current={on ? "page" : undefined} data-current={on || undefined} className={cx(cls, on ? "font-bold text-navy" : "font-medium text-muted")}>{s.label}</Link>;
+      })}
+      <button type="button" onClick={onMore} data-current={current ? undefined : true} className={cx(cls, "gap-1.5", current ? "font-medium text-muted" : "font-bold text-navy")}>
+        <Ellipsis aria-hidden className="size-4" />Plus
+      </button>
+    </nav>
   );
 }

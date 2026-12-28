@@ -11,7 +11,7 @@ export function LinkPending() {
   return (
     <>
       <span role="status" className="k-nav-progress"><span className="sr-only">Chargement de la page…</span></span>
-      <span aria-hidden className="ml-auto size-1.5 animate-pulse rounded-full bg-gold" />
+      <span aria-hidden className="ml-auto size-1.5 rounded-full bg-current" />
     </>
   );
 }

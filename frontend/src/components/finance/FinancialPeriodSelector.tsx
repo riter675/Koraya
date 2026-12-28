@@ -18,10 +18,10 @@ export function FinancialPeriodSelector({ value, onChange, className }: { value:
   return (
     <fieldset className={cx("flex flex-wrap items-end gap-3", className)}>
       <legend className="sr-only">Période</legend>
-      <div role="group" aria-label="Périodes prédéfinies" className="flex overflow-hidden rounded-sm border border-field">
+      <div role="group" aria-label="Périodes prédéfinies" className="flex flex-wrap gap-1 rounded-second bg-ivory p-1">
         {PRESETS.map((p) => (
           <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => onChange(presetPeriod(p.key))}
-            className={cx("h-9 border-r border-field px-3 text-sm whitespace-nowrap transition-colors duration-[var(--duration-micro)] last:border-r-0", active === p.key ? "bg-strong text-on-strong" : "bg-surface text-ink hover:bg-canvas")}>
+            className={cx("min-h-9 rounded-[10px] px-3 text-sm whitespace-nowrap transition-colors duration-[var(--duration-tab)]", active === p.key ? "bg-strong font-semibold text-on-strong" : "text-ink hover:bg-surface")}>
             {p.label}
           </button>
         ))}
@@ -31,13 +31,13 @@ export function FinancialPeriodSelector({ value, onChange, className }: { value:
           <label htmlFor={`${id}-from`} className="text-xs font-medium text-muted">Du</label>
           <input id={`${id}-from`} type="date" value={value.from} max={value.to} aria-invalid={invalid || undefined}
             onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })}
-            className="h-9 rounded-sm border border-field bg-surface px-2 text-sm tabular" />
+            className="h-11 rounded-sm border border-field bg-surface px-2 text-sm tabular" />
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-to`} className="text-xs font-medium text-muted">Au</label>
           <input id={`${id}-to`} type="date" value={value.to} min={value.from} aria-invalid={invalid || undefined}
             onChange={(e) => e.target.value && onChange({ ...value, to: e.target.value })}
-            className="h-9 rounded-sm border border-field bg-surface px-2 text-sm tabular" />
+            className="h-11 rounded-sm border border-field bg-surface px-2 text-sm tabular" />
         </div>
       </div>
       {invalid ? <p role="alert" className="w-full text-xs text-danger">La date de début doit précéder la date de fin.</p> : null}

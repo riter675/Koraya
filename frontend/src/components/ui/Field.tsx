@@ -5,8 +5,8 @@ import { cx } from "@/lib/cx";
 const CONTROL =
   "w-full rounded-sm border border-field bg-surface px-3.5 text-sm text-ink placeholder:text-muted/80 " +
   "transition-[border-color,box-shadow] duration-[var(--duration-micro)] hover:border-ink/60 " +
-  "focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none " +
-  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest " +
+  "focus:border-focus focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none " +
+  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus " +
   "aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[0_0_0_4px_var(--color-danger-halo)] " +
   "disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
 
@@ -90,7 +90,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectProps>(function S
     <FieldShell label={label} hint={hint} error={error} required={required} className={className}>
       {({ id, describedBy, invalid }) => (
         <select ref={ref} id={id} aria-describedby={describedBy} aria-invalid={invalid || undefined} required={required}
-          className={cx(CONTROL, "h-11 pr-8")} {...rest}>
+          className={cx(CONTROL, "k-select h-11")} {...rest}>
           {children}
         </select>
       )}

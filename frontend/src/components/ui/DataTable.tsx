@@ -17,21 +17,21 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowLa
   onRowClick?: (r: T) => void; rowLabel?: (r: T) => string;
 }) {
   return (
-    <div className="relative overflow-x-auto">
+    <div className="relative overflow-x-auto rounded-t-lg">
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-ink/70 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
+        <thead className="border-b border-line bg-ivory text-xs text-muted">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cx("px-4 pt-4 pb-2.5 font-semibold whitespace-nowrap", c.align === "right" ? "text-right" : "text-left", c.secondary && "max-md:hidden", c.className)}>{c.header}</th>
+              <th key={c.key} scope="col" className={cx("px-3 py-3 font-medium md:px-4 whitespace-nowrap", c.align === "right" ? "text-right" : "text-left", c.secondary && "max-md:hidden", c.className)}>{c.header}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="k-rows divide-y divide-line">
+        <tbody className="k-handoff divide-y divide-line">
           {rows.map((r) => (
-            <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-canvas")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
+            <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-ivory/60")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
               {columns.map((c, i) => (
-                <td key={c.key} className={cx("px-4 py-3 align-top", c.align === "right" && "text-right tabular whitespace-nowrap", c.secondary && "max-md:hidden", c.className)}>
+                <td key={c.key} className={cx("px-3 py-3.5 align-top md:px-4", c.align === "right" && "text-right tabular whitespace-nowrap", c.secondary && "max-md:hidden", c.className)}>
                   {i === 0 && onRowClick ? (
                     <button type="button" className="text-left hover:underline focus-visible:underline" onClick={(e) => { e.stopPropagation(); onRowClick(r); }} aria-label={rowLabel?.(r)}>
                       {c.cell(r)}

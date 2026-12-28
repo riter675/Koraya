@@ -13,20 +13,22 @@ interface Props {
   signed?: boolean;
   emphasis?: boolean;
   footer?: ReactNode;
+  /** On a dark hero block: light inks; the sign alone tells a negative amount. */
+  onHero?: boolean;
 }
 
 /**
  * A single figure with its label and its nature. Money is always shown with its currency; one metric never
  * aggregates several currencies (callers render one metric per currency).
  */
-export function FinancialMetric({ label, amountMinor, currency, value, nature, signed, emphasis, footer }: Props) {
+export function FinancialMetric({ label, amountMinor, currency, value, nature, signed, emphasis, footer, onHero }: Props) {
   const shown = amountMinor != null && currency ? formatMoney(amountMinor, currency, { signed }) : value ?? "Non disponible";
   const negative = amountMinor != null && BigInt(amountMinor) < 0n;
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs text-muted">{label}</p>
-      <p className={cx("k-figure leading-tight break-words", emphasis ? "text-[1.875rem]" : "text-[1.5rem]", negative ? "text-danger" : "text-navy")}>{shown}</p>
-      {nature ? <p className="text-xs text-muted">{nature}</p> : null}
+      <p className={cx("text-xs", onHero ? "text-hero-muted" : "text-muted")}>{label}</p>
+      <p className={cx("k-figure leading-tight break-words", emphasis ? "text-[1.875rem]" : "text-[1.5rem]", onHero ? "text-on-hero" : negative ? "text-danger" : "text-navy")}>{shown}</p>
+      {nature ? <p className={cx("text-xs", onHero ? "text-hero-muted" : "text-muted")}>{nature}</p> : null}
       {footer}
     </div>
   );
