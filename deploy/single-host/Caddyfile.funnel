@@ -14,8 +14,13 @@
 		max_size 12MB
 	}
 	header {
-		Strict-Transport-Security "max-age=31536000"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 		-Server
+	}
+	# Reject TRACE/TRACK at the edge (no Cross-Site Tracing); never reach the app.
+	@trace method TRACE TRACK
+	handle @trace {
+		respond 405
 	}
 	# Uptime probe: readiness of the API, which includes the database. Answers only {"status":"UP"} or 503.
 	handle /healthz {
