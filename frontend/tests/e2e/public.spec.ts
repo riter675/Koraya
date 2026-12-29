@@ -52,6 +52,20 @@ test("public home names the three marks and leads to both products", async ({ pa
   }
 });
 
+test("Personnel is announced as coming soon and does not invite anyone to sign up", async ({ page }) => {
+  await page.goto("/");
+  const personal = page.locator("#personnel");
+  await expect(personal.getByText("Bientôt", { exact: true })).toBeVisible();
+  await expect(personal.locator("a[href='/register']")).toHaveCount(0);
+  await expect(page.locator("#entreprise").getByRole("link", { name: "Créer un espace" })).toBeVisible();
+  await page.goto("/personnel");
+  await expect(page.getByRole("main").getByText("Bientôt", { exact: true })).toBeVisible();
+  await expect(page.getByText("Personnel n’est pas encore ouvert. Entreprise l’est déjà.")).toBeVisible();
+  await expect(page.locator("main a[href='/register']")).toHaveCount(0);
+  await page.getByRole("main").getByRole("link", { name: "Découvrir Entreprise" }).click();
+  await expect(page).toHaveURL(/\/entreprise$/);
+});
+
 test("dedicated pages keep the product's limits and announce fictional data", async ({ page }) => {
   await page.goto("/transparence");
   await expect(page.getByText("Compte d’exemple, chiffres fictifs")).toBeVisible();

@@ -4,7 +4,8 @@ import { SitePhoto } from "@/components/brand/SitePhoto";
 import { BusinessOverview } from "@/features/site/excerpts/BusinessExcerpts";
 import { PersonalHome } from "@/features/site/excerpts/PersonalExcerpts";
 import { HeroPhoto } from "@/features/site/HeroPhoto";
-import { ActionLink, ArrowLink, MarkList, WRAP, WRAP_LEFT } from "@/features/site/parts";
+import { PERSONAL_OPEN } from "@/features/site/content";
+import { ActionLink, ArrowLink, MarkList, SoonTag, WRAP, WRAP_LEFT } from "@/features/site/parts";
 import { SiteHeader } from "@/features/site/SiteHeader";
 import { cx } from "@/lib/cx";
 
@@ -70,7 +71,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               </div>
             </div>
             <ProductText id="personnel-title" title="Personnel" className="k-gutter pt-6 pb-10 sm:py-14 lg:px-18 xl:ml-[calc(19.75rem-7.5vw)] xl:p-0"
-              action={<ActionLink href="/register">Créer un compte</ActionLink>} link={<ArrowLink href="/personnel">Découvrir Personnel</ArrowLink>}>
+              action={PERSONAL_OPEN ? <ActionLink href="/register">Créer un compte</ActionLink> : <SoonTag />} link={<ArrowLink href="/personnel">Découvrir Personnel</ArrowLink>}>
               Notez ce qui entre et ce qui sort. Voyez ce que vous avez gardé.
             </ProductText>
           </section>

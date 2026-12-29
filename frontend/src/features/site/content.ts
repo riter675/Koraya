@@ -1,4 +1,12 @@
 /** Texts of the public site that more than one page uses, or that a page lists. Every claim here describes the product as built. */
+
+/**
+ * Whether the public can use KORAYA Personnel. While false, the site says « Bientôt » and does not invite anyone to sign
+ * up for it: a new account would only find the creation of a company. Set to true together with PERSONAL_ENABLED in
+ * production, never before.
+ */
+export const PERSONAL_OPEN: boolean = false;
+
 export const MARKS = [
   { kind: "imported", title: "Importé", text: "Lu dans un relevé de banque ou de mobile money déposé par votre entreprise." },
   { kind: "declared", title: "Déclaré", text: "Saisi par une personne. KORAYA le note tel quel, sans le vérifier." },

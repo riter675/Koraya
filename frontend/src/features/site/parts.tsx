@@ -30,12 +30,18 @@ export function ArrowLink({ href, className, children }: { href: string; classNa
   );
 }
 
+/** Availability of a product that is shown but not open yet. Reads as a label, not as a button. */
+export function SoonTag({ className }: { className?: string }) {
+  return <p className={cx("inline-flex min-h-9 items-center rounded-full border-[1.5px] border-navy px-4 font-bold text-navy", className)}>Bientôt</p>;
+}
+
 /** Opening of a dedicated page. */
-export function PageIntro({ title, lead, dark = false }: { title: ReactNode; lead?: string; dark?: boolean }) {
+export function PageIntro({ title, lead, tag, dark = false }: { title: ReactNode; lead?: string; tag?: ReactNode; dark?: boolean }) {
   return (
     <div className={dark ? "k-dark bg-hero text-on-hero" : "text-navy"}>
       <div className={cx(WRAP, "pt-11 pb-12 sm:pt-16 sm:pb-16 lg:pt-26 lg:pb-24")}>
         <h1 className="text-[clamp(2.75rem,16.4vw,4rem)] leading-[0.98] tracking-[-0.03em] sm:text-[clamp(5.5rem,9vw,8.125rem)]">{title}</h1>
+        {tag}
         {lead ? <p className="mt-4 max-w-[48rem] text-lg leading-relaxed font-medium sm:mt-7 lg:font-display lg:text-2xl lg:font-normal">{lead}</p> : null}
       </div>
     </div>
