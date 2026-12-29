@@ -8,6 +8,7 @@ import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { ReconciliationStatus } from "@/components/finance/ReconciliationStatus";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { HoldButton } from "@/components/ui/HoldButton";
 import { Panel } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
@@ -76,7 +77,7 @@ function RunPanel({ orgId }: { orgId: string }) {
   return (
     <Panel className="p-5">
       <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); run.mutate(); }}>
-        <p className="k-eyebrow text-forest">Rapprochement automatique</p>
+        <p className="k-eyebrow text-link">Rapprochement automatique</p>
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField label="Relevé (côté banque / opérateur)" required value={statement} onChange={(e) => setStatement(e.target.value)}>
             <option value="">Choisir un compte…</option>
@@ -139,7 +140,7 @@ function Matches({ orgId, status }: { orgId: string; status: "PROPOSED" | "CONFI
           const b = tx.map.get(m.bookTransactionId!);
           const diff = m.amountDifferenceMinor ?? 0;
           return (
-            <li key={m.id} className="grid gap-4 px-5 py-4 lg:grid-cols-[1fr_1fr_14rem_auto] lg:items-center">
+            <li key={m.id} className="grid gap-4 px-5 py-4 lg:grid-cols-[1fr_1fr_12rem_auto] lg:items-center">
               <TxSide label="Relevé" tx={s} />
               <TxSide label="Livres" tx={b} />
               <div className="flex flex-col gap-1 text-xs">
@@ -152,7 +153,10 @@ function Matches({ orgId, status }: { orgId: string; status: "PROPOSED" | "CONFI
               <div className="flex gap-2 lg:justify-end">
                 {status === "PROPOSED" && permissions.has("RECONCILIATION_APPROVE") ? (
                   <>
-                    <Button size="sm" loading={approve.isPending && approve.variables?.id === m.id} onClick={() => approve.mutate(m)}><Check aria-hidden className="size-4" />Confirmer</Button>
+                    <HoldButton size="sm" loading={approve.isPending && approve.variables?.id === m.id} onConfirm={() => approve.mutate(m)}
+                      dialog={{ title: "Confirmer ce rapprochement ?", confirmLabel: "Confirmer le rapprochement", body: <p>{s?.description ?? "La ligne de relevé"} et {b?.description ?? "l'écriture"} seront rapprochées.{diff !== 0 && s?.currency ? ` Écart : ${formatMoney(Math.abs(diff), s.currency)}.` : ""} La décision est inscrite au journal d&apos;audit.</p> }}>
+                      <Check aria-hidden className="size-4" />Maintenir pour confirmer
+                    </HoldButton>
                     <Button size="sm" variant="secondary" onClick={() => setRejecting(m)}><X aria-hidden className="size-4" />Rejeter</Button>
                   </>
                 ) : null}

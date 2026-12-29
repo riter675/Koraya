@@ -8,6 +8,7 @@ import com.fincore.identity.domain.PasswordPolicy
 import com.fincore.identity.infrastructure.PasswordHasher
 import com.fincore.identity.infrastructure.UserRecord
 import com.fincore.identity.infrastructure.UserRepository
+import com.fincore.shared.infrastructure.PersonalFeature
 import com.fincore.notifications.EmailOutbox
 import com.fincore.notifications.EmailTemplate
 import com.fincore.shared.domain.ForbiddenException
@@ -36,7 +37,11 @@ sealed interface LoginResult {
 }
 
 data class UserProfile(val id: UUID, val email: String, val firstName: String, val lastName: String, val phone: String?,
-                       val emailVerified: Boolean, val mfaEnabled: Boolean, val createdAt: Instant)
+                       val emailVerified: Boolean, val mfaEnabled: Boolean, val createdAt: Instant,
+                       val features: UserFeatures = UserFeatures())
+
+/** What this server offers the person; a client shows an entry point only when its flag is true (D3). */
+data class UserFeatures(val personalSpace: Boolean = false)
 
 @Service
 class AuthService(
@@ -51,6 +56,7 @@ class AuthService(
     private val props: IdentityProperties,
     private val clock: Clock,
     private val meters: MeterRegistry,
+    private val personalFeature: PersonalFeature,
     private val transactionTemplate: TransactionTemplate,
     @Qualifier("requiresNewTransactionTemplate") private val requiresNew: TransactionTemplate,
 ) {
@@ -253,6 +259,7 @@ class AuthService(
     @Transactional(readOnly = true)
     fun profile(userId: UUID): UserProfile {
         val u = users.findById(userId) ?: throw NotFoundException()
-        return UserProfile(u.id, u.email, u.firstName, u.lastName, u.phone, u.emailVerifiedAt != null, mfa.isActive(u.id), u.createdAt)
+        return UserProfile(u.id, u.email, u.firstName, u.lastName, u.phone, u.emailVerifiedAt != null, mfa.isActive(u.id), u.createdAt,
+            UserFeatures(personalSpace = personalFeature.enabled))
     }
 }

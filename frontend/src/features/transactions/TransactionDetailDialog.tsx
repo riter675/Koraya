@@ -124,7 +124,7 @@ export function TransactionDetailDialog({ orgId, id, onClose }: { orgId: string;
 
           {q.data.originalData && Object.keys(q.data.originalData).length > 0 ? (
             <details className="text-sm">
-              <summary className="cursor-pointer font-medium text-forest">Données d&apos;origine du fichier</summary>
+              <summary className="cursor-pointer font-medium text-link">Données d&apos;origine du fichier</summary>
               <dl className="mt-2 grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1 rounded-sm bg-canvas p-3 font-mono text-xs">
                 {Object.entries(q.data.originalData).map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="break-all">{String(v ?? "")}</dd></div>)}
               </dl>

@@ -68,7 +68,7 @@ export function SourcesPage() {
         actions={canManage ? <Button onClick={() => setNewSource(true)}><Plus aria-hidden className="size-4" />Nouvelle source</Button> : null} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-xs text-muted">Archiver un compte conserve toutes ses transactions et son historique : seuls les nouveaux imports sont refusés. Le type d&apos;une source et la devise d&apos;un compte ne se modifient pas.</p>
-        <label className="flex items-center gap-2 text-sm text-ink">
+        <label className="flex min-h-11 items-center gap-2 text-sm text-ink lg:min-h-0">
           <input type="checkbox" className="size-4 accent-forest" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Afficher les archivés
         </label>
       </div>
@@ -84,7 +84,7 @@ export function SourcesPage() {
               <Panel key={s.id} className={cx("flex min-w-0 flex-col", s.archived && "border-dashed")}>
                 <div className="flex flex-wrap items-start gap-3 border-b border-line px-5 py-4">
                   <span className={cx("flex size-9 shrink-0 items-center justify-center rounded-sm text-on-strong", s.archived ? "bg-muted" : "bg-strong")}><Icon aria-hidden className="size-4" /></span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[10rem] flex-1">
                     <h2 className="flex items-center gap-2 font-semibold text-navy"><span className="truncate">{s.name}</span>{s.archived ? <Badge tone="neutral">Archivée</Badge> : null}</h2>
                     <p className="text-xs text-muted">{SOURCE_TYPE[s.type ?? "OTHER"]} · déclarée le {formatDate(s.createdAt)}</p>
                   </div>
@@ -101,13 +101,13 @@ export function SourcesPage() {
                 {list.length === 0 ? <p className="px-5 py-4 text-sm text-muted">Aucun compte.</p> : (
                   <ul className="divide-y divide-line">
                     {list.map((a) => (
-                      <li key={a.id} className={cx("flex items-center gap-3 px-5 py-3 text-sm", a.archived && "text-muted")}>
-                        <span className="min-w-0 flex-1">
+                      <li key={a.id} className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm", a.archived && "text-muted")}>
+                        <span className="min-w-[10rem] flex-1">
                           <span className="flex items-center gap-2 font-medium"><span className="truncate">{a.name}</span>{a.archived ? <Badge tone="neutral" icon={false}>Archivé</Badge> : null}</span>
                           <span className="font-mono text-xs text-muted">{a.identifierLast4 ? `•••• ${a.identifierLast4}` : "Sans identifiant"}</span>
                         </span>
                         <span className="rounded-xs bg-canvas px-1.5 py-0.5 font-mono text-xs">{a.currency}</span>
-                        <Link className="text-xs font-medium text-forest hover:underline" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
+                        <Link className="inline-flex min-h-11 items-center text-xs font-medium text-link hover:underline lg:min-h-0" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
                         {canManage ? (a.archived ? (
                           s.archived ? null : <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "restore-account", item: a })} aria-label={`Restaurer ${a.name}`} title="Restaurer"><ArchiveRestore aria-hidden className="size-4" /></Button>
                         ) : (
@@ -198,7 +198,7 @@ function EditAccountDialog({ account, onClose, orgId, onDone }: { account: Accou
         <TextField label="Nouveau numéro de compte ou de téléphone" mono disabled={clearId} autoComplete="off" value={identifier} onChange={(e) => setIdentifier(e.target.value)}
           hint={account?.identifierLast4 ? `Actuel : •••• ${account.identifierLast4}. Laissez vide pour le conserver ; seuls les 4 derniers caractères sont gardés.` : "Facultatif. Seuls les 4 derniers caractères sont conservés."} />
         {account?.identifierLast4 ? (
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-forest" checked={clearId} onChange={(e) => setClearId(e.target.checked)} />Retirer l&apos;identifiant affiché</label>
+          <label className="flex min-h-11 items-center gap-2 text-sm lg:min-h-0"><input type="checkbox" className="size-4 accent-forest" checked={clearId} onChange={(e) => setClearId(e.target.checked)} />Retirer l&apos;identifiant affiché</label>
         ) : null}
       </form>
     </Dialog>

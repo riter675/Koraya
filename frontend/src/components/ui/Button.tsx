@@ -1,19 +1,18 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
-import { Loader2 } from "lucide-react";
 import { cx } from "@/lib/cx";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "onDark";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  // Forest carries every primary action. Flat fills, exact edges: buttons look like stamps on a form, not candy.
-  primary: "bg-forest text-on-forest border border-forest hover:bg-forest-hover hover:border-forest-hover",
-  secondary: "bg-surface text-navy border border-field hover:border-navy hover:bg-canvas",
-  ghost: "bg-transparent text-navy border border-transparent hover:bg-navy/5",
-  danger: "bg-surface text-danger border border-danger/60 hover:bg-danger-soft",
-  onDark: "bg-[#f1ebdd] text-[#0b1720] border border-[#f1ebdd] hover:bg-white",
+  // The primary action is the roundest shape on a page; the others stay a step squarer.
+  primary: "rounded-action bg-forest text-on-forest border border-forest shadow-action hover:bg-forest-hover hover:border-forest-hover",
+  secondary: "rounded-second bg-surface text-navy border border-field hover:border-navy hover:bg-canvas",
+  ghost: "rounded-second bg-transparent text-navy border border-transparent hover:bg-navy/5",
+  danger: "rounded-second bg-surface text-danger border border-danger/60 hover:bg-danger-soft",
+  onDark: "rounded-action bg-hero-accent text-[#103f35] border border-hero-accent hover:bg-white",
 };
-const SIZES: Record<Size, string> = { sm: "h-8 px-3 text-sm gap-1.5", md: "h-10 px-4 text-sm gap-2", lg: "h-12 px-6 text-[0.9375rem] gap-2.5" };
+const SIZES: Record<Size, string> = { sm: "min-h-11 px-3.5 lg:min-h-9 text-sm gap-1.5", md: "min-h-11 px-5 text-sm gap-2", lg: "min-h-12 px-7 text-[0.9375rem] gap-2.5" };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -32,14 +31,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex items-center justify-center rounded-sm font-medium whitespace-nowrap",
-        "transition-[background-color,border-color,box-shadow,transform] duration-[var(--duration-micro)] ease-[var(--ease-architect)] active:translate-y-px",
-        "disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0",
+        "inline-flex items-center justify-center font-semibold whitespace-nowrap",
+        "transition-[background-color,border-color,transform] duration-[var(--duration-micro)] ease-[var(--ease-architect)] active:scale-[0.98]",
+        "disabled:cursor-not-allowed disabled:active:scale-100", loading ? "k-busy" : "disabled:opacity-55",
         VARIANTS[variant], SIZES[size], className,
       )}
       {...rest}
     >
-      {loading ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
       {children}
     </button>
   );

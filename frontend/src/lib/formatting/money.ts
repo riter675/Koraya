@@ -4,7 +4,11 @@
  * and Intl formats the decimal string itself (exact, no rounding through Number).
  */
 
-export type Minor = number | bigint;
+/**
+ * An amount of minor units as code may hold it: a JSON number (exact up to 2^53 − 1), a BigInt, or the decimal
+ * string a lossless reader keeps for larger integers (lib/api/lossless-json.ts). Never a fraction.
+ */
+export type Minor = number | bigint | string;
 
 export interface Money {
   amountMinor: Minor;
@@ -25,9 +29,16 @@ export function minorDigits(currency: string): number {
   return digits;
 }
 
-/** JSON numbers are exact only up to 2^53 − 1; larger values must not be trusted (they cannot occur at SME scale). */
+/**
+ * JSON numbers are exact only up to 2^53 − 1; a larger number has already lost digits and is refused, never shown.
+ * Beyond that range an amount arrives as its decimal string (lossless reader) and is converted exactly.
+ */
 export function toBigInt(value: Minor): bigint {
   if (typeof value === "bigint") return value;
+  if (typeof value === "string") {
+    if (!/^-?\d+$/.test(value)) throw new RangeError(`Amount ${JSON.stringify(value)} is not an integer of minor units`);
+    return BigInt(value);
+  }
   if (!Number.isSafeInteger(value)) throw new RangeError(`Amount ${value} is not an exact integer of minor units`);
   return BigInt(value);
 }

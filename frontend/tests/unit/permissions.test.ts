@@ -7,7 +7,9 @@ describe("permissions", () => {
   it("mirror the backend enum exactly", () => {
     const src = readFileSync(resolve(process.cwd(), "../src/main/kotlin/com/fincore/authorization/Permissions.kt"), "utf8");
     const block = src.slice(src.indexOf("enum class Permission"), src.indexOf("}", src.indexOf("enum class Permission")));
-    const backend = [...block.matchAll(/\b([A-Z][A-Z_]{3,})\b/g)].map((m) => m[1]).sort();
+    // Entry names only: comments and constructor arguments (the space kinds) are not permissions.
+    const code = block.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "").replace(/\([^)]*\)/g, "");
+    const backend = [...code.matchAll(/\b([A-Z][A-Z_]{3,})\b(?=\s*[,;])/g)].map((m) => m[1]).sort();
     expect([...PERMISSIONS].sort()).toEqual(backend);
   });
   it("answers from what the backend granted", () => {

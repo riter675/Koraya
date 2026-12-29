@@ -18,7 +18,9 @@
     "api:types": "openapi-typescript ../docs/api/openapi.yaml -o src/lib/api/schema.d.ts",
     "test:bff": "node tests/integration/bff-smoke.mjs",
     "seed:demo": "node tests/integration/seed-demo.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "seed:personal": "node tests/integration/seed-personal.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "e2e:ios": "playwright test --config playwright.ios.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.12",

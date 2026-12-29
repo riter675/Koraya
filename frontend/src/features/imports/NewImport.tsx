@@ -140,7 +140,7 @@ export function NewImport() {
         <div className="flex flex-col gap-6">
           <FormError error={error} />
           <Panel className="grid gap-5 p-5 md:grid-cols-2">
-            <p className="k-eyebrow text-forest md:col-span-2">Étape 1 sur 2 · Compte et fichier</p>
+            <p className="k-eyebrow text-link md:col-span-2">Étape 1 sur 2 · Compte et fichier</p>
             <SelectField label="Compte" required value={accountId} error={fieldErrors.accountId} onChange={(e) => setAccountId(e.target.value)}
               hint={account ? `Devise du compte : ${account.currency}. Toutes les lignes doivent être dans cette devise.` : undefined}>
               <option value="">Choisir un compte…</option>
@@ -167,7 +167,7 @@ export function NewImport() {
 
           {file ? (
             <Panel className="grid gap-5 p-5 md:grid-cols-2">
-              <p className="k-eyebrow text-forest md:col-span-2">Étape 2 sur 2 · Colonnes du fichier</p>
+              <p className="k-eyebrow text-link md:col-span-2">Étape 2 sur 2 · Colonnes du fichier</p>
               {isXlsx ? <p className="text-sm text-muted md:col-span-2">Pour un fichier XLSX, saisissez les noms exacts des colonnes de la première ligne de la feuille (l&apos;aperçu n&apos;est disponible que pour les CSV).</p> : null}
               {fieldErrors.amount ? <p role="alert" className="text-sm font-medium text-danger md:col-span-2">{fieldErrors.amount}</p> : null}
               {FIELDS.map(select)}

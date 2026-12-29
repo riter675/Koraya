@@ -4,6 +4,7 @@ import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
 import com.fincore.authorization.Permission
+import com.fincore.authorization.SpaceKind
 import com.fincore.shared.paging.PageRequest
 import com.fincore.shared.paging.PageResponse
 import com.fincore.shared.domain.BusinessRuleException
@@ -38,6 +39,10 @@ data class TransactionFilter(
     val uncategorized: Boolean = false, val type: String? = null, val direction: Direction? = null,
     val reference: String? = null, val q: String? = null, val importJobId: UUID? = null,
     val reconciliation: ReconciliationFilter? = null,
+    /** null: every row; false: rows that count in totals; true: excluded rows only (ADR-0025). */
+    val excluded: Boolean? = null,
+    /** null: every row; true: cancelled declared operations only; false: everything else (D1). */
+    val cancelled: Boolean? = null,
 ) {
     fun validate() {
         if (from != null && to != null && from.isAfter(to)) throw ValidationException("'from' must be before 'to'")
@@ -47,11 +52,25 @@ data class TransactionFilter(
     }
 }
 
+/** Where a transaction comes from (ADR-0025): a line of an imported file, or a declaration by the owner of a personal space. */
+enum class TransactionOrigin { IMPORT, MANUAL }
+
+/**
+ * [importJobId] and [sourceRowNumber] are set for imported rows only. An [excluded] row stays visible with its history
+ * but counts in no total. [correctsTransactionId] / [correctedByTransactionId] link a declared correction and the
+ * imported row it replaces; [transferId] marks a leg of a transfer between two accounts of the same space.
+ */
 data class TransactionView(
-    val id: UUID, val accountId: UUID, val accountName: String, val sourceType: String, val importJobId: UUID, val sourceRowNumber: Int,
+    val id: UUID, val accountId: UUID, val accountName: String, val sourceType: String, val importJobId: UUID?, val sourceRowNumber: Int?,
     val externalRef: String?, val bookingDate: LocalDate, val valueDate: LocalDate?, val amountMinor: Long, val currency: String,
     val direction: Direction, val description: String, val transactionType: String?, val categoryId: UUID?, val categoryName: String?,
     val internalReference: String?, val reconciled: Boolean, val createdAt: Instant, val version: Long,
+    val origin: TransactionOrigin = TransactionOrigin.IMPORT,
+    val excluded: Boolean = false, val exclusionReason: String? = null,
+    val correctsTransactionId: UUID? = null, val correctedByTransactionId: UUID? = null,
+    val transferId: UUID? = null,
+    /** Set when the owner cancelled this declared operation (D1): it is kept, excluded from every total, and frozen. */
+    val cancelledAt: Instant? = null, val cancellationReason: String? = null,
 )
 
 data class CommentView(val id: UUID, val authorId: UUID, val body: String, val createdAt: Instant)
@@ -88,7 +107,9 @@ class TransactionService(
     private val select = """
         SELECT t.*, a.name AS account_name, s.type AS source_type, c.name AS category_name,
                EXISTS (SELECT 1 FROM reconciliation_match m WHERE m.status = 'CONFIRMED'
-                       AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id)) AS reconciled
+                       AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id)) AS reconciled,
+               (SELECT k.id FROM financial_transaction k WHERE k.corrects_transaction_id = t.id AND k.excluded_at IS NULL LIMIT 1) AS corrected_by,
+               (SELECT x.id FROM transfer x WHERE x.outgoing_transaction_id = t.id OR x.incoming_transaction_id = t.id LIMIT 1) AS transfer_id
         FROM financial_transaction t
         JOIN financial_account a ON a.id = t.account_id
         JOIN financial_source s ON s.id = a.source_id
@@ -117,6 +138,8 @@ class TransactionService(
             clauses += "t.id IN (SELECT transaction_ids_matching(:q))"
             p.addValue("q", "%" + it.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
         }
+        f.excluded?.let { clauses += if (it) "t.excluded_at IS NOT NULL" else "t.excluded_at IS NULL" }
+        f.cancelled?.let { clauses += if (it) "t.cancelled_at IS NOT NULL" else "t.cancelled_at IS NULL" }
         f.reconciliation?.let {
             val exists = "EXISTS (SELECT 1 FROM reconciliation_match m WHERE m.status = 'CONFIRMED' AND (m.statement_transaction_id = t.id OR m.book_transaction_id = t.id))"
             clauses += if (it == ReconciliationFilter.RECONCILED) exists else "NOT $exists"
@@ -154,11 +177,14 @@ class TransactionService(
     fun categorize(orgId: UUID, id: UUID, categoryId: UUID?, reason: String?, expectedVersion: Long?): TransactionView {
         val access = guard.require(orgId, Permission.TRANSACTION_ANNOTATE)
         val current = load(orgId, id)
-        val newName = categoryId?.let {
-            jdbc.sql("SELECT name FROM transaction_category WHERE id = :c AND organization_id = :org AND archived_at IS NULL")
-                .param("c", it).param("org", orgId).query(String::class.java).optional().orElseThrow { NotFoundException("Category not found") }
+        val target = categoryId?.let {
+            jdbc.sql("SELECT name, kind FROM transaction_category WHERE id = :c AND organization_id = :org AND archived_at IS NULL")
+                .param("c", it).param("org", orgId).query { rs, _ -> rs.getString(1) to rs.getString(2) }.optional()
+                .orElseThrow { NotFoundException("Category not found") }
         }
+        val newName = target?.first
         if (current.categoryId == categoryId) return current
+        if (target != null && access.kind == SpaceKind.PERSONAL) checkCategoryKind(target.second, current.amountMinor)
         updateAnnotation(orgId, id, "category_id", categoryId, expectedVersion ?: current.version)
         recordChange(orgId, id, access.userId, "category", current.categoryName, newName, reason)
         return load(orgId, id)
@@ -176,8 +202,16 @@ class TransactionService(
         return load(orgId, id)
     }
 
+    /** Rows of a category, still alive (not cancelled), whose direction [kind] would not allow. */
+    private fun mismatchedRows(orgId: UUID, categoryId: UUID, kind: String): Long =
+        jdbc.sql("SELECT count(*) FROM financial_transaction WHERE organization_id = :org AND category_id = :c AND cancelled_at IS NULL AND $MISMATCH")
+            .param("org", orgId).param("c", categoryId).param("kind", kind).query(Long::class.java).single()
+
     private fun updateAnnotation(orgId: UUID, id: UUID, column: String, value: Any?, version: Long) {
         require(column in setOf("category_id", "internal_reference"))
+        val cancelled = jdbc.sql("SELECT cancelled_at IS NOT NULL FROM financial_transaction WHERE id = :id AND organization_id = :org")
+            .param("id", id).param("org", orgId).query(Boolean::class.java).optional().orElse(false)
+        if (cancelled) throw ConflictException("A cancelled operation never changes", "CANCELLED")
         val n = jdbc.sql("UPDATE financial_transaction SET $column = :v, updated_at = now(), version = version + 1 WHERE id = :id AND organization_id = :org AND version = :ver")
             .param("v", value).param("id", id).param("org", orgId).param("ver", version).update()
         if (n == 0) throw ConflictException("The transaction was modified concurrently. Reload and retry.", "CONCURRENT_MODIFICATION")
@@ -204,11 +238,12 @@ class TransactionService(
         return CommentView(cid, access.userId, text, Instant.now())
     }
 
+    /** Flows of the rows that count: excluded rows never enter a total (ADR-0025), whatever the filter says. */
     @Transactional(readOnly = true)
     fun summary(orgId: UUID, f: TransactionFilter): FlowSummary {
         guard.require(orgId, Permission.TRANSACTION_READ)
         f.validate()
-        val (w, p) = where(orgId, f)
+        val (w, p) = where(orgId, f.copy(excluded = false))
         val rows = named.query(
             """
             SELECT t.currency, count(*) AS n,
@@ -244,12 +279,13 @@ class TransactionService(
         audit.record(AuditEntry("transaction.exported", actorUserId = access.userId, organizationId = orgId, objectType = "transaction",
             metadata = mapOf("rows" to total, "from" to f.from?.toString(), "to" to f.to?.toString(), "accountId" to f.accountId?.toString())))
         val out = openWriter()
-        out.write("id,booking_date,value_date,account,external_ref,internal_reference,description,type,currency,amount_minor,amount,category,reconciled\n")
+        out.write("id,booking_date,value_date,account,external_ref,internal_reference,description,type,currency,amount_minor,amount,category,reconciled,origin,excluded\n")
         streaming.query("$select $w ORDER BY t.booking_date, t.id", p, RowCallbackHandler { rs ->
             val t = map(rs)
             out.write(listOf(t.id.toString(), t.bookingDate.toString(), t.valueDate?.toString() ?: "", csv(t.accountName), csv(t.externalRef),
                 csv(t.internalReference), csv(t.description), csv(t.transactionType), t.currency, t.amountMinor.toString(),
                 BigDecimal.valueOf(t.amountMinor, CurrencyCodes.minorDigits(t.currency)).toPlainString(), csv(t.categoryName), t.reconciled.toString(),
+                t.origin.name, t.excluded.toString(),
             ).joinToString(",") + "\n")
         })
         out.flush()
@@ -310,6 +346,12 @@ class TransactionService(
         val newKind = kind ?: before.kind
         if (newKind !in setOf("INCOME", "EXPENSE", "ANY")) throw ValidationException("kind must be INCOME, EXPENSE or ANY")
         if (newName == before.name && newKind == before.kind) return before
+        if (newKind != before.kind && access.kind == SpaceKind.PERSONAL) {
+            val mismatched = mismatchedRows(orgId, id, newKind)
+            if (mismatched > 0) {
+                throw BusinessRuleException("$mismatched operation(s) of this category go the other way; recategorize them first", "CATEGORY_KIND_MISMATCH")
+            }
+        }
         if (newKind == "INCOME" && before.kind != "INCOME") {
             val usage = expenseUsage(orgId, id, openOnly = false)
             if (usage.expenses + usage.budgets > 0) {
@@ -350,11 +392,18 @@ class TransactionService(
         if (usage.expenses + usage.budgets > 0) {
             throw ConflictException("${usage.expenses} open expense(s) and ${usage.budgets} active budget(s) use this category", "CATEGORY_IN_USE")
         }
+        if (to != null && access.kind == SpaceKind.PERSONAL) {
+            val mismatched = jdbc.sql("SELECT count(*) FROM financial_transaction WHERE organization_id = :org AND category_id = :from AND cancelled_at IS NULL AND $MISMATCH")
+                .param("org", orgId).param("from", id).param("kind", to.kind).query(Long::class.java).single()
+            if (mismatched > 0) {
+                throw BusinessRuleException("$mismatched operation(s) go the other way than « ${to.name} »", "CATEGORY_KIND_MISMATCH")
+            }
+        }
         val moved = if (to == null) 0 else jdbc.sql(
             """
             WITH moved AS (
                 UPDATE financial_transaction SET category_id = :to, updated_at = now(), version = version + 1
-                WHERE organization_id = :org AND category_id = :from RETURNING id
+                WHERE organization_id = :org AND category_id = :from AND cancelled_at IS NULL RETURNING id
             )
             INSERT INTO transaction_change (organization_id, transaction_id, actor_user_id, field, old_value, new_value, reason)
             SELECT :org, id, :actor, 'category', :fromName, :toName, :reason FROM moved
@@ -403,6 +452,13 @@ class TransactionService(
     private fun mapCategory(rs: ResultSet) = CategoryView(rs.getObject("id", UUID::class.java), rs.getString("name"), rs.getString("kind"),
         rs.getTimestamp("archived_at") != null, rs.getLong("version"))
 
+    /** One transaction, for modules that act on it after their own permission check (personal space). */
+    @Transactional(readOnly = true)
+    fun get(orgId: UUID, id: UUID): TransactionView {
+        guard.require(orgId, Permission.TRANSACTION_READ)
+        return load(orgId, id)
+    }
+
     private fun load(orgId: UUID, id: UUID): TransactionView =
         named.query("$select WHERE t.id = :id AND t.organization_id = :org", MapSqlParameterSource("id", id).addValue("org", orgId)) { rs, _ -> map(rs) }
             .firstOrNull() ?: throw NotFoundException("Transaction not found")
@@ -411,11 +467,34 @@ class TransactionService(
         val amount = rs.getLong("amount_minor")
         return TransactionView(
             rs.getObject("id", UUID::class.java), rs.getObject("account_id", UUID::class.java), rs.getString("account_name"), rs.getString("source_type"),
-            rs.getObject("import_job_id", UUID::class.java), rs.getInt("source_row_number"), rs.getString("external_ref"),
+            rs.getObject("import_job_id", UUID::class.java), rs.getObject("source_row_number") as Int?, rs.getString("external_ref"),
             rs.getDate("booking_date").toLocalDate(), rs.getDate("value_date")?.toLocalDate(), amount, rs.getString("currency"),
             if (amount > 0) Direction.CREDIT else Direction.DEBIT, rs.getString("description"), rs.getString("transaction_type"),
             rs.getObject("category_id", UUID::class.java), rs.getString("category_name"), rs.getString("internal_reference"),
             rs.getBoolean("reconciled"), rs.getTimestamp("created_at").toInstant(), rs.getLong("version"),
+            TransactionOrigin.valueOf(rs.getString("origin")), rs.getTimestamp("excluded_at") != null, rs.getString("exclusion_reason"),
+            rs.getObject("corrects_transaction_id", UUID::class.java), rs.getObject("corrected_by", UUID::class.java),
+            rs.getObject("transfer_id", UUID::class.java),
+            rs.getTimestamp("cancelled_at")?.toInstant(), rs.getString("cancellation_reason"),
         )
+    }
+
+    companion object {
+        /** SQL: the row's direction contradicts the category kind bound as :kind (INCOME = money in, EXPENSE = money out). */
+        private const val MISMATCH = "((:kind = 'INCOME' AND amount_minor < 0) OR (:kind = 'EXPENSE' AND amount_minor > 0))"
+
+        /**
+         * Personal spaces (P1 review R3): an INCOME category holds money in, an EXPENSE category money out, ANY holds
+         * both. Without this, totals per category would mix the two directions and say nothing true.
+         */
+        fun checkCategoryKind(kind: String, amountMinor: Long) {
+            val fits = when (kind) { "INCOME" -> amountMinor > 0; "EXPENSE" -> amountMinor < 0; else -> true }
+            if (!fits) {
+                throw BusinessRuleException(
+                    if (kind == "INCOME") "An income category holds money in only" else "An expense category holds money out only",
+                    "CATEGORY_KIND_MISMATCH",
+                )
+            }
+        }
     }
 }

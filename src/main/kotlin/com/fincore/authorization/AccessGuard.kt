@@ -4,6 +4,7 @@ import com.fincore.shared.domain.ForbiddenException
 import com.fincore.shared.domain.NotFoundException
 import com.fincore.shared.security.ApiKeyPrincipal
 import com.fincore.shared.security.AuthenticatedUser
+import com.fincore.shared.infrastructure.PersonalFeature
 import com.fincore.shared.security.CurrentPrincipal
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -17,9 +18,9 @@ import java.util.UUID
  */
 data class OrgAccess(
     val organizationId: UUID, val userId: UUID, val membershipId: UUID, val role: Role,
-    val apiKeyId: UUID? = null, val scopes: Set<Permission>? = null,
+    val apiKeyId: UUID? = null, val scopes: Set<Permission>? = null, val kind: SpaceKind = SpaceKind.BUSINESS,
 ) {
-    fun can(p: Permission): Boolean = role.has(p) && (scopes == null || p in scopes)
+    fun can(p: Permission): Boolean = p.existsIn(kind) && role.has(p) && (scopes == null || p in scopes)
 }
 
 /**
@@ -38,7 +39,7 @@ data class TenancyProperties(
 )
 
 @Component
-class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProperties) {
+class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProperties, private val personal: PersonalFeature) {
     /** Checks membership and permission and enters the tenant context (RLS) for the current transaction. */
     fun require(organizationId: UUID, permission: Permission): OrgAccess = authorize(organizationId, permission).also { enterTenantContext(organizationId) }
 
@@ -55,9 +56,14 @@ class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProper
                 scopes = p.scopes.mapNotNull { s -> Permission.entries.firstOrNull { it.name == s && it.machineAllowed } }.toSet(),
             )
         } ?: throw NotFoundException("Organization not found")
+        // KORAYA Personnel switched off (D3): a personal space does not exist for anyone, owner included.
+        if (access.kind == SpaceKind.PERSONAL && !personal.enabled) throw NotFoundException("Organization not found")
         val principal = CurrentPrincipal.get()
         if (principal is AuthenticatedUser && !satisfiesMfaPolicy(organizationId, principal)) {
             throw ForbiddenException("This organization requires two-factor authentication", "MFA_REQUIRED_BY_ORGANIZATION")
+        }
+        if (!permission.existsIn(access.kind)) {
+            throw ForbiddenException("This operation does not exist in a ${access.kind.name.lowercase()} space", "NOT_AVAILABLE_FOR_SPACE_KIND")
         }
         if (!access.can(permission)) throw ForbiddenException()
         return access
@@ -95,11 +101,12 @@ class AccessGuard(private val jdbc: JdbcClient, private val props: TenancyProper
 
     fun membership(organizationId: UUID, userId: UUID): OrgAccess? = jdbc.sql(
         """
-        SELECT m.id, m.role FROM organization_member m
+        SELECT m.id, m.role, o.kind FROM organization_member m
         JOIN organization o ON o.id = m.organization_id
         WHERE m.organization_id = :org AND m.user_id = :user AND m.status = 'ACTIVE' AND o.status = 'ACTIVE'
         """.trimIndent(),
     ).param("org", organizationId).param("user", userId)
-        .query { rs, _ -> OrgAccess(organizationId, userId, rs.getObject(1, UUID::class.java), Role.valueOf(rs.getString(2))) }
+        .query { rs, _ -> OrgAccess(organizationId, userId, rs.getObject(1, UUID::class.java), Role.valueOf(rs.getString(2)),
+            kind = SpaceKind.valueOf(rs.getString(3))) }
         .optional().orElse(null)
 }

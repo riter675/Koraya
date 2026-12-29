@@ -2,105 +2,120 @@
 @import "./themes.css";
 
 /*
- * KORAYA design tokens (docs/frontend/DESIGN_SYSTEM.md).
- * Direction "Registre": the workspace reads like a well-kept ledger. Ruled hairlines instead of floating cards,
- * a text serif (Newsreader) for titles and headline figures, a sturdy grotesk (Archivo) for every control and amount.
- * Official palette as given; "-ink" variants are darker steps of the same hue, used only where text needs 4.5:1
- * (ratios measured against ivory #F1EBDD, canvas #F7F3EA and surface #FFFDF8, see the design system document).
+ * KORAYA design tokens (docs/frontend/DESIGN_SYSTEM.md). Direction "Estuaire": paper, deep green and mint; ruled
+ * lines rather than floating cards; one roomy headline figure per page. The values below are the light theme
+ * (signature); themes.css redefines the same names for each theme. Contrast ratios are checked by
+ * tests/unit/contrast.test.ts, not by eye.
  */
 @theme {
-  /* Official palette */
-  --color-navy: #0b1720;          /* Midnight Navy: dark grounds, navigation (18.1:1 with white) */
-  --color-deep: #142b37;          /* Deep Navy: raised surfaces on dark */
-  --color-forest: #174b3b;        /* Forest Green: primary actions, links, focus on light (8.4:1 on ivory) */
-  --color-gold: #c7a46a;          /* Champagne Gold: accent on dark only (7.7:1 on navy, 1.97:1 on ivory) */
-  --color-ivory: #f1ebdd;         /* Warm Ivory: brand ground */
-  --color-sand: #d9cbb5;          /* Soft Sand: structural lines, decorative borders */
-  --color-ink: #19242b;           /* body text (13.3:1 on ivory, 15.6:1 on surface) */
   --color-white: #ffffff;
-
-  /* Derived, documented */
-  --color-canvas: #f1ece1;        /* workspace ground: paper */
-  --color-surface: #f7f3ea;       /* cards, panels, inputs: toned down from near-white */
-  --color-forest-hover: #123d30;
-  --color-forest-soft: #e4eee8;   /* selected rows, subtle highlights */
-  --color-gold-ink: #7d5f2c;      /* gold as text on light grounds: 5.0:1 ivory */
-  --color-gold-soft: #f3ead8;
-  --color-mist: #a9b4b8;          /* secondary text on navy: 8.6:1, 6.9:1 on deep */
-  --color-muted: #5e686e;         /* secondary text: official #69747A is 4.03:1 on ivory, this is 4.8:1 */
-  --color-line: #ddd5c4;          /* hairlines: the ledger rules */
-  --color-field: #857a68;         /* input boundaries: 3.55:1 ivory, 4.15:1 surface (WCAG 1.4.11) */
-  --color-navy-raised: #18323f;   /* hover on navy */
-
-  /* Theme roles (see themes.css): the shell is the dark navigation ground in every theme; "strong" is a selected
-     segment or a filled marker; "on-*" is the text drawn on those fills. */
-  --color-shell: #ede6d8;
-  --color-shell-ink: #19242b;
-  --color-shell-muted: #4c5760;
-  --color-shell-hover: #e5ddcd;
-  --color-shell-active: #ddd3bf;
-  --color-shell-marker: #174b3b;
-  --color-shell-edge: #19242b;
-  --color-scrim: #0b1720;
-  --color-strong: #0b1720;
-  --color-on-strong: #ffffff;
+  --color-navy: #103f35;
+  --color-deep: #082e27;
+  --color-forest: #103f35;
+  --color-forest-hover: #196850;
+  --color-forest-soft: #dae5df;
   --color-on-forest: #ffffff;
-  --color-focus-halo: rgb(23 75 59 / 0.14);
-  --color-danger-halo: rgb(175 71 67 / 0.14);
+  --color-link: #196850;
+  --color-focus: #246e92;
+  --color-gold: #d79d4e;
+  --color-gold-ink: #905204;
+  --color-gold-soft: #f9eacd;
+  --color-ivory: #eaf0e5;
+  --color-sand: #bfcdbf;
+  --color-ink: #103f35;
+  --color-canvas: #fcfaf3;
+  --color-surface: #ffffff;
+  --color-mist: #bcdaca;
+  --color-muted: #526a60;
+  --color-line: #d6ddd3;
+  --color-field: #6f857b;
+  --color-navy-raised: #135544;
+  --color-shell: #103f35;
+  --color-strong: #103f35;
+  --color-on-strong: #ffffff;
+  --color-progress: #196850;
+  --color-mint: #c7efb9;
+  --color-chart-single: #007a58;
+  --color-focus-halo: rgb(36 110 146 / 0.18);
+  --color-danger-halo: rgb(154 62 46 / 0.16);
+  --color-success: #196850;
+  --color-success-soft: #d5efda;
+  --color-warning: #905204;
+  --color-warning-soft: #f9eacd;
+  --color-danger: #9a3e2e;
+  --color-danger-soft: #f8e6df;
+  --color-info: #246e92;
+  --color-info-soft: #e0edf3;
+  --color-pending: #103f35;
+  --color-pending-soft: #dae5df;
+  --color-neutral: #526a60;
+  --color-neutral-soft: #eaf0e5;
+  --color-chart-in: #007a58;
+  --color-chart-out: #c9782c;
+  --color-shell-ink: #fcfaf3;
+  --color-shell-muted: #bcdaca;
+  --color-shell-hover: #135544;
+  --color-shell-active: #c7efb9;
+  --color-shell-active-ink: #103f35;
+  --color-shell-marker: #103f35;
+  --color-shell-edge: #6ca685;
+  --color-shell-focus: #f4ce84;
+  --color-scrim: #082e27;
+  --color-hero: #103f35;
+  --color-on-hero: #fcfaf3;
+  --color-hero-muted: #bcdaca;
+  --color-hero-accent: #c7efb9;
+  --color-hero-rule: #356154;
 
-  /* Chart series (validated: lightness band, chroma, CVD ΔE 18.8, ≥3:1 on surface). Distinct from status hues.
-     Inflow/outflow are always also named in legend, tooltip and table. */
-  --color-chart-in: #1a73a8;
-  --color-chart-out: #a2487f;
-  --color-chart-single: #174b3b;
-
-  /* Semantic status (always with a text label and an icon; never color alone). Ink steps of the official values. */
-  --color-success: #1e7751;       /* official #21845A: 4.58 surface / 3.91 ivory → 4.6+ everywhere */
-  --color-success-soft: #e4f0e8;
-  --color-warning: #876128;       /* official #A97932: 3.23 ivory → 4.7 */
-  --color-warning-soft: #f6ecd9;
-  --color-danger: #af4743;        /* official #B84B47: 4.27 ivory → 4.6 */
-  --color-danger-soft: #f7e6e2;
-  --color-info: #1d5f80;
-  --color-info-soft: #e3edf1;
-  --color-pending: #142b37;
-  --color-pending-soft: #e6eaec;
-  --color-neutral: #5e686e;
-  --color-neutral-soft: #efeae0;
-
-  /* Typography: Newsreader (a text serif with optical sizes) for page titles and headline figures; Archivo for every
-     interface element and amount, always with tabular figures. IBM Plex Mono only for machine identifiers. */
+  /* Newsreader for page titles and headline figures; DM Sans for every interface element and amount, with tabular
+     figures. IBM Plex Mono only for machine identifiers. figure-space comes first: it widens U+202F. */
   --font-display: var(--font-figure-space), var(--font-newsreader), "Newsreader", Georgia, serif;
-  --font-sans: var(--font-figure-space), var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figure-space), var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
-  /* Shape: soft but still exact. Controls 8 px, panels 16 px, dialogs 20 px. */
+  /* Shape: the main action is the roundest thing on a page; information stays squarer. */
   --radius-xs: 4px;
-  --radius-sm: 8px;               /* inputs, buttons (the most used radius) */
+  --radius-sm: 12px;              /* fields, navigation entries */
   --radius-md: 12px;
-  --radius-lg: 16px;              /* panels */
-  --radius-xl: 20px;              /* dialogs */
+  --radius-lg: 12px;              /* panels */
+  --radius-second: 14px;          /* secondary actions */
+  --radius-action: 18px;          /* primary actions */
+  --radius-xl: 24px;              /* dialogs and sheets */
 
-  /* Elevation: warm-tinted, low */
-  --shadow-raised: 0 1px 2px rgb(25 36 43 / 0.04), 0 12px 28px -20px rgb(15 31 46 / 0.22);
-  --shadow-card: 0 1px 2px rgb(25 36 43 / 0.04), 0 8px 20px -16px rgb(15 31 46 / 0.18);
-  --shadow-overlay: 0 24px 48px -16px rgb(11 23 32 / 0.32), 0 2px 8px rgb(11 23 32 / 0.10);
+  --shadow-raised: 0 1px 2px rgb(8 46 39 / 0.05), 0 6px 18px rgb(8 46 39 / 0.08);
+  --shadow-card: none;
+  --shadow-action: 0 2px 3px rgb(8 33 26 / 0.18);
+  --shadow-overlay: 0 8px 28px rgb(8 46 39 / 0.12), 0 1px 2px rgb(8 46 39 / 0.08);
 
-  /* Motion (brand guidelines §08) */
+  /* Motion: only what answers a gesture (docs/frontend/DESIGN_SYSTEM.md, "Motion"). */
   --ease-architect: cubic-bezier(0.2, 0, 0, 1);
-  --duration-micro: 150ms;
-  --duration-transition: 220ms;
-  --duration-present: 480ms;
+  --duration-micro: 120ms;
+  --duration-transition: 180ms;
+  --duration-tab: 240ms;
+  --duration-search: 260ms;
+  --duration-hold: 900ms;
+  --duration-present: 240ms;
 
-  /* Breakpoints */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
+}
+
+/*
+ * Room taken by the device: the home indicator, the notch or Dynamic Island (on both sides in landscape) and the
+ * on-screen keyboard. Every page is drawn edge to edge (viewport-fit=cover), so shells and fixed elements add these.
+ * --k-keyboard is measured by useKeyboardInset.
+ */
+:root {
+  --k-safe-top: env(safe-area-inset-top, 0px);
+  --k-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --k-safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --k-keyboard: 0px;
 }
 
 @layer base {
@@ -116,8 +131,8 @@
   /* Page titles carry the editorial voice; section titles stay in the interface face. */
   h1 {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    font-weight: 400;
+    letter-spacing: -0.025em;
     font-optical-sizing: auto;
   }
   h2, h3 {
@@ -131,23 +146,19 @@
   /* Headline figures: the serif, large, still aligned. */
   .k-figure {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums lining-nums;
     font-optical-sizing: auto;
   }
   :focus-visible {
-    outline: 2px solid var(--color-forest);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-  /* On dark grounds the focus ring turns champagne (7.7:1 on navy). */
-  .k-dark :focus-visible {
-    outline-color: var(--color-gold);
-  }
-  /* A light surface nested in a dark one (menus, popovers) returns to the light-ground ring. */
-  .k-dark .k-light :focus-visible {
-    outline-color: var(--color-forest);
-  }
+  /* Dark grounds (navigation, hero blocks) take a light ring; a light surface nested in one goes back. */
+  .k-dark :focus-visible { outline-color: #f4ce84; }
+  .k-shell :focus-visible { outline-color: var(--color-shell-focus); }
+  :is(.k-dark, .k-shell) .k-light :focus-visible { outline-color: var(--color-focus); }
   ::selection {
     background: var(--color-forest-soft);
     color: var(--color-navy);
@@ -163,49 +174,91 @@
 }
 
 @layer components {
-  /* The KORAYA signature: a sand hairline opened by a short champagne rule and a diamond, the meeting point of two
-     flows. Purely decorative. */
-  .k-signature {
-    position: relative;
-    height: 9px;
-  }
-  .k-signature::before {
-    content: "";
-    position: absolute;
-    inset: 4px 0 auto 0;
-    height: 1px;
-    background: linear-gradient(to right, var(--color-gold) 0 24px, transparent 24px 40px, var(--color-sand) 40px);
-  }
-  .k-signature::after {
-    content: "";
-    position: absolute;
-    left: 29px;
-    top: 1.5px;
-    width: 6px;
-    height: 6px;
-    background: var(--color-gold);
-    transform: rotate(45deg);
-  }
-  /* Floating panel: rounded, lightly translucent over the faint brand sphere of the workspace. The blur only runs
-     from tablets up: on entry-level phones a backdrop filter costs more than it shows, so they get a denser fill. */
+  /* A ruled block: a hairline and the surface colour, no shadow and no blur. */
   .k-panel {
     border-radius: var(--radius-lg);
-    border: 1px solid color-mix(in oklab, var(--color-line) 80%, transparent);
-    background: color-mix(in oklab, var(--color-surface) 94%, transparent);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
   }
-  @media (min-width: 48rem) {
-    .k-panel {
-      background: color-mix(in oklab, var(--color-surface) 80%, transparent);
-      backdrop-filter: blur(14px) saturate(1.05);
-    }
+  /* Section titles share the editorial face of the page title. */
+  .k-section {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
   }
+  /* The one figure a page is about, on the deep green ground. */
+  .k-hero {
+    background: var(--color-hero);
+    color: var(--color-on-hero);
+    border-radius: var(--radius-lg);
+  }
+  /* The logo mark follows the navigation ground: light faces on the dark ones. */
+  .k-mark-on-dark { display: none; }
+  :is([data-theme="signature"], [data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-dark { display: block; }
+  :is([data-theme="signature"], [data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-light { display: none; }
+  /* The active tab's rule slides under the chosen label (position measured by useIndicator). */
+  .k-tabs { position: relative; }
+  .k-shortcuts { position: fixed; padding-inline: var(--k-safe-x); padding-bottom: var(--k-safe-bottom); }
+  /* Page side margins: never narrower than the notch in landscape. */
+  .k-gutter { padding-inline: max(1.25rem, var(--k-safe-x)); }
+  .k-gutter-app { padding-inline: max(1rem, var(--k-safe-x)); }
+  @media (min-width: 40rem) { .k-gutter { padding-inline: max(2.5rem, var(--k-safe-x)); } }
+  @media (min-width: 48rem) { .k-gutter-app { padding-inline: max(2rem, var(--k-safe-x)); } }
+  /* A small control drawn small but touched at 44 px. */
+  .k-hit { position: relative; }
+  .k-hit::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+  /* Notifications stay clear of the shortcut bar and the home indicator. */
+  .k-toasts { bottom: calc(1rem + var(--k-safe-bottom)); }
+  @media (max-width: 63.99rem) { :root:has(.k-shortcuts) .k-toasts { bottom: calc(4.5rem + var(--k-safe-bottom)); } }
+  /* Dialogs keep to the height left by the browser bars and the keyboard. */
+  .k-dialog-body { max-height: min(85dvh, calc(100dvh - var(--k-keyboard) - 2rem)); }
+  .k-tabs::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--ind-w, 0px);
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-navy);
+    transform: translate(var(--ind-x, 0px), calc(var(--ind-y, 0px) + var(--ind-h, 0px) - 3px));
+  }
+  .k-tabs[data-indicator="ready"]::after {
+    transition: transform var(--duration-tab) var(--ease-architect), width var(--duration-tab) var(--ease-architect);
+  }
+  /* A button whose request is running keeps its label and shows an indeterminate rule: no invented percentage. */
+  .k-busy { position: relative; overflow: hidden; }
+  .k-busy::after {
+    content: "";
+    position: absolute;
+    left: -35%;
+    bottom: 0;
+    width: 35%;
+    height: 4px;
+    background: currentColor;
+    animation: k-indeterminate 1.2s var(--ease-architect) infinite;
+  }
+  /* Hold to confirm: the fill follows the finger; letting go empties it. */
+  .k-hold { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .k-hold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-progress);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-transition) var(--ease-architect);
+  }
+  .k-hold[data-holding="true"]::before { transform: scaleX(1); transition: transform var(--duration-hold) linear; }
   /* Eyebrow: small, tracked, the label above an editorial title. */
   .k-eyebrow {
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
   }
 }
@@ -228,7 +281,7 @@
   animation: k-enter var(--duration-transition) var(--ease-architect) both;
 }
 @keyframes k-enter {
-  from { opacity: 0; transform: translateY(3px); }
+  from { opacity: 0; }
 }
 .k-toast {
   animation: k-toast-in var(--duration-transition) var(--ease-architect) both;
@@ -242,7 +295,7 @@
   animation: k-fade-in var(--duration-transition) linear both;
 }
 @keyframes k-toast-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 /* The toast's lifetime, drawn as a thin rule that empties: the person sees how long it stays. */
 .k-toast-timer {
@@ -255,11 +308,32 @@
 dialog[open] {
   animation: k-dialog-in var(--duration-transition) var(--ease-architect) both;
 }
+/* Outside the layers: these replace utilities the sidebar shares with the desktop. */
+.k-drawer-panel { width: min(calc(18rem + env(safe-area-inset-left, 0px)), 85%); }
+.k-drawer-panel > .k-shell { padding-left: max(0.75rem, env(safe-area-inset-left, 0px)); }
+/* A compact phone, or any phone on its side, is too short for a pinned header and footer: the whole drawer scrolls. */
+@media (max-height: 42rem) {
+  .k-drawer-panel > .k-shell { overflow-y: auto; overscroll-behavior: contain; }
+  .k-drawer-panel [data-nav-scroll] { flex: none; overflow: visible; mask-image: none; }
+}
+/* The drawer opens at once, as the page's own navigation. */
+dialog.k-drawer[open] { animation: none; }
+/* The page behind an open dialog does not scroll (Safari lets a finger move it). */
+@media (max-width: 63.99rem) {
+  html:has(dialog:modal) { overflow: hidden; }
+  /* A focused control is never left under the fixed shortcut bar (WCAG 2.4.11). */
+  html:has(.k-shortcuts) { scroll-padding-bottom: calc(4.5rem + var(--k-safe-bottom)); }
+}
+/* Safari on iPhone sizes and centres a date field by its own rules: same box and alignment as the other fields. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] { -webkit-appearance: none; appearance: none; min-inline-size: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: start; }
+}
 dialog[open]::backdrop {
   animation: k-fade-in var(--duration-transition) linear both;
 }
 @keyframes k-dialog-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 @keyframes k-fade-in {
   from { opacity: 0; }
@@ -284,21 +358,6 @@ dialog[open]::backdrop {
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
-/* Page loader: the cube's faces light up one after another, then rest together (stopped by prefers-reduced-motion). */
-.k-cube-build polygon {
-  animation: k-cube-face 1.8s var(--ease-architect) infinite both;
-}
-.k-cube-build polygon:nth-child(2) { animation-delay: 0.12s; }
-.k-cube-build polygon:nth-child(3) { animation-delay: 0.24s; }
-.k-cube-build polygon:nth-child(4) { animation-delay: 0.36s; }
-.k-cube-build polygon:nth-child(5) { animation-delay: 0.48s; }
-.k-cube-build polygon:nth-child(6) { animation-delay: 0.6s; }
-.k-cube-build polygon:nth-child(n + 7) { animation-delay: 0.72s; }
-@keyframes k-cube-face {
-  0%, 100% { opacity: 0.25; }
-  35%, 70% { opacity: 1; }
-}
-
 /* Navigation feedback: a thin rule runs along the top of the window while the next page is on its way. */
 .k-nav-progress {
   position: fixed;
@@ -315,14 +374,6 @@ dialog[open]::backdrop {
   width: 35%;
   background: var(--color-gold);
   animation: k-indeterminate 1.1s var(--ease-architect) infinite;
-}
-
-/* Brand illustration: the dashed capital flows drift slowly (stopped by prefers-reduced-motion above). */
-.k-flow {
-  animation: k-flow 18s linear infinite;
-}
-@keyframes k-flow {
-  to { stroke-dashoffset: -160; }
 }
 
 /* Scroll containers whose content continues below the fold fade out at the bottom edge, so a clipped
@@ -345,82 +396,41 @@ dialog[open]::backdrop {
   }
 }
 
-/* Public site motion. Everything here is opt-in through prefers-reduced-motion: no-preference, so a visitor who
-   asks for less movement gets the finished page at once (scroll-driven timelines ignore the 1 ms base override). */
-@media (prefers-reduced-motion: no-preference) {
-  /* The globe leans a couple of degrees and back, over a minute: alive, never busy. */
-  .k-globe {
-    transform-origin: 50% 50%;
-    animation: k-globe 60s ease-in-out infinite alternate;
-  }
-  @supports (animation-timeline: view()) {
-    /* Content settles into place as it scrolls in. Without scroll-driven animations it is simply there. */
-    .k-reveal {
-      animation: k-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-    /* The journey's thread draws from step 01 to step 04 as the section comes into view. */
-    .k-thread {
-      transform-origin: left;
-      animation: k-thread linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 45%;
-    }
-  }
-}
-@keyframes k-globe {
-  from { transform: rotate(-2deg); }
-  to { transform: rotate(2deg); }
-}
-@keyframes k-reveal {
-  from { opacity: 0; transform: translateY(14px); }
-}
-@keyframes k-thread {
-  from { transform: scaleX(0); }
+/* Loaded content takes over from its skeleton without moving anything. */
+.k-handoff {
+  animation: k-fade-in var(--duration-transition) linear both;
 }
 
-/* Workspace motion. Time-based, short, and collapsed by the reduced-motion rule in the base layer. */
-/* A page arrives in reading order: its blocks settle one after another (capped so long pages never wait). */
-/* Pages usually render one wrapper: its blocks are what settle. */
-:is(.k-page > :not(:only-child), .k-page > :only-child > *) {
-  animation: k-rise 420ms var(--ease-architect) both;
+/* Selects: one chevron, inside the field, in the text colour (drawn in CSS so it follows every theme). */
+@media not (forced-colors: active) {
+  select.k-select, [data-space="personal"] select.ps-input {
+    appearance: none; padding-inline-end: 40px;
+    background-image: linear-gradient(45deg, transparent 46%, currentColor 46% 60%, transparent 60%), linear-gradient(-45deg, transparent 46%, currentColor 46% 60%, transparent 60%);
+    background-size: 7px 7px; background-repeat: no-repeat; background-position: right 20px center, right 14px center;
+  }
 }
-:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(2) { animation-delay: 50ms; }
-:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(3) { animation-delay: 100ms; }
-:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(4) { animation-delay: 150ms; }
-:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(5) { animation-delay: 200ms; }
-:is(.k-page > :not(:only-child), .k-page > :only-child > *):nth-child(n + 6) { animation-delay: 250ms; }
-@keyframes k-rise {
-  from { opacity: 0; transform: translateY(8px); }
+
+/* Empty part of a bar. High contrast uses dark rules, so there the track is pale with an outline: the filled part must stand out. */
+.k-track { background: var(--color-line); }
+[data-theme="contraste"] .k-track { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-line); }
+
+/* Where a figure comes from: solid when imported, outlined when declared, striped when estimated. Always next to its word. */
+.k-provenance { display: inline-block; border: 0.1875rem solid var(--color-navy); }
+.k-provenance[data-kind="imported"] { background: var(--color-navy); }
+.k-provenance[data-kind="estimated"] { background: repeating-linear-gradient(90deg, transparent 0 0.5rem, var(--color-navy) 0.5rem 0.6875rem); }
+
+/* Opening of the public site: green behind the navigation and the title on small screens; on large ones, green behind the navigation only and paper light on the wall behind the title. Contrast is measured on the photograph (docs/frontend/DESIGN_SYSTEM.md). */
+.k-site-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(8 46 39 / 0.9) 0, rgb(8 46 39 / 0.78) 30%, rgb(8 46 39 / 0.55) 40%, rgb(8 46 39 / 0) 54%);
 }
-/* Table rows fade in top to bottom on first display (first twelve; the rest are already there). */
-.k-rows > tr {
-  animation: k-fade-in 260ms linear both;
-}
-.k-rows > tr:nth-child(2) { animation-delay: 25ms; }
-.k-rows > tr:nth-child(3) { animation-delay: 50ms; }
-.k-rows > tr:nth-child(4) { animation-delay: 75ms; }
-.k-rows > tr:nth-child(5) { animation-delay: 100ms; }
-.k-rows > tr:nth-child(6) { animation-delay: 125ms; }
-.k-rows > tr:nth-child(7) { animation-delay: 150ms; }
-.k-rows > tr:nth-child(8) { animation-delay: 175ms; }
-.k-rows > tr:nth-child(9) { animation-delay: 200ms; }
-.k-rows > tr:nth-child(10) { animation-delay: 225ms; }
-.k-rows > tr:nth-child(11) { animation-delay: 250ms; }
-.k-rows > tr:nth-child(n + 12) { animation-delay: 275ms; }
-/* Headline figures rise into place once the server's numbers are there (they only render then). */
-.k-figure {
-  animation: k-rise 520ms var(--ease-architect) both;
-}
-/* The navigation marker grows from its centre when a page becomes current. */
-.k-marker {
-  animation: k-marker var(--duration-transition) var(--ease-architect) both;
-}
-@keyframes k-marker {
-  from { transform: scaleY(0); }
-}
-/* Dialogs: the page behind softens instead of just darkening. */
-dialog[open]::backdrop {
-  backdrop-filter: blur(3px);
+@media (min-width: 64rem) {
+  .k-site-veil::after {
+    background:
+      linear-gradient(to bottom, rgb(8 46 39 / 0.88) 0, rgb(8 46 39 / 0.62) 6rem, rgb(8 46 39 / 0) 15rem),
+      radial-gradient(ellipse 34% 32% at 64% 62%, rgb(252 250 243 / 0.62) 0, rgb(252 250 243 / 0.5) 60%, rgb(252 250 243 / 0) 100%);
+  }
 }

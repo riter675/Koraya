@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/api/v1/organizations/{orgId}/transactions/{id}/exclusion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Exclude an operation, imported or declared, from every total. Nothing is deleted; requires If-Match. */
+        put: operations["exclude"];
+        post?: never;
+        /** Count an excluded operation again; requires If-Match. Refused when the same money would count twice. */
+        delete: operations["include"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{id}/security": {
         parameters: {
             query?: never;
@@ -151,6 +169,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listTransfers"];
+        put?: never;
+        /** Record a transfer between two of your accounts (two declared legs). Supports Idempotency-Key. */
+        post: operations["createTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transfers/{id}/replacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct a transfer: the old one is cancelled and the corrected one recorded in one step. Supports Idempotency-Key. */
+        post: operations["replaceTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transfers/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a transfer of declared operations: the transfer and both legs are kept, excluded from every total, atomically. */
+        post: operations["cancelTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transfers/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link two existing operations (a debit and a credit on two accounts) as one transfer. */
+        post: operations["linkTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transactions/{id}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct an imported operation: it is excluded untouched and a declared operation replaces it. Requires If-Match. */
+        post: operations["correct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/transactions/{id}/comments": {
         parameters: {
             query?: never;
@@ -161,6 +264,40 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transactions/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a declared operation for good: kept with its history, excluded from every total, never editable again. Requires If-Match. */
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transactions/declared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare an operation (cash, or anything no statement shows). Supports Idempotency-Key. */
+        post: operations["record"];
         delete?: never;
         options?: never;
         head?: never;
@@ -419,7 +556,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -525,6 +662,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/balance-declarations/{id}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a wrong declaration. It stays in the history, flagged. */
+        post: operations["withdrawDeclaration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/api-keys": {
         parameters: {
             query?: never;
@@ -568,6 +722,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["restoreAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/accounts/{accountId}/balance-declarations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare what an account held at the end of a day. Supports Idempotency-Key. */
+        post: operations["declareBalance"];
         delete?: never;
         options?: never;
         head?: never;
@@ -619,6 +790,24 @@ export interface paths {
         put?: never;
         /** Stop notifications to this device (call before signing out). Idempotent. */
         post: operations["unregisterDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/personal-space": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The personal space of the signed-in person; 404 PERSONAL_SPACE_NOT_FOUND before it is opened. */
+        get: operations["space"];
+        put?: never;
+        /** Open the personal space of the signed-in person. Idempotent: 201 the first time, 200 with the same space afterwards. */
+        post: operations["open"];
         delete?: never;
         options?: never;
         head?: never;
@@ -916,6 +1105,23 @@ export interface paths {
         patch: operations["reference"];
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/transactions/{id}/declared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a declared operation; requires If-Match with its version. Every changed field is kept in its history. */
+        patch: operations["edit"];
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/transactions/{id}/category": {
         parameters: {
             query?: never;
@@ -1063,6 +1269,23 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["transfer"];
+        put?: never;
+        post?: never;
+        /** Unlink a transfer. Both operations stay and count again as income and expense. A cancelled transfer is kept (409). */
+        delete: operations["unlinkTransfer"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1265,6 +1488,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/personal-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Income, expenses and transfers of a period (default: current month), per currency. */
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/personal-analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Breakdowns of a period (default: current month) per currency: by category, account, account and category, day and month. Same rules as the overview, so each adds up to it. */
+        get: operations["analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/imports/{id}": {
         parameters: {
             query?: never;
@@ -1322,6 +1579,39 @@ export interface paths {
             cookie?: never;
         };
         get: operations["budgetHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Declared and estimated balance of every active account, with totals per currency. */
+        get: operations["balances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/balance-declarations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["declarations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1530,6 +1820,55 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ExclusionRequest: {
+            reason: string | null;
+        };
+        TransactionView: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            accountId?: string;
+            accountName?: string;
+            sourceType?: string;
+            /** Format: uuid */
+            importJobId?: string | null;
+            /** Format: int32 */
+            sourceRowNumber?: number | null;
+            externalRef?: string | null;
+            /** Format: date */
+            bookingDate?: string;
+            /** Format: date */
+            valueDate?: string | null;
+            /** Format: int64 */
+            amountMinor?: number;
+            currency?: string;
+            /** @enum {string} */
+            direction?: "CREDIT" | "DEBIT";
+            description?: string;
+            transactionType?: string | null;
+            /** Format: uuid */
+            categoryId?: string | null;
+            categoryName?: string | null;
+            internalReference?: string | null;
+            reconciled?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            version?: number;
+            /** @enum {string} */
+            origin?: "IMPORT" | "MANUAL";
+            excluded?: boolean;
+            exclusionReason?: string | null;
+            /** Format: uuid */
+            correctsTransactionId?: string | null;
+            /** Format: uuid */
+            correctedByTransactionId?: string | null;
+            /** Format: uuid */
+            transferId?: string | null;
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            cancellationReason?: string | null;
+        };
         SecurityPolicyRequest: {
             requireMfa: boolean | null;
         };
@@ -1547,6 +1886,9 @@ export interface components {
             lastName: string;
             phone?: string | null;
         };
+        UserFeatures: {
+            personalSpace?: boolean;
+        };
         UserProfile: {
             /** Format: uuid */
             id?: string;
@@ -1558,6 +1900,7 @@ export interface components {
             mfaEnabled?: boolean;
             /** Format: date-time */
             createdAt?: string;
+            features?: components["schemas"]["UserFeatures"];
         };
         PushDeviceRequest: {
             token: string | null;
@@ -1610,6 +1953,8 @@ export interface components {
             version?: number;
             myRole?: string | null;
             requireMfa?: boolean;
+            /** @enum {string} */
+            kind?: "BUSINESS" | "PERSONAL";
             myPermissions?: string[] | null;
         };
         WebhookRequest: {
@@ -1666,6 +2011,70 @@ export interface components {
             /** Format: date-time */
             deliveredAt?: string | null;
         };
+        TransferRequest: {
+            /** Format: uuid */
+            fromAccountId: string | null;
+            /** Format: uuid */
+            toAccountId: string | null;
+            /** Format: int64 */
+            amountMinor: number | null;
+            /** Format: date */
+            bookingDate: string | null;
+            /** Format: int64 */
+            receivedAmountMinor?: number | null;
+            description?: string | null;
+        };
+        TransferView: {
+            /** Format: uuid */
+            id?: string;
+            outgoing?: components["schemas"]["TransactionView"];
+            incoming?: components["schemas"]["TransactionView"];
+            /** Format: int64 */
+            feeMinor?: number | null;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            cancellationReason?: string | null;
+            /** Format: uuid */
+            replacesTransferId?: string | null;
+            /** Format: uuid */
+            replacedByTransferId?: string | null;
+        };
+        TransferReplacementRequest: {
+            /** Format: uuid */
+            fromAccountId: string | null;
+            /** Format: uuid */
+            toAccountId: string | null;
+            /** Format: int64 */
+            amountMinor: number | null;
+            /** Format: date */
+            bookingDate: string | null;
+            /** Format: int64 */
+            receivedAmountMinor?: number | null;
+            description?: string | null;
+            reason?: string | null;
+        };
+        CancellationRequest: {
+            reason: string | null;
+        };
+        TransferLinkRequest: {
+            /** Format: uuid */
+            outgoingTransactionId: string | null;
+            /** Format: uuid */
+            incomingTransactionId: string | null;
+        };
+        CorrectionRequest: {
+            /** Format: date */
+            bookingDate: string | null;
+            /** Format: int64 */
+            amountMinor: number | null;
+            description: string | null;
+            /** Format: date */
+            valueDate?: string | null;
+            transactionType?: string | null;
+            reason: string | null;
+        };
         CommentRequest: {
             body: string;
         };
@@ -1677,6 +2086,21 @@ export interface components {
             body?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        DeclaredOperationRequest: {
+            /** Format: uuid */
+            accountId: string | null;
+            /** Format: date */
+            bookingDate: string | null;
+            /** Format: int64 */
+            amountMinor: number | null;
+            description: string | null;
+            /** Format: date */
+            valueDate?: string | null;
+            transactionType?: string | null;
+            /** Format: uuid */
+            categoryId?: string | null;
+            reference?: string | null;
         };
         SupplierRequest: {
             name?: string | null;
@@ -1704,14 +2128,14 @@ export interface components {
         CreateSourceRequest: {
             name: string;
             /** @enum {string|null} */
-            type: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "OTHER" | null;
+            type: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "CASH" | "OTHER" | null;
         };
         SourceView: {
             /** Format: uuid */
             id?: string;
             name?: string;
             /** @enum {string} */
-            type?: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "OTHER";
+            type?: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "CASH" | "OTHER";
             /** Format: date-time */
             createdAt?: string;
             archived?: boolean;
@@ -2007,6 +2431,25 @@ export interface components {
             version?: number;
             availableMinor?: number;
         };
+        BalanceDeclarationView: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            accountId?: string;
+            /** Format: int64 */
+            balanceMinor?: number;
+            currency?: string;
+            /** Format: date */
+            asOfDate?: string;
+            note?: string | null;
+            /** Format: uuid */
+            declaredBy?: string;
+            /** Format: date-time */
+            declaredAt?: string;
+            withdrawn?: boolean;
+            /** Format: date-time */
+            withdrawnAt?: string | null;
+        };
         ApiKeyRequest: {
             name: string;
             scopes: string[];
@@ -2052,7 +2495,7 @@ export interface components {
             /** Format: uuid */
             sourceId?: string;
             /** @enum {string} */
-            sourceType?: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "OTHER";
+            sourceType?: "BANK" | "MOBILE_MONEY" | "PAYMENT_PROVIDER" | "INTERNAL_BOOKS" | "CASH" | "OTHER";
             name?: string;
             currency?: string;
             identifierLast4?: string | null;
@@ -2061,6 +2504,13 @@ export interface components {
             archived?: boolean;
             /** Format: int64 */
             version?: number;
+        };
+        BalanceDeclarationRequest: {
+            /** Format: int64 */
+            balanceMinor: number | null;
+            /** Format: date */
+            asOfDate: string | null;
+            note?: string | null;
         };
         InviteRequest: {
             email: string;
@@ -2103,6 +2553,17 @@ export interface components {
         };
         PushDeviceTokenRequest: {
             token: string | null;
+        };
+        OpenPersonalSpaceRequest: {
+            defaultCurrency?: string | null;
+        };
+        PersonalSpaceView: {
+            /** Format: uuid */
+            id?: string;
+            defaultCurrency?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            created?: boolean;
         };
         CloseAccountRequest: {
             password: string;
@@ -2199,38 +2660,17 @@ export interface components {
             /** Format: int64 */
             version?: number | null;
         };
-        TransactionView: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            accountId?: string;
-            accountName?: string;
-            sourceType?: string;
-            /** Format: uuid */
-            importJobId?: string;
-            /** Format: int32 */
-            sourceRowNumber?: number;
-            externalRef?: string | null;
+        DeclaredPatchRequest: {
             /** Format: date */
-            bookingDate?: string;
+            bookingDate?: string | null;
+            /** Format: int64 */
+            amountMinor?: number | null;
+            description?: string | null;
             /** Format: date */
             valueDate?: string | null;
-            /** Format: int64 */
-            amountMinor?: number;
-            currency?: string;
-            /** @enum {string} */
-            direction?: "CREDIT" | "DEBIT";
-            description?: string;
+            clearValueDate?: boolean;
             transactionType?: string | null;
-            /** Format: uuid */
-            categoryId?: string | null;
-            categoryName?: string | null;
-            internalReference?: string | null;
-            reconciled?: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: int64 */
-            version?: number;
+            reason?: string | null;
         };
         CategorizeRequest: {
             /** Format: uuid */
@@ -2500,6 +2940,103 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        PersonalFlows: {
+            currency?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+            /** Format: int64 */
+            netMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+            /** Format: int64 */
+            transfers?: number;
+        };
+        PersonalOverview: {
+            nature?: string;
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            byCurrency?: components["schemas"]["PersonalFlows"][];
+            /** Format: int64 */
+            excludedOperations?: number;
+            /** Format: date-time */
+            lastImportAt?: string | null;
+        };
+        AccountCategoryFlow: {
+            /** Format: uuid */
+            accountId?: string;
+            /** Format: uuid */
+            categoryId?: string | null;
+            categoryName?: string | null;
+            /** @enum {string} */
+            direction?: "IN" | "OUT";
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+            transferFees?: boolean;
+        };
+        AccountFlow: {
+            /** Format: uuid */
+            accountId?: string;
+            accountName?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+        };
+        CategoryFlow: {
+            /** Format: uuid */
+            categoryId?: string | null;
+            categoryName?: string | null;
+            categoryKind?: string | null;
+            /** @enum {string} */
+            direction?: "IN" | "OUT";
+            /** Format: int64 */
+            amountMinor?: number;
+            /** Format: int64 */
+            operations?: number;
+        };
+        CurrencyAnalytics: {
+            currency?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+            byCategory?: components["schemas"]["CategoryFlow"][];
+            byAccount?: components["schemas"]["AccountFlow"][];
+            byAccountCategory?: components["schemas"]["AccountCategoryFlow"][];
+            byDay?: components["schemas"]["PeriodFlow"][];
+            byMonth?: components["schemas"]["PeriodFlow"][];
+        };
+        PeriodFlow: {
+            period?: string;
+            /** Format: int64 */
+            incomeMinor?: number;
+            /** Format: int64 */
+            expensesMinor?: number;
+            /** Format: int64 */
+            transferFeesMinor?: number;
+        };
+        PersonalAnalytics: {
+            nature?: string;
+            /** Format: date */
+            from?: string;
+            /** Format: date */
+            to?: string;
+            byCurrency?: components["schemas"]["CurrencyAnalytics"][];
+        };
         PageResponseImportJobView: {
             items?: components["schemas"]["ImportJobView"][];
             /** Format: int32 */
@@ -2565,6 +3102,45 @@ export interface components {
             periodEnd?: string;
             /** Format: int32 */
             warningThresholdPct?: number;
+        };
+        AccountBalance: {
+            /** Format: uuid */
+            accountId?: string;
+            accountName?: string;
+            sourceType?: string;
+            currency?: string;
+            /** @enum {string} */
+            basis?: "DECLARED_PLUS_FLOWS" | "NONE";
+            /** Format: int64 */
+            declaredBalanceMinor?: number | null;
+            /** Format: date */
+            declaredAsOf?: string | null;
+            /** Format: uuid */
+            declarationId?: string | null;
+            /** Format: int64 */
+            flowsSinceMinor?: number;
+            /** Format: int64 */
+            operationsSince?: number;
+            /** Format: int64 */
+            estimatedBalanceMinor?: number | null;
+            /** Format: date */
+            lastOperationDate?: string | null;
+        };
+        BalanceOverview: {
+            nature?: string;
+            accounts?: components["schemas"]["AccountBalance"][];
+            totals?: components["schemas"]["CurrencyTotal"][];
+            /** Format: int32 */
+            archivedAccountsLeftOut?: number;
+        };
+        CurrencyTotal: {
+            currency?: string;
+            /** Format: int64 */
+            estimatedBalanceMinor?: number;
+            /** Format: int32 */
+            accountsWithEstimate?: number;
+            /** Format: int32 */
+            accountsWithoutBalance?: number;
         };
         AuditEventView: {
             /** Format: uuid */
@@ -2638,6 +3214,9 @@ export interface components {
             supportRequests?: {
                 [key: string]: unknown;
             }[];
+            personalSpace?: {
+                [key: string]: unknown;
+            } | null;
             auditTrail?: {
                 [key: string]: unknown;
             }[];
@@ -2663,6 +3242,9 @@ export interface components {
             mfaVerified?: boolean;
             current?: boolean;
         };
+        InclusionRequest: {
+            reason?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -2672,6 +3254,64 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    exclude: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExclusionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
+                };
+            };
+        };
+    };
+    include: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["InclusionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
+                };
+            };
+        };
+    };
     securityPolicy: {
         parameters: {
             query?: never;
@@ -2975,6 +3615,169 @@ export interface operations {
             };
         };
     };
+    listTransfers: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"][];
+                };
+            };
+        };
+    };
+    createTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    replaceTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferReplacementRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    cancelTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    linkTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    correct: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
+                };
+            };
+        };
+    };
     comment: {
         parameters: {
             query?: never;
@@ -2998,6 +3801,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
+                };
+            };
+        };
+    };
+    record: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclaredOperationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
                 };
             };
         };
@@ -3539,7 +4399,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3792,6 +4652,29 @@ export interface operations {
             };
         };
     };
+    withdrawDeclaration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceDeclarationView"];
+                };
+            };
+        };
+    };
     listKeys: {
         parameters: {
             query?: never;
@@ -3913,6 +4796,35 @@ export interface operations {
             };
         };
     };
+    declareBalance: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                orgId: string;
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BalanceDeclarationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceDeclarationView"];
+                };
+            };
+        };
+    };
     members: {
         parameters: {
             query?: {
@@ -4026,6 +4938,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalSpaceView"];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OpenPersonalSpaceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalSpaceView"];
+                };
             };
         };
     };
@@ -4487,6 +5443,35 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionView"];
+                };
+            };
+        };
+    };
+    edit: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+            };
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclaredPatchRequest"];
             };
         };
         responses: {
@@ -5001,6 +5986,50 @@ export interface operations {
             };
         };
     };
+    transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferView"];
+                };
+            };
+        };
+    };
+    unlinkTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_2: {
         parameters: {
             query?: {
@@ -5019,6 +6048,10 @@ export interface operations {
                 q?: string;
                 importJobId?: string;
                 reconciliation?: "RECONCILED" | "UNRECONCILED";
+                /** @description Absent: every row. false: rows that count in totals. true: excluded rows only. */
+                excluded?: boolean;
+                /** @description Absent: every row. true: cancelled declared operations only. false: every other row. */
+                cancelled?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -5336,6 +6369,56 @@ export interface operations {
             };
         };
     };
+    overview: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalOverview"];
+                };
+            };
+        };
+    };
+    analytics: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalAnalytics"];
+                };
+            };
+        };
+    };
     get_1: {
         parameters: {
             query?: never;
@@ -5428,6 +6511,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BudgetRevisionView"][];
+                };
+            };
+        };
+    };
+    balances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceOverview"];
+                };
+            };
+        };
+    };
+    declarations: {
+        parameters: {
+            query?: {
+                accountId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceDeclarationView"][];
                 };
             };
         };

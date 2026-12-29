@@ -52,7 +52,7 @@ export function SuppliersPage() {
         <form role="search" onSubmit={(e) => { e.preventDefault(); set({ q: search.trim() }); }}>
           <TextField label="Rechercher" placeholder="Nom ou identifiant fiscal" value={search} onChange={(e) => setSearch(e.target.value)} className="w-72" />
         </form>
-        <label className="flex h-10 items-center gap-2 text-sm">
+        <label className="flex h-11 items-center gap-2 text-sm lg:h-10">
           <input type="checkbox" className="size-4 accent-forest" checked={state.archived === "true"} onChange={(e) => set({ archived: e.target.checked ? "true" : null })} />Inclure les archivés
         </label>
       </div>

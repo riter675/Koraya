@@ -1,0 +1,65 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
+import { MARKS } from "./content";
+
+/** Page column: 20 px margins on phones, 40 on tablets, 72 from 1024 px. */
+export const WRAP = "mx-auto w-full max-w-[90rem] k-gutter lg:px-18";
+/** Left edge of the page column, for blocks whose other half bleeds to the screen edge. */
+export const WRAP_LEFT = "pl-[max(1.25rem,var(--k-safe-x))] sm:pl-[max(2.5rem,var(--k-safe-x))] lg:pl-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))]";
+
+const ACTION = "inline-flex min-h-14 items-center justify-center rounded-action px-6 text-center font-bold whitespace-nowrap transition-[background-color,transform] duration-[var(--duration-micro)] active:translate-y-px";
+const TONES = {
+  forest: "bg-forest text-on-forest hover:bg-forest-hover",
+  mint: "bg-hero-accent text-hero hover:bg-on-hero",
+  paper: "bg-canvas text-navy hover:bg-ivory",
+  outline: "border-[1.5px] border-navy text-navy hover:bg-ivory",
+} as const;
+
+export function ActionLink({ href, tone = "forest", className, children }: { href: string; tone?: keyof typeof TONES; className?: string; children: ReactNode }) {
+  return <Link href={href} className={cx(ACTION, TONES[tone], className)}>{children}</Link>;
+}
+
+/** Secondary link of a section: bold text and an arrow, 44 px high. */
+export function ArrowLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={cx("inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline sm:whitespace-nowrap", className)}>
+      {children}<ArrowRight aria-hidden className="size-4 shrink-0" />
+    </Link>
+  );
+}
+
+/** Opening of a dedicated page. */
+export function PageIntro({ title, lead, dark = false }: { title: ReactNode; lead?: string; dark?: boolean }) {
+  return (
+    <div className={dark ? "k-dark bg-hero text-on-hero" : "text-navy"}>
+      <div className={cx(WRAP, "pt-11 pb-12 sm:pt-16 sm:pb-16 lg:pt-26 lg:pb-24")}>
+        <h1 className="text-[clamp(2.75rem,16.4vw,4rem)] leading-[0.98] tracking-[-0.03em] sm:text-[clamp(5.5rem,9vw,8.125rem)]">{title}</h1>
+        {lead ? <p className="mt-4 max-w-[48rem] text-lg leading-relaxed font-medium sm:mt-7 lg:font-display lg:text-2xl lg:font-normal">{lead}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** The three provenance marks: they carry the same words and the same drawing as in the application. */
+export function MarkList({ titleLevel = "h3" }: { titleLevel?: "h2" | "h3" }) {
+  const Title = titleLevel;
+  return (
+    <ul className="grid gap-x-7 md:grid-cols-3 lg:gap-x-12">
+      {MARKS.map((m) => (
+        <li key={m.kind} className="flex gap-5 border-t-[1.5px] border-navy py-6 md:flex-col lg:pt-8">
+          <span aria-hidden data-kind={m.kind} className="k-provenance size-11 shrink-0 md:size-14 lg:size-16" />
+          <div>
+            <Title className="font-display text-2xl tracking-[-0.02em] text-navy lg:text-[1.75rem]">{m.title}</Title>
+            <p className="mt-1.5 max-w-[26rem] leading-relaxed text-muted">{m.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Note({ children }: { children: ReactNode }) {
+  return <p className="mt-4 text-sm text-muted">{children}</p>;
+}

@@ -3,6 +3,8 @@ node_modules
 playwright-report
 test-results
 tests
+# Type augmentation of the unit tests kept in src/ (jest-dom matchers): `next build` type-checks them.
+!tests/unit/setup.ts
 *.tsbuildinfo
 .env*
 Dockerfile

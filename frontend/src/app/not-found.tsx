@@ -10,7 +10,7 @@ export default function NotFound() {
         <h1 className="mt-2 text-3xl text-navy">Cette page n’existe pas</h1>
         <p className="mt-2 text-sm text-muted">Le lien est peut-être incomplet, ou l’élément n’est plus accessible.</p>
       </div>
-      <Link href="/" className="text-sm font-medium text-forest underline-offset-4 hover:underline">Retour à l’accueil</Link>
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline-offset-4 hover:underline">Retour à l’accueil</Link>
     </main>
   );
 }

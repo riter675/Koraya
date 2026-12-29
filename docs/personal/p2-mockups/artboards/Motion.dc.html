@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mouvement et transitions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C7A46A;text-decoration:none}a:hover{color:#E2C690}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.sk{background:linear-gradient(90deg,#142B37 0,#1D3A48 50%,#142B37 100%) #142B37;background-size:400px 100%;animation:shimmer 1.2s linear infinite;border-radius:12px}
+.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:1340px;height:900px;box-sizing:border-box;padding:48px 56px;background:#0B1720;color:#F1EBDD;font-family:Archivo,system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px"><h1 style="margin:0;font-size:40px;font-weight:650;font-stretch:110%">Le mouvement explique, il ne décore pas.</h1>
+<span style="font-size:14px;color:#A9B4B8;max-width:420px;line-height:1.45">Une seule courbe de marque, cubic-bezier(.2, .8, .2, 1). Quatre durées : 120, 200, 320, 480 ms. Avec « réduire les animations », tout devient un fondu de 120 ms.</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div style="background:#142B37;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px"><div style="height:150px;border-radius:18px;background:#0B1720;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="animation:none"><svg viewBox="0 0 100 115.5" width="84" height="97" aria-hidden="true"><g class="r1"><polygon points="50,0 73.3,13.4 23.3,42.3 0,28.9" fill="#F1EBDD"/><polygon points="73.3,71.2 23.3,100 23.3,42.3 73.3,13.4" fill="#8E9A93"/><polygon points="0,86.6 23.3,100 23.3,42.3 0,28.9" fill="#D9CBB5"/></g><g class="r2"><polygon points="76.8,46.3 100,59.8 50,88.6 26.8,75.2" fill="#F1EBDD"/><polygon points="100,86.6 50,115.5 50,88.6 100,59.8" fill="#8E9A93"/><polygon points="26.8,102 50,115.5 50,88.6 26.8,75.2" fill="#D9CBB5"/></g><g class="r3"><polygon points="76.8,15.4 100,28.9 76.8,42.3 53.5,28.9" fill="#C7A46A"/><polygon points="100,55.7 76.8,69.1 76.8,42.3 100,28.9" fill="#8E9A93"/><polygon points="53.5,55.7 76.8,69.1 76.8,42.3 53.5,28.9" fill="#D9CBB5"/></g></svg></span></div><strong style="font-size:17px">Assemblage des modules</strong><span style="font-size:14px;line-height:1.45;color:#A9B4B8">Ouverture de l'espace et accueil : les trois modules montent un à un, 60 ms d'écart, 420 ms chacun. Une fois par session.</span></div>
+<div style="background:#142B37;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px"><div style="height:150px;border-radius:18px;background:#0B1720;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="position:absolute;left:24px;right:24px;bottom:0;height:96px;border-radius:18px 18px 0 0;background:#1D3A48;animation:sheet 900ms cubic-bezier(.2,.8,.2,1) both;animation-iteration-count:infinite;animation-direction:alternate"></span></div><strong style="font-size:17px">Feuille du bas</strong><span style="font-size:14px;line-height:1.45;color:#A9B4B8">Ajouter, virement, solde : la feuille monte en 320 ms, le fond s'assombrit en 200 ms. Elle suit le doigt et se ferme au-delà d'un tiers.</span></div>
+<div style="background:#142B37;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px"><div style="height:150px;border-radius:18px;background:#0B1720;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="width:64px;height:64px;border-radius:22px;background:#C7A46A;animation:pulse 1200ms cubic-bezier(.2,.8,.2,1) infinite"></span></div><strong style="font-size:17px">Appui et confirmation</strong><span style="font-size:14px;line-height:1.45;color:#A9B4B8">Chaque touche se compresse à 97 % en 120 ms. À l'enregistrement, le module doré pulse une fois et une vibration légère confirme.</span></div>
+<div style="background:#142B37;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px"><div style="height:150px;border-radius:18px;background:#0B1720;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="font-size:40px;font-weight:650;font-stretch:112%;animation:rise 900ms cubic-bezier(.2,.8,.2,1) both;animation-iteration-count:infinite;animation-direction:alternate">248 350</span></div><strong style="font-size:17px">Chiffre héros</strong><span style="font-size:14px;line-height:1.45;color:#A9B4B8">Quand un solde change, les chiffres défilent de l'ancienne à la nouvelle valeur en 480 ms ; jamais au premier affichage, pour ne pas faire attendre.</span></div>
+<div style="background:#142B37;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px"><div style="height:150px;border-radius:18px;background:#0B1720;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="display:flex;flex-direction:column;gap:10px;width:70%"><span class="sk" style="display:block;width:60%;height:12px;"></span><span class="sk" style="display:block;width:100%;height:34px;"></span><span class="sk" style="display:block;width:80%;height:12px;"></span></span></div><strong style="font-size:17px">Chargement</strong><span style="font-size:14px;line-height:1.45;color:#A9B4B8">Squelette à la forme de l'écran, reflet lent de 1,2 s. Pas de toupie au-delà d'un bouton ; au-delà de 3 s, un texte dit ce qui charge.</span></div>
+<div style="background:#142B37;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px"><div style="height:150px;border-radius:18px;background:#0B1720;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"><span style="position:absolute;top:24px;bottom:24px;width:46%;border-radius:16px;background:#1D3A48;animation:rise 900ms cubic-bezier(.2,.8,.2,1) both;animation-iteration-count:infinite;animation-direction:alternate"></span></div><strong style="font-size:17px">Navigation</strong><span style="font-size:14px;line-height:1.45;color:#A9B4B8">Entrer dans un détail : l'écran glisse de la droite en 320 ms, la ligne touchée reste en place et devient l'en-tête. Retour par balayage du bord.</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1340,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100%-2rem))] flex-col gap-2">
+      <div aria-live="polite" role="status" className="k-toasts pointer-events-none fixed right-[max(1rem,var(--k-safe-x))] z-50 flex w-[min(24rem,calc(100%-2rem))] flex-col gap-2">
         {items.map((t) => (
           <div key={t.id} className="k-toast pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-lg border border-line bg-surface p-3 text-sm shadow-overlay">
             {t.kind === "success" ? <CheckCircle2 aria-hidden className="size-5 shrink-0 text-success" />
@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <p className="text-ink">{t.text}</p>
               {t.traceId ? <p className="mt-1 font-mono text-xs text-muted">Réf. {t.traceId}</p> : null}
             </div>
-            <button type="button" onClick={() => dismiss(t.id)} aria-label="Fermer la notification" className="text-muted hover:text-navy">
+            <button type="button" onClick={() => dismiss(t.id)} aria-label="Fermer la notification" className="k-hit -m-1 flex size-8 items-center justify-center rounded-full text-muted hover:bg-ivory hover:text-navy">
               <X aria-hidden className="size-4" />
             </button>
             <span aria-hidden className={`k-toast-timer absolute inset-x-0 bottom-0 h-0.5 ${t.kind === "success" ? "bg-success/50" : t.kind === "info" ? "bg-info/50" : "bg-danger/50"}`}

@@ -28,7 +28,7 @@ function WorkItem({ href, label, count, loading, hint }: { href: string; label: 
       <Link href={href} className="group flex items-center justify-between gap-4 py-3.5 transition-colors duration-[var(--duration-micro)] hover:bg-canvas">
         <span className="min-w-0">
           <span className={pending ? "block text-[0.9375rem] font-medium text-navy" : "block text-[0.9375rem] text-muted"}>{label}</span>
-          {pending ? <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-forest">{hint}<ArrowRight aria-hidden className="size-3 transition-transform duration-[var(--duration-micro)] group-hover:translate-x-0.5" /></span> : null}
+          {pending ? <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-link">{hint}<ArrowRight aria-hidden className="size-3 transition-transform duration-[var(--duration-micro)] group-hover:translate-x-0.5" /></span> : null}
         </span>
         {loading ? <Skeleton className="h-8 w-10" /> : <span className={pending ? "k-figure text-[2rem] leading-none text-navy" : "k-figure text-[2rem] leading-none text-muted/70"}>{(count ?? 0).toLocaleString("fr-FR")}</span>}
       </Link>
@@ -94,7 +94,7 @@ export function OverviewPage() {
         <section aria-labelledby="imports">
           <div className="mb-3 flex items-baseline justify-between border-b border-line pb-3">
             <h2 id="imports" className="font-display text-2xl text-navy">Derniers imports</h2>
-            <Link href={`${base}/imports`} className="text-sm text-forest hover:underline">Tous les imports</Link>
+            <Link href={`${base}/imports`} className="inline-flex min-h-11 items-center text-sm text-link hover:underline lg:min-h-0">Tous les imports</Link>
           </div>
           <Panel>
             {imports.isPending ? <div className="p-4"><Skeleton className="h-20" /></div> : (imports.data?.items ?? []).length === 0 ? (
@@ -143,16 +143,18 @@ function MonthFlows({ orgId, from, to }: { orgId: string; from: string; to: stri
         const net = c.totals?.netMinor ?? 0;
         return (
           <div key={cur}>
-            <p className="text-sm text-muted">Flux net · {cur}</p>
-            <p className={`k-figure mt-1 text-[clamp(2.75rem,6vw,4.5rem)] leading-none ${Number(net) < 0 ? "text-danger" : "text-navy"}`}>
-              {formatAmount(net, cur, { signed: true })}<span className="ml-3 align-baseline font-sans text-lg font-normal tracking-normal text-muted">{currencySymbol(cur)}</span>
+            <div className="max-lg:rounded-lg max-lg:bg-hero max-lg:px-5 max-lg:py-6">
+            <p className="text-sm text-muted max-lg:text-hero-muted">Flux net · {cur}</p>
+            <p className={`k-figure mt-1 text-[clamp(2.75rem,6vw,4.5rem)] leading-none max-lg:text-on-hero ${Number(net) < 0 ? "text-danger" : "text-navy"}`}>
+              {formatAmount(net, cur, { signed: true })}<span className="ml-3 align-baseline font-sans text-lg font-normal tracking-normal text-muted max-lg:text-hero-muted">{currencySymbol(cur)}</span>
             </p>
+            </div>
             <dl className="mt-7 grid max-w-xl grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-sm">
               <dt className="text-muted">Entrées</dt>
-              <dd className="h-2 bg-line"><span aria-hidden className="block h-full bg-chart-in transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(inflow / max) * 100}%` }} /></dd>
+              <dd className="k-track h-2"><span aria-hidden className="block h-full bg-chart-in transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(inflow / max) * 100}%` }} /></dd>
               <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.inflowMinor ?? 0, cur)}</dd>
               <dt className="text-muted">Sorties</dt>
-              <dd className="h-2 bg-line"><span aria-hidden className="block h-full bg-chart-out transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(outflow / max) * 100}%` }} /></dd>
+              <dd className="k-track h-2"><span aria-hidden className="block h-full bg-chart-out transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(outflow / max) * 100}%` }} /></dd>
               <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.outflowMinor ?? 0, cur)}</dd>
             </dl>
             <p className="mt-3 text-xs text-muted">{plural(c.totals?.transactionCount ?? 0, "transaction importée", "transactions importées")}</p>

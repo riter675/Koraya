@@ -73,7 +73,7 @@ export function EventPicker({ value, onChange }: { value: string[]; onChange: (v
       <legend className="mb-2 text-sm font-medium text-navy">Événements</legend>
       <div className="grid gap-1.5 sm:grid-cols-2">
         {(catalog.data?.eventTypes ?? []).map((t) => (
-          <label key={t} className="flex items-start gap-2 text-sm">
+          <label key={t} className="flex items-start gap-2 text-sm max-lg:py-3">
             <input type="checkbox" className="mt-0.5 size-4 accent-forest" checked={value.includes(t)} onChange={(e) => onChange(e.target.checked ? [...value, t] : value.filter((x) => x !== t))} />
             <span>{EVENT_LABELS[t] ?? t}<code className="block font-mono text-[11px] text-muted">{t}</code></span>
           </label>

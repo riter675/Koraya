@@ -75,7 +75,7 @@ export function ImportDetail() {
             <dt className="text-muted" title="Calculée à la réception : elle prouve que le fichier n'a pas changé depuis.">Empreinte du fichier</dt><dd><TransactionReference value={j.fileSha256} label="Empreinte du fichier (SHA-256)" /></dd>
           </dl>
           {done && (j.acceptedRows ?? 0) > 0 ? (
-            <Link className="text-sm font-medium text-forest hover:underline" href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</Link>
+            <Link className="text-sm font-medium text-link hover:underline" href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</Link>
           ) : null}
         </Panel>
         <Panel>

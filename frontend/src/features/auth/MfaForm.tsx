@@ -44,8 +44,8 @@ export function MfaForm() {
   return (
     <AuthFrame eyebrow="Sécurité" title="Vérification en deux étapes"
       intro={useRecovery ? "Saisissez l'un de vos codes de récupération. Chaque code ne sert qu'une fois." : "Saisissez le code à 6 chiffres affiché par votre application d'authentification."}
-      footer={<Link href="/login" className="font-semibold text-forest underline-offset-4 hover:underline">Revenir à la connexion</Link>}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      footer={<Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline lg:min-h-0">Revenir à la connexion</Link>}>
+      <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
         <FormError error={error} />
         {useRecovery ? (
           <TextField key="rec" label="Code de récupération" autoComplete="off" mono required value={value} error={fieldError}
@@ -55,7 +55,7 @@ export function MfaForm() {
             value={value} error={fieldError} onChange={(e) => setValue(e.target.value)} autoFocus />
         )}
         <Button type="submit" size="lg" loading={busy} className="w-full">Vérifier</Button>
-        <button type="button" className="text-sm font-medium text-forest underline-offset-4 hover:underline" onClick={() => { setUseRecovery((r) => !r); setValue(""); setFieldError(undefined); }}>
+        <button type="button" className="text-sm font-medium text-link underline-offset-4 hover:underline" onClick={() => { setUseRecovery((r) => !r); setValue(""); setFieldError(undefined); }}>
           {useRecovery ? "Utiliser un code de l'application" : "Utiliser un code de récupération"}
         </button>
       </form>

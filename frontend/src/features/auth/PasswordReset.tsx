@@ -26,11 +26,11 @@ export function ForgotPassword() {
   }
   return (
     <AuthFrame eyebrow="Accès" title="Mot de passe oublié" intro="Nous envoyons un lien de réinitialisation valable 30 minutes."
-      footer={<Link href="/login" className="font-semibold text-forest underline-offset-4 hover:underline">Revenir à la connexion</Link>}>
+      footer={<Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline lg:min-h-0">Revenir à la connexion</Link>}>
       {sent ? (
         <p role="status" className="text-sm text-ink">Si un compte existe pour <strong>{email}</strong>, un lien de réinitialisation vient d&apos;être envoyé.</p>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
           <FormError error={error} />
           <TextField label="Adresse e-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <Button type="submit" size="lg" loading={busy} className="w-full">Envoyer le lien</Button>
@@ -75,16 +75,16 @@ export function ResetPassword() {
     return (
       <AuthFrame title="Mot de passe modifié">
         <p role="status" className="text-sm">Votre mot de passe a été changé et toutes vos sessions ont été fermées.</p>
-        <Link href="/login" className="mt-4 inline-block text-sm font-medium text-forest hover:underline">Se connecter</Link>
+        <Link href="/login" className="mt-4 inline-block text-sm font-medium text-link hover:underline">Se connecter</Link>
       </AuthFrame>
     );
   }
   return (
     <AuthFrame eyebrow="Accès" title="Nouveau mot de passe">
       {token === null ? (
-        <p className="text-sm text-muted">Ce lien est incomplet. <Link href="/forgot-password" className="font-semibold text-forest underline-offset-4 hover:underline">Demander un nouveau lien</Link>.</p>
+        <p className="text-sm text-muted">Ce lien est incomplet. <Link href="/forgot-password" className="font-semibold text-link underline-offset-4 hover:underline">Demander un nouveau lien</Link>.</p>
       ) : (
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
           <FormError error={error} />
           <PasswordField label="Nouveau mot de passe" autoComplete="new-password" required value={pw} onChange={(e) => setPw(e.target.value)} error={fieldErr.pw} hint={`${PASSWORD_MIN} caractères minimum.`} />
           <PasswordField label="Confirmer" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} error={fieldErr.confirm} />

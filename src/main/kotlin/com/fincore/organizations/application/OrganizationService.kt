@@ -5,6 +5,7 @@ import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
 import com.fincore.authorization.Permission
 import com.fincore.authorization.Role
+import com.fincore.authorization.SpaceKind
 import com.fincore.shared.domain.CurrencyCodes
 import com.fincore.shared.domain.ConflictException
 import com.fincore.shared.domain.ForbiddenException
@@ -81,13 +82,15 @@ data class OrganizationView(
     val myRole: String? = null,
     /** Every member must use two-factor authentication to act in this organization. */
     val requireMfa: Boolean = false,
+    /** BUSINESS for an organization, PERSONAL for someone's personal space (ADR-0024). */
+    val kind: SpaceKind = SpaceKind.BUSINESS,
 ) {
     /**
      * Permissions of [myRole], from the authoritative role matrix. Lets clients adapt their interface without
      * duplicating the matrix; the server still checks every request.
      */
     val myPermissions: List<String>?
-        get() = myRole?.let { r -> Role.valueOf(r).permissions.map { it.name }.sorted() }
+        get() = myRole?.let { r -> Role.valueOf(r).permissionsIn(kind).map { it.name }.sorted() }
 }
 
 @Service
@@ -115,6 +118,7 @@ class OrganizationService(private val jdbc: JdbcClient, private val guard: Acces
         return load(id)!!.copy(myRole = Role.OWNER.name)
     }
 
+    /** Business organizations only: a personal space is reached through /me/personal-space (ADR-0024). */
     @Transactional(readOnly = true)
     fun listMine(): List<OrganizationView> {
         val user = CurrentUser.get()
@@ -122,7 +126,7 @@ class OrganizationService(private val jdbc: JdbcClient, private val guard: Acces
             """
             SELECT o.*, m.role AS my_role FROM organization o
             JOIN organization_member m ON m.organization_id = o.id AND m.user_id = :u AND m.status = 'ACTIVE'
-            WHERE o.status = 'ACTIVE' ORDER BY o.legal_name LIMIT 500
+            WHERE o.status = 'ACTIVE' AND o.kind = 'BUSINESS' ORDER BY o.legal_name LIMIT 500
             """.trimIndent(),
         ).param("u", user.userId).query(::map).list()
     }
@@ -260,7 +264,7 @@ class OrganizationService(private val jdbc: JdbcClient, private val guard: Acces
         rs.getString("email"), rs.getString("legal_representative"), rs.getString("verification_status"),
         rs.getString("default_currency"), rs.getString("timezone"), rs.getString("locale"),
         rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(), rs.getLong("version"), rs.getString("my_role"),
-        rs.getBoolean("require_mfa"),
+        rs.getBoolean("require_mfa"), SpaceKind.valueOf(rs.getString("kind")),
     )
 
     private fun OrganizationView.toData() = OrganizationData(legalName, tradeName, rccm, taxId, country, address, sector, phone, email,

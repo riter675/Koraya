@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Déclarer une opération</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;family=Newsreader:ital,opsz,wght@1,6..72,400..500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C7A46A;text-decoration:none}a:hover{color:#E2C690}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.r1{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}.r2{animation:rise 420ms 60ms cubic-bezier(.2,.8,.2,1) both}.r3{animation:rise 420ms 120ms cubic-bezier(.2,.8,.2,1) both}.r4{animation:rise 420ms 180ms cubic-bezier(.2,.8,.2,1) both}
+.sheet{animation:sheet 320ms cubic-bezier(.2,.8,.2,1) both}.scrim{animation:fade 200ms ease-out both}
+.press{transition:transform 120ms ease-out}.press:active{transform:scale(.97)}
+.sk{background:linear-gradient(90deg,#142B37 0,#1D3A48 50%,#142B37 100%) #142B37;background-size:400px 100%;animation:shimmer 1.2s linear infinite;border-radius:12px}
+.scroll::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0B1720;color:#F1EBDD;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-sizing:border-box">
+<div aria-hidden="true" style="position:absolute;inset:0;padding:60px 20px;opacity:.35"><span style="font-size:52px;font-weight:650;font-stretch:112%">248 350</span></div>
+<div class="scrim" style="position:absolute;inset:0;background:rgba(5,12,17,.6)"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="add-title" style="position:absolute;left:0;right:0;bottom:0;top:64px;background:#142B37;border-radius:28px 28px 0 0;padding:10px 20px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span style="align-self:center;width:40px;height:5px;border-radius:3px;background:#3A5562"></span>
+<div style="display:flex;align-items:center;justify-content:space-between"><h1 id="add-title" style="margin:0;font-size:20px;font-weight:650">Nouvelle opération</h1><a href="Home.dc.html" aria-label="Fermer" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-right:-10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1EBDD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a></div>
+<div role="radiogroup" aria-label="Sens" style="display:flex;gap:6px;padding:4px;border-radius:16px;background:#0B1720">
+<button type="button" role="radio" aria-checked="true" style="flex:1;height:38px;border:0;border-radius:12px;background:#1D3A48;color:#F1EBDD;font:600 14px Archivo,sans-serif">Dépense</button>
+<button type="button" role="radio" aria-checked="false" style="flex:1;height:38px;border:0;border-radius:12px;background:transparent;color:#A9B4B8;font:600 14px Archivo,sans-serif">Entrée</button>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 0 2px"><span style="font-size:52px;font-weight:650;font-stretch:112%;letter-spacing:-.02em">− 6 500</span><span style="width:2px;height:40px;background:#C7A46A;align-self:center"></span><span style="font-size:18px;color:#A9B4B8">FCFA</span></div>
+<div style="display:flex;flex-direction:column">
+<button type="button" class="press" style="height:52px;border:0;border-bottom:1px solid #2A4757;background:transparent;color:#F1EBDD;font:500 15px Archivo,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 2px"><span style="color:#A9B4B8">Compte</span><span style="display:flex;align-items:center;gap:8px;font-weight:600"><svg width="18" height="21" viewBox="0 0 24 28" aria-hidden="true"><polygon points="12,0 24,7 12,14 0,7" fill="#D9CBB5"/><polygon points="0,7 12,14 12,28 0,21" fill="#D9CBB5" fill-opacity=".55"/><polygon points="12,14 24,7 24,21 12,28" fill="#D9CBB5" fill-opacity=".8"/></svg>Espèces<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+<button type="button" class="press" style="height:52px;border:0;border-bottom:1px solid #2A4757;background:transparent;color:#F1EBDD;font:500 15px Archivo,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 2px"><span style="color:#A9B4B8">Catégorie</span><span style="display:flex;align-items:center;gap:8px;font-weight:600">Alimentation<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+<button type="button" class="press" style="height:52px;border:0;border-bottom:1px solid #2A4757;background:transparent;color:#F1EBDD;font:500 15px Archivo,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 2px"><span style="color:#A9B4B8">Date</span><span style="display:flex;align-items:center;gap:8px;font-weight:600">Aujourd'hui<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+<button type="button" class="press" style="height:52px;border:0;border-bottom:1px solid #2A4757;background:transparent;color:#F1EBDD;font:500 15px Archivo,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 2px"><span style="color:#A9B4B8">Libellé</span><span style="display:flex;align-items:center;gap:8px;font-weight:600">Marché d'Adawlato<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A9B4B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px"><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">1</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">2</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">3</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">4</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">5</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">6</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">7</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">8</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">9</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">000</button><button type="button" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">0</button><button type="button" aria-label="Effacer" class="press" style="height:46px;border:0;border-radius:16px;background:transparent;color:#F1EBDD;font:500 24px Archivo,sans-serif">⌫</button></div>
+<a href="Home.dc.html" class="press" style="height:56px;border-radius:18px;background:#C7A46A;color:#0B1720;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">Enregistrer la dépense</a>
+<p style="margin:0;text-align:center;font-size:12px;color:#A9B4B8">Déclarée par vous : modifiable ensuite, chaque changement est conservé.</p>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

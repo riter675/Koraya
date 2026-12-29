@@ -1,23 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CapitalFlows } from "@/components/brand/CapitalFlows";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
-
-const BENEFITS = [
-  "Une vision claire de vos finances.",
-  "Des opérations conçues avec rigueur.",
-  "Un écosystème pensé pour évoluer avec vous.",
-];
+import { SitePhoto } from "@/components/brand/SitePhoto";
 
 /**
- * Frame for every authentication screen. Large screens: an editorial Midnight Navy panel (statement, three benefits,
- * the capital-flows illustration) beside the form on Warm Ivory. Below lg the panel collapses into a short navy band
- * so the form comes first on phones and tablets. The panel is complementary content: the page's h1 stays the form's.
+ * Frame for every authentication screen. Large screens: a dark green panel (statement, then a photograph with nothing
+ * laid over it) beside the form. Below lg only the logo stays, so the form comes first on phones and tablets. The panel
+ * is complementary content: the page's h1 stays the form's.
  */
 export function AuthFrame({ title, intro, eyebrow, children, footer, wide = false }: {
   title: string;
   intro?: ReactNode;
-  /** Small tracked label above the title (e.g. "Inscription"). */
+  /** Small label above the title (e.g. "Inscription"). */
   eyebrow?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -25,57 +19,27 @@ export function AuthFrame({ title, intro, eyebrow, children, footer, wide = fals
   wide?: boolean;
 }) {
   return (
-    <div data-theme="signature" className="grid min-h-dvh bg-ivory text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
-      {/* Large screens: brand panel */}
-      <aside aria-label="Présentation de KORAYA" className="k-dark relative hidden overflow-hidden bg-navy text-ivory lg:sticky lg:top-0 lg:block lg:h-dvh">
-        <CapitalFlows className="pointer-events-none absolute top-[1%] -right-[26%] w-[min(86%,40rem)] select-none" />
-        {/* Hairline frame: the panel reads as a printed page, not a banner. */}
-        <div aria-hidden className="pointer-events-none absolute inset-6 rounded-xl border border-sand/10" />
-        <div className="relative flex h-full flex-col gap-12 px-12 py-12 xl:px-16 xl:py-14 2xl:px-24 2xl:py-20">
-          <Link href="/" className="w-fit rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={26} /></Link>
-
-          <div className="mt-auto max-w-[26rem] 2xl:max-w-[32rem]">
-            <p className="k-eyebrow text-gold">African roots · Global financial standards</p>
-            <p className="mt-6 font-display text-[2.75rem] leading-[1.08] font-medium tracking-[-0.015em] text-ivory xl:text-[3.25rem] 2xl:text-[4rem]">
-              Votre finance.
-              <br />
-              <span className="text-gold italic">Vos ambitions.</span>
-            </p>
-            <p className="mt-6 max-w-[22rem] text-[0.9375rem] leading-relaxed text-mist 2xl:max-w-[26rem] 2xl:text-base">
-              Une nouvelle manière de gérer, organiser et développer vos activités financières.
-            </p>
-            <ol className="mt-10 flex flex-col border-t border-sand/15">
-              {BENEFITS.map((b, i) => (
-                <li key={b} className="flex items-baseline gap-5 border-b border-sand/15 py-4 text-sm text-ivory/90">
-                  <span aria-hidden className="font-display text-sm text-gold tabular italic">{String(i + 1).padStart(2, "0")}</span>
-                  {b}
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <p className="font-display text-base text-ivory/80 italic">Finance conçue pour vos ambitions.</p>
+    <div data-theme="signature" className="grid min-h-dvh bg-canvas text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+      <aside aria-label="Présentation de KORAYA" className="k-dark hidden bg-hero text-on-hero lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+        <div className="flex flex-col px-12 pt-10 pb-10 xl:px-16">
+          <Link href="/" className="w-fit rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={28} /></Link>
+          <p className="mt-12 max-w-[12ch] font-display text-[3.25rem] leading-[1.04] tracking-[-0.015em] xl:text-[4rem]">D&apos;où vient ce chiffre ?</p>
+          <p className="mt-5 max-w-[28rem] leading-relaxed text-hero-muted">Importé, déclaré ou estimé : chaque montant porte sa marque, pour votre argent comme pour celui de votre entreprise.</p>
         </div>
+        <SitePhoto name="lome-photographe" decorative sizes="(min-width: 1024px) 47vw, 1px" className="min-h-0 w-full flex-1 object-[60%_35%]" />
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        {/* Small screens: compact brand band, the form stays first */}
-        <header className="k-dark relative overflow-hidden bg-navy px-6 pt-6 pb-7 text-ivory sm:px-10 lg:hidden">
-          <CapitalFlows labels={false} className="pointer-events-none absolute -top-16 -right-20 w-72 opacity-70 select-none sm:w-80" />
-          <Link href="/" className="relative inline-block rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={22} /></Link>
-          <p className="relative mt-5 font-display text-2xl leading-tight font-medium sm:text-3xl">
-            Votre finance. <span className="text-gold italic">Vos ambitions.</span>
-          </p>
+        <header className="k-gutter pt-[calc(1rem+var(--k-safe-top))] lg:hidden">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo size={28} /></Link>
         </header>
-
-        <main id="main" className="flex flex-1 flex-col px-5 py-8 sm:px-10 lg:px-14">
-          <div className={`mx-auto flex w-full ${wide ? "max-w-[30rem]" : "max-w-[25rem]"} flex-1 flex-col justify-center lg:py-10`}>
-            {eyebrow ? <p className="k-eyebrow mb-3 text-gold-ink">{eyebrow}</p> : null}
-            <h1 className="text-[2rem] leading-tight text-navy sm:text-[2.25rem]">{title}</h1>
-            {intro ? <div className="mt-3 text-sm leading-relaxed text-muted">{intro}</div> : null}
-            <div aria-hidden className="k-signature my-7" />
-            {children}
-            {footer ? <div className="mt-8 border-t border-sand/70 pt-6 text-sm text-muted">{footer}</div> : null}
+        <main id="main" className="flex flex-1 flex-col k-gutter py-8 lg:px-14">
+          <div className={`mx-auto flex w-full ${wide ? "max-w-[30rem]" : "max-w-[25rem]"} flex-1 flex-col sm:justify-center lg:py-10`}>
+            {eyebrow ? <p className="mb-2 text-sm font-bold text-link">{eyebrow}</p> : null}
+            <h1 className="text-[2.25rem] leading-tight text-navy sm:text-[2.75rem]">{title}</h1>
+            {intro ? <div className="mt-3 leading-relaxed text-muted">{intro}</div> : null}
+            <div className="mt-8">{children}</div>
+            {footer ? <div className="mt-8 border-t border-line pt-6 text-sm text-muted">{footer}</div> : null}
           </div>
         </main>
       </div>

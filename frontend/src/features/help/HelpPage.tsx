@@ -57,12 +57,12 @@ function FaqList() {
   return (
     <section aria-labelledby="faq-title" className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <h2 id="faq-title" className="text-lg font-semibold text-navy">Questions fréquentes</h2>
+        <h2 id="faq-title" className="k-section text-navy">Questions fréquentes</h2>
         <label className="relative block">
           <span className="sr-only">Rechercher dans les questions</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : import, budget, mot de passe…"
-            className="h-11 w-full rounded-sm border border-field bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-muted/80 focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none" />
+            className="h-11 w-full rounded-sm border border-field bg-surface pr-3 pl-9 text-base text-ink lg:text-sm placeholder:text-muted/80 focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none" />
         </label>
       </div>
       {groups.length === 0 ? (
@@ -71,12 +71,12 @@ function FaqList() {
         </p>
       ) : groups.map((g) => (
         <div key={g.title} className="flex flex-col gap-2">
-          <h3 className="k-eyebrow text-forest">{g.title}</h3>
+          <h3 className="k-eyebrow text-link">{g.title}</h3>
           <ul className="flex flex-col divide-y divide-line k-panel">
             {g.items.map((i) => (
               <li key={i.q}>
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink hover:text-forest [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink hover:text-link [&::-webkit-details-marker]:hidden">
                     {i.q}
                     <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform duration-[var(--duration-transition)] group-open:rotate-180" />
                   </summary>
@@ -108,9 +108,9 @@ function TourPanel() {
   const paused = state.kind === "paused" && state.step > 0 ? state.step : null;
   return (
     <Panel className="flex items-start gap-3 p-5">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-soft text-forest"><Compass aria-hidden className="size-5" /></span>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-soft text-link"><Compass aria-hidden className="size-5" /></span>
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-navy">Visite guidée</h2>
+        <h2 className="k-section text-navy">Visite guidée</h2>
         <p className="mt-1 text-sm text-muted">Les écrans utiles pour votre rôle, en une minute.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {paused !== null ? (
@@ -167,8 +167,8 @@ function ContactForm() {
   if (sent !== null) {
     return (
       <Panel className="flex flex-col gap-3 p-6">
-        <CheckCircle2 aria-hidden className="size-6 text-forest" />
-        <h2 className="text-base font-semibold text-navy">Demande envoyée</h2>
+        <CheckCircle2 aria-hidden className="size-6 text-link" />
+        <h2 className="k-section text-navy">Demande envoyée</h2>
         <p role="status" className="text-sm text-muted">
           Votre référence est <strong className="font-mono text-ink">{sent}</strong>. Vous venez de la recevoir par e-mail,
           et nous vous répondrons à la même adresse.
@@ -181,7 +181,7 @@ function ContactForm() {
   const hint = CATEGORIES.find((c) => c.value === category)?.hint;
   return (
     <Panel className="p-6">
-      <h2 className="text-base font-semibold text-navy">Nous écrire</h2>
+      <h2 className="k-section text-navy">Nous écrire</h2>
       <p className="mt-1 text-sm text-muted">Réponse par e-mail, avec une référence pour suivre votre demande.</p>
       <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-4">
         <FormError error={err} />
@@ -210,7 +210,7 @@ function MyRequests() {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="my-requests" className="flex flex-col gap-3">
-      <h2 id="my-requests" className="text-base font-semibold text-navy">Mes demandes</h2>
+      <h2 id="my-requests" className="k-section text-navy">Mes demandes</h2>
       <ul className="flex flex-col divide-y divide-line k-panel">
         {items.map((r: Schemas["SupportRequestView"]) => (
           <li key={r.id} className="flex items-start justify-between gap-3 px-4 py-3">
@@ -222,7 +222,7 @@ function MyRequests() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted">Une question urgente sur la sécurité de votre compte ? Changez votre mot de passe depuis <Link href="/app/account" className="text-forest underline underline-offset-2">Mon compte</Link>, puis écrivez-nous.</p>
+      <p className="text-xs text-muted">Une question urgente sur la sécurité de votre compte ? Changez votre mot de passe depuis <Link href="/app/account" className="text-link underline underline-offset-2">Mon compte</Link>, puis écrivez-nous.</p>
     </section>
   );
 }

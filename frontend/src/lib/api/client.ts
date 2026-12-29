@@ -7,7 +7,7 @@ export type Schemas = components["schemas"];
 /** The browser only ever talks to the same-origin BFF; it never sees a backend token. */
 export const BFF_BASE = "/bff";
 
-const csrf: Middleware = {
+export const csrf: Middleware = {
   onRequest({ request }) {
     if (!["GET", "HEAD"].includes(request.method)) request.headers.set("x-koraya-csrf", "1");
     return request;

@@ -16,7 +16,8 @@ import java.sql.ResultSet
 import java.time.Instant
 import java.util.UUID
 
-enum class SourceType { BANK, MOBILE_MONEY, PAYMENT_PROVIDER, INTERNAL_BOOKS, OTHER }
+/** CASH: money held in hand or at home; it exists in declarations only, no statement ever covers it. */
+enum class SourceType { BANK, MOBILE_MONEY, PAYMENT_PROVIDER, INTERNAL_BOOKS, CASH, OTHER }
 
 data class SourceView(
     val id: UUID, val name: String, val type: SourceType, val createdAt: Instant,

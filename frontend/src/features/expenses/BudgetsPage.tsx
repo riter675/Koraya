@@ -32,7 +32,7 @@ function Gauge({ b }: { b: Budget }) {
   const overcommitted = b.health === "OVERCOMMITTED";
   const threshold = b.warningThresholdPct ?? 80;
   return (
-    <div className="relative h-2 overflow-hidden rounded-full bg-line" aria-hidden>
+    <div className="k-track relative h-2 overflow-hidden rounded-full" aria-hidden>
       <span className={cx("absolute inset-y-0 left-0", b.health === "EXCEEDED" ? "bg-danger" : b.health === "WARNING" ? "bg-warning" : "bg-strong")} style={{ width: `${used}%` }} />
       <span className={cx("absolute inset-y-0", overcommitted ? "bg-warning/60" : "bg-forest/40")} style={{ left: `${used}%`, width: `${committed}%` }} />
       <span className="absolute inset-y-0 w-px bg-ink" style={{ left: `${threshold}%` }} />
@@ -74,7 +74,7 @@ export function BudgetsPage() {
             const h = statusOf(BUDGET_HEALTH, b.health);
             const cur = b.currency ?? currency;
             return (
-              <Panel key={b.id} className="flex flex-col gap-4 p-5">
+              <Panel key={b.id} className="flex min-w-0 flex-col gap-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="line-clamp-2 font-semibold break-words text-navy" title={b.name}>{b.name}</h2>

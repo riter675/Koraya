@@ -105,7 +105,7 @@ function CreateKeyDialog({ open, orgId, onClose, onCreated }: { open: boolean; o
           {catalog.isPending ? <p className="text-sm text-muted">Chargement…</p> : (
             <div className="grid max-h-64 gap-1 overflow-y-auto rounded-sm border border-line p-3 sm:grid-cols-2">
               {grantable.map((s) => (
-                <label key={s} className="flex items-start gap-2 text-sm">
+                <label key={s} className="flex items-start gap-2 text-sm max-lg:py-3">
                   <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-forest" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} />
                   <span>{PERMISSION_LABELS[s as Permission] ?? s}<code className="block font-mono text-2xs text-muted">{s}</code></span>
                 </label>

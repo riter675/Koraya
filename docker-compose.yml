@@ -79,6 +79,8 @@ services:
       FINCORE_CLAMAV_HOST: clamav
       TRACING_EXPORT_ENABLED: ${TRACING_EXPORT_ENABLED:-false}
       RETENTION_ENABLED: ${RETENTION_ENABLED:-true}
+      # KORAYA Personnel (D3): on in this local development stack only; production leaves it off.
+      PERSONAL_ENABLED: ${PERSONAL_ENABLED:-true}
       # The KORAYA web BFF calls this service and forwards the browser's address in X-Forwarded-For. The port is
       # published on loopback only, so the header can only come from this machine.
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-native}

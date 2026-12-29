@@ -45,6 +45,7 @@ npm run seed:demo > $env:TEMP\koraya-demo.json
 | `lint`, `typecheck`, `test`, `check` | ESLint, `tsc --noEmit`, Vitest, all three |
 | `test:bff` | BFF integration checks against the running dev server and local backend |
 | `e2e` | Playwright + axe on the production build (run `build` first) |
+| `e2e:ios` | The iPhone checks and the same journeys in WebKit, Safari's engine (`docs/frontend/IPHONE.md`) |
 | `seed:demo` | Synthetic demo data through the BFF |
 | `api:types` | Regenerate `src/lib/api/schema.d.ts` from the OpenAPI contract |
 
