@@ -3,16 +3,19 @@
 # plus archived WAL into THROWAWAY Docker resources named koraya-restore-test-*, starts that copy with WAL archiving
 # off (it must never write into the repository), then compares exact row counts table by table with the live
 # database. The application's containers and volumes are only read. Prints the measured duration.
+# UNLOGGED tables (rate_limit_window, V9: transient counters) are never in a physical backup, by PostgreSQL design:
+# they come back empty, so they are left out of the comparison.
 # Usage: ./restore-test.sh        (after ./backup.sh full has succeeded at least once)
 set -euo pipefail
+export MSYS_NO_PATHCONV=1   # Git Bash on Windows would rewrite the container paths; no effect elsewhere
 cd "$(dirname "$0")"
 [ -f backup.env ] || { echo "backups not configured (no backup.env)" >&2; exit 1; }
 P=koraya-restore-test
-IMAGE=koraya/postgres-backup:local
 PGBACKREST_REPO1_CIPHER_PASS="$(grep -E '^PGBACKREST_CIPHER_PASS=' .env | cut -d= -f2-)"
 export PGBACKREST_REPO1_CIPHER_PASS   # passed by name only: never on a command line
 live="$(docker compose ps -q postgres)"
 [ -n "$live" ] || { echo "the postgres service is not running" >&2; exit 1; }
+IMAGE="$(docker inspect "$live" -f '{{.Image}}')"   # the very image the live database runs
 net="$(docker inspect "$live" -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')"
 
 cleanup() { docker rm -f $P-db >/dev/null 2>&1 || true; docker volume rm -f $P-data >/dev/null 2>&1 || true; }
@@ -22,7 +25,8 @@ cleanup
 # Dollar quotes are SQL, not shell expansions.
 # shellcheck disable=SC2016
 counts='SELECT t.table_name || $$=$$ || (xpath($$/row/c/text()$$, query_to_xml(format($$SELECT count(*) AS c FROM public.%I$$, t.table_name), false, true, $$$$)))[1]::text
-        FROM information_schema.tables t WHERE t.table_schema = $$public$$ AND t.table_type = $$BASE TABLE$$ ORDER BY 1'
+        FROM information_schema.tables t JOIN pg_class c ON c.relname = t.table_name AND c.relnamespace = $$public$$::regnamespace
+        WHERE t.table_schema = $$public$$ AND t.table_type = $$BASE TABLE$$ AND c.relpersistence <> $$u$$ ORDER BY 1'
 
 start=$(date +%s)
 echo "$(date -u +%FT%TZ) restoring the latest backup into $P-data"
