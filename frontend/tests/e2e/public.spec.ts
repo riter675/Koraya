@@ -8,6 +8,9 @@ const SITE = [
   { path: "/fonctionnalites", h1: "De l’import au rapport.", photos: 0 },
   { path: "/transparence", h1: "Le doute se voit.", photos: 0 },
   { path: "/securite", h1: "Vos données, sous contrôle.", photos: 0 },
+  { path: "/mentions-legales", h1: "Mentions légales", photos: 0 },
+  { path: "/confidentialite", h1: "Confidentialité", photos: 0 },
+  { path: "/conditions", h1: "Conditions générales", photos: 0 },
 ];
 
 for (const { path, h1, photos } of SITE) {
@@ -70,11 +73,26 @@ test("dedicated pages keep the product's limits and announce fictional data", as
   for (const control of ["Sessions protégées", "Sept rôles", "Journal d’audit", "Clés d’API limitées", "Webhooks signés", "Vos données"]) await expect(page.getByRole("term").filter({ hasText: control })).toBeVisible();
 });
 
+test("the trial and the draft legal texts are announced as such", async ({ page }) => {
+  for (const path of ["/mentions-legales", "/confidentialite", "/conditions"]) {
+    await page.goto(path);
+    await expect(page.getByText("Projet de texte, version d’essai")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Ce qui reste à compléter avant l’ouverture" })).toBeVisible();
+    // An unfilled placeholder of the drafts must never reach the page.
+    expect(await page.getByRole("main").innerText()).not.toMatch(/[[\]]/);
+  }
+  await page.goto("/personnel");
+  await expect(page.getByText("Version d’essai", { exact: true })).toBeVisible();
+  await page.goto("/register");
+  await expect(page.getByRole("main").getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
+  await expect(page.getByRole("main").getByRole("link", { name: "Conditions générales" })).toHaveAttribute("href", "/conditions");
+});
+
 test("header and footer links open their page", async ({ page }) => {
   for (const landmark of ["Site", "Pied de page"]) {
     await page.goto("/transparence");
     const links = await page.getByRole("navigation", { name: landmark }).getByRole("link").evaluateAll((a) => a.map((e) => [e.textContent!, new URL((e as HTMLAnchorElement).href).pathname] as const));
-    expect(links.length).toBe(landmark === "Site" ? 4 : 7);
+    expect(links.length).toBe(landmark === "Site" ? 4 : 10);
     for (const [name, path] of links) {
       await page.goto("/transparence");
       await page.getByRole("navigation", { name: landmark }).getByRole("link", { name, exact: true }).click();

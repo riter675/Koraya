@@ -4,7 +4,7 @@ import { cx } from "@/lib/cx";
 import { FOOTER_GROUPS } from "./content";
 import { WRAP } from "./parts";
 
-/** Links are 44 px high or more. Legal pages will be listed here once their texts exist. */
+/** Links are 44 px high or more. */
 export function SiteFooter() {
   return (
     <footer className="bg-canvas text-navy">
@@ -13,7 +13,7 @@ export function SiteFooter() {
           <KorayaLogo size={30} />
           <p className="text-lg font-medium">Finance conçue pour vos ambitions.</p>
         </div>
-        <nav aria-label="Pied de page" className="mt-7 grid sm:mt-11 sm:grid-cols-3">
+        <nav aria-label="Pied de page" className="mt-7 grid sm:mt-11 sm:grid-cols-2 lg:grid-cols-4">
           {FOOTER_GROUPS.map((g) => (
             <div key={g.title} className="border-t border-line py-4 sm:py-5">
               <h2 className="text-sm font-bold tracking-normal text-muted">{g.title}</h2>
@@ -24,6 +24,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="mt-6 space-y-1.5 leading-relaxed sm:mt-8">
+          <p className="font-bold">KORAYA est en version d’essai : il vous montre ce que sera le service avant son ouverture.</p>
           <p>KORAYA n’exécute aucun paiement et ne détient aucun fonds.</p>
           <p className="text-muted">Aperçus d’interface : données fictives.</p>
           <p className="text-muted">© {new Date().getUTCFullYear()} KORAYA</p>

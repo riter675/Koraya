@@ -121,6 +121,8 @@ services:
       PUSH_ENABLED: ${PUSH_ENABLED:-false}
       PUSH_EXPO_ACCESS_TOKEN: ${PUSH_EXPO_ACCESS_TOKEN:-}
       RETENTION_ENABLED: "true"
+      # KORAYA Personnel (decision D3): closed unless .env says PERSONAL_ENABLED=true.
+      PERSONAL_ENABLED: ${PERSONAL_ENABLED:-false}
       # Requests reach the API through Caddy only (no published port); Tomcat trusts X-Forwarded-For from it.
       FORWARD_HEADERS_STRATEGY: native
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError

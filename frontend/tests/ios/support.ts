@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 
-export const PUBLIC_PAGES = ["/", "/personnel", "/entreprise", "/fonctionnalites", "/transparence", "/securite", "/login", "/register", "/forgot-password"];
+export const PUBLIC_PAGES = ["/", "/personnel", "/entreprise", "/fonctionnalites", "/transparence", "/securite", "/mentions-legales", "/confidentialite", "/conditions", "/login", "/register", "/forgot-password"];
 export const ORG_PAGES = ["", "/transactions", "/imports", "/imports/new", "/reconciliation", "/expenses", "/expenses/new", "/budgets", "/reports", "/suppliers", "/sources", "/members", "/audit", "/settings", "/developers"];
 export const PERSONAL_PAGES = ["", "/comptes", "/historique", "/analyse", "/profil"];
 

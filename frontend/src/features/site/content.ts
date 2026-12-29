@@ -37,8 +37,15 @@ export const MENU_LINKS: readonly SiteLink[] = [
   HEADER_LINKS[3]!,
 ];
 
+export const LEGAL_LINKS: readonly SiteLink[] = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/conditions", label: "Conditions générales" },
+];
+
 export const FOOTER_GROUPS: readonly { title: string; links: readonly SiteLink[] }[] = [
   { title: "Produits", links: HEADER_LINKS.slice(0, 3) },
   { title: "Confiance", links: MENU_LINKS.slice(3) },
   { title: "Compte", links: [{ href: "/login", label: "Se connecter" }, { href: "/register", label: "Créer un compte" }] },
+  { title: "Informations légales", links: LEGAL_LINKS },
 ];

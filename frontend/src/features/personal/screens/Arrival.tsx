@@ -1,5 +1,6 @@
 "use client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ModularCubeMark } from "@/components/brand/ModularCubeMark";
@@ -67,6 +68,9 @@ export function Arrival({ space }: { space: PersonalSpace | null }) {
           <p className="ps-support">
             Ni votre employeur, ni les membres de vos entreprises KORAYA. Il est séparé de KORAYA Entreprise et
             s&apos;efface si vous fermez votre compte.
+          </p>
+          <p className="ps-support">
+            KORAYA est en version d&apos;essai : gardez vos relevés et vos reçus. <Link href="/confidentialite" className="ps-story-link">Confidentialité</Link>
           </p>
         </Screen>
       );
