@@ -1,7 +1,7 @@
 plugins {
     kotlin("jvm") version "2.3.21"
     kotlin("plugin.spring") version "2.3.21"
-    id("org.springframework.boot") version "4.1.3"
+    id("org.springframework.boot") version "4.1.4"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -20,7 +20,7 @@ java {
 
 repositories { mavenCentral() }
 
-// Security override of the Boot 4.1.3 BOM: OpenTelemetry 1.62.0 has CVE-2026-118259 (quadratic CPU in W3C
+// Security override of the Boot 4.1.4 BOM: OpenTelemetry 1.62.0 has CVE-2026-118259 (quadratic CPU in W3C
 // tracestate parsing; the header comes from callers). Remove once the Boot BOM ships >= 1.67.0.
 extra["opentelemetry.version"] = "1.67.0"
 
