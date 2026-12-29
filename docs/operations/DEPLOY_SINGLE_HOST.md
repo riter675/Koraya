@@ -132,16 +132,27 @@ Brevo (section 5) pour envoyer depuis `noreply@<domaine>`.
 
 1. Dans B2 : **Create a bucket** `koraya-backups-<suffixe>` (noms uniques au niveau mondial), **privé**,
    **Object Lock activé**, rétention par défaut **7 jours** (mode Governance). Noter l'endpoint affiché
-   (`s3.<région>.backblazeb2.com`).
+   (`s3.<région>.backblazeb2.com`). *Lifecycle* : garder les anciennes versions 14 jours, sinon les sauvegardes
+   expirées par pgBackRest restent stockées comme versions masquées.
 2. **Application Keys > Add a new application key** : accès **à ce seul bucket**, lecture et écriture.
 3. Sur le serveur :
    ```bash
    cd ~/Koraya/deploy/single-host
    cp backup.env.example backup.env && chmod 600 backup.env   # bucket, endpoint, région, clé, secret
    echo 'PG_ARCHIVE_COMMAND=pgbackrest --stanza=koraya archive-push %p' >> .env
-   ./deploy.sh && ./backup.sh full && ./backup.sh info
+   docker tag koraya/postgres-backup:local koraya/postgres-backup:before-backups   # retour en arrière
+   docker compose build postgres
+   docker compose up -d --no-deps --wait postgres      # redémarre la base seule : courte coupure
+   ./backup.sh full && ./backup.sh info
    ./restore-test.sh
    ```
+
+**Ne pas passer par `deploy.sh` pour activer les sauvegardes** : il reconstruit aussi l'API et le site à partir de la
+branche extraite et les met en production.
+
+Retour en arrière : retirer `PG_ARCHIVE_COMMAND` de `.env`, renommer `backup.env`, puis
+`docker tag koraya/postgres-backup:before-backups koraya/postgres-backup:local` et
+`docker compose up -d --no-deps --wait postgres`. Les données ne sont pas touchées.
 
 Les sauvegardes sont **chiffrées avant l'envoi** (`PGBACKREST_CIPHER_PASS`) : Backblaze ne voit pas les données.
 Planification (posée par `setup-server.sh`) : différentielle chaque jour à 02:00 UTC, complète le dimanche, WAL
@@ -149,7 +160,8 @@ archivés en continu. Journal : `/var/log/koraya-backup.log`.
 
 `restore-test.sh` restaure la dernière sauvegarde et les WAL archivés depuis le bucket dans des ressources jetables
 (`koraya-restore-test-*`), démarre la copie **sans archivage**, puis compare le nombre exact de lignes de chaque
-table avec la base en ligne, et affiche la durée. À lancer après la première sauvegarde, puis chaque mois.
+table avec la base en ligne, et affiche la durée. Les tables `UNLOGGED` (`rate_limit_window`, compteurs éphémères)
+sont exclues : PostgreSQL ne les sauvegarde jamais. À lancer après la première sauvegarde, puis chaque mois.
 
 Testé le 10/12/2026 contre un serveur S3 local en TLS (SeaweedFS) : sauvegarde complète et différentielle, archivage
 WAL, restauration de 2 000 lignes dont 1 000 présentes uniquement dans les WAL archivés, copie prête en 10 s ; une
