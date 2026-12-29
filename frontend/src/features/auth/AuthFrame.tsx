@@ -30,10 +30,10 @@ export function AuthFrame({ title, intro, eyebrow, children, footer, wide = fals
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="px-5 pt-6 sm:px-10 lg:hidden">
-          <Link href="/" className="inline-block rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo size={28} /></Link>
+        <header className="k-gutter pt-[calc(1rem+var(--k-safe-top))] lg:hidden">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo size={28} /></Link>
         </header>
-        <main id="main" className="flex flex-1 flex-col px-5 py-8 sm:px-10 lg:px-14">
+        <main id="main" className="flex flex-1 flex-col k-gutter py-8 lg:px-14">
           <div className={`mx-auto flex w-full ${wide ? "max-w-[30rem]" : "max-w-[25rem]"} flex-1 flex-col sm:justify-center lg:py-10`}>
             {eyebrow ? <p className="mb-2 text-sm font-bold text-link">{eyebrow}</p> : null}
             <h1 className="text-[2.25rem] leading-tight text-navy sm:text-[2.75rem]">{title}</h1>

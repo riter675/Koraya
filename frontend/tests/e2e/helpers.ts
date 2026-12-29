@@ -33,6 +33,9 @@ export async function expectAccessible(page: Page, label: string) {
 export function watchConsole(page: Page) {
   const problems: string[] = [];
   page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy|Uncaught/i.test(m.text())) problems.push(m.text().slice(0, 200)); });
-  page.on("pageerror", (e) => problems.push(`pageerror: ${e.message.slice(0, 200)}`));
+  // WebKit reports a request of the page's own origin that a navigation cancelled as an « access control » error;
+  // cross-origin rules never apply to that origin, so only that message, for that origin, is left out.
+  const cancelled = /^\/localhost:\d+\/\S* due to access control checks\.$/;
+  page.on("pageerror", (e) => { if (!cancelled.test(e.message)) problems.push(`pageerror: ${e.message.slice(0, 200)}`); });
   return problems;
 }

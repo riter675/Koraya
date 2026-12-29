@@ -82,7 +82,7 @@ export function MembersPage() {
                       {canManage && !self ? (
                         <select id={`role-${m.userId}`} value={m.role} disabled={changeRole.isPending}
                           onChange={(e) => changeRole.mutate({ userId: m.userId!, role: e.target.value as Role })}
-                          className="k-select h-11 rounded-md border border-field bg-surface pl-3 text-sm">
+                          className="k-select h-11 rounded-md border border-field bg-surface pl-3 text-base lg:text-sm">
                           {ROLES_BY_RANK.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                         </select>
                       ) : <span>{ROLE_LABELS[m.role ?? ""] ?? m.role}</span>}

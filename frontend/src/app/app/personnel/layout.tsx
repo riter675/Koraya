@@ -10,7 +10,12 @@ import { requirePersonalAccess } from "@/lib/server/personal";
 import "./personal.css";
 
 export const metadata: Metadata = { title: "Personnel", robots: { index: false, follow: false } };
-export const viewport: Viewport = { viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0c211b" }, { color: "#fcfaf3" }] };
+const DARK = "#0c211b", LIGHT = "#fcfaf3";
+/** The browser bars take the ground of the chosen theme; « Automatique » follows the phone. */
+export async function generateViewport(): Promise<Viewport> {
+  const theme = parsePersonalTheme((await cookies()).get(PERSONAL_THEME_COOKIE)?.value);
+  return { themeColor: theme === "auto" ? [{ media: "(prefers-color-scheme: dark)", color: DARK }, { color: LIGHT }] : theme === "dark" ? DARK : LIGHT };
+}
 
 /**
  * KORAYA Personnel (D5): its own route, layout and theme. The server asks the backend first (D3): when the feature is

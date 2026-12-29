@@ -61,7 +61,7 @@ export function CategoriesDialog({ orgId, open, onClose }: { orgId: string; open
   return (
     <Dialog open={open} onClose={() => { setMode(null); onClose(); }} title="Catégories" wide
       description="Renommer une catégorie met à jour son libellé partout. L'archiver la retire des choix sans modifier les transactions, sauf si vous les réaffectez explicitement.">
-      <label className="mb-2 flex items-center justify-end gap-2 text-sm text-ink">
+      <label className="mb-2 flex min-h-11 items-center justify-end lg:min-h-0 gap-2 text-sm text-ink">
         <input type="checkbox" className="size-4 accent-forest" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Afficher les archivées
       </label>
       <ul className="mb-5 flex max-h-80 flex-col divide-y divide-line overflow-y-auto rounded-sm border border-line">

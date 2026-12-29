@@ -51,7 +51,7 @@ export function ExpensesPage() {
           <option value="">Tous</option>
           {suppliers.data?.items?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </SelectField>
-        <label className="flex h-10 items-center gap-2 text-sm">
+        <label className="flex h-11 items-center gap-2 text-sm lg:h-10">
           <input type="checkbox" className="size-4 accent-forest" checked={state.mine === "true"} onChange={(e) => set({ mine: e.target.checked ? "true" : null })} />
           Mes dépenses uniquement
         </label>

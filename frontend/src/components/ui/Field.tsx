@@ -2,8 +2,9 @@ import { Eye, EyeOff, CircleAlert } from "lucide-react";
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "@/lib/cx";
 
+// 16 px on phones and tablets: Safari on iPhone zooms the page into any focused field whose text is smaller.
 const CONTROL =
-  "w-full rounded-sm border border-field bg-surface px-3.5 text-sm text-ink placeholder:text-muted/80 " +
+  "w-full min-w-0 rounded-sm border border-field bg-surface px-3.5 text-base text-ink lg:text-sm placeholder:text-muted/80 " +
   "transition-[border-color,box-shadow] duration-[var(--duration-micro)] hover:border-ink/60 " +
   "focus:border-focus focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus " +

@@ -97,7 +97,7 @@ export function ReportsPage() {
           </SelectField>
         ) : null}
         {report !== "reconciliation" ? (
-          <label className="flex h-10 items-center gap-2 text-sm">
+          <label className="flex h-11 items-center gap-2 text-sm lg:h-10">
             <input type="checkbox" className="size-4 accent-forest" checked={f.includeInternalBooks} onChange={(e) => setF({ ...f, includeInternalBooks: e.target.checked })} />
             Inclure les livres internes
           </label>
@@ -125,8 +125,8 @@ function Nature({ nature, generatedAt }: { nature?: string; generatedAt?: string
 function ViewToggle({ table, onChange }: { table: boolean; onChange: (t: boolean) => void }) {
   return (
     <div className="inline-flex gap-1 rounded-md bg-ivory p-1 text-sm" role="group" aria-label="Présentation">
-      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("min-h-9 rounded-sm px-3", !table ? "bg-strong font-bold text-on-strong" : "text-muted hover:text-navy")}>Graphique</button>
-      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("min-h-9 rounded-sm px-3", table ? "bg-strong font-bold text-on-strong" : "text-muted hover:text-navy")}>Tableau</button>
+      <button type="button" aria-pressed={!table} onClick={() => onChange(false)} className={cx("min-h-11 rounded-sm px-3 lg:min-h-9", !table ? "bg-strong font-bold text-on-strong" : "text-muted hover:text-navy")}>Graphique</button>
+      <button type="button" aria-pressed={table} onClick={() => onChange(true)} className={cx("min-h-11 rounded-sm px-3 lg:min-h-9", table ? "bg-strong font-bold text-on-strong" : "text-muted hover:text-navy")}>Tableau</button>
     </div>
   );
 }

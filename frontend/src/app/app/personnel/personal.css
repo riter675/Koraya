@@ -41,10 +41,10 @@
 
   --ps-gutter: 20px;
   /* Side margin of the page: the column stays readable on a tablet while coloured bands reach the edges. */
-  --ps-side: max(20px, calc((100vw - 640px) / 2));
+  --ps-side: max(20px, calc((100vw - 640px) / 2), var(--k-safe-x));
   --ps-tabbar-h: 64px;
-  --ps-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --ps-safe-top: env(safe-area-inset-top, 0px);
+  --ps-safe-bottom: var(--k-safe-bottom);
+  --ps-safe-top: var(--k-safe-top);
 
   color-scheme: light;
   background: var(--ps-ground);
@@ -122,6 +122,10 @@
   }
 }
 
+/* The ground shown when a page is pulled past its edge follows the chosen theme. */
+html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c211b; }
+@media (prefers-color-scheme: dark) { html:has([data-space="personal"][data-personal-theme="auto"]) { background: #0c211b; } }
+
 [data-space="personal"] :focus-visible {
   outline: 2px solid var(--ps-focus);
   outline-offset: 2px;
@@ -150,7 +154,7 @@
  * and the page takes the width of the screen (1200 px at most).
  */
 [data-space="personal"] .ps-shell { min-height: 100dvh; }
-[data-space="personal"] .ps-main { container-type: inline-size; width: 100%; padding: 20px var(--ps-side) calc(var(--ps-tabbar-h) + 32px + var(--ps-safe-bottom)); }
+[data-space="personal"] .ps-main { container-type: inline-size; width: 100%; padding: calc(20px + var(--ps-safe-top)) var(--ps-side) calc(var(--ps-tabbar-h) + 32px + var(--ps-safe-bottom)); }
 [data-space="personal"] .ps-main:focus { outline: none; }
 [data-space="personal"] .ps-topline { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: calc(8px + var(--ps-safe-top)) var(--ps-side) 0; }
 [data-space="personal"] .ps-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.0625rem; letter-spacing: .01em; color: inherit; text-decoration: none; }
@@ -165,7 +169,7 @@
 [data-space="personal"] .ps-tabbar {
   position: fixed; inset: auto 0 0 0; z-index: 30;
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center;
-  height: calc(var(--ps-tabbar-h) + var(--ps-safe-bottom)); padding: 0 8px var(--ps-safe-bottom);
+  height: calc(var(--ps-tabbar-h) + var(--ps-safe-bottom)); padding: 0 max(8px, var(--k-safe-x)) var(--ps-safe-bottom);
   background: var(--ps-ground); border-top: 1px solid var(--ps-rule);
 }
 [data-space="personal"] .ps-tab {
@@ -200,7 +204,7 @@
 }
 
 @media (min-width: 900px) {
-  [data-space="personal"] { --ps-side: max(32px, calc((100vw - 1200px) / 2)); }
+  [data-space="personal"] { --ps-side: max(32px, calc((100vw - 1200px) / 2), var(--k-safe-x)); }
   [data-space="personal"] .ps-main { padding: 40px var(--ps-side) 64px; }
   [data-space="personal"] .ps-shell[data-nav="on"] .ps-topline { display: none; }
   [data-space="personal"] .ps-tabbar {
@@ -266,10 +270,10 @@
   animation: ps-fade-in 220ms linear forwards; opacity: 0;
 }
 [data-space="personal"] .ps-sheet {
-  position: fixed; z-index: 41; left: 50%; bottom: 0; width: min(100%, 560px); translate: -50% 0;
+  position: fixed; z-index: 41; left: 50%; bottom: var(--k-keyboard); width: min(100%, 560px); translate: -50% 0;
   background: var(--ps-surface); color: var(--ps-ink); border-radius: 24px 24px 0 0; box-shadow: var(--ps-sheet-shadow);
   padding: 8px var(--ps-gutter) calc(24px + var(--ps-safe-bottom));
-  max-height: calc(100dvh - 64px); overflow: auto; overscroll-behavior: contain;
+  max-height: calc(100dvh - 64px - var(--k-keyboard)); overflow: auto; overscroll-behavior: contain;
   animation: ps-sheet-in 240ms var(--ps-ease-sheet-in);
   touch-action: pan-y;
 }
@@ -278,8 +282,10 @@
 [data-space="personal"] .ps-sheet[data-closing="true"] { animation: ps-sheet-out 180ms var(--ps-ease-sheet-out) forwards; }
 [data-space="personal"] .ps-grabber {
   display: block; width: 40px; height: 5px; border-radius: 999px; background: var(--ps-boundary);
-  margin: 4px auto 12px; border: 0; padding: 0; cursor: grab;
+  margin: 4px auto 12px; border: 0; padding: 0; cursor: grab; position: relative; touch-action: none;
 }
+/* Drawn 5 px high, held anywhere in 44 px. touch-action: none, or Safari takes the drag for a scroll. */
+[data-space="personal"] .ps-grabber::after { content: ""; position: absolute; inset: -12px -32px -27px; }
 /* On a wide screen the sheet is a dialog in the middle of the page. */
 @media (min-width: 900px) {
   [data-space="personal"] .ps-sheet { bottom: 50%; translate: -50% 50%; border-radius: 24px; padding: 24px 32px 32px; animation-name: ps-dialog-in; }
@@ -366,7 +372,7 @@
 /* ------------------------------------------------------------------ arrival (P3.1) */
 
 /* Without navigation there is no room to keep for the tab bar; the arrival fills exactly one screen. */
-[data-space="personal"] .ps-shell[data-nav="off"] .ps-main { padding-bottom: calc(24px + var(--ps-safe-bottom)); max-width: 560px; margin-inline: auto; padding-inline: 20px; }
+[data-space="personal"] .ps-shell[data-nav="off"] .ps-main { padding-top: 20px; padding-bottom: calc(24px + var(--ps-safe-bottom)); max-width: 560px; margin-inline: auto; padding-inline: 20px; }
 [data-space="personal"] .ps-shell[data-nav="off"] .ps-topline { max-width: 560px; margin-inline: auto; padding-inline: 20px; }
 [data-space="personal"] .ps-arrival { min-height: calc(100dvh - 100px - var(--ps-safe-top) - var(--ps-safe-bottom)); display: flex; flex-direction: column; gap: 24px; }
 [data-space="personal"] .ps-arrival-body { display: grid; gap: 14px; align-content: start; }
@@ -404,7 +410,7 @@
 [data-space="personal"] [data-module="night"] { --ps-kind: var(--ps-kind-fx); }
 [data-space="personal"] .ps-select-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--ps-rule); font-size: 0.9375rem; }
 [data-space="personal"] .ps-select-row select, [data-space="personal"] .ps-select-row input {
-  min-height: 44px; border: 0; background: transparent; color: var(--ps-ink); font: 600 0.9375rem var(--font-sans); text-align: right;
+  min-height: 44px; border: 0; background: transparent; color: var(--ps-ink); font: 600 1rem var(--font-sans); text-align: right;
 }
 [data-space="personal"] .ps-amount { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-height: 64px; }
 [data-space="personal"] .ps-amount output { font-family: var(--font-display); font-size: min(3.5rem, 14cqi); font-weight: 400; letter-spacing: -.035em; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; text-align: center; }
@@ -711,7 +717,7 @@
 
 /* A focused control is never left under the fixed tab bar (WCAG 2.4.11): scrolling to it keeps the bar's height free. */
 @media (max-width: 899px) {
-  html:has([data-space="personal"] .ps-shell[data-nav="on"]) { scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px); }
+  html:has([data-space="personal"] .ps-shell[data-nav="on"]) { scroll-padding-bottom: calc(64px + var(--k-safe-bottom) + 16px); }
 }
 
 /*

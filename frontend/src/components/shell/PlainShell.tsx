@@ -8,13 +8,13 @@ import { KorayaLogo } from "@/components/brand/KorayaLogo";
 export function PlainShell({ children, back }: { children: ReactNode; back?: { href: string; label: string } }) {
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 md:px-8">
-          <Link href="/app" aria-label="KORAYA, mes organisations"><KorayaLogo size={26} /></Link>
+      <header className="border-b border-line bg-surface pt-[var(--k-safe-top)]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between k-gutter-app py-2.5">
+          <Link href="/app" aria-label="KORAYA, mes organisations" className="flex min-h-11 items-center"><KorayaLogo size={26} /></Link>
           {back ? <Link href={back.href} className="inline-flex items-center gap-1.5 text-sm min-h-11 text-link hover:underline"><ArrowLeft aria-hidden className="size-4" />{back.label}</Link> : null}
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8 md:px-8">{children}</main>
+      <main id="main" className="mx-auto max-w-5xl k-gutter-app py-8">{children}</main>
     </div>
   );
 }

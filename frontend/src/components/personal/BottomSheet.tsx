@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { currentOpener } from "@/lib/opener";
 
 type Detent = "medium" | "large";
 
@@ -45,7 +46,7 @@ function SheetBody({ onClose, title, children, detent = "medium", footer }: Prop
   }, [closing, onClose]);
 
   useEffect(() => {
-    restore.current = document.activeElement as HTMLElement | null;
+    restore.current = currentOpener();
     const node = ref.current;
     (node?.querySelector<HTMLElement>("[data-autofocus]") ?? focusables(node)[0] ?? node)?.focus();
     const prev = document.body.style.overflow;

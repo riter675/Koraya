@@ -62,7 +62,7 @@ function FaqList() {
           <span className="sr-only">Rechercher dans les questions</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher : import, budget, mot de passe…"
-            className="h-11 w-full rounded-sm border border-field bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-muted/80 focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none" />
+            className="h-11 w-full rounded-sm border border-field bg-surface pr-3 pl-9 text-base text-ink lg:text-sm placeholder:text-muted/80 focus:border-forest focus:shadow-[0_0_0_4px_var(--color-focus-halo)] focus:outline-none" />
         </label>
       </div>
       {groups.length === 0 ? (

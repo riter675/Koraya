@@ -94,7 +94,7 @@ export function OverviewPage() {
         <section aria-labelledby="imports">
           <div className="mb-3 flex items-baseline justify-between border-b border-line pb-3">
             <h2 id="imports" className="font-display text-2xl text-navy">Derniers imports</h2>
-            <Link href={`${base}/imports`} className="text-sm text-link hover:underline">Tous les imports</Link>
+            <Link href={`${base}/imports`} className="inline-flex min-h-11 items-center text-sm text-link hover:underline lg:min-h-0">Tous les imports</Link>
           </div>
           <Panel>
             {imports.isPending ? <div className="p-4"><Skeleton className="h-20" /></div> : (imports.data?.items ?? []).length === 0 ? (

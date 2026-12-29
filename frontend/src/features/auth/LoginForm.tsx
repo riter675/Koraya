@@ -61,8 +61,8 @@ export function LoginForm() {
         ) : null}
         <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="username" placeholder="nom@entreprise.com" required error={errors.email?.message} {...register("email")} />
         <PasswordField label="Mot de passe" autoComplete="current-password" required error={errors.password?.message} {...register("password")} />
-        <div className="-mt-2 flex justify-end">
-          <Link href="/forgot-password" className="text-sm font-medium text-link underline-offset-4 hover:underline">Mot de passe oublié ?</Link>
+        <div className="-mt-4 flex justify-end lg:-mt-2">
+          <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline-offset-4 hover:underline lg:min-h-0">Mot de passe oublié ?</Link>
         </div>
         <Button type="submit" size="lg" loading={isSubmitting} className="w-full">Se connecter</Button>
       </form>

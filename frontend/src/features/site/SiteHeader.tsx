@@ -17,7 +17,7 @@ export async function SiteHeader({ tone = "paper", current }: { tone?: "paper" |
   const light = tone !== "paper";
   const link = "inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline";
   return (
-    <header className={cx(light ? "k-dark text-on-hero" : "text-navy", tone === "dark" && "bg-hero", tone === "photo" && "absolute inset-x-0 top-0 z-10")}>
+    <header className={cx("pt-[var(--k-safe-top)]", light ? "k-dark text-on-hero" : "text-navy", tone === "dark" && "bg-hero", tone === "photo" && "absolute inset-x-0 top-0 z-10")}>
       <div className={cx(WRAP, "flex min-h-16 items-center gap-6 whitespace-nowrap lg:min-h-23 lg:gap-5 xl:gap-9")}>
         <Link href="/" aria-label="KORAYA, accueil" className="mr-auto flex min-h-11 items-center lg:mr-2 xl:mr-7"><KorayaLogo tone={light ? "dark" : "light"} size={30} /></Link>
         <nav aria-label="Site" className="hidden gap-5 lg:mr-auto lg:flex xl:gap-8">

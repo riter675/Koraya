@@ -118,7 +118,7 @@ input type, `SelectField`, `TextAreaField`; label, hint, error with icon and req
 
 - Skip link, landmarks, one `h1` per page, labelled navigation.
 - Visible focus (`:focus-visible`: blue ring on light, pale ring on dark blocks), `prefers-reduced-motion` respected.
-- Interactive targets ≥ 24 × 24 px (2.5.8), checked by axe.
+- Interactive targets ≥ 24 × 24 px (2.5.8), checked by axe; 44 × 44 px below `lg` (see `IPHONE.md`).
 - Errors announced and linked to their field (`aria-describedby`, `aria-invalid`).
 - Tabs (`components/ui/Tabs`) follow the ARIA tabs pattern: one tab stop, arrow keys / Home / End move and
   activate. Dialogs have a name and description.

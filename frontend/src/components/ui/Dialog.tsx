@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { currentOpener } from "@/lib/opener";
 
 interface Props {
   open: boolean;
@@ -18,7 +19,7 @@ interface Props {
  */
 export function Dialog({ open, onClose, title, description, children, footer, wide }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const opener = useRef<Element | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descId = useId();
 
@@ -26,11 +27,11 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      opener.current = document.activeElement;
+      opener.current = currentOpener();
       d.showModal();
     } else if (!open && d.open) {
       d.close();
-      if (opener.current instanceof HTMLElement) opener.current.focus();
+      opener.current?.focus();
     }
   }, [open]);
 
@@ -40,10 +41,10 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-scrim/50`}
+      className={`bottom-[var(--k-keyboard)] m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-scrim/50`}
     >
       {open ? (
-        <div className="flex max-h-[85vh] flex-col">
+        <div className="k-dialog-body flex flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
             <div>
               <h2 id={titleId} className="k-section text-navy">{title}</h2>
@@ -53,7 +54,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
               <X aria-hidden className="size-5" />
             </button>
           </header>
-          <div className="overflow-y-auto px-6 py-5">{children}</div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-5 max-sm:px-5">{children}</div>
           {footer ? <footer className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">{footer}</footer> : null}
         </div>
       ) : null}

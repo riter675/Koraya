@@ -106,6 +106,18 @@
   --breakpoint-2xl: 96rem;
 }
 
+/*
+ * Room taken by the device: the home indicator, the notch or Dynamic Island (on both sides in landscape) and the
+ * on-screen keyboard. Every page is drawn edge to edge (viewport-fit=cover), so shells and fixed elements add these.
+ * --k-keyboard is measured by useKeyboardInset.
+ */
+:root {
+  --k-safe-top: env(safe-area-inset-top, 0px);
+  --k-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --k-safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --k-keyboard: 0px;
+}
+
 @layer base {
   html {
     color: var(--color-ink);
@@ -188,7 +200,20 @@
   :is([data-theme="signature"], [data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-light { display: none; }
   /* The active tab's rule slides under the chosen label (position measured by useIndicator). */
   .k-tabs { position: relative; }
-  .k-shortcuts { position: fixed; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .k-shortcuts { position: fixed; padding-inline: var(--k-safe-x); padding-bottom: var(--k-safe-bottom); }
+  /* Page side margins: never narrower than the notch in landscape. */
+  .k-gutter { padding-inline: max(1.25rem, var(--k-safe-x)); }
+  .k-gutter-app { padding-inline: max(1rem, var(--k-safe-x)); }
+  @media (min-width: 40rem) { .k-gutter { padding-inline: max(2.5rem, var(--k-safe-x)); } }
+  @media (min-width: 48rem) { .k-gutter-app { padding-inline: max(2rem, var(--k-safe-x)); } }
+  /* A small control drawn small but touched at 44 px. */
+  .k-hit { position: relative; }
+  .k-hit::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+  /* Notifications stay clear of the shortcut bar and the home indicator. */
+  .k-toasts { bottom: calc(1rem + var(--k-safe-bottom)); }
+  @media (max-width: 63.99rem) { :root:has(.k-shortcuts) .k-toasts { bottom: calc(4.5rem + var(--k-safe-bottom)); } }
+  /* Dialogs keep to the height left by the browser bars and the keyboard. */
+  .k-dialog-body { max-height: min(85dvh, calc(100dvh - var(--k-keyboard) - 2rem)); }
   .k-tabs::after {
     content: "";
     position: absolute;
@@ -282,6 +307,27 @@
 }
 dialog[open] {
   animation: k-dialog-in var(--duration-transition) var(--ease-architect) both;
+}
+/* Outside the layers: these replace utilities the sidebar shares with the desktop. */
+.k-drawer-panel { width: min(calc(18rem + env(safe-area-inset-left, 0px)), 85%); }
+.k-drawer-panel > .k-shell { padding-left: max(0.75rem, env(safe-area-inset-left, 0px)); }
+/* A compact phone, or any phone on its side, is too short for a pinned header and footer: the whole drawer scrolls. */
+@media (max-height: 42rem) {
+  .k-drawer-panel > .k-shell { overflow-y: auto; overscroll-behavior: contain; }
+  .k-drawer-panel [data-nav-scroll] { flex: none; overflow: visible; mask-image: none; }
+}
+/* The drawer opens at once, as the page's own navigation. */
+dialog.k-drawer[open] { animation: none; }
+/* The page behind an open dialog does not scroll (Safari lets a finger move it). */
+@media (max-width: 63.99rem) {
+  html:has(dialog:modal) { overflow: hidden; }
+  /* A focused control is never left under the fixed shortcut bar (WCAG 2.4.11). */
+  html:has(.k-shortcuts) { scroll-padding-bottom: calc(4.5rem + var(--k-safe-bottom)); }
+}
+/* Safari on iPhone sizes and centres a date field by its own rules: same box and alignment as the other fields. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] { -webkit-appearance: none; appearance: none; min-inline-size: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: start; }
 }
 dialog[open]::backdrop {
   animation: k-fade-in var(--duration-transition) linear both;

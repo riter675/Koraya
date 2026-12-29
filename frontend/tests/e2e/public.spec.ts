@@ -154,11 +154,12 @@ test("text over the opening photograph keeps its contrast", async ({ page }) => 
     });
     expect(texts.length).toBeGreaterThan(2);
     await page.evaluate(() => { for (const e of document.querySelectorAll<HTMLElement>("h1, h1 ~ div p, header *")) e.style.visibility = "hidden"; });
-    const shot = (await page.screenshot()).toString("base64");
+    const shot = (await page.screenshot({ scale: "css" })).toString("base64"); // one pixel per CSS pixel, as the text boxes
     const failures = await page.evaluate(async ({ shot, texts }) => {
       const bytes = Uint8Array.from(atob(shot), (c) => c.charCodeAt(0));
       const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-      const g = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      const canvas = Object.assign(document.createElement("canvas"), { width: bitmap.width, height: bitmap.height });
+      const g = canvas.getContext("2d")!;
       g.drawImage(bitmap, 0, 0);
       const lum = (c: ArrayLike<number>) => [0.2126, 0.7152, 0.0722].reduce((s, k, i) => { const v = c[i]! / 255; return s + k * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0);
       return texts.map((t) => {

@@ -5,9 +5,9 @@ import { cx } from "@/lib/cx";
 import { MARKS } from "./content";
 
 /** Page column: 20 px margins on phones, 40 on tablets, 72 from 1024 px. */
-export const WRAP = "mx-auto w-full max-w-[90rem] px-5 sm:px-10 lg:px-18";
+export const WRAP = "mx-auto w-full max-w-[90rem] k-gutter lg:px-18";
 /** Left edge of the page column, for blocks whose other half bleeds to the screen edge. */
-export const WRAP_LEFT = "pl-5 sm:pl-10 lg:pl-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))]";
+export const WRAP_LEFT = "pl-[max(1.25rem,var(--k-safe-x))] sm:pl-[max(2.5rem,var(--k-safe-x))] lg:pl-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))]";
 
 const ACTION = "inline-flex min-h-14 items-center justify-center rounded-action px-6 text-center font-bold whitespace-nowrap transition-[background-color,transform] duration-[var(--duration-micro)] active:translate-y-px";
 const TONES = {

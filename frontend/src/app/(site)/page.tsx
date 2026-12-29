@@ -43,10 +43,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <HeroPhoto className="size-full object-cover object-[22%_50%] sm:object-[50%_100%] lg:object-[50%_90%]" />
             </div>
             <div className="lg:absolute lg:top-[38.5%] lg:left-[42.5%]">
-              <h1 className="absolute top-25 left-5 text-[clamp(3.5rem,18vw,5rem)] leading-[0.98] tracking-[-0.03em] text-on-hero sm:left-10 sm:text-[clamp(5rem,13vw,8.125rem)] lg:static lg:text-[clamp(5.5rem,9vw,8.125rem)] lg:leading-[0.96] lg:text-navy">
+              <h1 className="absolute top-25 left-[max(1.25rem,var(--k-safe-x))] text-[clamp(3.5rem,18vw,5rem)] leading-[0.98] tracking-[-0.03em] text-on-hero sm:left-[max(2.5rem,var(--k-safe-x))] sm:text-[clamp(5rem,13vw,8.125rem)] lg:static lg:text-[clamp(5.5rem,9vw,8.125rem)] lg:leading-[0.96] lg:text-navy">
                 D’où vient<br />ce chiffre ?
               </h1>
-              <div className="px-5 pt-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10 sm:pt-12 lg:mt-5 lg:block lg:p-0">
+              <div className="k-gutter pt-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:pt-12 lg:mt-5 lg:block lg:p-0">
                 <p className="max-w-[24rem] text-lg leading-snug font-medium text-navy sm:max-w-[19rem] lg:max-w-none">Chaque montant porte sa marque : importé, déclaré ou estimé.</p>
                 <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-0 sm:shrink-0 lg:mt-6">
                   <ActionLink href="/personnel">Pour moi</ActionLink>
@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 <div className="rounded-xl shadow-overlay"><PersonalHome /></div>
               </div>
             </div>
-            <ProductText id="personnel-title" title="Personnel" className="px-5 pt-6 pb-10 sm:px-10 sm:py-14 lg:px-18 xl:ml-[calc(19.75rem-7.5vw)] xl:p-0"
+            <ProductText id="personnel-title" title="Personnel" className="k-gutter pt-6 pb-10 sm:py-14 lg:px-18 xl:ml-[calc(19.75rem-7.5vw)] xl:p-0"
               action={<ActionLink href="/register">Créer un compte</ActionLink>} link={<ArrowLink href="/personnel">Découvrir Personnel</ArrowLink>}>
               Notez ce qui entre et ce qui sort. Voyez ce que vous avez gardé.
             </ProductText>
@@ -82,7 +82,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <div className="absolute top-[52%] right-4 w-[22rem] origin-top-right scale-[0.5] sm:top-[16%] sm:right-10 sm:scale-[0.7] xl:hidden"><BusinessOverview /></div>
             </div>
             <div className="hidden xl:absolute xl:top-[27.5rem] xl:right-[max(3.5rem,calc((100vw-90rem)/2+3.5rem))] xl:block xl:w-[min(53.75rem,60vw)]"><div className="rounded-xl shadow-overlay"><BusinessOverview /></div></div>
-            <ProductText id="entreprise-title" title="Entreprise" className="px-5 pt-6 pb-10 sm:px-10 sm:py-14 lg:px-18 xl:absolute xl:top-36 xl:left-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))] xl:w-[min(27rem,32vw)] xl:p-0"
+            <ProductText id="entreprise-title" title="Entreprise" className="k-gutter pt-6 pb-10 sm:py-14 lg:px-18 xl:absolute xl:top-36 xl:left-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))] xl:w-[min(27rem,32vw)] xl:p-0"
               action={<ActionLink href="/register" tone="mint">Créer un espace</ActionLink>} link={<ArrowLink href="/entreprise">Découvrir Entreprise</ArrowLink>}>
               Vos relevés, vos livres et vos dépenses, enfin d’accord.
             </ProductText>

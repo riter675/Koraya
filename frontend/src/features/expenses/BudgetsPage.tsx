@@ -74,7 +74,7 @@ export function BudgetsPage() {
             const h = statusOf(BUDGET_HEALTH, b.health);
             const cur = b.currency ?? currency;
             return (
-              <Panel key={b.id} className="flex flex-col gap-4 p-5">
+              <Panel key={b.id} className="flex min-w-0 flex-col gap-4 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="line-clamp-2 font-semibold break-words text-navy" title={b.name}>{b.name}</h2>

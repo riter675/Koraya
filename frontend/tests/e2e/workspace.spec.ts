@@ -3,13 +3,18 @@ import { expectAccessible, login, seed, watchConsole } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
-test("session stays server-side: HttpOnly cookie, nothing in web storage", async ({ page, context }) => {
+test("session stays server-side: HttpOnly cookie, nothing in web storage", async ({ page, context, browserName }) => {
   const s = seed();
+  const signedIn = page.waitForResponse((r) => r.url().endsWith("/bff/auth/login"));
   await login(page, s.approver);
+  const sent = (await (await signedIn).headersArray()).filter((h) => h.name.toLowerCase() === "set-cookie" && h.value.includes("koraya-session="));
+  expect(sent).toHaveLength(1);
+  expect(sent[0]!.value).toMatch(/; HttpOnly/i);
+  expect(sent[0]!.value).toMatch(/; SameSite=Lax/i);
   const cookies = await context.cookies();
   const session = cookies.find((c) => c.name.endsWith("koraya-session"));
   expect(session?.httpOnly).toBe(true);
-  expect(session?.sameSite).toBe("Lax");
+  if (browserName !== "webkit") expect(session?.sameSite).toBe("Lax"); // WebKit on Windows does not report it back; the header above does
   const storage = await page.evaluate(() => [Object.keys(window.localStorage), Object.keys(window.sessionStorage)]);
   expect(storage).toEqual([[], []]);
   const html = await page.content();

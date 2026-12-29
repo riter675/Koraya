@@ -12,7 +12,7 @@ const VARIANTS: Record<Variant, string> = {
   danger: "rounded-second bg-surface text-danger border border-danger/60 hover:bg-danger-soft",
   onDark: "rounded-action bg-hero-accent text-[#103f35] border border-hero-accent hover:bg-white",
 };
-const SIZES: Record<Size, string> = { sm: "min-h-9 px-3.5 text-sm gap-1.5", md: "min-h-11 px-5 text-sm gap-2", lg: "min-h-12 px-7 text-[0.9375rem] gap-2.5" };
+const SIZES: Record<Size, string> = { sm: "min-h-11 px-3.5 lg:min-h-9 text-sm gap-1.5", md: "min-h-11 px-5 text-sm gap-2", lg: "min-h-12 px-7 text-[0.9375rem] gap-2.5" };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

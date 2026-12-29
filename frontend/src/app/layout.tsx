@@ -33,10 +33,12 @@ export const metadata: Metadata = {
   description:
     "KORAYA centralise les relevés importés, rapproche les transactions, encadre les dépenses et garde une piste d'audit, pour les entreprises de la zone UEMOA.",
   applicationName: "KORAYA",
+  // Name under the icon when the site is added to an iPhone home screen; it keeps opening as an ordinary page.
+  appleWebApp: { capable: false, title: "KORAYA" },
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#103F35", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#103F35", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Every page renders per request so the CSP nonce set by proxy.ts reaches Next's scripts.

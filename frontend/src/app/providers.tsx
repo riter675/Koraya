@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { isApiError } from "@/lib/errors/api-error";
 import { ToastProvider } from "@/components/ui/Toast";
+import { useKeyboardInset } from "@/lib/useKeyboardInset";
 
 function makeClient() {
   return new QueryClient({
@@ -23,6 +24,7 @@ function makeClient() {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(makeClient);
+  useKeyboardInset();
   return (
     <QueryClientProvider client={client}>
       <ToastProvider>{children}</ToastProvider>

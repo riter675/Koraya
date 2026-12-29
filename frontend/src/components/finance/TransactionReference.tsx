@@ -13,7 +13,7 @@ export function TransactionReference({ value, label = "Référence", truncate = 
       <button
         type="button"
         onClick={() => { void navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}
-        className="inline-flex size-6 items-center justify-center rounded-xs text-muted hover:bg-canvas hover:text-navy" /* 24px: WCAG 2.5.8 target size */
+        className="k-hit inline-flex size-6 items-center justify-center rounded-xs text-muted hover:bg-canvas hover:text-navy" /* drawn at 24 px, touched at 44 px */
         aria-label={copied ? `${label} copiée` : `Copier ${label.toLowerCase()} ${value}`}
       >
         {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}

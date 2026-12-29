@@ -15,8 +15,8 @@ export function SiteMenu({ signedIn, current }: { signedIn: boolean; current?: s
   return (
     <div className="lg:hidden">
       <button type="button" aria-haspopup="dialog" onClick={() => ref.current?.showModal()} className={button}>Menu</button>
-      <dialog ref={ref} aria-label="Menu" className="k-dark m-0 h-dvh max-h-none w-full max-w-none bg-hero text-on-hero">
-        <div className="flex min-h-full flex-col px-5 pb-8 sm:px-10">
+      <dialog ref={ref} aria-label="Menu" className="k-dark m-0 h-dvh max-h-none overscroll-contain w-full max-w-none bg-hero text-on-hero">
+        <div className="flex min-h-full flex-col k-gutter pt-[var(--k-safe-top)] pb-[calc(2rem+var(--k-safe-bottom))]">
           <div className="flex min-h-16 items-center justify-between">
             <Link href="/" onClick={close} aria-label="KORAYA, accueil" className="flex min-h-11 items-center"><KorayaLogo tone="dark" size={30} /></Link>
             <button type="button" onClick={close} className={button}>Fermer</button>

@@ -407,7 +407,7 @@ test.describe("Personnel — the P2 fictional ledger", () => {
       await page.goto(s); await page.waitForLoadState("networkidle");
       for (let k = 0; k < 40; k++) {
         await page.keyboard.press("Tab");
-        const r = await page.evaluate(() => {
+        const measure = () => page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
           const cs = getComputedStyle(el);
@@ -416,6 +416,9 @@ test.describe("Personnel — the P2 fictional ledger", () => {
           const ring = (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none";
           return { name: (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40), under, ring };
         });
+        let r = await measure();
+        // Safari's engine scrolls to the focused control a moment after focusing it.
+        for (let i = 0; r?.under && i < 10; i++) { await page.waitForTimeout(50); r = await measure(); }
         if (!r) continue;
         expect(r.ring, `${s}: focus ring on « ${r.name} »`).toBe(true);
         expect(r.under, `${s}: « ${r.name} » hidden under the tab bar`).toBe(false);

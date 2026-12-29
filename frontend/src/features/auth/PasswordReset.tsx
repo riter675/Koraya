@@ -26,7 +26,7 @@ export function ForgotPassword() {
   }
   return (
     <AuthFrame eyebrow="Accès" title="Mot de passe oublié" intro="Nous envoyons un lien de réinitialisation valable 30 minutes."
-      footer={<Link href="/login" className="font-semibold text-link underline-offset-4 hover:underline">Revenir à la connexion</Link>}>
+      footer={<Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline lg:min-h-0">Revenir à la connexion</Link>}>
       {sent ? (
         <p role="status" className="text-sm text-ink">Si un compte existe pour <strong>{email}</strong>, un lien de réinitialisation vient d&apos;être envoyé.</p>
       ) : (
