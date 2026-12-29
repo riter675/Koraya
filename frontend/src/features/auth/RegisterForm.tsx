@@ -58,7 +58,7 @@ export function RegisterForm() {
   }
 
   return (
-    <AuthFrame wide eyebrow="Inscription" title="Créer un compte" intro="Vous pourrez ensuite créer votre organisation ou rejoindre celle qui vous a invité."
+    <AuthFrame wide eyebrow="Inscription" title="Créer un compte" intro="KORAYA est en version d’essai. Vous pourrez ensuite ouvrir votre espace Personnel, créer votre organisation ou rejoindre celle qui vous a invité."
       footer={<p>Déjà inscrit ? <Link href="/login" className="font-semibold text-link underline-offset-4 hover:underline">Se connecter</Link></p>}>
       <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <p className="-mt-2 text-xs text-muted">Les champs marqués <span aria-hidden className="text-danger">*</span><span className="sr-only">d&apos;un astérisque</span> sont obligatoires.</p>
@@ -67,11 +67,14 @@ export function RegisterForm() {
           <TextField label="Prénom" autoComplete="given-name" required error={errors.firstName?.message} {...register("firstName")} />
           <TextField label="Nom" autoComplete="family-name" required error={errors.lastName?.message} {...register("lastName")} />
         </div>
-        <TextField label="Adresse e-mail professionnelle" type="email" inputMode="email" autoComplete="email" placeholder="nom@entreprise.com" required error={errors.email?.message} {...register("email")} />
+        <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" placeholder="nom@exemple.com" required error={errors.email?.message} {...register("email")} />
         <TextField label="Téléphone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+228 90 00 00 00" hint="Facultatif. Format international, ex. +228 90 00 00 00" error={errors.phone?.message} {...register("phone")} />
         <PasswordField label="Mot de passe" autoComplete="new-password" required hint={`${PASSWORD_MIN} caractères minimum. Une phrase de passe est idéale.`} error={errors.password?.message} {...register("password")} />
         <PasswordField label="Confirmer le mot de passe" autoComplete="new-password" required error={errors.confirm?.message} {...register("confirm")} />
         <Button type="submit" size="lg" loading={isSubmitting} className="mt-1 w-full">{isSubmitting ? "Création du compte…" : "Créer le compte"}</Button>
+        <p className="text-sm leading-relaxed text-muted">
+          À lire avant de commencer : <Link href="/confidentialite" className="font-semibold text-link underline underline-offset-4">Confidentialité</Link> et <Link href="/conditions" className="font-semibold text-link underline underline-offset-4">Conditions générales</Link>, encore à l’état de projet.
+        </p>
       </form>
     </AuthFrame>
   );

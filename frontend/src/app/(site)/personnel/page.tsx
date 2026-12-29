@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SitePhoto } from "@/components/brand/SitePhoto";
 import { PersonalAccounts, PersonalAnalysis, PersonalHistory } from "@/features/site/excerpts/PersonalExcerpts";
-import { ActionLink, Note, PageIntro, WRAP } from "@/features/site/parts";
+import { ActionLink, Note, PageIntro, StatusTag, WRAP } from "@/features/site/parts";
 import { SiteHeader } from "@/features/site/SiteHeader";
 import { cx } from "@/lib/cx";
 
@@ -19,7 +19,7 @@ export default function PersonalPage() {
     <>
       <SiteHeader current="/personnel" />
       <main id="main">
-        <PageIntro title="Personnel" lead={LEAD} />
+        <PageIntro title="Personnel" lead={LEAD} tag={<StatusTag>Version d’essai</StatusTag>} />
         <SitePhoto name="abuja-telephone" priority sizes="100vw" className="h-[clamp(24rem,108vw,34rem)] w-full object-[50%_32%] sm:h-[min(75vw,40rem)] sm:object-[50%_22%] lg:h-[min(50vw,52rem)] lg:object-[50%_37%]" />
         <section aria-label="Les écrans de Personnel" className={cx(WRAP, "py-16 sm:py-24 lg:py-30")}>
           <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-15">

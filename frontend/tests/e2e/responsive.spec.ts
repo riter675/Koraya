@@ -8,7 +8,7 @@ async function noHorizontalOverflow(page: import("@playwright/test").Page, label
 }
 
 test("public and auth pages fit a phone", async ({ page }) => {
-  for (const path of ["/", "/personnel", "/entreprise", "/fonctionnalites", "/transparence", "/securite", "/login", "/register"]) {
+  for (const path of ["/", "/personnel", "/entreprise", "/fonctionnalites", "/transparence", "/securite", "/mentions-legales", "/confidentialite", "/conditions", "/login", "/register"]) {
     await page.goto(path);
     await noHorizontalOverflow(page, path);
   }
