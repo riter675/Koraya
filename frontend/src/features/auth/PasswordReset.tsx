@@ -30,7 +30,7 @@ export function ForgotPassword() {
       {sent ? (
         <p role="status" className="text-sm text-ink">Si un compte existe pour <strong>{email}</strong>, un lien de réinitialisation vient d&apos;être envoyé.</p>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
           <FormError error={error} />
           <TextField label="Adresse e-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <Button type="submit" size="lg" loading={busy} className="w-full">Envoyer le lien</Button>
@@ -84,7 +84,7 @@ export function ResetPassword() {
       {token === null ? (
         <p className="text-sm text-muted">Ce lien est incomplet. <Link href="/forgot-password" className="font-semibold text-link underline-offset-4 hover:underline">Demander un nouveau lien</Link>.</p>
       ) : (
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
           <FormError error={error} />
           <PasswordField label="Nouveau mot de passe" autoComplete="new-password" required value={pw} onChange={(e) => setPw(e.target.value)} error={fieldErr.pw} hint={`${PASSWORD_MIN} caractères minimum.`} />
           <PasswordField label="Confirmer" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} error={fieldErr.confirm} />

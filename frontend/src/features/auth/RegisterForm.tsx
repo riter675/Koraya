@@ -60,7 +60,7 @@ export function RegisterForm() {
   return (
     <AuthFrame wide eyebrow="Inscription" title="Créer un compte" intro="Vous pourrez ensuite créer votre organisation ou rejoindre celle qui vous a invité."
       footer={<p>Déjà inscrit ? <Link href="/login" className="font-semibold text-link underline-offset-4 hover:underline">Se connecter</Link></p>}>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <p className="-mt-2 text-xs text-muted">Les champs marqués <span aria-hidden className="text-danger">*</span><span className="sr-only">d&apos;un astérisque</span> sont obligatoires.</p>
         <FormError error={error} />
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">

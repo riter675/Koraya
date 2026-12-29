@@ -45,7 +45,7 @@ export function MfaForm() {
     <AuthFrame eyebrow="Sécurité" title="Vérification en deux étapes"
       intro={useRecovery ? "Saisissez l'un de vos codes de récupération. Chaque code ne sert qu'une fois." : "Saisissez le code à 6 chiffres affiché par votre application d'authentification."}
       footer={<Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline lg:min-h-0">Revenir à la connexion</Link>}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
         <FormError error={error} />
         {useRecovery ? (
           <TextField key="rec" label="Code de récupération" autoComplete="off" mono required value={value} error={fieldError}

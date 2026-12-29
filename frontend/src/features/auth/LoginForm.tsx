@@ -51,7 +51,7 @@ export function LoginForm() {
       intro={expired ? <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-warning">Votre session a expiré. Reconnectez-vous pour continuer.</p> : "Accédez à l'espace financier de votre organisation."}
       footer={<p>Pas encore de compte ? <Link href="/register" className="font-semibold text-link underline-offset-4 hover:underline">Créer un compte</Link></p>}
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         <FormError error={error} />
         {unverified ? (
           <div className="flex flex-col gap-3 rounded-md border border-line bg-surface p-4">
