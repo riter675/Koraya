@@ -16,6 +16,7 @@ import type { Permission } from "@/lib/permissions";
 import { currentOpener } from "@/lib/opener";
 import { useIndicator } from "@/lib/useIndicator";
 import { NAV, routeRequirement } from "./nav";
+import { PersonalSpaceLink } from "./PersonalSpaceLink";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { LinkPending } from "@/components/ui/LinkPending";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
@@ -101,6 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <OrganizationSwitcher currentId={orgId} />
       <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
       <div className="flex flex-col gap-0.5 border-t border-shell-edge/20 pt-3">
+        <PersonalSpaceLink />
         <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 min-h-11 lg:min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <LifeBuoy aria-hidden className="size-4" />Aide et réclamations<LinkPending />
         </Link>
