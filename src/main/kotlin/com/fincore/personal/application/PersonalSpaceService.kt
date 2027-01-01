@@ -1,5 +1,7 @@
 package com.fincore.personal.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.shared.domain.ConflictException
@@ -23,7 +25,7 @@ data class PersonalSpaceView(val id: UUID, val defaultCurrency: String, val crea
  * like an organization; the database refuses any other member, invitations, API keys and business features.
  */
 @Service
-class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: AuditService, private val feature: PersonalFeature) {
+class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: AuditService, private val feature: PersonalFeature, private val product: ProductEvents) {
 
     /** Idempotent: concurrent first calls create one space (unique index) and all return it. */
     @Transactional
@@ -53,6 +55,7 @@ class PersonalSpaceService(private val jdbc: JdbcClient, private val audit: Audi
         }
         audit.record(AuditEntry("personal_space.created", actorUserId = user.userId, organizationId = id, objectType = "organization",
             objectId = id.toString(), metadata = mapOf("defaultCurrency" to currency)))
+        product.record(ProductEvent.SPACE_CREATED, id, user.userId)
         return mine(user.userId)!!.copy(created = true)
     }
 

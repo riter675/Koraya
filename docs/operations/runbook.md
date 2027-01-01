@@ -109,6 +109,29 @@ Deleting audit history is a manual, reviewed operation, never scheduled. Use a d
 `SELECT audit_purge_before(now() - interval '10 years', 10000);` (each call holds a short lock that delays audit
 writes; run it off-peak). Back up first. Cutoffs younger than one year are refused.
 
+## Feature flags, reminders and usage measurement (ADR-0026)
+A missing row in `feature_flag` means the default in `Feature` (on). Flags are changed by the schema owner, act at once
+and need no restart; the application itself can only read them.
+
+```sql
+-- Switch a feature off everywhere
+INSERT INTO feature_flag (flag_key, enabled, note) VALUES ('guidance.month_review', false, 'why')
+ON CONFLICT (flag_key) DO UPDATE SET enabled = excluded.enabled, note = excluded.note, updated_at = now();
+-- Experiment: half of the spaces get the feature, the others are the control group
+INSERT INTO feature_flag (flag_key, kind, enabled, rollout_percent) VALUES ('personal.first_operation', 'EXPERIMENT', true, 50);
+-- Back to the default
+DELETE FROM feature_flag WHERE flag_key = 'guidance.month_review';
+```
+
+Keys: `import.mapping_memory`, `guidance.first_steps`, `guidance.month_review`, `personal.first_operation`,
+`personal.monthly_summary`, `notifications.reminders`.
+
+- **Reminders** run daily at 07:00 Lomé (`REMINDERS_CRON`); `REMINDERS_ENABLED=false` stops them (restart), the flag
+  stops them at once. Metrics: `fincore.reminders.sent`, `fincore.reminders.failed`.
+- **Usage measurement**: read `docs/compliance/data-protection.md` first. Needs `PRODUCT_ANALYTICS_ENABLED=true` and
+  `PRODUCT_ANALYTICS_PSEUDONYM_KEY` (`openssl rand -base64 32`); the application refuses to start without the key.
+  `fincore.product_events.dropped` above zero means a code mistake in an event. Measures: `docs/product/METRICS.md`.
+
 ## Database migrations
 Flyway runs at startup. Migrations are forward-only; never edit an applied migration. The immutability triggers
 on `audit_event` and `financial_transaction` must be dropped only through a reviewed migration.

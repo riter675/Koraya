@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectDelimiter, guessMapping, parsePreview, splitLine } from "@/features/imports/csvPreview";
+import { detectDelimiter, guessMapping, reuseMapping, parsePreview, splitLine } from "@/features/imports/csvPreview";
 
 describe("CSV preview", () => {
   it("splits quoted fields with doubled quotes", () => {
@@ -23,5 +23,19 @@ describe("CSV preview", () => {
     expect(m.debit).toBe("Débit");
     expect(m.credit).toBe("Crédit");
     expect(m.amount).toBe("");
+  });
+});
+
+describe("mapping of the previous import", () => {
+  const last = { bookingDate: "Date", description: "Libelle", amount: "Montant", reference: null, dateFormat: "dd/MM/yyyy" };
+  it("is reused only when every column is in the file", () => {
+    expect(reuseMapping(last, ["Date", "Libelle", "Montant", "Solde"])).toMatchObject({ bookingDate: "Date", amount: "Montant", reference: "", debit: "" });
+    expect(reuseMapping(last, ["Date", "Libelle", "Debit", "Credit"])).toBeNull();
+    expect(reuseMapping(last, ["date", "Libelle", "Montant"])).toBeNull();
+  });
+  it("is proposed as it is when the file has no preview, and nothing comes from nothing", () => {
+    expect(reuseMapping(last, null)?.bookingDate).toBe("Date");
+    expect(reuseMapping(null, ["Date"])).toBeNull();
+    expect(reuseMapping({ amount: "Montant" }, null)).toBeNull();
   });
 });

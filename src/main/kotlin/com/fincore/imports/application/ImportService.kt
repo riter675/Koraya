@@ -1,5 +1,9 @@
 package com.fincore.imports.application
 
+import com.fincore.shared.features.FeatureFlags
+import com.fincore.shared.features.Feature
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -48,6 +52,9 @@ data class ImportJobView(
 
 data class ImportErrorView(val rowNumber: Int, val code: String, val message: String, val rawRow: Map<String, Any?>?)
 
+/** [mapping] is null when nothing was imported yet into the account (or the feature is off). */
+data class SuggestedMapping(val mapping: ColumnMapping? = null, val format: String? = null, val lastImportedAt: Instant? = null)
+
 data class ImportCommand(
     val orgId: UUID, val accountId: UUID, val fileName: String?, val bytes: ByteArray, val mapping: ColumnMapping,
     val allowPartial: Boolean, val idempotencyKey: String?,
@@ -69,6 +76,8 @@ class ImportService(
     private val idempotency: IdempotencyService,
     private val props: ImportProperties,
     private val transactionTemplate: TransactionTemplate,
+    private val flags: FeatureFlags,
+    private val product: ProductEvents,
 ) {
     fun create(cmd: ImportCommand): StoredResponse {
         // Early check (no transaction yet): reject before reading the file or reserving the idempotency key.
@@ -99,6 +108,7 @@ class ImportService(
         if (scan == ScanStatus.INFECTED) throw BusinessRuleException("The file was rejected by the malware scanner", "FILE_INFECTED")
         // Fail closed: when a scanner is configured but cannot give a verdict, the file is not accepted.
         if (scan == ScanStatus.ERROR) throw ServiceUnavailableException("The malware scanner is unavailable; retry later", "SCAN_UNAVAILABLE")
+        val reused = lastMapping(cmd.orgId, cmd.accountId)?.mapping == cmd.mapping
         val id = UUID.randomUUID()
         try {
             jdbc.sql(
@@ -117,12 +127,31 @@ class ImportService(
         outbox.publish(ImportProcessor.EVENT_TYPE, "import_job", id.toString(), cmd.orgId, mapOf("importJobId" to id.toString()))
         audit.record(AuditEntry("import.created", actorUserId = userId, organizationId = cmd.orgId, objectType = "import_job", objectId = id.toString(),
             metadata = mapOf("accountId" to cmd.accountId.toString(), "fileName" to fileName, "fileSize" to cmd.bytes.size, "sha256" to sha, "format" to format)))
+        product.record(ProductEvent.IMPORT_SUBMITTED, cmd.orgId, userId, mapOf("format" to format, "mapping" to if (reused) "REUSED" else "NEW"))
         return load(cmd.orgId, id)
     }
 
     private fun existingActiveImport(accountId: UUID, sha: String): UUID? = jdbc.sql(
         "SELECT id FROM import_job WHERE account_id = :a AND file_sha256 = :s AND status IN ('PENDING','PROCESSING','COMPLETED','COMPLETED_WITH_ERRORS') LIMIT 1",
     ).param("a", accountId).param("s", sha).query(UUID::class.java).optional().orElse(null)
+
+    /** Columns of the last import this account accepted, so the next statement does not have to describe them again. */
+    @Transactional(readOnly = true)
+    fun suggestedMapping(orgId: UUID, accountId: UUID): SuggestedMapping {
+        guard.require(orgId, Permission.IMPORT_CREATE)
+        accounts.findAccount(orgId, accountId)
+        return if (flags.isEnabled(Feature.IMPORT_MAPPING_MEMORY, orgId)) lastMapping(orgId, accountId) ?: SuggestedMapping() else SuggestedMapping()
+    }
+
+    private fun lastMapping(orgId: UUID, accountId: UUID): SuggestedMapping? = jdbc.sql(
+        """
+        SELECT mapping::text, format, completed_at FROM import_job
+        WHERE organization_id = :org AND account_id = :acc AND status IN ('COMPLETED', 'COMPLETED_WITH_ERRORS') AND accepted_rows > 0
+        ORDER BY completed_at DESC, id LIMIT 1
+        """.trimIndent(),
+    ).param("org", orgId).param("acc", accountId)
+        .query { rs, _ -> SuggestedMapping(Json.mapper.readValue<ColumnMapping>(rs.getString(1)), rs.getString(2), rs.getTimestamp(3).toInstant()) }
+        .optional().orElse(null)
 
     @Transactional(readOnly = true)
     fun get(orgId: UUID, id: UUID): ImportJobView {

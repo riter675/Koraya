@@ -1,12 +1,13 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ellipsis, LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
+import { Bell, Ellipsis, LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
 import { OrganizationSwitcher } from "@/components/finance/OrganizationSwitcher";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
+import { useNotifications } from "@/features/guidance/queries";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { useSession } from "@/features/session/useSession";
 import { onUnauthorized } from "@/lib/api/client";
@@ -60,6 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   const user = session.data?.user;
+  const unread = useNotifications().data?.unread ?? 0;
   const nav = (
     <nav aria-label="Navigation principale" className="flex flex-col gap-4">
       {isPending ? (
@@ -103,6 +105,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex flex-col gap-0.5 border-t border-shell-edge/20 pt-3">
         <Link href={`/app/help?org=${orgId}&from=${encodeURIComponent(pathname)}`} data-tour="help" className="flex items-center gap-2.5 min-h-11 lg:min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <LifeBuoy aria-hidden className="size-4" />Aide et réclamations<LinkPending />
+        </Link>
+        <Link href="/app/rappels" className="flex items-center gap-2.5 min-h-11 lg:min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
+          <Bell aria-hidden className="size-4" />Rappels{unread > 0 ? <span> ({unread}<span className="sr-only"> non lus</span>)</span> : null}<LinkPending />
         </Link>
         <Link href="/app/account" className="flex items-center gap-2.5 min-h-11 lg:min-h-10 rounded-sm px-2.5 py-2 text-sm text-shell-muted transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover hover:text-shell-ink">
           <Settings aria-hidden className="size-4" />

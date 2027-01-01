@@ -1,5 +1,6 @@
 package com.fincore.privacy.application
 
+import com.fincore.productintel.UsageConsentService
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditOutcome
 import com.fincore.audit.application.AuditService
@@ -31,6 +32,8 @@ data class PersonalDataExport(
     val comments: List<Map<String, Any?>>,
     val pushDevices: List<Map<String, Any?>>,
     val supportRequests: List<Map<String, Any?>>,
+    /** Reminders, reminder choices, answers to "was this useful?" and the choice about usage measurement with its events. */
+    val guidance: Map<String, Any?>,
     /** The person's own space (ADR-0024): their accounts, operations, transfers and declared balances. Null if never opened. */
     val personalSpace: Map<String, Any?>? = null,
     val auditTrail: List<Map<String, Any?>>,
@@ -60,6 +63,7 @@ class PrivacyService(
     private val emails: EmailOutbox,
     private val audit: AuditService,
     private val rateLimiter: RateLimiter,
+    private val usage: UsageConsentService,
 ) {
     private fun rows(sql: String, userId: UUID, vararg extra: Pair<String, Any?>): List<Map<String, Any?>> {
         var q = jdbc.sql(sql).param("u", userId)
@@ -122,6 +126,18 @@ class PrivacyService(
             supportRequests = rows(
                 """SELECT reference, category, subject, message, page, status, created_at AS "createdAt"
                    FROM support_request WHERE user_id = :u ORDER BY created_at""", userId),
+            guidance = mapOf(
+                "usageMeasurement" to usage.get(userId),
+                "usageEvents" to usage.eventsOf(userId),
+                "notificationPreferences" to rows(
+                    """SELECT kind, in_app AS "inApp", email, updated_at AS "updatedAt" FROM notification_preference WHERE user_id = :u ORDER BY kind""", userId),
+                "notifications" to rows(
+                    """SELECT organization_id AS "organizationId", kind, period, emailed, created_at AS "createdAt", read_at AS "readAt"
+                       FROM notification WHERE user_id = :u ORDER BY created_at""", userId),
+                "insightFeedback" to rows(
+                    """SELECT organization_id AS "organizationId", insight, period, useful, answered_at AS "answeredAt"
+                       FROM insight_feedback WHERE user_id = :u ORDER BY answered_at""", userId),
+            ),
             personalSpace = personalSpace(userId),
             auditTrail = auditTrail.take(PersonalDataExport.AUDIT_LIMIT),
             auditTrailTruncated = auditTrail.size > PersonalDataExport.AUDIT_LIMIT,
@@ -237,7 +253,12 @@ class PrivacyService(
             "DELETE FROM one_time_token WHERE user_id = :u",
             // Help centre requests hold free text about the person: removed with the identity.
             "DELETE FROM support_request WHERE user_id = :u",
+            "DELETE FROM notification WHERE user_id = :u",
+            "DELETE FROM notification_preference WHERE user_id = :u",
+            "DELETE FROM insight_feedback WHERE user_id = :u",
+            "DELETE FROM first_steps_dismissal WHERE user_id = :u",
         )) jdbc.sql(sql).param("u", userId).update()
+        usage.erase(userId)
 
         val unusable = hasher.hash(Base64.getEncoder().encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) }))
         val closedAt = jdbc.sql(

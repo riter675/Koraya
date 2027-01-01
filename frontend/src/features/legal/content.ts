@@ -39,7 +39,7 @@ export const PRIVACY: LegalText = {
   sections: [
     { title: "En bref", blocks: [{ list: [
       "Nous utilisons vos données pour faire fonctionner KORAYA et le protéger.",
-      "Nous ne les vendons pas, et le site ne contient ni publicité ni outil de mesure d’audience.",
+      "Nous ne les vendons pas, et KORAYA ne contient ni publicité ni outil de mesure d’audience tiers. Nous ne comptons les étapes que vous terminez que si vous l’acceptez.",
       "Vous pouvez télécharger vos données et fermer votre compte vous-même.",
     ] }] },
     { title: "Qui est responsable de vos données", blocks: [
@@ -56,6 +56,8 @@ export const PRIVACY: LegalText = {
         ["Comptes, opérations, virements notés et soldes déclarés dans Personnel", "Afficher votre suivi et calculer vos estimations."],
         ["Relevés, dépenses, fournisseurs et justificatifs dans Entreprise", "Fournir le service à l’organisation, sur ses instructions."],
         ["Messages envoyés depuis le centre d’aide", "Vous répondre et suivre votre demande."],
+        ["Rappels, vos choix de rappels, revues du mois et réponses « utile / pas utile »", "Vous rappeler ce que vous avez demandé et améliorer les écrans."],
+        ["Étapes terminées (par exemple « relevé importé »), seulement avec votre accord", "Comprendre ce qui aide et ce qui bloque. Sans montant, libellé, catégorie ni nom ; votre identifiant est remplacé par un code. Ces données restent chez nous."],
       ] },
       "Nous ne demandons ni pièce d’identité, ni date de naissance, ni code de carte ou de mobile money. N’inscrivez pas d’informations sensibles (santé, religion, opinions) dans les libellés et les messages.",
       "Aucune décision produisant des effets juridiques pour vous n’est prise par un traitement automatisé.",
@@ -75,6 +77,8 @@ export const PRIVACY: LegalText = {
       ["Liens et codes à usage unique", "7 jours après expiration"],
       ["Fichiers d’import rejetés ou en échec", "90 jours"],
       ["Demandes d’aide dans KORAYA", "Jusqu’à la fermeture du compte"],
+      ["Rappels", "180 jours"],
+      ["Étapes terminées, avec votre accord", "13 mois, ou jusqu’à votre refus ou la fermeture du compte"],
       ["Sauvegardes chiffrées, journaux et écritures d’une organisation", "Durée à fixer avant l’ouverture"],
     ] }] },
     { title: "Si vous fermez votre compte", blocks: [
@@ -86,6 +90,7 @@ export const PRIVACY: LegalText = {
         "Accès et copie : téléchargez vos données depuis votre compte, dans un fichier JSON réutilisable.",
         "Rectification : dans KORAYA Entreprise, modifiez votre nom et votre téléphone depuis « Mon compte ». Depuis KORAYA Personnel, ou pour votre adresse e-mail, écrivez-nous.",
         "Suppression : fermez votre compte depuis vos réglages.",
+        "Mesure d’utilisation : acceptez ou refusez depuis votre compte ou votre profil. Un refus efface ce qui a été compté.",
         "Opposition et limitation : écrivez-nous en indiquant votre motif.",
         "Après un décès : les ayants droit peuvent demander la mise à jour des données.",
       ] },

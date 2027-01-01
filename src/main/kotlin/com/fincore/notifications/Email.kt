@@ -44,7 +44,7 @@ class SmtpEmailSender(private val mail: JavaMailSender, private val props: Notif
     }
 }
 
-enum class EmailTemplate { VERIFY_EMAIL, ACCOUNT_EXISTS, PASSWORD_RESET, PASSWORD_CHANGED, INVITATION, MFA_CHANGED, ACCOUNT_CLOSED, SUPPORT_ACK, SUPPORT_FORWARD }
+enum class EmailTemplate { VERIFY_EMAIL, ACCOUNT_EXISTS, PASSWORD_RESET, PASSWORD_CHANGED, INVITATION, MFA_CHANGED, ACCOUNT_CLOSED, SUPPORT_ACK, SUPPORT_FORWARD, REMINDER }
 
 /** Emails are queued through the outbox so they are sent if and only if the business transaction commits. */
 @Component
@@ -136,6 +136,22 @@ class EmailDeliveryHandler(private val sender: EmailSender, private val props: N
                 Gardez cette référence : elle permet de retrouver votre demande. Vous pouvez suivre vos demandes
                 dans l'espace Aide ($base/app/help).
                 """
+            // Generic on purpose: no amount, name or organization. The screen shows the details after sign-in.
+            EmailTemplate.REMINDER -> {
+                val (title, line) = when (prm["kind"]) {
+                    "APPROVALS_WAITING" -> "Des dépenses attendent votre décision" to "Une ou plusieurs dépenses attendent votre décision dans KORAYA."
+                    "MONTH_REVIEW_DUE" -> "Revue du mois à faire" to "Le mois dernier est terminé : sa revue vous attend dans KORAYA."
+                    else -> "Votre bilan du mois est prêt" to "Le bilan du mois dernier est prêt dans votre espace KORAYA."
+                }
+                title to """
+                $line
+
+                Ouvrir KORAYA : $base/app
+
+                Vous recevez ce rappel parce que vous l'avez demandé. Pour l'arrêter :
+                $base/app/rappels
+                """
+            }
             // Internal: to the support inbox. The person's text is quoted as-is, in a plain-text email.
             EmailTemplate.SUPPORT_FORWARD -> "${prm["category"]} ${prm["reference"]} : ${prm["subject"]}" to (
                 "Nouvelle demande depuis l'espace Aide.\n\n" +

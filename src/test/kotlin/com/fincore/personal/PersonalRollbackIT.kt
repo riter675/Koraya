@@ -11,11 +11,12 @@ import java.sql.DriverManager
 import java.util.UUID
 
 /**
- * The V21 then V20/V19 rollback scripts (deploy/rollback) on a fresh database: it refuses while personal data exists and
+ * The V22, V21 then V20/V19 rollback scripts (deploy/rollback) on a fresh database: it refuses while personal data exists and
  * changes nothing; on a schema without personal data it returns to version 18 exactly, and V19 + V20 apply again.
  */
 class PersonalRollbackIT {
     private val script = File("deploy/rollback/R20-R19__personal_space.sql").readText()
+    private val scriptV22 = File("deploy/rollback/R22__product_intelligence.sql").readText()
     private val scriptV21 = File("deploy/rollback/R21__personal_cancellation.sql").readText()
 
     private fun freshDatabase(): String {
@@ -51,7 +52,12 @@ class PersonalRollbackIT {
     fun `rollback returns to version 18 and the migrations apply again`() {
         val url = freshDatabase()
         flyway(url).migrate()
+        assertThat(flyway(url).info().current().version.version).isEqualTo("22")
+
+        rollback(url, scriptV22)
         assertThat(flyway(url).info().current().version.version).isEqualTo("21")
+        assertThat(scalar(url, """SELECT count(*) FROM information_schema.tables WHERE table_name IN ('usage_consent', 'product_event', 'feature_flag',
+            'notification', 'notification_preference', 'first_steps_dismissal', 'month_review', 'insight_feedback', 'product_activation', 'product_useful_cycle')""")).isEqualTo(0L)
 
         rollback(url, scriptV21)
         assertThat(flyway(url).info().current().version.version).isEqualTo("20")
@@ -67,7 +73,7 @@ class PersonalRollbackIT {
         assertThat(scalar(url, "SELECT count(*) FROM pg_proc WHERE proname IN ('purge_personal_space', 'is_personal_space', 'transfer_guard')")).isEqualTo(0L)
 
         flyway(url).migrate()
-        assertThat(flyway(url).info().current().version.version).isEqualTo("21")
+        assertThat(flyway(url).info().current().version.version).isEqualTo("22")
         assertThat(flyway(url).validateWithResult().validationSuccessful).isTrue()
     }
 
@@ -83,6 +89,7 @@ class PersonalRollbackIT {
                               VALUES ('00000000-0000-0000-0000-000000000002', 'Espace personnel', 'TG', '00000000-0000-0000-0000-000000000001', 'PERSONAL')""")
             }
         }
+        rollback(url, scriptV22)
         rollback(url, scriptV21)
         assertThatThrownBy { rollback(url) }.hasStackTraceContaining("rollback refused: personal spaces exist")
         assertThat(flyway(url).info().current().version.version).isEqualTo("20")
@@ -113,6 +120,7 @@ class PersonalRollbackIT {
                               WHERE id = '00000000-0000-0000-0000-000000000005'""")
             }
         }
+        rollback(url, scriptV22)
         assertThatThrownBy { rollback(url, scriptV21) }.hasStackTraceContaining("rollback refused: cancelled operations or transfers exist")
         assertThat(flyway(url).info().current().version.version).isEqualTo("21")
         assertThat(scalar(url, "SELECT count(*) FROM financial_transaction WHERE cancelled_at IS NOT NULL")).isEqualTo(1L)

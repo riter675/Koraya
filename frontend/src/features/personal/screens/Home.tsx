@@ -5,17 +5,20 @@ import { useState, useSyncExternalStore } from "react";
 import { AnimatedMoney } from "@/components/personal/AnimatedMoney";
 import { SplitBar } from "@/components/personal/SplitBar";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
+import { BottomSheet } from "@/components/personal/BottomSheet";
+import { useSpaceFeatures } from "@/features/guidance/queries";
 import { useSession } from "@/features/session/useSession";
 import {
   useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfersFor,
   type AccountBalance, type CurrencyTotal, type Operation,
 } from "../data";
 import type { Minor } from "@/lib/formatting/money";
-import { largest, share } from "../analysis";
 import { direction, formatPersonalMoney } from "../money";
 import { todayInLome } from "../onboarding";
 import { accountType, byWalletOrder, currencyLabel, greeting, monthToDate, shortDate } from "../present";
 import { useOpenSpace } from "../space";
+import { largest, monthTitle, share, shiftMonth } from "../analysis";
+import { AddSheetBody } from "../parts/AddSheet";
 import { AddAccountSheet } from "../parts/AddAccountSheet";
 import { DeclareSheet } from "../parts/DeclareSheet";
 import { OperationRow } from "../parts/OperationRow";
@@ -192,12 +195,20 @@ function Stories({ period, currency, accounts, onRecount }: {
   onRecount: (a: AccountBalance) => void;
 }) {
   const analytics = usePersonalAnalytics(period);
+  const features = useSpaceFeatures(useOpenSpace().id);
   const cats = analytics.data?.byCurrency?.find((c) => c.currency === currency)?.byCategory ?? [];
   const out = (name: string) => cats.find((c) => c.direction === "OUT" && c.categoryName === name && (c.operations ?? 0) > 0);
   const family = out("Famille et solidarité");
   const transport = out("Transport");
   const cash = accounts.find((a) => a.sourceType === "CASH");
   const items: { key: string; node: React.ReactNode }[] = [];
+  const today = todayInLome();
+  const last = shiftMonth(today.slice(0, 7), -1);
+  // The first ten days: last month is over and still fresh. Afterwards it is one tap away in Analyse.
+  if (features.data?.monthlySummary && Number(today.slice(8, 10)) <= 10) items.push({ key: "bilan", node: (
+    <Story kicker="Mois terminé" title={`Bilan · ${monthTitle(last)}`} text="Ce qui est entré, ce qui est sorti, sur un seul écran."
+      action={<Link href={`/app/personnel/bilan?mois=${last}`} className="ps-story-link">Voir le bilan</Link>} />
+  ) });
   if (family) items.push({ key: "famille", node: (
     <Story kicker="Famille et solidarité" title={`${formatPersonalMoney(family.amountMinor ?? 0, currency)} ce mois-ci`}
       text={`${family.operations} envoi(s) ou aide(s) à vos proches.`} action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
@@ -243,6 +254,8 @@ function Story({ kicker, title, text, action }: { kicker: string; title: string;
 
 /** The three latest operations; both legs of a transfer show as one line (its outgoing leg). */
 function Recent() {
+  const features = useSpaceFeatures(useOpenSpace().id);
+  const [noting, setNoting] = useState(false);
   const ops = useOperations({ size: 8 });
   const transfers = useTransfersFor(ops.data?.items);
   if (ops.isPending) return <Skeleton shape="block" />;
@@ -254,13 +267,17 @@ function Recent() {
       <TransferDetailsNotice lookup={transfers} rows={rows} />
       {rows.length === 0 ? (
         // First day (P2 states board): the space is open, an account exists, nothing is noted yet.
-        <EmptyState title="Votre première opération apparaîtra ici" text="Touchez + pour noter une dépense, une entrée ou un virement entre vos comptes. Elle compte dès qu'elle est enregistrée." />
+        <EmptyState title="Votre première opération apparaîtra ici" text="Touchez + pour noter une dépense, une entrée ou un virement entre vos comptes. Elle compte dès qu'elle est enregistrée."
+          action={features.data?.firstOperation ? <button type="button" className="ps-button" data-variant="quiet" aria-haspopup="dialog" onClick={() => setNoting(true)}>Noter une opération</button> : undefined} />
       ) : (
         <ul className="ps-card ps-rows ps-ops">
           {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount />)}
         </ul>
       )}
       <Link href="/app/personnel/historique" className="ps-story-link">Tout l&apos;historique</Link>
+      <BottomSheet open={noting} onClose={() => setNoting(false)} title="Ajouter une opération" detent="large">
+        <AddSheetBody onDone={() => setNoting(false)} />
+      </BottomSheet>
     </section>
   );
 }

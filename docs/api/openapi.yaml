@@ -103,6 +103,116 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TransactionView"
+  /api/v1/organizations/{orgId}/month-review/{month}:
+    put:
+      tags:
+      - Guidance
+      summary: "Record that the month was reviewed. Not an accounting close: nothing\
+        \ is locked."
+      operationId: completeMonthReview
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteMonthReviewRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthReviewView"
+    delete:
+      tags:
+      - Guidance
+      operationId: reopenMonthReview
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthReviewView"
+  /api/v1/organizations/{orgId}/insight-feedback:
+    get:
+      tags:
+      - Guidance
+      operationId: insightFeedback
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: insight
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - MONTHLY_SUMMARY
+          - MONTH_REVIEW
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsightFeedbackView"
+    put:
+      tags:
+      - Guidance
+      operationId: rateInsight
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsightFeedbackRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsightFeedbackView"
   /api/v1/organizations/{id}/security:
     get:
       tags:
@@ -202,6 +312,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
+  /api/v1/me/usage-measurement:
+    get:
+      tags:
+      - Privacy
+      summary: The caller's choice about usage measurement; granted is absent while
+        they have not chosen
+      operationId: usageMeasurement
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageMeasurementView"
+    put:
+      tags:
+      - Privacy
+      summary: Accept or refuse usage measurement. Refusing also erases the events
+        already recorded.
+      operationId: chooseUsageMeasurement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsageMeasurementRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageMeasurementView"
   /api/v1/me/push-devices:
     put:
       tags:
@@ -222,6 +365,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PushDeviceView"
+  /api/v1/me/notification-preferences/{kind}:
+    put:
+      tags:
+      - Notifications
+      operationId: chooseNotificationPreference
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - APPROVALS_WAITING
+          - MONTH_REVIEW_DUE
+          - MONTHLY_SUMMARY
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPreferenceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NotificationPreference"
   /api/v1/organizations:
     get:
       tags:
@@ -1162,6 +1335,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ImportJobView"
+  /api/v1/organizations/{orgId}/first-steps/dismiss:
+    post:
+      tags:
+      - Guidance
+      operationId: dismissFirstSteps
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirstStepsView"
   /api/v1/organizations/{orgId}/expenses:
     get:
       tags:
@@ -1951,6 +2143,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PersonalSpaceView"
+  /api/v1/me/notifications/{id}/read:
+    post:
+      tags:
+      - Notifications
+      operationId: readNotification
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationList"
   /api/v1/me/close:
     post:
       tags:
@@ -3708,6 +3919,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PersonalAnalytics"
+  /api/v1/organizations/{orgId}/month-review:
+    get:
+      tags:
+      - Guidance
+      summary: What is left to look at for a finished month (YYYY-MM; the last one
+        by default)
+      operationId: monthReview
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthReviewView"
   /api/v1/organizations/{orgId}/imports/{id}:
     get:
       tags:
@@ -3770,6 +4007,72 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseImportErrorView"
+  /api/v1/organizations/{orgId}/imports/suggested-mapping:
+    get:
+      tags:
+      - Imports
+      summary: "Column mapping of the last successful import into an account, to reuse\
+        \ for the next statement"
+      operationId: suggestedMapping
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: accountId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestedMapping"
+  /api/v1/organizations/{orgId}/first-steps:
+    get:
+      tags:
+      - Guidance
+      summary: "First useful actions for the caller's role, computed from what exists"
+      operationId: firstSteps
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirstStepsView"
+  /api/v1/organizations/{orgId}/features:
+    get:
+      tags:
+      - Guidance
+      operationId: spaceFeatures
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpaceFeatures"
   /api/v1/organizations/{orgId}/expenses/{expenseId}/receipts/{receiptId}/content:
     get:
       tags:
@@ -4075,6 +4378,33 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PageResponseAuditEventView"
+  /api/v1/me/notifications:
+    get:
+      tags:
+      - Notifications
+      summary: The caller's 30 latest reminders and how many are unread
+      operationId: notifications
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationList"
+  /api/v1/me/notification-preferences:
+    get:
+      tags:
+      - Notifications
+      operationId: notificationPreferences
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NotificationPreference"
   /api/v1/me/data-export:
     get:
       tags:
@@ -4322,6 +4652,91 @@ components:
           type:
           - string
           - "null"
+    CompleteMonthReviewRequest:
+      type: object
+      properties:
+        acknowledgeOpenItems:
+          type: boolean
+    MonthReviewView:
+      type: object
+      properties:
+        month:
+          type: string
+        enabled:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewItem"
+        openItems:
+          type: integer
+          format: int32
+        completedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        completedByName:
+          type:
+          - string
+          - "null"
+        openItemsAtCompletion:
+          type:
+          - integer
+          - "null"
+          format: int32
+        canComplete:
+          type: boolean
+    ReviewItem:
+      type: object
+      properties:
+        key:
+          type: string
+          enum:
+          - STATEMENTS
+          - MATCHES
+          - EXCEPTIONS
+          - EXPENSES
+          - PAYMENTS
+        pending:
+          type: integer
+          format: int64
+    InsightFeedbackRequest:
+      type: object
+      properties:
+        insight:
+          type:
+          - string
+          - "null"
+          enum:
+          - MONTHLY_SUMMARY
+          - MONTH_REVIEW
+        period:
+          type:
+          - string
+          - "null"
+        useful:
+          type:
+          - boolean
+          - "null"
+      required:
+      - insight
+      - period
+      - useful
+    InsightFeedbackView:
+      type: object
+      properties:
+        insight:
+          type: string
+          enum:
+          - MONTHLY_SUMMARY
+          - MONTH_REVIEW
+        period:
+          type: string
+        useful:
+          type:
+          - boolean
+          - "null"
     SecurityPolicyRequest:
       type: object
       properties:
@@ -4406,6 +4821,29 @@ components:
           format: date-time
         features:
           $ref: "#/components/schemas/UserFeatures"
+    UsageMeasurementRequest:
+      type: object
+      properties:
+        granted:
+          type:
+          - boolean
+          - "null"
+      required:
+      - granted
+    UsageMeasurementView:
+      type: object
+      properties:
+        available:
+          type: boolean
+        granted:
+          type:
+          - boolean
+          - "null"
+        decidedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
     PushDeviceRequest:
       type: object
       properties:
@@ -4436,6 +4874,33 @@ components:
         registeredAt:
           type: string
           format: date-time
+    NotificationPreferenceRequest:
+      type: object
+      properties:
+        inApp:
+          type:
+          - boolean
+          - "null"
+        email:
+          type:
+          - boolean
+          - "null"
+      required:
+      - email
+      - inApp
+    NotificationPreference:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - APPROVALS_WAITING
+          - MONTH_REVIEW_DUE
+          - MONTHLY_SUMMARY
+        inApp:
+          type: boolean
+        email:
+          type: boolean
     CreateOrganizationRequest:
       type: object
       properties:
@@ -5369,6 +5834,33 @@ components:
         uploadedBy:
           type: string
           format: uuid
+    FirstStep:
+      type: object
+      properties:
+        key:
+          type: string
+          enum:
+          - ACCOUNT_ADDED
+          - STATEMENT_IMPORTED
+          - SECOND_PERSON
+          - FIRST_EXPENSE
+          - FIRST_DECISION
+        done:
+          type: boolean
+    FirstStepsView:
+      type: object
+      properties:
+        visible:
+          type: boolean
+        dismissed:
+          type: boolean
+        done:
+          type: integer
+          format: int32
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FirstStep"
     ExpenseRequest:
       type: object
       properties:
@@ -6062,6 +6554,44 @@ components:
           type: string
           format: date-time
         created:
+          type: boolean
+    NotificationList:
+      type: object
+      properties:
+        unread:
+          type: integer
+          format: int64
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationView"
+    NotificationView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - APPROVALS_WAITING
+          - MONTH_REVIEW_DUE
+          - MONTHLY_SUMMARY
+        organizationId:
+          type: string
+          format: uuid
+        organizationName:
+          type:
+          - string
+          - "null"
+        period:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+          format: date-time
+        read:
           type: boolean
     CloseAccountRequest:
       type: object
@@ -7183,6 +7713,76 @@ components:
         totalPages:
           type: integer
           format: int32
+    ColumnMapping:
+      type: object
+      properties:
+        bookingDate:
+          type: string
+        valueDate:
+          type:
+          - string
+          - "null"
+        amount:
+          type:
+          - string
+          - "null"
+        debit:
+          type:
+          - string
+          - "null"
+        credit:
+          type:
+          - string
+          - "null"
+        currency:
+          type:
+          - string
+          - "null"
+        description:
+          type: string
+        reference:
+          type:
+          - string
+          - "null"
+        type:
+          type:
+          - string
+          - "null"
+        dateFormat:
+          type: string
+        decimalSeparator:
+          type: string
+        delimiter:
+          type:
+          - string
+          - "null"
+        encoding:
+          type: string
+    SuggestedMapping:
+      type: object
+      properties:
+        mapping:
+          oneOf:
+          - $ref: "#/components/schemas/ColumnMapping"
+          - type: "null"
+        format:
+          type:
+          - string
+          - "null"
+        lastImportedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+    SpaceFeatures:
+      type: object
+      properties:
+        firstOperation:
+          type: boolean
+        monthlySummary:
+          type: boolean
+        monthReview:
+          type: boolean
     PageResponseExpenseView:
       type: object
       properties:
@@ -7453,6 +8053,9 @@ components:
           items:
             type: object
             additionalProperties: {}
+        guidance:
+          type: object
+          additionalProperties: {}
         personalSpace:
           type:
           - object

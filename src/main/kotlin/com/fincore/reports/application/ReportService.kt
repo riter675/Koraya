@@ -1,5 +1,7 @@
 package com.fincore.reports.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -59,6 +61,7 @@ class ReportService(
     private val named: NamedParameterJdbcTemplate,
     private val guard: AccessGuard,
     private val audit: AuditService,
+    private val product: ProductEvents,
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun cashFlow(orgId: UUID, q: ReportQuery, granularity: Granularity): CashFlowReport {
@@ -100,6 +103,7 @@ class ReportService(
         audit.record(AuditEntry("report.exported", actorUserId = access.userId, organizationId = orgId, objectType = "report", objectId = kind.slug,
             metadata = mapOf("format" to format.name, "from" to q.from?.toString(), "to" to q.to?.toString(), "rows" to table.rows.size,
                 "accountId" to q.accountId?.toString(), "currency" to q.currency)))
+        product.record(ProductEvent.REPORT_EXPORTED, orgId, access.userId)
         return table
     }
 

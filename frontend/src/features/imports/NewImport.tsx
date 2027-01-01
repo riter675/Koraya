@@ -1,6 +1,6 @@
 "use client";
 import { formatFileSize } from "@/lib/formatting/file-size";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheet, UploadCloud } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -11,10 +11,11 @@ import { FormError } from "@/components/ui/ErrorPanel";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { useAccounts } from "@/features/financial-data/queries";
 import { useOrganization } from "@/features/organizations/useOrganization";
-import { bffFetch, newIdempotencyKey } from "@/lib/api/client";
+import { api, bffFetch, newIdempotencyKey, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { cx } from "@/lib/cx";
-import { guessMapping, previewFile, type CsvPreview } from "./csvPreview";
+import { formatRelative } from "@/lib/formatting/dates";
+import { guessMapping, previewFile, reuseMapping, type CsvPreview } from "./csvPreview";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 type Field = "bookingDate" | "valueDate" | "amount" | "debit" | "credit" | "currency" | "description" | "reference" | "type";
@@ -69,6 +70,33 @@ export function NewImport() {
     return () => { alive = false; };
   }, [file, encoding, isXlsx]);
 
+  // What the last accepted import of this account used. Optional help: if the read fails, the form works as without it.
+  const remembered = useQuery({
+    queryKey: keys.scoped(orgId, "imports", "suggested-mapping", accountId),
+    enabled: accountId !== "",
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/imports/suggested-mapping", { params: { path: { orgId }, query: { accountId } } })),
+  });
+  // Applied once per file and account, and only while the person has not changed a column themselves.
+  const [touched, setTouched] = useState(false);
+  const [applied, setApplied] = useState<{ file: File; accountId: string; reused: boolean } | null>(null);
+  const settled = accountId !== "" && (remembered.isSuccess || remembered.isError);
+  const readable = file && (isXlsx ? remembered.data?.format === "XLSX" : preview !== null);
+  if (file && settled && readable && !touched && (applied?.file !== file || applied.accountId !== accountId)) {
+    const columns = reuseMapping(remembered.data?.mapping, isXlsx ? null : preview!.headers);
+    setApplied({ file, accountId, reused: columns !== null });
+    if (columns) {
+      const m = remembered.data!.mapping!;
+      setMapping(columns);
+      if (m.dateFormat && DATE_FORMATS.includes(m.dateFormat)) setDateFormat(m.dateFormat);
+      if (m.decimalSeparator === "," || m.decimalSeparator === ".") setDecimalSeparator(m.decimalSeparator);
+    } else if (preview) {
+      // Nothing that fits: back to the guess, so another account's columns are never left behind.
+      setMapping(guessMapping(preview.headers));
+    }
+  }
+  const reused = Boolean(applied?.reused && applied.file === file && applied.accountId === accountId && !touched);
+  const edit = (key: Field, value: string) => { setTouched(true); setMapping({ ...mapping, [key]: value }); };
+
   const account = accounts.data?.find((a) => a.id === accountId);
   const headerOptions = useMemo(() => preview?.headers ?? [], [preview]);
 
@@ -81,6 +109,7 @@ export function NewImport() {
     if (f.size === 0) return setFieldErrors({ file: "Le fichier est vide." });
     setFieldErrors({});
     setMapping({ bookingDate: "", valueDate: "", amount: "", debit: "", credit: "", currency: "", description: "", reference: "", type: "" });
+    setTouched(false);
     setFile(f);
   }
 
@@ -123,9 +152,9 @@ export function NewImport() {
   const select = (f: (typeof FIELDS)[number]) => {
     const common = { label: f.label, required: f.required, hint: f.hint, error: fieldErrors[f.key] };
     return isXlsx || !preview ? (
-      <TextField key={f.key} {...common} mono placeholder="Nom exact de la colonne" value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value })} />
+      <TextField key={f.key} {...common} mono placeholder="Nom exact de la colonne" value={mapping[f.key]} onChange={(e) => edit(f.key, e.target.value)} />
     ) : (
-      <SelectField key={f.key} {...common} value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value })}>
+      <SelectField key={f.key} {...common} value={mapping[f.key]} onChange={(e) => edit(f.key, e.target.value)}>
         <option value="">Non utilisée</option>
         {headerOptions.map((h) => <option key={h} value={h}>{h}</option>)}
       </SelectField>
@@ -168,6 +197,11 @@ export function NewImport() {
           {file ? (
             <Panel className="grid gap-5 p-5 md:grid-cols-2">
               <p className="k-eyebrow text-link md:col-span-2">Étape 2 sur 2 · Colonnes du fichier</p>
+              {reused ? (
+                <p role="status" className="rounded-md border border-line bg-canvas px-4 py-3 text-sm text-navy md:col-span-2">
+                  Colonnes reprises du dernier import de ce compte ({formatRelative(remembered.data?.lastImportedAt)}). Vérifiez-les avant de lancer l&apos;import.
+                </p>
+              ) : null}
               {isXlsx ? <p className="text-sm text-muted md:col-span-2">Pour un fichier XLSX, saisissez les noms exacts des colonnes de la première ligne de la feuille (l&apos;aperçu n&apos;est disponible que pour les CSV).</p> : null}
               {fieldErrors.amount ? <p role="alert" className="text-sm font-medium text-danger md:col-span-2">{fieldErrors.amount}</p> : null}
               {FIELDS.map(select)}

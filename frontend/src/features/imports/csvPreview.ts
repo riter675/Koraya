@@ -55,6 +55,26 @@ export async function previewFile(file: File, encoding: "UTF-8" | "WINDOWS-1252"
   return parsePreview(cut, delimiter);
 }
 
+/** The mapping the backend kept from the last accepted import of an account. */
+export interface RememberedMapping {
+  bookingDate?: string | null; valueDate?: string | null; amount?: string | null; debit?: string | null; credit?: string | null;
+  currency?: string | null; description?: string | null; reference?: string | null; type?: string | null;
+  dateFormat?: string | null; decimalSeparator?: string | null;
+}
+const COLUMNS = ["bookingDate", "valueDate", "amount", "debit", "credit", "currency", "description", "reference", "type"] as const;
+
+/**
+ * Columns to reuse, or null when the remembered mapping does not fit this file: one missing column is enough to drop it
+ * all, because a half-applied mapping is harder to check than an empty one. Without [headers] (XLSX has no preview) the
+ * names are proposed as they are.
+ */
+export function reuseMapping(m: RememberedMapping | null | undefined, headers: string[] | null): Record<(typeof COLUMNS)[number], string> | null {
+  if (!m?.bookingDate || !m.description) return null;
+  const used = COLUMNS.map((c) => m[c]).filter((v): v is string => Boolean(v));
+  if (headers && !used.every((v) => headers.includes(v))) return null;
+  return Object.fromEntries(COLUMNS.map((c) => [c, m[c] ?? ""])) as Record<(typeof COLUMNS)[number], string>;
+}
+
 /** Guess a mapping from common header names (French and English); the person confirms every choice. */
 export function guessMapping(headers: string[]) {
   const find = (...names: string[]) => headers.find((h) => names.some((n) => h.toLowerCase().replace(/[^a-z]/g, "") === n)) ?? "";

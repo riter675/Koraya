@@ -12,6 +12,8 @@ import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
 import { TextField } from "@/components/ui/Field";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
+import { ReminderPreferences, UsageChoice } from "@/features/guidance/business";
+import { USAGE } from "@/features/guidance/wording";
 import { useSession } from "@/features/session/useSession";
 import { PASSWORD_MIN } from "@/features/auth/authCalls";
 import { api, downloadFile, unwrap } from "@/lib/api/client";
@@ -49,6 +51,8 @@ export function AccountPage({ theme }: { theme: ThemeId }) {
       <Section id="double-authentification" title="Double authentification" description="Un code à usage unique (application TOTP) est demandé à chaque connexion.">
         <Mfa enabled={Boolean(user?.mfaEnabled)} />
       </Section>
+      <Section id="rappels" title="Rappels" description="Ce que KORAYA vous rappelle, dans l'application ou par e-mail."><ReminderPreferences /></Section>
+      <Section id="mesure" title={USAGE.title} description="Votre choix, modifiable à tout moment."><UsageChoice /></Section>
       <Section id="donnees" title="Vos données" description="Export de toutes les données personnelles détenues à votre sujet (JSON).">
         <Button variant="secondary" onClick={() => void downloadFile("/api/v1/me/data-export", "koraya-donnees-personnelles.json")}>
           <Download aria-hidden className="size-4" />Télécharger mes données

@@ -22,6 +22,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/month-review/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record that the month was reviewed. Not an accounting close: nothing is locked. */
+        put: operations["completeMonthReview"];
+        post?: never;
+        delete: operations["reopenMonthReview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/insight-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["insightFeedback"];
+        put: operations["rateInsight"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{id}/security": {
         parameters: {
             query?: never;
@@ -70,6 +103,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/usage-measurement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's choice about usage measurement; granted is absent while they have not chosen */
+        get: operations["usageMeasurement"];
+        /** Accept or refuse usage measurement. Refusing also erases the events already recorded. */
+        put: operations["chooseUsageMeasurement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/push-devices": {
         parameters: {
             query?: never;
@@ -80,6 +131,22 @@ export interface paths {
         get?: never;
         /** Register this device's Expo push token for the current session. Re-registering refreshes it. */
         put: operations["registerDevice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notification-preferences/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["chooseNotificationPreference"];
         post?: never;
         delete?: never;
         options?: never;
@@ -481,6 +548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/first-steps/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["dismissFirstSteps"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/expenses": {
         parameters: {
             query?: never;
@@ -808,6 +891,22 @@ export interface paths {
         put?: never;
         /** Open the personal space of the signed-in person. Idempotent: 201 the first time, 200 with the same space afterwards. */
         post: operations["open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["readNotification"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1522,6 +1621,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/month-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is left to look at for a finished month (YYYY-MM; the last one by default) */
+        get: operations["monthReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/imports/{id}": {
         parameters: {
             query?: never;
@@ -1546,6 +1662,56 @@ export interface paths {
             cookie?: never;
         };
         get: operations["errors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/imports/suggested-mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Column mapping of the last successful import into an account, to reuse for the next statement */
+        get: operations["suggestedMapping"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/first-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** First useful actions for the caller's role, computed from what exists */
+        get: operations["firstSteps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["spaceFeatures"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1693,6 +1859,39 @@ export interface paths {
             cookie?: never;
         };
         get: operations["history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's 30 latest reminders and how many are unread */
+        get: operations["notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notificationPreferences"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1869,6 +2068,40 @@ export interface components {
             cancelledAt?: string | null;
             cancellationReason?: string | null;
         };
+        CompleteMonthReviewRequest: {
+            acknowledgeOpenItems?: boolean;
+        };
+        MonthReviewView: {
+            month?: string;
+            enabled?: boolean;
+            items?: components["schemas"]["ReviewItem"][];
+            /** Format: int32 */
+            openItems?: number;
+            /** Format: date-time */
+            completedAt?: string | null;
+            completedByName?: string | null;
+            /** Format: int32 */
+            openItemsAtCompletion?: number | null;
+            canComplete?: boolean;
+        };
+        ReviewItem: {
+            /** @enum {string} */
+            key?: "STATEMENTS" | "MATCHES" | "EXCEPTIONS" | "EXPENSES" | "PAYMENTS";
+            /** Format: int64 */
+            pending?: number;
+        };
+        InsightFeedbackRequest: {
+            /** @enum {string|null} */
+            insight: "MONTHLY_SUMMARY" | "MONTH_REVIEW" | null;
+            period: string | null;
+            useful: boolean | null;
+        };
+        InsightFeedbackView: {
+            /** @enum {string} */
+            insight?: "MONTHLY_SUMMARY" | "MONTH_REVIEW";
+            period?: string;
+            useful?: boolean | null;
+        };
         SecurityPolicyRequest: {
             requireMfa: boolean | null;
         };
@@ -1902,6 +2135,15 @@ export interface components {
             createdAt?: string;
             features?: components["schemas"]["UserFeatures"];
         };
+        UsageMeasurementRequest: {
+            granted: boolean | null;
+        };
+        UsageMeasurementView: {
+            available?: boolean;
+            granted?: boolean | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+        };
         PushDeviceRequest: {
             token: string | null;
             /** @enum {string|null} */
@@ -1912,6 +2154,16 @@ export interface components {
             platform?: "IOS" | "ANDROID";
             /** Format: date-time */
             registeredAt?: string;
+        };
+        NotificationPreferenceRequest: {
+            inApp: boolean | null;
+            email: boolean | null;
+        };
+        NotificationPreference: {
+            /** @enum {string} */
+            kind?: "APPROVALS_WAITING" | "MONTH_REVIEW_DUE" | "MONTHLY_SUMMARY";
+            inApp?: boolean;
+            email?: boolean;
         };
         CreateOrganizationRequest: {
             legalName: string;
@@ -2277,6 +2529,18 @@ export interface components {
             /** Format: uuid */
             uploadedBy?: string;
         };
+        FirstStep: {
+            /** @enum {string} */
+            key?: "ACCOUNT_ADDED" | "STATEMENT_IMPORTED" | "SECOND_PERSON" | "FIRST_EXPENSE" | "FIRST_DECISION";
+            done?: boolean;
+        };
+        FirstStepsView: {
+            visible?: boolean;
+            dismissed?: boolean;
+            /** Format: int32 */
+            done?: number;
+            steps?: components["schemas"]["FirstStep"][];
+        };
         ExpenseRequest: {
             description?: string | null;
             amount?: number | null;
@@ -2564,6 +2828,24 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             created?: boolean;
+        };
+        NotificationList: {
+            /** Format: int64 */
+            unread?: number;
+            items?: components["schemas"]["NotificationView"][];
+        };
+        NotificationView: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind?: "APPROVALS_WAITING" | "MONTH_REVIEW_DUE" | "MONTHLY_SUMMARY";
+            /** Format: uuid */
+            organizationId?: string;
+            organizationName?: string | null;
+            period?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            read?: boolean;
         };
         CloseAccountRequest: {
             password: string;
@@ -3068,6 +3350,32 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        ColumnMapping: {
+            bookingDate?: string;
+            valueDate?: string | null;
+            amount?: string | null;
+            debit?: string | null;
+            credit?: string | null;
+            currency?: string | null;
+            description?: string;
+            reference?: string | null;
+            type?: string | null;
+            dateFormat?: string;
+            decimalSeparator?: string;
+            delimiter?: string | null;
+            encoding?: string;
+        };
+        SuggestedMapping: {
+            mapping?: components["schemas"]["ColumnMapping"] | null;
+            format?: string | null;
+            /** Format: date-time */
+            lastImportedAt?: string | null;
+        };
+        SpaceFeatures: {
+            firstOperation?: boolean;
+            monthlySummary?: boolean;
+            monthReview?: boolean;
+        };
         PageResponseExpenseView: {
             items?: components["schemas"]["ExpenseView"][];
             /** Format: int32 */
@@ -3214,6 +3522,9 @@ export interface components {
             supportRequests?: {
                 [key: string]: unknown;
             }[];
+            guidance?: {
+                [key: string]: unknown;
+            };
             personalSpace?: {
                 [key: string]: unknown;
             } | null;
@@ -3308,6 +3619,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransactionView"];
+                };
+            };
+        };
+    };
+    completeMonthReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CompleteMonthReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthReviewView"];
+                };
+            };
+        };
+    };
+    reopenMonthReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthReviewView"];
+                };
+            };
+        };
+    };
+    insightFeedback: {
+        parameters: {
+            query: {
+                insight: "MONTHLY_SUMMARY" | "MONTH_REVIEW";
+                period: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightFeedbackView"];
+                };
+            };
+        };
+    };
+    rateInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InsightFeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightFeedbackView"];
                 };
             };
         };
@@ -3429,6 +3841,50 @@ export interface operations {
             };
         };
     };
+    usageMeasurement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageMeasurementView"];
+                };
+            };
+        };
+    };
+    chooseUsageMeasurement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageMeasurementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageMeasurementView"];
+                };
+            };
+        };
+    };
     registerDevice: {
         parameters: {
             query?: never;
@@ -3449,6 +3905,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PushDeviceView"];
+                };
+            };
+        };
+    };
+    chooseNotificationPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "APPROVALS_WAITING" | "MONTH_REVIEW_DUE" | "MONTHLY_SUMMARY";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreference"][];
                 };
             };
         };
@@ -4263,6 +4745,28 @@ export interface operations {
             };
         };
     };
+    dismissFirstSteps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstStepsView"];
+                };
+            };
+        };
+    };
     listExpenses: {
         parameters: {
             query?: {
@@ -4981,6 +5485,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonalSpaceView"];
+                };
+            };
+        };
+    };
+    readNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
                 };
             };
         };
@@ -6419,6 +6945,30 @@ export interface operations {
             };
         };
     };
+    monthReview: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthReviewView"];
+                };
+            };
+        };
+    };
     get_1: {
         parameters: {
             query?: never;
@@ -6464,6 +7014,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseImportErrorView"];
+                };
+            };
+        };
+    };
+    suggestedMapping: {
+        parameters: {
+            query: {
+                accountId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestedMapping"];
+                };
+            };
+        };
+    };
+    firstSteps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstStepsView"];
+                };
+            };
+        };
+    };
+    spaceFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpaceFeatures"];
                 };
             };
         };
@@ -6705,6 +7323,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponseAuditEventView"];
+                };
+            };
+        };
+    };
+    notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationList"];
+                };
+            };
+        };
+    };
+    notificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreference"][];
                 };
             };
         };

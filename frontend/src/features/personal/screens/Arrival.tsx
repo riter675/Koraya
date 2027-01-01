@@ -9,6 +9,7 @@ import type { Module } from "../present";
 import { Photo } from "@/components/personal/Photo";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
 import { ErrorBanner } from "@/components/personal/States";
+import { PersonalUsageChoice } from "@/features/guidance/personal";
 import { useDeclareBalanceForm } from "../declare-form";
 import { formatPersonalMoney } from "../money";
 import {
@@ -72,6 +73,7 @@ export function Arrival({ space }: { space: PersonalSpace | null }) {
           <p className="ps-support">
             KORAYA est en version d&apos;essai : gardez vos relevés et vos reçus. <Link href="/confidentialite" className="ps-story-link">Confidentialité</Link>
           </p>
+          <PersonalUsageChoice once />
         </Screen>
       );
     case "accounts":

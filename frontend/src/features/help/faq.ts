@@ -15,6 +15,8 @@ export const FAQ: FaqGroup[] = [
     title: "Imports et rapprochement",
     items: [
       { q: "Quels fichiers puis-je importer ?", a: "Des relevés au format CSV ou XLSX, jusqu'à 10 Mo et 100 000 lignes. Vous indiquez quelles colonnes contiennent la date, le libellé et le montant ; un aperçu vous permet de vérifier avant de lancer l'import." },
+      { q: "Dois-je indiquer les colonnes à chaque import ?", a: "Non. Si le fichier a les mêmes colonnes que le dernier import accepté de ce compte, KORAYA les reprend et vous le dit. Vous pouvez toujours les changer avant de lancer l'import." },
+      { q: "La revue du mois est-elle une clôture comptable ?", a: "Non. Elle liste ce qu'il reste à regarder pour un mois terminé et note qui l'a revu. Rien n'est verrouillé et vous pouvez la rouvrir." },
       { q: "Mon import a des lignes en erreur, que faire ?", a: "Ouvrez l'import : chaque ligne refusée est listée avec le motif (date illisible, montant invalide, doublon…). Corrigez le fichier puis relancez l'import ; les lignes déjà importées ne sont pas dupliquées." },
       { q: "À quoi sert le rapprochement ?", a: "Il compare votre relevé bancaire avec vos écritures internes et associe les opérations qui se correspondent. Vous validez les propositions, et les écarts restants apparaissent comme exceptions à traiter." },
     ],

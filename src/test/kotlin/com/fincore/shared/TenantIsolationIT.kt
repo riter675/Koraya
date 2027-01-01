@@ -34,6 +34,7 @@ import java.util.concurrent.Executors
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TenantIsolationIT : IntegrationTest() {
     @Autowired lateinit var tx: TransactionTemplate
+    @Autowired lateinit var centre: com.fincore.notifications.NotificationCentre
 
     private val receiver = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
         createContext("/hook") { ex -> ex.requestBody.readAllBytes(); ex.sendResponseHeaders(200, -1); ex.close() }
@@ -90,6 +91,10 @@ class TenantIsolationIT : IntegrationTest() {
         val webhook = api.post("${t.base}/webhooks", mapOf("url" to "http://127.0.0.1:${receiver.address.port}/hook", "eventTypes" to listOf("import.completed")), t.token)
             .also { ok(it, 201) }.text("webhook.id")
         ok(api.post("${t.base}/webhooks/$webhook/ping", null, t.token), 200, 202)
+        ok(api.post("${t.base}/first-steps/dismiss", null, t.token), 200)
+        ok(api.put("${t.base}/month-review/2026-11", mapOf("acknowledgeOpenItems" to true), t.token), 200)
+        ok(api.put("${t.base}/insight-feedback", mapOf("insight" to "MONTH_REVIEW", "period" to "2026-11", "useful" to true), t.token), 200)
+        check(centre.remind(t.fx.owner.userId, t.org, com.fincore.notifications.NotificationKind.APPROVALS_WAITING, "seed:${t.org}"))
         outbox.drain()
         return t
     }
@@ -104,6 +109,10 @@ class TenantIsolationIT : IntegrationTest() {
         "push_device",
         // Per person as well: a help centre request is about the product, not about an organization's books.
         "support_request",
+        // Per person: what they agreed to and how they want to be reminded (ADR-0026).
+        "usage_consent", "notification_preference",
+        // No organization id: keyed hashes only, closed to the tenant role. Flags: one setting for the whole platform.
+        "product_event", "feature_flag",
     )
 
     private fun tables(where: String): List<String> = adminJdbc.sql(
@@ -241,6 +250,11 @@ class TenantIsolationIT : IntegrationTest() {
         val p = "/api/v1/organizations/$o"
         val reason = mapOf("reason" to "Tentative inter-organisation", "note" to "Tentative inter-organisation", "version" to 0)
         return listOf(
+            Probe("GET", "$p/features"), Probe("GET", "$p/first-steps"), Probe("POST", "$p/first-steps/dismiss"),
+            Probe("GET", "$p/month-review?month=2026-11"), Probe("PUT", "$p/month-review/2026-10", mapOf("acknowledgeOpenItems" to true)),
+            Probe("DELETE", "$p/month-review/2026-11"), Probe("GET", "$p/insight-feedback?insight=MONTH_REVIEW&period=2026-11"),
+            Probe("PUT", "$p/insight-feedback", mapOf("insight" to "MONTH_REVIEW", "period" to "2026-11", "useful" to false)),
+            Probe("GET", "$p/imports/suggested-mapping?accountId=${v.fx.bankAccountId}"),
             Probe("GET", p), Probe("PATCH", p, mapOf("version" to 0, "legalName" to "Pirate SARL")), Probe("GET", "$p/history"),
             Probe("GET", "$p/members"), Probe("GET", "$p/invitations"),
             Probe("POST", "$p/members", mapOf("email" to "pirate@example.test", "role" to "VIEWER")),

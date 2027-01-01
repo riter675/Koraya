@@ -86,6 +86,7 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | INVALID_DELIVERY_STATE | Redelivering a webhook delivery that is not `DEAD` |
 | TRANSACTION_ALREADY_LINKED | The imported transaction already evidences another expense's payment |
 | DUPLICATE_RECEIPT | The same file (SHA-256) is already attached to this expense |
+| MONTH_ALREADY_REVIEWED | This month already has a review |
 
 ## 422 Unprocessable Content
 | Code | Meaning |
@@ -114,6 +115,8 @@ Import **row** errors (`INVALID_DATE`, `INVALID_AMOUNT`, …) are not HTTP error
 | CURRENCY_MISMATCH | Matching transactions in different currencies |
 | INVALID_MATCH_SIDE | Statement and book sides not from the expected accounts |
 | LAST_OWNER | Removing or demoting the last active Owner, or closing the account of an organization's only Owner (the message lists the organizations) |
+| MONTH_REVIEW_OPEN_ITEMS | The month still has open items; resend with `acknowledgeOpenItems=true` to complete the review anyway |
+| INVALID_MONTH | `month` is not YYYY-MM, is not finished, or is more than five years old |
 | INVALID_SUPPLIER / INVALID_CATEGORY / INVALID_TRANSACTION | Referenced supplier, category (or an INCOME category used for an expense) or transaction not found in this organization |
 | INVALID_DATE | Expense date in the future / older than 10 years, due date before expense date, payment date in the future |
 | BUDGET_EXCEEDED | Approval would exceed the budget; resend with `acknowledgeBudgetOverrun: true` and a reason |

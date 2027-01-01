@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Panel } from "@/components/ui/DataTable";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAccounts } from "@/features/financial-data/queries";
+import { FirstSteps, UsageChoice } from "@/features/guidance/business";
+import { useSpaceFeatures } from "@/features/guidance/queries";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
@@ -54,6 +56,7 @@ export function OverviewPage() {
     () => unwrap(api.GET("/api/v1/organizations/{orgId}/expenses", { params: { path: { orgId }, query: { status: "SUBMITTED", size: 1 } } })));
   const toPay = useCount(can("EXPENSE_READ"), keys.scoped(orgId, "expenses", "APPROVED", "count"),
     () => unwrap(api.GET("/api/v1/organizations/{orgId}/expenses", { params: { path: { orgId }, query: { status: "APPROVED", size: 1 } } })));
+  const features = useSpaceFeatures(orgId);
   const accounts = useAccounts(orgId);
   const imports = useQuery({
     queryKey: keys.scoped(orgId, "imports", "recent"),
@@ -75,6 +78,7 @@ export function OverviewPage() {
     <>
       <ArchitecturalSectionHeader eyebrow={`Vue d'ensemble · ${monthName}`} title={organization?.tradeName || organization?.legalName || "Organisation"}
         description="Ce qui demande votre attention, et les flux importés du mois en cours." />
+      <FirstSteps orgId={orgId} />
       <div className={work.length > 0 && can("TRANSACTION_READ") ? "mb-12 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]" : "mb-12"}>
         {can("TRANSACTION_READ") ? (
           <section aria-labelledby="flows" className="min-w-0">
@@ -87,6 +91,7 @@ export function OverviewPage() {
           <section aria-labelledby="todo" className="lg:border-l lg:border-line lg:pl-10">
             <h2 id="todo" className="k-eyebrow mb-1 text-muted">À traiter</h2>
             <ul className="divide-y divide-line">{work}</ul>
+            {can("RECONCILIATION_READ") && features.data?.monthReview ? <Link href={`${base}/month-review`} className="mt-2 inline-flex min-h-11 items-center text-sm text-link hover:underline">Revue du mois dernier</Link> : null}
           </section>
         ) : null}
       </div>
@@ -117,6 +122,7 @@ export function OverviewPage() {
           </Panel>
         </section>
       ) : null}
+      <UsageChoice once />
     </>
   );
 }

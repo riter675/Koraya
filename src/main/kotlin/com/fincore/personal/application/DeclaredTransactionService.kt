@@ -1,5 +1,7 @@
 package com.fincore.personal.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -66,6 +68,7 @@ class DeclaredTransactionService(
     private val audit: AuditService,
     private val accounts: SourceAccountService,
     private val transactions: TransactionService,
+    private val product: ProductEvents,
 ) {
 
     @Transactional
@@ -81,6 +84,7 @@ class DeclaredTransactionService(
             clean.description, clean.type, op.categoryId, reference, corrects = null)
         audit.record(AuditEntry("transaction.recorded", actorUserId = access.userId, organizationId = orgId, objectType = "transaction",
             objectId = id.toString(), metadata = mapOf("accountId" to op.accountId.toString(), "currency" to account.currency)))
+        product.record(ProductEvent.OPERATION_RECORDED, orgId, access.userId, mapOf("direction" to if (op.amountMinor > 0) "IN" else "OUT"))
         return transactions.get(orgId, id)
     }
 
