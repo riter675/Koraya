@@ -8,7 +8,7 @@ import { useIndicator } from "@/lib/useIndicator";
  * by the caller with role="tabpanel", id `${idPrefix}-panel` and aria-labelledby the selected tab.
  */
 export function Tabs<K extends string>({ tabs, value, onChange, label, idPrefix }: {
-  tabs: readonly { key: K; label: string }[]; value: K; onChange: (k: K) => void; label: string; idPrefix: string;
+  tabs: readonly { key: K; label: string; count?: number }[]; value: K; onChange: (k: K) => void; label: string; idPrefix: string;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const list = useIndicator<HTMLDivElement>(value, '[aria-selected="true"]');
@@ -27,7 +27,7 @@ export function Tabs<K extends string>({ tabs, value, onChange, label, idPrefix 
           aria-selected={value === t.key} aria-controls={`${idPrefix}-panel`} tabIndex={value === t.key ? 0 : -1}
           onClick={() => onChange(t.key)} onKeyDown={(e) => onKey(e, i)}
           className={cx("min-h-11 px-4 py-2 text-sm whitespace-nowrap transition-colors duration-[var(--duration-tab)]", value === t.key ? "font-bold text-navy" : "font-medium text-muted hover:text-navy")}>
-          {t.label}
+          {t.label}{t.count !== undefined ? <span className="tabular"> ({t.count.toLocaleString("fr-FR")})</span> : null}
         </button>
       ))}
     </div>

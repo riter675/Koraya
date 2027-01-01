@@ -1,7 +1,8 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Play, Undo2, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Check, ChevronDown, Play, Undo2, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { FinancialPeriodSelector } from "@/components/finance/FinancialPeriodSelector";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
@@ -26,6 +27,7 @@ import { isApiError } from "@/lib/errors/api-error";
 import { formatDateTime, presetPeriod, type Period } from "@/lib/formatting/dates";
 import { formatMoney } from "@/lib/formatting/money";
 import { EXCEPTION_TYPE } from "@/lib/formatting/status";
+import { cx } from "@/lib/cx";
 import { useUrlState } from "@/lib/useUrlState";
 import { ManualMatch } from "./ManualMatch";
 import { TxSide } from "./TxSide";
@@ -43,12 +45,22 @@ export function ReconciliationPage() {
   const { orgId, permissions } = useOrganization();
   const { state, set } = useUrlState(["tab"] as const);
   const tab = (TABS.some((t) => t.key === state.tab) ? state.tab : "proposed") as Tab;
-  const visible = TABS.filter((t) => t.key !== "manual" || permissions.has("RECONCILIATION_MATCH"));
+  // Same keys as the overview's « À traiter », so both pages show one answer.
+  const proposals = useQuery({
+    queryKey: keys.scoped(orgId, "reconciliation", "matches", "PROPOSED", "count"), select: (r) => r.totalItems ?? 0,
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reconciliation/matches", { params: { path: { orgId }, query: { status: "PROPOSED", size: 1 } } })),
+  });
+  const exceptions = useQuery({
+    queryKey: keys.scoped(orgId, "reconciliation", "exceptions", "OPEN", "count"), select: (r) => r.totalItems ?? 0,
+    queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reconciliation/exceptions", { params: { path: { orgId }, query: { status: "OPEN", size: 1 } } })),
+  });
+  const counts: Partial<Record<Tab, number>> = { proposed: proposals.data, exceptions: exceptions.data };
+  const visible = TABS.filter((t) => t.key !== "manual" || permissions.has("RECONCILIATION_MATCH")).map((t) => ({ ...t, count: counts[t.key] }));
   return (
     <>
       <ArchitecturalSectionHeader eyebrow="Contrôle" title="Rapprochement"
         description="Comparez les lignes de relevé (banque, mobile money) aux écritures de vos livres. Le moteur propose ; une personne habilitée valide. Chaque décision est tracée." />
-      {permissions.has("RECONCILIATION_MATCH") ? <RunPanel orgId={orgId} /> : null}
+      {permissions.has("RECONCILIATION_MATCH") ? <RunPanel orgId={orgId} waiting={proposals.isPending ? null : (proposals.data ?? 0)} onReview={() => set({ tab: "proposed" })} /> : null}
       <div className="mt-8"><Tabs tabs={visible} value={tab} onChange={(k) => set({ tab: k })} label="Vues du rapprochement" idPrefix="rec" /></div>
       <div role="tabpanel" id="rec-panel" aria-labelledby={`rec-tab-${tab}`}>
         {tab === "proposed" ? <Matches orgId={orgId} status="PROPOSED" /> : null}
@@ -60,7 +72,14 @@ export function ReconciliationPage() {
   );
 }
 
-function RunPanel({ orgId }: { orgId: string }) {
+/**
+ * Automatic run. When proposals already wait for a decision, the form folds into one line so they come first; with
+ * nothing to decide, it is open, because running is then the next step. `waiting` is null until the count is known.
+ */
+function RunPanel({ orgId, waiting, onReview }: { orgId: string; waiting: number | null; onReview: () => void }) {
+  const formId = useId();
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const open = choice ?? waiting === 0;
   const accounts = useAccounts(orgId);
   const qc = useQueryClient();
   const [statement, setStatement] = useState("");
@@ -68,16 +87,28 @@ function RunPanel({ orgId }: { orgId: string }) {
   const [period, setPeriod] = useState<Period>(presetPeriod("month"));
   const run = useMutation({
     mutationFn: () => unwrap(api.POST("/api/v1/organizations/{orgId}/reconciliation/automatic", { params: { path: { orgId } }, body: { statementAccountId: statement, bookAccountId: book, from: period.from, to: period.to } })),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.scoped(orgId) }),
+    onSuccess: () => { setChoice(false); return qc.invalidateQueries({ queryKey: keys.scoped(orgId) }); },
   });
   const stmt = accounts.data?.find((a) => a.id === statement);
   const bk = accounts.data?.find((a) => a.id === book);
   const mismatch = stmt && bk && stmt.currency !== bk.currency;
   const stats = run.data?.stats as Record<string, number> | undefined;
+  // The form folds after a run: focus goes to its result, not to nowhere.
+  const result = useRef<HTMLDivElement>(null);
+  const runId = run.data?.createdAt;
+  useEffect(() => { if (runId) result.current?.focus(); }, [runId]);
   return (
     <Panel className="p-5">
-      <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); run.mutate(); }}>
-        <p className="k-eyebrow text-link">Rapprochement automatique</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="k-eyebrow text-link">Rapprochement automatique</h2>
+          {open ? null : <p className="mt-1 text-sm text-muted">Compare un relevé à vos livres et propose les correspondances.</p>}
+        </div>
+        <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={formId} onClick={() => setChoice(!open)}>
+          {open ? "Replier" : "Préparer un rapprochement"}<ChevronDown aria-hidden className={cx("size-4 transition-transform duration-[var(--duration-micro)]", open && "rotate-180")} />
+        </Button>
+      </div>
+      <form id={formId} hidden={!open} className={cx("mt-4 flex-col gap-4", open ? "flex" : "hidden")} onSubmit={(e: FormEvent) => { e.preventDefault(); run.mutate(); }}>
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField label="Relevé (côté banque / opérateur)" required value={statement} onChange={(e) => setStatement(e.target.value)}>
             <option value="">Choisir un compte…</option>
@@ -91,14 +122,16 @@ function RunPanel({ orgId }: { orgId: string }) {
         </div>
         <FinancialPeriodSelector value={period} onChange={setPeriod} />
         <FormError error={run.error} />
+        {accounts.data && accounts.data.length < 2 ? <p className="text-sm text-muted">Il faut deux comptes de même devise : celui du relevé et celui de vos livres. <Link className="text-link underline" href={`/app/${orgId}/sources`}>Ajouter un compte</Link></p> : null}
         <div><Button type="submit" loading={run.isPending} disabled={!statement || !book || Boolean(mismatch) || period.from > period.to}><Play aria-hidden className="size-4" />Lancer le rapprochement</Button></div>
       </form>
       {stats ? (
-        <div role="status" className="mt-5 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
+        <div ref={result} tabIndex={-1} role="status" className="mt-5 outline-none grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
           {[["statementItems", "Lignes de relevé"], ["bookItems", "Écritures"], ["autoConfirmed", "Confirmés automatiquement"], ["proposed", "Propositions"], ["exceptionsDetected", "Exceptions détectées"], ["newExceptions", "Nouvelles exceptions"]].map(([k, l]) => (
             <div key={k}><p className="text-xs text-muted">{l}</p><p className="text-xl font-bold tracking-tight text-navy tabular">{(stats[k!] ?? 0).toLocaleString("fr-FR")}</p></div>
           ))}
-          <p className="text-xs text-muted sm:col-span-3 lg:col-span-6">Exécuté le {formatDateTime(run.data?.createdAt)}. Seules les correspondances exactes sont confirmées automatiquement ; les autres attendent une validation.</p>
+          <p className="col-span-2 text-xs text-muted sm:col-span-3 lg:col-span-6">Exécuté le {formatDateTime(run.data?.createdAt)}. Seules les correspondances exactes sont confirmées automatiquement ; les autres attendent une validation.</p>
+          {(stats.proposed ?? 0) > 0 ? <div className="sm:col-span-3 lg:col-span-6"><Button size="sm" variant="secondary" onClick={onReview}>Examiner les propositions</Button></div> : null}
         </div>
       ) : null}
     </Panel>
@@ -141,8 +174,8 @@ function Matches({ orgId, status }: { orgId: string; status: "PROPOSED" | "CONFI
           const diff = m.amountDifferenceMinor ?? 0;
           return (
             <li key={m.id} className="grid gap-4 px-5 py-4 lg:grid-cols-[1fr_1fr_12rem_auto] lg:items-center">
-              <TxSide label="Relevé" tx={s} />
-              <TxSide label="Livres" tx={b} />
+              <TxSide label="Relevé" tx={s} failed={tx.failed.has(m.statementTransactionId!)} onRetry={tx.retry} />
+              <TxSide label="Livres" tx={b} failed={tx.failed.has(m.bookTransactionId!)} onRetry={tx.retry} />
               <div className="flex flex-col gap-1 text-xs">
                 <ReconciliationStatus status={m.status!} level={m.level} confidence={m.confidence} />
                 {diff !== 0 && s?.currency ? <span className="text-warning">Écart {formatMoney(Math.abs(diff), s.currency)}</span> : <span className="text-muted">Montants identiques</span>}
@@ -150,10 +183,10 @@ function Matches({ orgId, status }: { orgId: string; status: "PROPOSED" | "CONFI
                 {m.note ? <span className="text-muted">« {m.note} »</span> : null}
                 {status === "CONFIRMED" && m.decidedAt ? <span className="text-muted">Confirmé le {formatDateTime(m.decidedAt)}</span> : null}
               </div>
-              <div className="flex gap-2 lg:justify-end">
+              <div className="flex flex-wrap items-start gap-2 lg:justify-end">
                 {status === "PROPOSED" && permissions.has("RECONCILIATION_APPROVE") ? (
                   <>
-                    <HoldButton size="sm" loading={approve.isPending && approve.variables?.id === m.id} onConfirm={() => approve.mutate(m)}
+                    <HoldButton size="sm" disabled={!s || !b} loading={approve.isPending && approve.variables?.id === m.id} onConfirm={() => approve.mutate(m)}
                       dialog={{ title: "Confirmer ce rapprochement ?", confirmLabel: "Confirmer le rapprochement", body: <p>{s?.description ?? "La ligne de relevé"} et {b?.description ?? "l'écriture"} seront rapprochées.{diff !== 0 && s?.currency ? ` Écart : ${formatMoney(Math.abs(diff), s.currency)}.` : ""} La décision est inscrite au journal d&apos;audit.</p> }}>
                       <Check aria-hidden className="size-4" />Maintenir pour confirmer
                     </HoldButton>
@@ -217,7 +250,7 @@ function Exceptions({ orgId }: { orgId: string }) {
                   <span className="text-xs text-muted tabular">Détectée le {formatDateTime(x.createdAt)}</span>
                   {x.status === "RESOLVED" ? <span className="text-xs text-muted">Résolue : {x.resolutionNote}</span> : null}
                 </div>
-                <TxSide label="Transaction" tx={tx.map.get(x.transactionId!)} />
+                <TxSide label="Transaction" tx={tx.map.get(x.transactionId!)} failed={tx.failed.has(x.transactionId!)} onRetry={tx.retry} />
                 <div>{x.status === "OPEN" && permissions.has("RECONCILIATION_MATCH") ? <Button size="sm" variant="secondary" onClick={() => setResolving(x)}>Résoudre</Button> : null}</div>
               </li>
             ))}
@@ -242,9 +275,11 @@ export function ReasonDialog({ open, onClose, title, confirm, hint, minLength, d
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const tooShort = reason.trim().length < minLength;
+  // A new opening starts clean: a reason typed for one item must never be sent for another.
+  function close() { setErr(null); setReason(""); onClose(); }
   return (
-    <Dialog open={open} onClose={() => { setErr(null); onClose(); }} title={title}
-      footer={<><Button variant="ghost" onClick={onClose}>Retour</Button><Button type="submit" form="reason-form" variant={danger ? "danger" : "primary"} loading={busy} disabled={tooShort}>{confirm}</Button></>}>
+    <Dialog open={open} onClose={close} title={title}
+      footer={<><Button variant="ghost" onClick={close}>Retour</Button><Button type="submit" form="reason-form" variant={danger ? "danger" : "primary"} loading={busy} disabled={tooShort}>{confirm}</Button></>}>
       <form id="reason-form" className="flex flex-col gap-3" onSubmit={async (e) => {
         e.preventDefault(); if (tooShort) return; setErr(null); setBusy(true);
         try { await onSubmit(reason.trim()); setReason(""); } catch (x) { setErr(x); } finally { setBusy(false); }

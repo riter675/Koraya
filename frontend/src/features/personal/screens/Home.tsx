@@ -10,6 +10,8 @@ import {
   useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfersFor,
   type AccountBalance, type CurrencyTotal, type Operation,
 } from "../data";
+import { useOpenAdd } from "@/components/personal/AddContext";
+import { plural } from "@/lib/formatting/plural";
 import type { Minor } from "@/lib/formatting/money";
 import { largest, share } from "../analysis";
 import { direction, formatPersonalMoney } from "../money";
@@ -81,7 +83,7 @@ function Hero({ currency, totals, accounts }: { currency: string; totals: Curren
       </p>
       {known ? <AccountsBar accounts={accounts} total={main} /> : null}
       {main && (main.accountsWithoutBalance ?? 0) > 0 ? (
-        <p className="ps-caption ps-muted">{main.accountsWithoutBalance} compte(s) sans solde déclaré, non compté(s) : KORAYA n&apos;invente aucun solde.</p>
+        <p className="ps-caption ps-muted">{plural(main.accountsWithoutBalance ?? 0, "compte sans solde déclaré, non compté", "comptes sans solde déclaré, non comptés")} : KORAYA n&apos;invente aucun solde.</p>
       ) : null}
       {pending.length > 0 ? (
         <ul className="ps-card ps-rows" aria-label="Enregistrements en cours">
@@ -200,7 +202,7 @@ function Stories({ period, currency, accounts, onRecount }: {
   const items: { key: string; node: React.ReactNode }[] = [];
   if (family) items.push({ key: "famille", node: (
     <Story kicker="Famille et solidarité" title={`${formatPersonalMoney(family.amountMinor ?? 0, currency)} ce mois-ci`}
-      text={`${family.operations} envoi(s) ou aide(s) à vos proches.`} action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
+      text={`${plural(family.operations ?? 0, "envoi ou aide à vos proches", "envois ou aides à vos proches")}.`} action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
   ) });
   if (cash) items.push({ key: "especes", node: (
     <Story kicker="Vos espèces"
@@ -209,7 +211,7 @@ function Stories({ period, currency, accounts, onRecount }: {
       action={<button type="button" className="ps-story-link" onClick={() => onRecount(cash)}>Recompter</button>} />
   ) });
   if (transport) items.push({ key: "trajets", node: (
-    <Story kicker="Vos trajets" title={`${transport.operations} trajet(s), ${formatPersonalMoney(transport.amountMinor ?? 0, currency)}`}
+    <Story kicker="Vos trajets" title={`${plural(transport.operations ?? 0, "trajet", "trajets")}, ${formatPersonalMoney(transport.amountMinor ?? 0, currency)}`}
       text="Zémidjan, taxi-moto, bus : vos déplacements du mois." action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
   ) });
   // While the month loads, the section keeps its place: inserted later, it would push the page down (CLS).
@@ -243,6 +245,7 @@ function Story({ kicker, title, text, action }: { kicker: string; title: string;
 
 /** The three latest operations; both legs of a transfer show as one line (its outgoing leg). */
 function Recent() {
+  const openAdd = useOpenAdd();
   const ops = useOperations({ size: 8 });
   const transfers = useTransfersFor(ops.data?.items);
   if (ops.isPending) return <Skeleton shape="block" />;
@@ -254,7 +257,8 @@ function Recent() {
       <TransferDetailsNotice lookup={transfers} rows={rows} />
       {rows.length === 0 ? (
         // First day (P2 states board): the space is open, an account exists, nothing is noted yet.
-        <EmptyState title="Votre première opération apparaîtra ici" text="Touchez + pour noter une dépense, une entrée ou un virement entre vos comptes. Elle compte dès qu'elle est enregistrée." />
+        <EmptyState title="Votre première opération apparaîtra ici" text="Touchez + pour noter une dépense, une entrée ou un virement entre vos comptes. Elle compte dès qu'elle est enregistrée."
+          action={openAdd ? <button type="button" className="ps-button" data-variant="quiet" onClick={openAdd}>Noter une opération</button> : undefined} />
       ) : (
         <ul className="ps-card ps-rows ps-ops">
           {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount />)}

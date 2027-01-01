@@ -10,6 +10,11 @@ interface Job {
   failureReason?: string | null;
 }
 
+/** Refusals are written for people by the backend; a processing failure carries a technical class name, said here in words. */
+export function failureText(reason: string): string {
+  return reason.startsWith("Processing error") ? "Le traitement s'est interrompu sur une erreur technique. Aucune ligne n'a été importée par cette tentative." : reason;
+}
+
 /**
  * Outcome of an import as the backend reports it: accepted, duplicate and rejected rows. While the job is pending
  * or processing the backend gives no row counts, so no fake percentage is shown: an indeterminate bar instead.
@@ -39,11 +44,11 @@ export function ImportProgress({ job }: { job: Job }) {
           <dl className="grid grid-cols-3 gap-2 text-xs">
             <div><dt className="text-muted">Acceptées</dt><dd className="font-semibold text-success tabular">{(job.acceptedRows ?? 0).toLocaleString("fr-FR")}</dd></div>
             <div><dt className="text-muted">Doublons</dt><dd className="font-semibold text-ink tabular">{(job.duplicateRows ?? 0).toLocaleString("fr-FR")}</dd></div>
-            <div><dt className="text-muted">Rejetées</dt><dd className="font-semibold text-danger tabular">{(job.rejectedRows ?? 0).toLocaleString("fr-FR")}</dd></div>
+            <div><dt className="text-muted">Rejetées</dt><dd className={`font-semibold tabular ${job.rejectedRows ? "text-danger" : "text-ink"}`}>{(job.rejectedRows ?? 0).toLocaleString("fr-FR")}</dd></div>
           </dl>
         </>
       ) : null}
-      {job.failureReason ? <p className="text-xs text-danger">{job.failureReason}</p> : null}
+      {job.failureReason ? <p className="text-xs text-danger">{failureText(job.failureReason)}</p> : null}
     </div>
   );
 }

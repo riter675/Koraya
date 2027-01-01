@@ -41,6 +41,17 @@ export const ROLE_LABELS: Record<string, string> = {
   VIEWER: "Lecteur",
 };
 
+/** What a role is for, in one sentence (from authorization/Permissions.kt). Help when choosing; the backend decides. */
+export const ROLE_HELP: Record<string, string> = {
+  OWNER: "Tout faire, y compris gérer les membres et les autres propriétaires.",
+  ADMINISTRATOR: "Tout faire dans l'organisation, y compris gérer les membres.",
+  FINANCE_MANAGER: "Gérer les comptes et les budgets, valider les rapprochements, approuver les dépenses.",
+  ACCOUNTANT: "Importer, proposer des rapprochements, déclarer des dépenses et enregistrer leurs paiements. N'approuve rien.",
+  OPERATOR: "Importer des relevés et déclarer des dépenses. Ne voit ni les rapports ni les budgets.",
+  AUDITOR: "Tout consulter, journal d'audit compris, et exporter. Ne modifie rien.",
+  VIEWER: "Consulter les données et les rapports. Ne voit ni les imports ni le journal d'audit.",
+};
+
 /** Backend rank order (authorization/Permissions.kt), highest first, for role pickers. */
 export const ROLES_BY_RANK = ["OWNER", "ADMINISTRATOR", "FINANCE_MANAGER", "ACCOUNTANT", "OPERATOR", "AUDITOR", "VIEWER"] as const;
 

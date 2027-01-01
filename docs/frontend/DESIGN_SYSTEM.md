@@ -106,13 +106,18 @@ Five gestures, and nothing else moves: no parallax, tilt, magnetic or scroll-tri
 | `SiteHeader`, `SiteMenu`, `SiteFooter` | Public site (`features/site`): header over a photograph, on green or on paper; full-screen menu on the native `<dialog>` below `lg`; every page also linked from the footer |
 | `PersonalExcerpts`, `BusinessExcerpts` | Fictional interface excerpts of the public site: `aria-hidden`, amounts that agree with each other, layout by container query |
 | `HoldButton` | Hold to confirm, with an ordinary confirmation for the keyboard, assistive technologies and reduced motion |
+| `Provenance` | Where a figure comes from (importé, déclaré, estimé): mark + word, in the colour of its text; required beside any headline figure of the workspace |
+| `FirstSteps` | Setup steps on the overview, ticked from what the organization really holds; gone after the first accepted import |
 | `Amount` | Signed amount, debit/credit tone plus sign (not colour alone) |
 
 UI primitives (`components/ui`): `Button` (primary, secondary, ghost, danger, onDark; sizes sm, md, lg;
 loading state with `aria-busy`), `Field` (`TextField`, `PasswordField` with a show/hide toggle that only switches the
 input type, `SelectField`, `TextAreaField`; label, hint, error with icon and required marker wired by id), `Badge`, `Dialog` (native `<dialog>`, focus trapped by the browser),
 `ErrorPanel` / `FormError` (French message from the error code, copyable trace id), `Skeleton`, `Pagination`,
-`Toast` (polite live region), `DataTable` / `Panel`.
+`Toast` (polite live region), `DataTable` / `Panel`, `ButtonLink` (a link that is the page's main step), `Filters` (folded on phones with the
+number of active filters, one reset), `SearchForm` (visible submit button), `Disclosure` (optional fields; stays mounted, opens by itself
+when a field inside is refused), `RecoveryCodes`. Forms call `focusInvalid` so a refused submit lands on the first field to correct;
+copies go through `useCopy`, which reports failure. An action that cannot be undone goes through `ConfirmDialog`, whose text says what it changes.
 
 ## Accessibility (WCAG 2.2 AA)
 

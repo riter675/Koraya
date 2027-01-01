@@ -18,5 +18,6 @@ export function useTransactionsById(orgId: string, ids: Array<string | undefined
   });
   const map = new Map<string, Schemas["TransactionView"]>();
   results.forEach((r, i) => { if (r.data?.transaction) map.set(unique[i]!, r.data.transaction); });
-  return { map, loading: results.some((r) => r.isPending) };
+  const failed = new Set(unique.filter((_, i) => results[i]?.isError));
+  return { map, failed, retry: () => results.forEach((r) => { if (r.isError) void r.refetch(); }) };
 }

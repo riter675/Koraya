@@ -6,6 +6,7 @@ import { ChartColumn, History, House, Plus, UserRound, WalletCards } from "lucid
 import { ModularCubeMark } from "@/components/brand/ModularCubeMark";
 import { AddSheetBody } from "@/features/personal/parts/AddSheet";
 import { useIndicator } from "@/lib/useIndicator";
+import { AddContext } from "./AddContext";
 import { BottomSheet } from "./BottomSheet";
 import { OfflineBanner } from "./States";
 
@@ -57,7 +58,7 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
         </nav>
       ) : null}
       {home || !spaceOpen ? <header className="ps-topline"><Brand /></header> : null}
-      <main id="main" className="ps-main"><OfflineBanner />{children}</main>
+      <main id="main" className="ps-main"><OfflineBanner /><AddContext value={spaceOpen ? () => setAdding(true) : null}>{children}</AddContext></main>
       <BottomSheet open={adding} onClose={() => setAdding(false)} title="Ajouter une opération" detent="large">
         <AddSheetBody onDone={() => setAdding(false)} />
       </BottomSheet>

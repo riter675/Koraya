@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
-import { ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
+import { plural } from "@/lib/formatting/plural";
+import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useBalances, type AccountBalance } from "../data";
 import { formatPersonalMoney } from "../money";
 import { TYPE_ORDER, accountType, byWalletOrder, currencyLabel, shortDate } from "../present";
@@ -41,21 +42,21 @@ export function Accounts() {
               const n = t.accountsWithEstimate ?? 0;
               return (
                 <div key={t.currency} className={`ps-total ${i === 0 ? "ps-onhero ps-band" : "ps-note"}`}>
-                  <p className="ps-label">{currencyLabel(t.currency ?? "")} · {n > 0 ? `${n} compte(s) estimé(s)` : `${t.accountsWithoutBalance ?? 0} compte(s)`}</p>
+                  <p className="ps-label">{currencyLabel(t.currency ?? "")} · {n > 0 ? `${plural(n, "compte estimé", "comptes estimés")}` : `${plural(t.accountsWithoutBalance ?? 0, "compte", "comptes")}`}</p>
                   {n > 0 ? <p className="ps-figure">{formatPersonalMoney(t.estimatedBalanceMinor ?? 0, t.currency ?? "XOF")}</p> : <p className="ps-heading">Aucun solde déclaré</p>}
                   {n > 0 ? <AccountsBar accounts={accounts} total={t} /> : null}
-                  {n > 0 && (t.accountsWithoutBalance ?? 0) > 0 ? <p className="ps-caption ps-muted">+ {t.accountsWithoutBalance} compte(s) sans solde déclaré, non compté(s)</p> : null}
+                  {n > 0 && (t.accountsWithoutBalance ?? 0) > 0 ? <p className="ps-caption ps-muted">+ {plural(t.accountsWithoutBalance ?? 0, "compte sans solde déclaré, non compté", "comptes sans solde déclaré, non comptés")}</p> : null}
                 </div>
               );
             })}
           </section>
-          <Wallet accounts={accounts} />
+          <Wallet accounts={accounts} onAdd={() => setAdding(true)} />
           <div className="ps-note">
             <p className="ps-label">Pourquoi un total estimé ?</p>
             <p className="ps-support">KORAYA part des soldes que vous avez déclarés et y ajoute vos opérations. Ce n&apos;est pas un relevé vérifié.</p>
           </div>
           {(balances.data.archivedAccountsLeftOut ?? 0) > 0 ? (
-            <p className="ps-caption ps-muted">{balances.data.archivedAccountsLeftOut} compte(s) archivé(s), hors des totaux.</p>
+            <p className="ps-caption ps-muted">{plural(balances.data.archivedAccountsLeftOut ?? 0, "compte archivé", "comptes archivés")}, hors des totaux.</p>
           ) : null}
         </>
       )}
@@ -64,12 +65,15 @@ export function Accounts() {
   );
 }
 
-function Wallet({ accounts }: { accounts: AccountBalance[] }) {
+function Wallet({ accounts, onAdd }: { accounts: AccountBalance[]; onAdd: () => void }) {
   const groups = [...TYPE_ORDER, "OTHER"].map((type) => ({
     type,
     rows: accounts.filter((a) => (TYPE_ORDER.includes(a.sourceType ?? "") ? a.sourceType === type : type === "OTHER")),
   })).filter((g) => g.rows.length > 0);
-  if (groups.length === 0) return <p className="ps-support">Aucun compte actif. Ajoutez-en un pour commencer.</p>;
+  if (groups.length === 0) return (
+    <EmptyState title="Aucun compte actif" text="Ajoutez vos espèces, un compte mobile money ou un compte bancaire pour commencer."
+      action={<button type="button" className="ps-button" onClick={onAdd}>Ajouter un compte</button>} />
+  );
   return (
     <div className="ps-stack" data-gap="20">
       {groups.map((g) => {

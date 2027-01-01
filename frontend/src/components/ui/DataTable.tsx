@@ -35,7 +35,7 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowAc
               {columns.map((c, i) => (
                 <td key={c.key} className={cx("px-3 py-3.5 align-top md:px-4", c.align === "right" && "text-right tabular whitespace-nowrap", c.secondary && "max-md:hidden", c.className)}>
                   {i === 0 && onRowClick ? (
-                    <button type="button" className="text-left hover:underline focus-visible:underline" onClick={(e) => { e.stopPropagation(); onRowClick(r); }}>
+                    <button type="button" className="max-w-full text-left hover:underline focus-visible:underline" onClick={(e) => { e.stopPropagation(); onRowClick(r); }}>
                       {rowAction ? <span className="sr-only">{rowAction} </span> : null}{c.cell(r)}
                     </button>
                   ) : c.cell(r)}

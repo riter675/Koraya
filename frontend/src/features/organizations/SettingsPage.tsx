@@ -8,6 +8,7 @@ import { AuditEventTimeline } from "@/components/finance/AuditEventTimeline";
 import { useMemberNames } from "@/features/audit/useMemberNames";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { Pagination } from "@/components/ui/Pagination";
@@ -18,6 +19,7 @@ import { useOrganization } from "@/features/organizations/useOrganization";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { isApiError } from "@/lib/errors/api-error";
+import { plural } from "@/lib/formatting/plural";
 import { COUNTRIES, CURRENCIES } from "@/lib/reference-data";
 import { VERIFICATION_STATUS, statusOf } from "@/lib/formatting/status";
 import type { z } from "zod";
@@ -63,7 +65,7 @@ export function SettingsPage() {
         actions={<Badge tone={verification.tone}>{verification.label}</Badge>} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-3xl gap-5 md:grid-cols-2">
         <fieldset disabled={!canEdit} className="contents">
-          <div className="md:col-span-2">
+          <div className={err ? "md:col-span-2" : "hidden"}>
             <FormError error={err} />
             {stale ? <Button className="mt-2" variant="secondary" size="sm" onClick={() => { setErr(null); void qc.invalidateQueries({ queryKey: keys.org(orgId) }); }}>Recharger la version actuelle</Button> : null}
           </div>
@@ -92,20 +94,15 @@ export function SettingsPage() {
 function SecurityPolicy({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
   const qc = useQueryClient();
   const notify = useToast();
-  const [err, setErr] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
   const q = useQuery({
     queryKey: keys.scoped(orgId, "security-policy"),
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{id}/security", { params: { path: { id: orgId } } })),
   });
   async function toggle(requireMfa: boolean) {
-    setErr(null);
-    setBusy(true);
-    try {
-      await unwrap(api.PUT("/api/v1/organizations/{id}/security", { params: { path: { id: orgId } }, body: { requireMfa } }));
-      notify({ kind: "success", text: requireMfa ? "La double authentification est désormais exigée." : "La double authentification n'est plus exigée." });
-      await qc.invalidateQueries({ queryKey: keys.scoped(orgId) });
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+    await unwrap(api.PUT("/api/v1/organizations/{id}/security", { params: { path: { id: orgId } }, body: { requireMfa } }));
+    notify({ kind: "success", text: requireMfa ? "La double authentification est désormais exigée." : "La double authentification n'est plus exigée." });
+    await qc.invalidateQueries({ queryKey: keys.scoped(orgId) });
   }
   const p = q.data;
   return (
@@ -126,12 +123,19 @@ function SecurityPolicy({ orgId, canEdit }: { orgId: string; canEdit: boolean })
                 ? `1 membre n'a pas encore activé la double authentification${p.requireMfa ? " : il n'a plus accès aux données." : "."}`
                 : `${p.membersWithoutMfa} membres n'ont pas encore activé la double authentification${p.requireMfa ? " : ils n'ont plus accès aux données." : "."}`}</p>
             ) : p ? <p className="mt-2 text-sm text-success">Tous les membres ont activé la double authentification.</p> : null}
-            <div className="mt-3"><FormError error={err} /></div>
           </div>
           {canEdit && p ? (
-            <Button variant={p.requireMfa ? "secondary" : "primary"} loading={busy} onClick={() => void toggle(!p.requireMfa)}>
+            <Button variant={p.requireMfa ? "secondary" : "primary"} onClick={() => setAsking(true)}>
               {p.requireMfa ? "Ne plus exiger" : "Exiger pour tous"}
             </Button>
+          ) : null}
+          {p ? (
+            <ConfirmDialog open={asking} onClose={() => setAsking(false)} onConfirm={() => toggle(!p.requireMfa)} tone={p.requireMfa ? "danger" : "primary"}
+              title={p.requireMfa ? "Ne plus exiger la double authentification ?" : "Exiger la double authentification ?"} confirmLabel={p.requireMfa ? "Ne plus exiger" : "Exiger pour tous"}>
+              {p.requireMfa ? <p>Un mot de passe volé suffira alors pour entrer chez les membres qui n&apos;ont pas de second facteur. Ceux qui l&apos;ont activé le gardent.</p>
+                : (p.membersWithoutMfa ?? 0) > 0 ? <p><strong>{plural(p.membersWithoutMfa ?? 0, "membre ne l'a", "membres ne l'ont")} pas encore activée</strong> et perdra l&apos;accès aux données jusqu&apos;à l&apos;avoir fait. Si vous êtes concerné, activez-la d&apos;abord dans « Mon compte ».</p>
+                : <p>Tous les membres l&apos;ont déjà activée : personne ne perdra l&apos;accès.</p>}
+            </ConfirmDialog>
           ) : null}
         </div>
       )}

@@ -1,11 +1,12 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ellipsis, LifeBuoy, LogOut, Menu, Settings, X } from "lucide-react";
+import { ArrowLeftRight, Ellipsis, Gauge, LifeBuoy, LogOut, Menu, PiggyBank, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
 import { OrganizationSwitcher } from "@/components/finance/OrganizationSwitcher";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { useSession } from "@/features/session/useSession";
@@ -133,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {isError && isApiError(error) && error.code === "MFA_REQUIRED_BY_ORGANIZATION" ? (
             <ModularEmptyState title="Double authentification requise"
               description="Cette organisation exige la double authentification de tous ses membres. Activez-la sur votre compte : l'accès revient aussitôt, sans vous reconnecter."
-              action={<Link href="/app/account#double-authentification" className="inline-flex min-h-11 items-center gap-2 rounded-action bg-forest px-5 shadow-action text-sm font-medium text-on-forest hover:bg-forest-hover">Activer la double authentification</Link>} />
+              action={<ButtonLink href="/app/account#double-authentification">Activer la double authentification</ButtonLink>} />
           ) : isError ? <ErrorPanel error={error} onRetry={() => void refetch()} title="Organisation inaccessible" />
             : forbidden ? <ModularEmptyState title="Accès réservé" description={`Votre rôle dans cette organisation ne donne pas accès à « ${forbidden.label} ». Demandez à un administrateur si vous en avez besoin.`} />
             : isPending && required?.needs ? <TableSkeleton />
@@ -189,9 +190,9 @@ function Drawer({ open, onClose, children }: { open: boolean; onClose: () => voi
 }
 
 const SHORTCUTS = [
-  { href: "", label: "Aperçu" },
-  { href: "/transactions", label: "Opérations", needs: "TRANSACTION_READ" },
-  { href: "/budgets", label: "Budgets", needs: "BUDGET_READ" },
+  { href: "", label: "Aperçu", Icon: Gauge },
+  { href: "/transactions", label: "Opérations", Icon: ArrowLeftRight, needs: "TRANSACTION_READ" },
+  { href: "/budgets", label: "Budgets", Icon: PiggyBank, needs: "BUDGET_READ" },
 ] as const;
 
 /**
@@ -202,15 +203,15 @@ function ShortcutBar({ base, pathname, can, ready, onMore }: { base: string; pat
   const items = SHORTCUTS.filter((s) => !("needs" in s) || (ready && can(s.needs)));
   const current = items.find((s) => (s.href === "" ? pathname === base : pathname.startsWith(base + s.href)));
   const bar = useIndicator<HTMLElement>(current?.href ?? "none", "[data-current]");
-  const cls = "flex min-h-14 items-center justify-center px-1 text-sm";
+  const cls = "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs";
   return (
     <nav ref={bar} aria-label="Raccourcis" className="k-tabs k-shortcuts fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-ivory lg:hidden">
       {items.map((s) => {
         const on = s === current;
-        return <Link key={s.href} href={base + s.href} aria-current={on ? "page" : undefined} data-current={on || undefined} className={cx(cls, on ? "font-bold text-navy" : "font-medium text-muted")}>{s.label}</Link>;
+        return <Link key={s.href} href={base + s.href} aria-current={on ? "page" : undefined} data-current={on || undefined} className={cx(cls, on ? "font-bold text-navy" : "font-medium text-muted")}><s.Icon aria-hidden className="size-5" strokeWidth={on ? 2.2 : 1.8} />{s.label}</Link>;
       })}
-      <button type="button" onClick={onMore} data-current={current ? undefined : true} className={cx(cls, "gap-1.5", current ? "font-medium text-muted" : "font-bold text-navy")}>
-        <Ellipsis aria-hidden className="size-4" />Plus
+      <button type="button" onClick={onMore} data-current={current ? undefined : true} className={cx(cls, current ? "font-medium text-muted" : "font-bold text-navy")}>
+        <Ellipsis aria-hidden className="size-5" />Plus
       </button>
     </nav>
   );

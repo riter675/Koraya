@@ -66,7 +66,7 @@ describe("amounts beyond 2^53 − 1 on a Personnel screen", () => {
     const head = await screen.findByRole("heading", { level: 1, name: "Banque" });
     expect(plain(head.parentElement!.querySelector(".ps-display")!.textContent)).toBe("18 014 398 509 481 983 FCFA");
     const calc = screen.getByRole("region", { name: "Comment ce solde est estimé" });
-    expect(plain(within(calc).getByText(/opération\(s\) depuis/).nextElementSibling!.textContent)).toBe("+18 014 398 509 481 982 FCFA");
+    expect(plain(within(calc).getByText(/opérations depuis/).nextElementSibling!.textContent)).toBe("+18 014 398 509 481 982 FCFA");
     expect(plain(within(calc).getByText("= estimé").nextElementSibling!.textContent)).toBe("18 014 398 509 481 983 FCFA");
     await waitFor(() => expect(screen.getAllByText(/Vente terrain/)).toHaveLength(2));
     for (const row of screen.getAllByText(/Vente terrain/)) {

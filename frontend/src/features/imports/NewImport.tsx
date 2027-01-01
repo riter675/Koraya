@@ -2,11 +2,13 @@
 import { formatFileSize } from "@/lib/formatting/file-size";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileSpreadsheet, UploadCloud } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/DataTable";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { FormError } from "@/components/ui/ErrorPanel";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { useAccounts } from "@/features/financial-data/queries";
@@ -14,6 +16,7 @@ import { useOrganization } from "@/features/organizations/useOrganization";
 import { bffFetch, newIdempotencyKey } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { cx } from "@/lib/cx";
+import { focusInvalid } from "@/lib/focusInvalid";
 import { guessMapping, previewFile, type CsvPreview } from "./csvPreview";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -29,14 +32,20 @@ const FIELDS: { key: Field; label: string; required?: boolean; hint?: string }[]
   { key: "currency", label: "Devise", hint: "Si absente, la devise du compte s'applique." },
   { key: "type", label: "Type d'opération" },
 ];
-const DATE_FORMATS = ["yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy", "dd.MM.yyyy", "MM/dd/yyyy", "yyyy/MM/dd", "d/M/yyyy"];
+/** Columns every statement needs; the others improve the result without being required, and start folded. */
+const MAIN: ReadonlySet<Field> = new Set(["bookingDate", "description", "amount", "debit", "credit"]);
+const DATE_FORMATS: [string, string][] = [
+  ["yyyy-MM-dd", "2026-12-31"], ["dd/MM/yyyy", "31/12/2026"], ["dd-MM-yyyy", "31-12-2026"], ["dd.MM.yyyy", "31.12.2026"],
+  ["MM/dd/yyyy", "12/31/2026 (mois d'abord)"], ["yyyy/MM/dd", "2026/12/31"], ["d/M/yyyy", "1/2/2026 (sans zéro)"],
+];
 
 export function NewImport() {
   const { orgId } = useOrganization();
   const accounts = useAccounts(orgId);
   const router = useRouter();
   const qc = useQueryClient();
-  const [accountId, setAccountId] = useState("");
+  const params = useSearchParams();
+  const [accountId, setAccountId] = useState(params.get("account") ?? ""); // from « Importer » beside an account
   const [file, setFile] = useState<File | null>(null);
   const [encoding, setEncoding] = useState<"UTF-8" | "WINDOWS-1252">("UTF-8");
   // The preview belongs to one file and encoding; a stale one is never shown.
@@ -70,6 +79,7 @@ export function NewImport() {
   }, [file, encoding, isXlsx]);
 
   const account = accounts.data?.find((a) => a.id === accountId);
+  const optionalUsed = FIELDS.filter((f) => !MAIN.has(f.key) && mapping[f.key].trim()).map((f) => f.label.toLowerCase());
   const headerOptions = useMemo(() => preview?.headers ?? [], [preview]);
 
   function pick(f: File | undefined | null) {
@@ -100,7 +110,7 @@ export function NewImport() {
     ev.preventDefault();
     const e = validate();
     setFieldErrors(e);
-    if (Object.keys(e).length || !file) return;
+    if (Object.keys(e).length || !file) return focusInvalid(ev.currentTarget as HTMLElement);
     setBusy(true);
     setError(null);
     const m = Object.fromEntries(Object.entries(mapping).map(([k, v]) => [k, v.trim() || null]));
@@ -136,11 +146,11 @@ export function NewImport() {
     <>
       <ArchitecturalSectionHeader eyebrow="Import" title="Importer un relevé"
         description="Le fichier est analysé par KORAYA après l'envoi. Les lignes déjà importées sont reconnues et ignorées." />
-      <form onSubmit={submit} noValidate className="grid gap-6 xl:grid-cols-[1fr_24rem]">
-        <div className="flex flex-col gap-6">
+      <form onSubmit={submit} noValidate className="flex max-w-4xl flex-col gap-6">
           <FormError error={error} />
           <Panel className="grid gap-5 p-5 md:grid-cols-2">
-            <p className="k-eyebrow text-link md:col-span-2">Étape 1 sur 2 · Compte et fichier</p>
+            <h2 className="k-eyebrow text-link md:col-span-2">Étape 1 sur 2 · Compte et fichier</h2>
+            {accounts.data?.length === 0 ? <p className="rounded-sm bg-info-soft px-3 py-2 text-sm text-info md:col-span-2">Un relevé se range dans un compte, et vous n&apos;en avez pas encore. <Link href={`/app/${orgId}/sources`} className="font-semibold underline">Ajouter un compte</Link></p> : null}
             <SelectField label="Compte" required value={accountId} error={fieldErrors.accountId} onChange={(e) => setAccountId(e.target.value)}
               hint={account ? `Devise du compte : ${account.currency}. Toutes les lignes doivent être dans cette devise.` : undefined}>
               <option value="">Choisir un compte…</option>
@@ -153,42 +163,21 @@ export function NewImport() {
               <label htmlFor="import-file"
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
                 onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files[0]); }}
-                className={cx("flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed px-6 py-8 text-center transition-colors",
+                className={cx("flex cursor-pointer flex-col items-center gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus rounded-md border border-dashed px-6 py-8 text-center transition-colors",
                   dragging ? "border-forest bg-forest-soft" : "border-field bg-canvas/50 hover:bg-canvas")}>
                 {file ? <FileSpreadsheet aria-hidden className="size-7 text-navy" /> : <UploadCloud aria-hidden className="size-7 text-muted" />}
                 <span className="text-sm font-medium text-navy">{file ? file.name : "Déposez un fichier ou cliquez pour le choisir"}</span>
                 <span className="text-xs text-muted">{file ? formatFileSize(file.size) : "CSV ou XLSX · 10 Mo et 100 000 lignes maximum"}</span>
                 <input id="import-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only"
-                  aria-describedby={fieldErrors.file ? "import-file-err" : undefined} onChange={(e) => pick(e.target.files?.[0])} />
+                  aria-invalid={fieldErrors.file ? true : undefined} aria-describedby={fieldErrors.file ? "import-file-err" : undefined} onChange={(e) => pick(e.target.files?.[0])} />
               </label>
               {fieldErrors.file ? <p id="import-file-err" role="alert" className="mt-1.5 text-xs font-medium text-danger">{fieldErrors.file}</p> : null}
             </div>
           </Panel>
 
-          {file ? (
-            <Panel className="grid gap-5 p-5 md:grid-cols-2">
-              <p className="k-eyebrow text-link md:col-span-2">Étape 2 sur 2 · Colonnes du fichier</p>
-              {isXlsx ? <p className="text-sm text-muted md:col-span-2">Pour un fichier XLSX, saisissez les noms exacts des colonnes de la première ligne de la feuille (l&apos;aperçu n&apos;est disponible que pour les CSV).</p> : null}
-              {fieldErrors.amount ? <p role="alert" className="text-sm font-medium text-danger md:col-span-2">{fieldErrors.amount}</p> : null}
-              {FIELDS.map(select)}
-              <SelectField label="Format des dates" value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
-                {DATE_FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
-              </SelectField>
-              <SelectField label="Séparateur décimal" value={decimalSeparator} onChange={(e) => setDecimalSeparator(e.target.value as "." | ",")}>
-                <option value=".">Point (1234.50)</option><option value=",">Virgule (1234,50)</option>
-              </SelectField>
-              <label className="flex items-start gap-3 text-sm md:col-span-2">
-                <input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} className="mt-0.5 size-4 accent-forest" />
-                <span><span className="font-medium">Importer les lignes valides même si certaines sont rejetées</span><span className="block text-xs text-muted">Sinon, une seule ligne invalide fait rejeter tout le fichier.</span></span>
-              </label>
-            </Panel>
-          ) : null}
-        </div>
-
-        <aside className="flex flex-col gap-4">
           {preview ? (
             <Panel className="overflow-hidden">
-              <p className="border-b border-line px-4 py-3 text-sm font-semibold text-navy">Aperçu local <span className="font-normal text-muted">· séparateur « {preview.delimiter === "\t" ? "tabulation" : preview.delimiter} »</span></p>
+              <p className="border-b border-line px-4 py-3 text-sm font-semibold text-navy">Aperçu <span className="font-normal text-muted">· séparateur « {preview.delimiter === "\t" ? "tabulation" : preview.delimiter} »</span></p>
               <div className="max-h-80 overflow-auto">
                 <table className="w-full text-xs">
                   <caption className="sr-only">Premières lignes du fichier</caption>
@@ -198,9 +187,33 @@ export function NewImport() {
               </div>
             </Panel>
           ) : null}
-          <Button type="submit" loading={busy} disabled={!file}>Lancer l&apos;import</Button>
+
+          {file ? (
+            <Panel className="grid gap-5 p-5 md:grid-cols-2">
+              <div className="md:col-span-2"><h2 className="k-eyebrow text-link">Étape 2 sur 2 · Colonnes du fichier</h2>{preview ? <p className="mt-1 text-sm text-muted">KORAYA a proposé des colonnes d&apos;après leurs titres : vérifiez-les avec l&apos;aperçu.</p> : null}</div>
+              {isXlsx ? <p className="text-sm text-muted md:col-span-2">Pour un fichier XLSX, saisissez les noms exacts des colonnes de la première ligne de la feuille (l&apos;aperçu n&apos;est disponible que pour les CSV).</p> : null}
+              {FIELDS.filter((f) => MAIN.has(f.key)).map(select)}
+              <SelectField label="Format des dates" value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
+                {DATE_FORMATS.map(([value, example]) => <option key={value} value={value}>{example}</option>)}
+              </SelectField>
+              <SelectField label="Séparateur décimal" value={decimalSeparator} onChange={(e) => setDecimalSeparator(e.target.value as "." | ",")}>
+                <option value=".">Point (1234.50)</option><option value=",">Virgule (1234,50)</option>
+              </SelectField>
+              <Disclosure className="md:col-span-2" title="Colonnes facultatives"
+                hint={optionalUsed.length > 0 ? `Utilisées : ${optionalUsed.join(", ")}.` : "Date de valeur, référence, devise, type d'opération."}>
+                {FIELDS.filter((f) => !MAIN.has(f.key)).map(select)}
+              </Disclosure>
+              <label className="flex items-start gap-3 text-sm md:col-span-2">
+                <input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} className="mt-0.5 size-4 accent-forest" />
+                <span><span className="font-medium">Importer les lignes valides même si certaines sont rejetées</span><span className="block text-xs text-muted">Sinon, une seule ligne invalide fait rejeter tout le fichier.</span></span>
+              </label>
+            </Panel>
+          ) : null}
+
+        <div className="flex flex-col items-start gap-3">
+          <Button type="submit" size="lg" loading={busy} className="max-sm:w-full">Lancer l&apos;import</Button>
           <p className="text-xs text-muted">L&apos;analyse se poursuit en arrière-plan ; vous serez redirigé vers le suivi de l&apos;import.</p>
-        </aside>
+        </div>
       </form>
     </>
   );
