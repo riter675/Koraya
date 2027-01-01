@@ -46,7 +46,8 @@ class ProductVocabularyTest {
     fun `measurement cannot start without a real key, and the key is never printed`() {
         assertThat(ProductAnalyticsProperties().enabled).isFalse()
         assertThatThrownBy { ProductAnalyticsProperties(enabled = true) }.hasMessageContaining("pseudonym-key is required")
-        assertThatThrownBy { ProductAnalyticsProperties(enabled = true, pseudonymKey = "dG9vIHNob3J0") }.hasMessageContaining("32 bytes")
+        val tooShort = java.util.Base64.getEncoder().encodeToString(ByteArray(9) { 7 })
+        assertThatThrownBy { ProductAnalyticsProperties(true, tooShort) }.hasMessageContaining("32 bytes")
         val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 7 })
         val props = ProductAnalyticsProperties(true, key)
         assertThat(props.toString()).doesNotContain(key)
