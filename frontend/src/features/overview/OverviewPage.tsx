@@ -3,14 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Provenance } from "@/components/finance/Provenance";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Panel } from "@/components/ui/DataTable";
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAccounts } from "@/features/financial-data/queries";
 import { FirstSteps, UsageChoice } from "@/features/guidance/business";
-import { useSpaceFeatures } from "@/features/guidance/queries";
+import { useFirstSteps, useSpaceFeatures } from "@/features/guidance/queries";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
@@ -21,18 +24,20 @@ import { IMPORT_STATUS, statusOf } from "@/lib/formatting/status";
 
 /**
  * One line of the "to do" ledger: what, how many, where to act. Counts come from the API's totalItems, never
- * estimated. A line with nothing to do steps back (muted) so the lines that need attention stand out.
+ * estimated; a count that could not be read says so instead of showing 0. A line with nothing to do steps back (muted) so the lines that need attention stand out.
  */
-function WorkItem({ href, label, count, loading, hint }: { href: string; label: string; count?: number; loading: boolean; hint: string }) {
+function WorkItem({ href, label, query, hint }: { href: string; label: string; query: { data?: number; isPending: boolean; isError: boolean }; hint: string }) {
+  const count = query.data;
+  const failed = query.isError && count === undefined;
   const pending = (count ?? 0) > 0;
   return (
     <li>
       <Link href={href} className="group flex items-center justify-between gap-4 py-3.5 transition-colors duration-[var(--duration-micro)] hover:bg-canvas">
         <span className="min-w-0">
-          <span className={pending ? "block text-[0.9375rem] font-medium text-navy" : "block text-[0.9375rem] text-muted"}>{label}</span>
-          {pending ? <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-link">{hint}<ArrowRight aria-hidden className="size-3 transition-transform duration-[var(--duration-micro)] group-hover:translate-x-0.5" /></span> : null}
+          <span className={pending || failed ? "block text-[0.9375rem] font-medium text-navy" : "block text-[0.9375rem] text-muted"}>{label}</span>
+          {pending ? <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-link">{hint}<ArrowRight aria-hidden className="size-3 transition-transform duration-[var(--duration-micro)] group-hover:translate-x-0.5" /></span> : failed ? <span className="mt-0.5 block text-xs text-danger">Nombre indisponible : ouvrez la page pour vérifier.</span> : null}
         </span>
-        {loading ? <Skeleton className="h-8 w-10" /> : <span className={pending ? "k-figure text-[2rem] leading-none text-navy" : "k-figure text-[2rem] leading-none text-muted/70"}>{(count ?? 0).toLocaleString("fr-FR")}</span>}
+        {query.isPending ? <Skeleton className="h-8 w-10" /> : failed ? <span className="text-sm text-muted">Indisponible</span> : <span className={pending ? "k-figure text-[2rem] leading-none text-navy" : "k-figure text-[2rem] leading-none text-muted/70"}>{count!.toLocaleString("fr-FR")}</span>}
       </Link>
     </li>
   );
@@ -64,14 +69,18 @@ export function OverviewPage() {
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/imports", { params: { path: { orgId }, query: { page: 0, size: 5 } } })),
   });
 
+  // While the first statement is still one of the first steps, the empty blocks below do not repeat its button.
+  const firstSteps = useFirstSteps(orgId);
+  const starting = Boolean(firstSteps.data?.visible && firstSteps.data.steps?.some((s) => s.key === "STATEMENT_IMPORTED" && !s.done));
+
   const work: ReactNode[] = [];
   if (can("RECONCILIATION_READ")) {
-    work.push(<WorkItem key="p" href={`${base}/reconciliation?tab=proposed`} label="Rapprochements à valider" count={proposals.data} loading={proposals.isPending} hint="Valider" />);
-    work.push(<WorkItem key="e" href={`${base}/reconciliation?tab=exceptions`} label="Exceptions ouvertes" count={exceptions.data} loading={exceptions.isPending} hint="Traiter" />);
+    work.push(<WorkItem key="p" href={`${base}/reconciliation?tab=proposed`} label="Rapprochements à valider" query={proposals} hint="Valider" />);
+    work.push(<WorkItem key="e" href={`${base}/reconciliation?tab=exceptions`} label="Exceptions ouvertes" query={exceptions} hint="Traiter" />);
   }
   if (can("EXPENSE_READ")) {
-    work.push(<WorkItem key="s" href={`${base}/expenses?status=SUBMITTED`} label="Dépenses à approuver" count={submitted.data} loading={submitted.isPending} hint="Examiner" />);
-    work.push(<WorkItem key="a" href={`${base}/expenses?status=APPROVED`} label="Paiements à enregistrer" count={toPay.data} loading={toPay.isPending} hint="Enregistrer" />);
+    work.push(<WorkItem key="s" href={`${base}/expenses?status=SUBMITTED`} label="Dépenses à approuver" query={submitted} hint="Examiner" />);
+    work.push(<WorkItem key="a" href={`${base}/expenses?status=APPROVED`} label="Paiements à enregistrer" query={toPay} hint="Enregistrer" />);
   }
 
   return (
@@ -82,8 +91,8 @@ export function OverviewPage() {
       <div className={work.length > 0 && can("TRANSACTION_READ") ? "mb-12 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]" : "mb-12"}>
         {can("TRANSACTION_READ") ? (
           <section aria-labelledby="flows" className="min-w-0">
-            <h2 id="flows" className="k-eyebrow mb-4 text-muted">Flux importés · {monthName}</h2>
-            <MonthFlows orgId={orgId} from={month.from} to={month.to} />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 id="flows" className="k-eyebrow text-muted">Flux importés · {monthName}</h2><Provenance kind="imported" /></div>
+            <MonthFlows orgId={orgId} from={month.from} to={month.to} action={can("IMPORT_CREATE") && !starting ? <ButtonLink href={`${base}/imports/new`} variant="secondary">Importer un relevé</ButtonLink> : undefined} />
             <p className="mt-5 max-w-xl text-xs leading-relaxed text-muted">Relevés bancaires et opérateurs uniquement : les livres internes sont exclus pour ne pas compter deux fois les mêmes flux. Ce n&apos;est pas un solde bancaire vérifié.</p>
           </section>
         ) : null}
@@ -102,15 +111,16 @@ export function OverviewPage() {
             <Link href={`${base}/imports`} className="inline-flex min-h-11 items-center text-sm text-link hover:underline lg:min-h-0">Tous les imports</Link>
           </div>
           <Panel>
-            {imports.isPending ? <div className="p-4"><Skeleton className="h-20" /></div> : (imports.data?.items ?? []).length === 0 ? (
-              <ModularEmptyState title="Aucun import" description="Importez un relevé bancaire ou mobile money pour commencer." />
+            {imports.isPending ? <div className="p-4"><Skeleton className="h-20" /></div> : imports.isError ? <div className="p-4"><ErrorPanel error={imports.error} onRetry={() => void imports.refetch()} /></div> : (imports.data?.items ?? []).length === 0 ? (
+              <ModularEmptyState title="Aucun import" description="Importez un relevé bancaire ou mobile money pour commencer."
+                action={can("IMPORT_CREATE") && !starting ? <ButtonLink href={`${base}/imports/new`} variant="secondary">Importer un relevé</ButtonLink> : undefined} />
             ) : (
               <ul className="divide-y divide-line">
                 {imports.data!.items!.map((i) => {
                   const s = statusOf(IMPORT_STATUS, i.status);
                   return (
                     <li key={i.id}>
-                      <Link href={`${base}/imports/${i.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-canvas">
+                      <Link href={`${base}/imports/${i.id}`} className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-canvas">
                         <span className="min-w-0"><span className="block truncate font-medium text-navy">{i.fileName}</span><span className="text-xs text-muted">{accounts.data?.find((a) => a.id === i.accountId)?.name ?? "Compte"} · {formatRelative(i.createdAt)}</span></span>
                         <Badge tone={s.tone}>{s.label}</Badge>
                       </Link>
@@ -131,14 +141,15 @@ export function OverviewPage() {
  * Month totals from the cash-flow report (internal books excluded by default), one statement per currency: the net
  * flow as the headline figure, inflow and outflow as rules proportional to the larger of the two.
  */
-function MonthFlows({ orgId, from, to }: { orgId: string; from: string; to: string }) {
+function MonthFlows({ orgId, from, to, action }: { orgId: string; from: string; to: string; action?: ReactNode }) {
   const q = useQuery({
     queryKey: keys.scoped(orgId, "reports", "cash-flow", { from, to, granularity: "MONTH", overview: true }),
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reports/cash-flow", { params: { path: { orgId }, query: { from, to, granularity: "MONTH" } } })),
   });
   if (q.isPending) return <div className="flex flex-col gap-4"><Skeleton className="h-16 w-80 max-w-full" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></div>;
-  if (q.isError || (q.data.currencies ?? []).length === 0) {
-    return <Panel><ModularEmptyState title="Aucun flux importé ce mois-ci" description="Les entrées et sorties apparaîtront après l'import d'un relevé." /></Panel>;
+  if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} title="Impossible de charger les flux du mois" />;
+  if ((q.data.currencies ?? []).length === 0) {
+    return <Panel><ModularEmptyState title="Aucun flux importé ce mois-ci" description="Les entrées et sorties apparaîtront après l'import d'un relevé." action={action} /></Panel>;
   }
   return (
     <div className="flex flex-col gap-10">

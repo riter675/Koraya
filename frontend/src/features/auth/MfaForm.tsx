@@ -55,7 +55,7 @@ export function MfaForm() {
             value={value} error={fieldError} onChange={(e) => setValue(e.target.value)} autoFocus />
         )}
         <Button type="submit" size="lg" loading={busy} className="w-full">Vérifier</Button>
-        <button type="button" className="text-sm font-medium text-link underline-offset-4 hover:underline" onClick={() => { setUseRecovery((r) => !r); setValue(""); setFieldError(undefined); }}>
+        <button type="button" className="min-h-11 text-sm font-medium text-link underline-offset-4 hover:underline" onClick={() => { setUseRecovery((r) => !r); setValue(""); setFieldError(undefined); setError(null); }}>
           {useRecovery ? "Utiliser un code de l'application" : "Utiliser un code de récupération"}
         </button>
       </form>

@@ -10,6 +10,7 @@ import { useCategories } from "@/features/financial-data/queries";
 import { api, newIdempotencyKey, unwrap, type Schemas } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { isApiError } from "@/lib/errors/api-error";
+import { focusInvalid } from "@/lib/focusInvalid";
 import { isoDay } from "@/lib/formatting/dates";
 import { decimalBodySerializer, decimalToken, formatAmount, MoneyParseError, parseMoney } from "@/lib/formatting/money";
 import { CURRENCIES } from "@/lib/reference-data";
@@ -53,7 +54,7 @@ export function ExpenseForm({ orgId, defaultCurrency, expense }: { orgId: string
     if (v.expenseDate > isoDay(new Date())) fe.expenseDate = "La date ne peut pas être dans le futur.";
     if (v.dueDate && v.dueDate < v.expenseDate) fe.dueDate = "L'échéance ne peut pas précéder la date de la dépense.";
     setFieldErr(fe);
-    if (Object.keys(fe).length || minor === null) return;
+    if (Object.keys(fe).length || minor === null) return focusInvalid(e.currentTarget as HTMLElement);
     const body = {
       description: v.description.trim(), amount: decimalToken(minor, v.currency), currency: v.currency, expenseDate: v.expenseDate,
       dueDate: v.dueDate || null, invoiceReference: v.invoiceReference.trim() || null, supplierId: v.supplierId || null, categoryId: v.categoryId || null,
@@ -87,7 +88,7 @@ export function ExpenseForm({ orgId, defaultCurrency, expense }: { orgId: string
   return (
     <form onSubmit={submit} noValidate>
       <Panel className="grid max-w-3xl gap-5 p-5 md:grid-cols-2">
-        <div className="md:col-span-2"><FormError error={err} /></div>
+        {err ? <div className="md:col-span-2"><FormError error={err} /></div> : null}
         <TextField className="md:col-span-2" label="Description" required maxLength={500} value={v.description} onChange={set("description")} error={fieldErr.description} />
         <TextField label="Montant" required inputMode="decimal" mono value={v.amount} onChange={set("amount")} error={fieldErr.amount}
           hint={v.currency === "XOF" || v.currency === "XAF" ? "Sans décimales, ex. 250 000" : "Ex. 1 250,50"} />
@@ -105,7 +106,7 @@ export function ExpenseForm({ orgId, defaultCurrency, expense }: { orgId: string
         <TextField className="md:col-span-2" label="Référence de facture" mono maxLength={100} value={v.invoiceReference} onChange={set("invoiceReference")} />
         <div className="flex gap-2 md:col-span-2">
           <Button type="submit" loading={busy}>{expense ? "Enregistrer le brouillon" : "Créer le brouillon"}</Button>
-          <Button variant="ghost" onClick={() => router.back()}>Annuler</Button>
+          <Button variant="ghost" onClick={() => router.push(expense ? `/app/${orgId}/expenses/${expense.id}` : `/app/${orgId}/expenses`)}>Annuler</Button>
         </div>
       </Panel>
     </form>

@@ -23,9 +23,13 @@ test("the second statement of an account reuses its columns, and says so", async
   await page.getByLabel("Format des dates").selectOption("dd/MM/yyyy");
   await page.getByRole("button", { name: "Lancer l'import" }).click();
   await page.waitForURL(/\/imports\/[0-9a-f-]{36}$/);
-  await expect(page.getByText("Terminé", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+  // Only a processed import offers this link ("Terminé" is also a label of the page, there from the start).
+  await expect(page.getByRole("link", { name: "Voir les transactions importées" })).toBeVisible({ timeout: 30_000 });
 
-  await page.goto(`/app/${s.orgId}/imports/new`);
+  // Through the application's own links: an answer cached before the import finished must not be reused.
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Imports", exact: true }).click();
+  await page.getByRole("link", { name: "Importer un relevé" }).first().click();
+  await page.waitForURL(/\/imports\/new$/);
   await expect(account.locator("option")).not.toHaveCount(1);
   await account.selectOption({ index: 1 });
   await page.locator("#import-file").setInputFiles(file("novembre.csv", header, `${ref}-2`));

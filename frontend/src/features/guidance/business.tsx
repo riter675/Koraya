@@ -2,6 +2,7 @@
 import { ArrowRight, Check, Circle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Panel } from "@/components/ui/DataTable";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -11,12 +12,12 @@ import { describeReminder, INSIGHT_QUESTION, REMINDERS, USAGE } from "./wording"
 
 // KORAYA Entreprise look. Personnel has its own in personal.tsx: the two spaces stay distinct.
 
-const STEPS: Record<string, { label: string; href: string }> = {
-  ACCOUNT_ADDED: { label: "Ajouter un compte", href: "/sources" },
-  STATEMENT_IMPORTED: { label: "Importer un relevé", href: "/imports/new" },
-  SECOND_PERSON: { label: "Inviter une deuxième personne", href: "/members" },
-  FIRST_EXPENSE: { label: "Soumettre une dépense", href: "/expenses/new" },
-  FIRST_DECISION: { label: "Décider d'une dépense ou d'un rapprochement", href: "/expenses" },
+const STEPS: Record<string, { label: string; href: string; why: string }> = {
+  ACCOUNT_ADDED: { label: "Ajouter un compte", href: "/sources", why: "Déclarez la banque, l'opérateur mobile money ou la caisse, puis ses comptes." },
+  STATEMENT_IMPORTED: { label: "Importer un relevé", href: "/imports/new", why: "Un fichier CSV ou XLSX. Vous vérifiez les colonnes avant de lancer l'import." },
+  SECOND_PERSON: { label: "Inviter une deuxième personne", href: "/members", why: "Une dépense est approuvée par une autre personne que son auteur." },
+  FIRST_EXPENSE: { label: "Soumettre une dépense", href: "/expenses/new", why: "Elle part en brouillon, puis vous la soumettez pour approbation." },
+  FIRST_DECISION: { label: "Décider d'une dépense ou d'un rapprochement", href: "/expenses", why: "Approuvez ou refusez ce qui attend une décision." },
 };
 
 /** First useful actions, read by the backend from what exists. Hidden once done, or for good when the person says so. */
@@ -25,6 +26,7 @@ export function FirstSteps({ orgId }: { orgId: string }) {
   const dismiss = useDismissFirstSteps(orgId);
   if (!q.data?.visible) return null;
   const steps = (q.data.steps ?? []).filter((s) => s.key && STEPS[s.key]);
+  const next = steps.find((s) => !s.done);
   return (
     <section aria-labelledby="first-steps" className="mb-10">
       <Panel className="p-5">
@@ -39,6 +41,12 @@ export function FirstSteps({ orgId }: { orgId: string }) {
               <li key={s.key}>
                 {s.done ? (
                   <p className="flex min-h-11 items-center gap-3 text-sm text-muted"><Check aria-hidden className="size-4 text-forest" />{step.label}<span className="sr-only"> : fait</span></p>
+                ) : s === next ? (
+                  <div className="flex flex-wrap items-center gap-3 py-3">
+                    <Circle aria-hidden className="size-4 shrink-0 text-navy" />
+                    <p className="min-w-0 flex-1 basis-52 text-sm text-navy">{step.why}</p>
+                    <ButtonLink href={`/app/${orgId}${step.href}`} className="max-sm:w-full">{step.label}</ButtonLink>
+                  </div>
                 ) : (
                   <Link href={`/app/${orgId}${step.href}`} className="group flex min-h-11 items-center gap-3 text-sm font-medium text-navy hover:bg-canvas">
                     <Circle aria-hidden className="size-4 text-muted" />{step.label}<ArrowRight aria-hidden className="ml-auto size-4 text-link" />

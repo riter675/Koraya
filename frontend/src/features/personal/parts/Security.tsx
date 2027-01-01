@@ -1,4 +1,5 @@
 "use client";
+import { useCopy } from "@/lib/useCopy";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
@@ -115,6 +116,7 @@ type MfaStep = { kind: "idle" } | { kind: "enrolling"; secret?: string; otpauthU
 export function MfaPanel({ enabled }: { enabled: boolean }) {
   const qc = useQueryClient();
   const notify = usePersonalToast();
+  const { state: copyState, copy } = useCopy();
   const [step, setStep] = useState<MfaStep>({ kind: "idle" });
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
@@ -130,8 +132,9 @@ export function MfaPanel({ enabled }: { enabled: boolean }) {
         <ul className="ps-card ps-codes">{step.codes.map((c) => <li key={c}>{c}</li>)}</ul>
         <div className="ps-actions">
           <button type="button" className="ps-button" onClick={() => go({ kind: "idle" })}>J&apos;ai gardé mes codes</button>
-          <button type="button" className="ps-button" data-variant="quiet" onClick={() => void navigator.clipboard?.writeText(step.codes.join("\n"))}>Copier les codes</button>
+          <button type="button" className="ps-button" data-variant="quiet" onClick={() => void copy(step.codes.join("\n"))}>{copyState === "copied" ? "Codes copiés" : "Copier les codes"}</button>
         </div>
+        <p className="ps-support" role="status">{copyState === "failed" ? "Copie impossible : recopiez les codes à la main." : ""}</p>
       </div>
     );
   }

@@ -9,7 +9,7 @@ base URL that is not `localhost` / `127.0.0.1`.
 | Static | `npm run lint`, `npm run typecheck` | ESLint (Next core-web-vitals + TypeScript; bans `dangerouslySetInnerHTML`, `localStorage`, `sessionStorage`), strict TypeScript with `noUncheckedIndexedAccess` |
 | Unit | `npm test` | Vitest + jsdom, 5 files / 47 tests: exact money (BigInt formatting, parsing, mixed-currency refusal, exact decimal JSON), session sealing (AES-256-GCM, tamper and wrong-key rejection), error mapping, permission list parity with the backend enum, CSV preview |
 | BFF integration | `npm run test:bff` (dev server on :3000) | 28 checks against the real backend and Mailpit: register / verify / login, CSRF refusals, routing refusals, cookie flags, no token in any response, `myPermissions`, `NOT_FOUND` with trace id, path traversal, concurrent refresh without replay revocation, late-cookie cache, logout |
-| E2E + accessibility | `npm run build && npm run e2e` | Playwright on the **production build** (`next start` on :3100, installed Chrome, no browser download), seeded by `tests/e2e/global-setup.ts`. 14 tests, desktop and mobile projects |
+| E2E + accessibility | `npm run build && npm run e2e` | Playwright on the **production build** (`next start` on :3100, installed Chrome, no browser download), seeded by `tests/e2e/global-setup.ts`. Desktop and mobile projects; `ux.spec.ts` covers confirmations, filters kept in the URL and the import, expense and supplier journeys |
 | Demo data | `npm run seed:demo > <file outside the repo>` | Creates one synthetic organization, two users, imports, a budget and a submitted expense; prints the generated test credentials to stdout only |
 
 ## E2E coverage

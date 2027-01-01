@@ -48,7 +48,7 @@ export function LoginForm() {
     <AuthFrame
       eyebrow="Espace client"
       title="Connexion"
-      intro={expired ? <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-warning">Votre session a expiré. Reconnectez-vous pour continuer.</p> : "Accédez à l'espace financier de votre organisation."}
+      intro={expired ? <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-warning">Votre session a expiré. Reconnectez-vous pour continuer.</p> : "Retrouvez votre espace Personnel ou celui de votre organisation."}
       footer={<p>Pas encore de compte ? <Link href="/register" className="font-semibold text-link underline-offset-4 hover:underline">Créer un compte</Link></p>}
     >
       <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
@@ -59,7 +59,7 @@ export function LoginForm() {
             <ResendVerification key={unverified} email={unverified} />
           </div>
         ) : null}
-        <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="username" placeholder="nom@entreprise.com" required error={errors.email?.message} {...register("email")} />
+        <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="username" placeholder="nom@exemple.com" required error={errors.email?.message} {...register("email")} />
         <PasswordField label="Mot de passe" autoComplete="current-password" required error={errors.password?.message} {...register("password")} />
         <div className="-mt-4 flex justify-end lg:-mt-2">
           <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline-offset-4 hover:underline lg:min-h-0">Mot de passe oublié ?</Link>

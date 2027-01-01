@@ -26,17 +26,17 @@ function Side({ orgId, title, accountId, period, selected, onSelect }: { orgId: 
     placeholderData: (p) => p,
   });
   return (
-    <Panel className="flex min-h-80 flex-col">
+    <Panel className="flex flex-col lg:min-h-80">
       <div className="flex items-end gap-3 border-b border-line p-3">
         <p className="pb-2 text-sm font-semibold text-navy">{title}</p>
         <TextField label="Filtrer" className="flex-1" placeholder="Libellé ou référence" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      {!accountId ? <p className="p-4 text-sm text-muted">Choisissez un compte.</p> : list.isPending ? <TableSkeleton rows={5} cols={2} /> : list.isError ? <div className="p-3"><ErrorPanel error={list.error} /></div> : (
-        <ul role="listbox" aria-label={title} className="max-h-[28rem] flex-1 divide-y divide-line overflow-y-auto">
+      {!accountId ? <p className="p-4 text-sm text-muted">Choisissez un compte.</p> : list.isPending ? <TableSkeleton rows={5} cols={2} /> : list.isError ? <div className="p-3"><ErrorPanel error={list.error} onRetry={() => void list.refetch()} /></div> : (
+        <ul aria-label={`${title} : lignes non rapprochées`} className="max-h-[28rem] flex-1 divide-y divide-line overflow-y-auto">
           {(list.data.items ?? []).length === 0 ? <li className="p-4 text-sm text-muted">Aucune transaction non rapprochée sur la période.</li> : list.data.items!.map((t) => (
-            <li key={t.id} role="option" aria-selected={selected === t.id}>
-              <button type="button" onClick={() => onSelect(t)}
-                className={cx("grid w-full grid-cols-[1fr_auto] gap-2 px-3 py-2 text-left text-sm hover:bg-canvas", selected === t.id && "bg-forest-soft ring-1 ring-forest ring-inset")}>
+            <li key={t.id}>
+              <button type="button" aria-pressed={selected === t.id} onClick={() => onSelect(t)}
+                className={cx("grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 text-left text-sm hover:bg-canvas", selected === t.id && "bg-forest-soft ring-1 ring-forest ring-inset")}>
                 <span className="min-w-0"><span className="block truncate font-medium">{t.description}</span><span className="text-xs text-muted tabular">{formatDate(t.bookingDate)}{t.externalRef ? ` · ${t.externalRef}` : ""}</span></span>
                 <Amount amountMinor={t.amountMinor} currency={t.currency} />
               </button>
@@ -96,7 +96,8 @@ export function ManualMatch({ orgId }: { orgId: string }) {
         <Side orgId={orgId} title="Relevé" accountId={stmtAcc} period={period} selected={s?.id ?? null} onSelect={setS} />
         <Side orgId={orgId} title="Livres" accountId={bookAcc} period={period} selected={b?.id ?? null} onSelect={setB} />
       </div>
-      <Panel className="sticky bottom-4 flex flex-col gap-3 p-4 shadow-overlay md:flex-row md:items-end">
+      <FormError error={err} />
+      <Panel className="flex lg:sticky lg:bottom-4 flex-col gap-3 p-4 shadow-overlay md:flex-row md:items-end">
         <div className="flex-1 text-sm" aria-live="polite">
           {!s || !b ? <p className="text-muted">Sélectionnez une ligne de chaque côté.</p>
             : !sameCurrency ? <p className="font-medium text-danger">Devises différentes ({s.currency} / {b.currency}) : rapprochement impossible.</p>
@@ -106,7 +107,6 @@ export function ManualMatch({ orgId }: { orgId: string }) {
         <TextField label="Note" className="md:w-72" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         <Button onClick={() => void submit()} loading={busy} disabled={!s || !b || !sameCurrency}><Link2 aria-hidden className="size-4" />Proposer le rapprochement</Button>
       </Panel>
-      <FormError error={err} />
     </div>
   );
 }

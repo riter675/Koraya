@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ChevronLeft, ShieldAlert, Wallet } from "lucide-react";
+import { plural } from "@/lib/formatting/plural";
 import { useIndicator } from "@/lib/useIndicator";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
@@ -47,7 +48,7 @@ export function AccountDetail({ accountId }: { accountId: string }) {
         {estimated ? (
           <dl className="ps-rows">
             <div className="ps-row"><dt>Déclaré le {shortDate(account.declaredAsOf!)}</dt><dd>{formatPersonalMoney(account.declaredBalanceMinor ?? 0, currency)}</dd></div>
-            <div className="ps-row"><dt>{account.operationsSince ?? 0} opération(s) depuis</dt><dd>{formatPersonalMoney(account.flowsSinceMinor ?? 0, currency, { signed: true })}</dd></div>
+            <div className="ps-row"><dt>{plural(account.operationsSince ?? 0, "opération", "opérations")} depuis</dt><dd>{formatPersonalMoney(account.flowsSinceMinor ?? 0, currency, { signed: true })}</dd></div>
             <div className="ps-row ps-calc-total"><dt>= estimé</dt><dd>{formatPersonalMoney(account.estimatedBalanceMinor!, currency)}</dd></div>
           </dl>
         ) : (

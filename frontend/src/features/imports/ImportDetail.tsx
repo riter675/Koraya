@@ -2,13 +2,13 @@
 import { formatFileSize } from "@/lib/formatting/file-size";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { ImportProgress } from "@/components/finance/ImportProgress";
 import { TransactionReference } from "@/components/finance/TransactionReference";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { DataTable, Panel } from "@/components/ui/DataTable";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
 import { Pagination } from "@/components/ui/Pagination";
@@ -62,6 +62,13 @@ export function ImportDetail() {
         description={<>Compte {account ? <strong>{account.name} ({account.currency})</strong> : "compte inconnu"} · {j.format} · {formatFileSize(j.fileSize)}</>}
         actions={j.status === "FAILED" && permissions.has("IMPORT_CREATE") ? <Button variant="secondary" loading={retry.isPending} onClick={() => retry.mutate()}><RotateCw aria-hidden className="size-4" />Relancer</Button> : null} />
       <FormError error={retry.error} />
+      {done ? (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {(j.acceptedRows ?? 0) > 0 ? <ButtonLink href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</ButtonLink> : null}
+          {(j.acceptedRows ?? 0) > 0 && permissions.has("RECONCILIATION_MATCH") ? <ButtonLink href={`/app/${orgId}/reconciliation`} variant="secondary">Passer au rapprochement</ButtonLink> : null}
+          {(j.status === "REJECTED" || (j.rejectedRows ?? 0) > 0) && permissions.has("IMPORT_CREATE") ? <ButtonLink href={`/app/${orgId}/imports/new?account=${j.accountId}`} variant="secondary">Importer un fichier corrigé</ButtonLink> : null}
+        </div>
+      ) : null}
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
         <Panel className="flex flex-col gap-5 p-5">
           <ImportProgress job={j} />
@@ -74,18 +81,15 @@ export function ImportDetail() {
             <dt className="text-muted">Analyse antivirus</dt><dd>{scanLabel(j.scanStatus)}</dd>
             <dt className="text-muted" title="Calculée à la réception : elle prouve que le fichier n'a pas changé depuis.">Empreinte du fichier</dt><dd><TransactionReference value={j.fileSha256} label="Empreinte du fichier (SHA-256)" /></dd>
           </dl>
-          {done && (j.acceptedRows ?? 0) > 0 ? (
-            <Link className="text-sm font-medium text-link hover:underline" href={`/app/${orgId}/transactions?importJobId=${j.id}`}>Voir les transactions importées</Link>
-          ) : null}
         </Panel>
         <Panel>
-          <h2 className="border-b border-line px-4 py-3 text-sm font-semibold text-navy">Lignes rejetées</h2>
+          <h2 className="border-b border-line px-4 py-3 text-sm font-semibold text-navy">Lignes rejetées et doublons</h2>
           {!done ? <p role="status" className="p-4 text-sm text-muted">Traitement en cours… cette page se met à jour automatiquement.</p>
             : errors.isPending ? <TableSkeleton rows={3} cols={3} />
-            : errors.isError ? <div className="p-4"><ErrorPanel error={errors.error} /></div>
-            : (errors.data.items ?? []).length === 0 ? <p className="p-4 text-sm text-muted">Aucune ligne rejetée.</p> : (
+            : errors.isError ? <div className="p-4"><ErrorPanel error={errors.error} onRetry={() => void errors.refetch()} /></div>
+            : (errors.data.items ?? []).length === 0 ? <p className="p-4 text-sm text-muted">Aucune ligne rejetée, aucun doublon.</p> : (
               <>
-                <DataTable<Schemas["ImportErrorView"]> caption="Lignes rejetées" rows={errors.data.items ?? []} rowKey={(e) => `${e.rowNumber}-${e.code}`}
+                <DataTable<Schemas["ImportErrorView"]> caption="Lignes rejetées et doublons" rows={errors.data.items ?? []} rowKey={(e) => `${e.rowNumber}-${e.code}`}
                   columns={[
                     { key: "row", header: "Ligne", cell: (e) => <span className="font-mono">{e.rowNumber}</span> },
                     { key: "code", header: "Motif", cell: (e) => <><p className="font-medium">{ROW_ERRORS[e.code ?? ""] ?? e.code}</p><p className="text-xs text-muted">{e.message}</p></> },

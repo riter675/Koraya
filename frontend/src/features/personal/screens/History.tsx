@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { Segmented } from "@/components/personal/Segmented";
 import { useEffect, useId, useState } from "react";
+import { useOpenAdd } from "@/components/personal/AddContext";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
 import { useAccounts, useCategories, useHistory, useTransfersFor } from "../data";
 import { EMPTY_FILTER, MAX_QUERY, historySearch, isFiltered, type HistoryFilter, type HistoryKind, type HistoryState } from "../history";
@@ -76,14 +77,12 @@ export function History({ initial }: { initial: HistoryFilter }) {
         <div className="ps-field">
           <label htmlFor={ids.account} className="ps-label">Compte</label>
           <select id={ids.account} className="ps-input" value={filter.accountId ?? ""} onChange={(e) => set({ accountId: e.target.value || null })}>
-            <option value="">Tous les comptes</option>
+            <option value="">Tous</option>
             {active.map((a) => <option key={a.id} value={a.id}>{a.name} · {currencyLabel(a.currency ?? "")}</option>)}
             {/* An account from the URL that is not (or no longer) listed stays selectable, so the filter is never silent. */}
             {filter.accountId && accounts.data && !active.some((a) => a.id === filter.accountId) ? <option value={filter.accountId}>Compte archivé ou inconnu</option> : null}
           </select>
         </div>
-
-        <Segmented label="Sens de l'opération" value={filter.kind} onChange={(kind) => set({ kind })} options={KINDS} />
 
         <div className="ps-field">
           <label htmlFor={ids.state} className="ps-label">État</label>
@@ -91,6 +90,7 @@ export function History({ initial }: { initial: HistoryFilter }) {
             {STATES.map((s) => <option key={s.state} value={s.state}>{s.label}</option>)}
           </select>
         </div>
+        <Segmented label="Sens de l'opération" value={filter.kind} onChange={(kind) => set({ kind })} options={KINDS} />
         <p className="ps-caption ps-muted">Un virement entre vos comptes apparaît deux fois, une ligne par compte, du côté de son sens.</p>
         <AnalysisFilters filter={filter} onClear={(patch) => set(patch)} />
       </div>
@@ -104,6 +104,7 @@ function Results({ filter, onReset }: { filter: HistoryFilter; onReset: () => vo
   const history = useHistory(filter);
   const items = history.data?.items;
   const transfers = useTransfersFor(items);
+  const openAdd = useOpenAdd();
   const today = todayInLome();
 
   if (history.isPending) return <Loading what="de l'historique"><Skeleton shape="block" /></Loading>;
@@ -116,7 +117,8 @@ function Results({ filter, onReset }: { filter: HistoryFilter; onReset: () => vo
       <EmptyState title="Aucune opération ne correspond" text="Essayez un autre mot, un autre compte ou un autre état."
         action={<button type="button" className="ps-button" data-variant="quiet" onClick={onReset}>Effacer les filtres</button>} />
     ) : (
-      <EmptyState title="Aucune opération pour l'instant" text="Vos dépenses, entrées et virements apparaîtront ici." />
+      <EmptyState title="Aucune opération pour l'instant" text="Vos dépenses, entrées et virements apparaîtront ici."
+        action={openAdd ? <button type="button" className="ps-button" data-variant="quiet" onClick={openAdd}>Noter une opération</button> : undefined} />
     );
   }
 

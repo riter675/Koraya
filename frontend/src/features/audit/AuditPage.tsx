@@ -15,6 +15,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { AUDIT_GROUPS, auditActionLabel, OBJECT_TYPES } from "@/lib/formatting/audit";
 import { AUDIT_OUTCOME } from "@/lib/formatting/status";
+import { Filters } from "@/components/ui/Filters";
 import { useUrlState } from "@/lib/useUrlState";
 
 const FILTERS = ["actorUserId", "action", "objectType", "objectId", "outcome", "from", "to"] as const;
@@ -27,6 +28,9 @@ export function AuditPage() {
   const { orgId } = useOrganization();
   const { state, set, page } = useUrlState(FILTERS);
   const [objectId, setObjectId] = useState(state.objectId);
+  const [knownId, setKnownId] = useState(state.objectId);
+  if (knownId !== state.objectId) { setKnownId(state.objectId); setObjectId(state.objectId); }
+  const active = FILTERS.filter((k) => state[k] !== "").length;
   const { members, names: people } = useMemberNames(orgId);
   const q = useQuery({
     queryKey: keys.scoped(orgId, "audit", state, page),
@@ -40,7 +44,7 @@ export function AuditPage() {
     <>
       <ArchitecturalSectionHeader eyebrow="Gouvernance" title="Journal d'audit"
         description="Trace en ajout seul des actions effectuées dans l'organisation : qui, quoi, quand, avec quel résultat. L'application ne peut ni modifier ni supprimer un événement, et la consultation du journal est elle-même journalisée." />
-      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => { e.preventDefault(); set({ objectId: objectId.trim() }); }}>
+      <Filters active={active} onReset={() => { setObjectId(""); set(Object.fromEntries(FILTERS.map((k) => [k, null]))); }}><form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => { e.preventDefault(); set({ objectId: objectId.trim() }); }}>
         <SelectField label="Auteur" value={state.actorUserId} onChange={(e) => set({ actorUserId: e.target.value })}>
           <option value="">Tous</option>
           {(members.data ?? []).map((m) => <option key={m.userId} value={m.userId}>{people.get(m.userId!)}</option>)}
@@ -68,9 +72,8 @@ export function AuditPage() {
           hint="Pour suivre un élément précis : copiez son identifiant depuis un événement." />
         <div className="flex items-end gap-2">
           <Button type="submit" variant="secondary">Filtrer</Button>
-          <Button variant="ghost" onClick={() => { setObjectId(""); set(Object.fromEntries(FILTERS.map((k) => [k, null]))); }}>Réinitialiser</Button>
         </div>
-      </form>
+      </form></Filters>
       <Panel className="p-5">
         {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : (
           <>

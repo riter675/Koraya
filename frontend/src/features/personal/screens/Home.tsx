@@ -5,20 +5,20 @@ import { useState, useSyncExternalStore } from "react";
 import { AnimatedMoney } from "@/components/personal/AnimatedMoney";
 import { SplitBar } from "@/components/personal/SplitBar";
 import { EmptyState, ErrorBanner, Loading, Skeleton } from "@/components/personal/States";
-import { BottomSheet } from "@/components/personal/BottomSheet";
 import { useSpaceFeatures } from "@/features/guidance/queries";
 import { useSession } from "@/features/session/useSession";
 import {
   useBalances, useFiguresSettling, useOperations, usePendingOperations, usePersonalAnalytics, usePersonalOverview, useTransfersFor,
   type AccountBalance, type CurrencyTotal, type Operation,
 } from "../data";
+import { useOpenAdd } from "@/components/personal/AddContext";
+import { plural } from "@/lib/formatting/plural";
 import type { Minor } from "@/lib/formatting/money";
 import { direction, formatPersonalMoney } from "../money";
 import { todayInLome } from "../onboarding";
 import { accountType, byWalletOrder, currencyLabel, greeting, monthToDate, shortDate } from "../present";
 import { useOpenSpace } from "../space";
 import { largest, monthTitle, share, shiftMonth } from "../analysis";
-import { AddSheetBody } from "../parts/AddSheet";
 import { AddAccountSheet } from "../parts/AddAccountSheet";
 import { DeclareSheet } from "../parts/DeclareSheet";
 import { OperationRow } from "../parts/OperationRow";
@@ -84,7 +84,7 @@ function Hero({ currency, totals, accounts }: { currency: string; totals: Curren
       </p>
       {known ? <AccountsBar accounts={accounts} total={main} /> : null}
       {main && (main.accountsWithoutBalance ?? 0) > 0 ? (
-        <p className="ps-caption ps-muted">{main.accountsWithoutBalance} compte(s) sans solde déclaré, non compté(s) : KORAYA n&apos;invente aucun solde.</p>
+        <p className="ps-caption ps-muted">{plural(main.accountsWithoutBalance ?? 0, "compte sans solde déclaré, non compté", "comptes sans solde déclaré, non comptés")} : KORAYA n&apos;invente aucun solde.</p>
       ) : null}
       {pending.length > 0 ? (
         <ul className="ps-card ps-rows" aria-label="Enregistrements en cours">
@@ -211,7 +211,7 @@ function Stories({ period, currency, accounts, onRecount }: {
   ) });
   if (family) items.push({ key: "famille", node: (
     <Story kicker="Famille et solidarité" title={`${formatPersonalMoney(family.amountMinor ?? 0, currency)} ce mois-ci`}
-      text={`${family.operations} envoi(s) ou aide(s) à vos proches.`} action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
+      text={`${plural(family.operations ?? 0, "envoi ou aide à vos proches", "envois ou aides à vos proches")}.`} action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
   ) });
   if (cash) items.push({ key: "especes", node: (
     <Story kicker="Vos espèces"
@@ -220,7 +220,7 @@ function Stories({ period, currency, accounts, onRecount }: {
       action={<button type="button" className="ps-story-link" onClick={() => onRecount(cash)}>Recompter</button>} />
   ) });
   if (transport) items.push({ key: "trajets", node: (
-    <Story kicker="Vos trajets" title={`${transport.operations} trajet(s), ${formatPersonalMoney(transport.amountMinor ?? 0, currency)}`}
+    <Story kicker="Vos trajets" title={`${plural(transport.operations ?? 0, "trajet", "trajets")}, ${formatPersonalMoney(transport.amountMinor ?? 0, currency)}`}
       text="Zémidjan, taxi-moto, bus : vos déplacements du mois." action={<Link href="/app/personnel/analyse" className="ps-story-link">Voir l&apos;analyse</Link>} />
   ) });
   // While the month loads, the section keeps its place: inserted later, it would push the page down (CLS).
@@ -255,7 +255,7 @@ function Story({ kicker, title, text, action }: { kicker: string; title: string;
 /** The three latest operations; both legs of a transfer show as one line (its outgoing leg). */
 function Recent() {
   const features = useSpaceFeatures(useOpenSpace().id);
-  const [noting, setNoting] = useState(false);
+  const openAdd = useOpenAdd();
   const ops = useOperations({ size: 8 });
   const transfers = useTransfersFor(ops.data?.items);
   if (ops.isPending) return <Skeleton shape="block" />;
@@ -268,16 +268,13 @@ function Recent() {
       {rows.length === 0 ? (
         // First day (P2 states board): the space is open, an account exists, nothing is noted yet.
         <EmptyState title="Votre première opération apparaîtra ici" text="Touchez + pour noter une dépense, une entrée ou un virement entre vos comptes. Elle compte dès qu'elle est enregistrée."
-          action={features.data?.firstOperation ? <button type="button" className="ps-button" data-variant="quiet" aria-haspopup="dialog" onClick={() => setNoting(true)}>Noter une opération</button> : undefined} />
+          action={openAdd && features.data?.firstOperation !== false ? <button type="button" className="ps-button" data-variant="quiet" aria-haspopup="dialog" onClick={openAdd}>Noter une opération</button> : undefined} />
       ) : (
         <ul className="ps-card ps-rows ps-ops">
           {rows.map((op) => <OperationRow key={op.id} op={op} transfer={op.transferId ? transfers.detail(op.transferId) : undefined} withAccount />)}
         </ul>
       )}
       <Link href="/app/personnel/historique" className="ps-story-link">Tout l&apos;historique</Link>
-      <BottomSheet open={noting} onClose={() => setNoting(false)} title="Ajouter une opération" detent="large">
-        <AddSheetBody onDone={() => setNoting(false)} />
-      </BottomSheet>
     </section>
   );
 }
