@@ -6,6 +6,7 @@ import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSe
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Panel } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
@@ -17,7 +18,7 @@ import { useOrganization } from "@/features/organizations/useOrganization";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
 import { cx } from "@/lib/cx";
-import { errorMessage } from "@/lib/errors/messages";
+import { focusInvalid } from "@/lib/focusInvalid";
 import { isApiError } from "@/lib/errors/api-error";
 import { formatDate, formatDateTime, isoDay, presetPeriod } from "@/lib/formatting/dates";
 import { decimalBodySerializer, decimalToken, formatMoney, minorDigits, MoneyParseError, parseMoney, toDecimalString } from "@/lib/formatting/money";
@@ -46,6 +47,7 @@ export function BudgetsPage() {
   const notify = useToast();
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Budget | null>(null);
+  const [archiving, setArchiving] = useState<Budget | null>(null);
   const [historyOf, setHistoryOf] = useState<Budget | null>(null);
   const [activeOn, setActiveOn] = useState(isoDay(new Date()));
   const q = useQuery({
@@ -53,19 +55,26 @@ export function BudgetsPage() {
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/budgets", { params: { path: { orgId }, query: { activeOn: activeOn || undefined } } })),
   });
   async function archive(b: Budget) {
-    try {
-      await unwrap(api.DELETE("/api/v1/organizations/{orgId}/budgets/{id}", { params: { path: { orgId, id: b.id! } } }));
-      notify({ kind: "success", text: "Budget archivé." });
-      await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "budgets") });
-    } catch (e) { notify({ kind: "error", text: errorMessage(e), traceId: isApiError(e) ? e.traceId : undefined }); }
+    await unwrap(api.DELETE("/api/v1/organizations/{orgId}/budgets/{id}", { params: { path: { orgId, id: b.id! } } }));
+    notify({ kind: "success", text: "Budget archivé." });
+    await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "budgets") });
   }
   return (
     <>
       <ArchitecturalSectionHeader eyebrow="Dépenses" title="Budgets"
-        description="Plafonds par catégorie, devise et période. Consommé = dépenses approuvées ou payées ; engagé = dépenses soumises en attente d'approbation ; disponible = plafond − consommé − engagé."
+        description="Un plafond de dépenses par catégorie, devise et période. KORAYA vous alerte avant le dépassement."
         actions={permissions.has("BUDGET_MANAGE") ? <Button onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Nouveau budget</Button> : null} />
       <TextField label="Budgets actifs à la date du" type="date" className="mb-4 w-60" value={activeOn} onChange={(e) => setActiveOn(e.target.value)} />
-      <p className="mb-4 text-xs text-muted">Toute modification du plafond ou de la période exige un motif ; les versions précédentes restent consultables dans l&apos;historique.</p>
+      <details className="mb-4 max-w-2xl text-sm text-muted">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-link">Comment lire un budget ?</summary>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 pb-2">
+          <dt className="font-medium text-navy">Consommé</dt><dd>dépenses approuvées ou payées</dd>
+          <dt className="font-medium text-navy">Engagé</dt><dd>dépenses soumises, en attente d&apos;approbation</dd>
+          <dt className="font-medium text-navy">Restant</dt><dd>plafond − consommé</dd>
+          <dt className="font-medium text-navy">Disponible</dt><dd>plafond − consommé − engagé</dd>
+        </dl>
+        <p>Modifier le plafond ou la période demande un motif, gardé dans l&apos;historique.</p>
+      </details>
       {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorPanel error={q.error} onRetry={() => void q.refetch()} /> : q.data.length === 0 ? (
         <Panel><ModularEmptyState title="Aucun budget actif à cette date" description="Un budget fixe un plafond pour une catégorie de dépenses sur une période, et vous alerte avant le dépassement." action={permissions.has("BUDGET_MANAGE") ? <Button variant="secondary" onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />Créer un budget</Button> : undefined} /></Panel>
       ) : (
@@ -98,7 +107,7 @@ export function BudgetsPage() {
                 <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3">
                   {permissions.has("BUDGET_MANAGE") ? <Button size="sm" variant="ghost" onClick={() => setEditing(b)}><Pencil aria-hidden className="size-4" />Modifier</Button> : null}
                   <Button size="sm" variant="ghost" onClick={() => setHistoryOf(b)}><History aria-hidden className="size-4" />Historique</Button>
-                  {permissions.has("BUDGET_MANAGE") ? <Button size="sm" variant="ghost" onClick={() => void archive(b)}><Archive aria-hidden className="size-4" />Archiver</Button> : null}
+                  {permissions.has("BUDGET_MANAGE") ? <Button size="sm" variant="ghost" onClick={() => setArchiving(b)}><Archive aria-hidden className="size-4" />Archiver</Button> : null}
                 </div>
               </Panel>
             );
@@ -106,6 +115,10 @@ export function BudgetsPage() {
         </div>
       )}
       <BudgetDialog open={creating} onClose={() => setCreating(false)} orgId={orgId} defaultCurrency={currency} />
+      <ConfirmDialog open={archiving !== null} onClose={() => setArchiving(null)} onConfirm={() => archive(archiving!)} title="Archiver le budget" confirmLabel="Archiver" tone="danger">
+        <p className="font-medium text-navy">{archiving?.name}</p>
+        <p>Il ne suivra plus les dépenses et n&apos;alertera plus en cas de dépassement. Les dépenses elles-mêmes ne changent pas. Un budget archivé ne se restaure pas : il faudrait en créer un nouveau.</p>
+      </ConfirmDialog>
       <EditBudgetDialog budget={editing} onClose={() => setEditing(null)} orgId={orgId} />
       <BudgetHistoryDialog budget={historyOf} onClose={() => setHistoryOf(null)} orgId={orgId} />
     </>
@@ -114,6 +127,7 @@ export function BudgetsPage() {
 
 function BudgetDialog({ open, onClose, orgId, defaultCurrency }: { open: boolean; onClose: () => void; orgId: string; defaultCurrency: string }) {
   const qc = useQueryClient();
+  const notify = useToast();
   const categories = useCategories(orgId, open);
   const month = presetPeriod("month");
   const [v, setV] = useState({ name: "", categoryId: "", currency: defaultCurrency, amount: "", periodStart: month.from, periodEnd: month.to, threshold: "80" });
@@ -127,25 +141,28 @@ function BudgetDialog({ open, onClose, orgId, defaultCurrency }: { open: boolean
     let minor: bigint | null = null;
     try { minor = parseMoney(v.amount, v.currency); if (minor <= 0n) fe.amount = "Le montant doit être positif."; }
     catch (x) { fe.amount = x instanceof MoneyParseError ? x.message : "Montant invalide"; }
+    if (!v.name.trim()) fe.name = "Nom requis.";
     if (!v.categoryId) fe.categoryId = "Catégorie requise.";
     if (v.periodEnd < v.periodStart) fe.periodEnd = "La fin doit suivre le début.";
     const t = Number(v.threshold);
     if (!Number.isInteger(t) || t < 1 || t > 100) fe.threshold = "Entre 1 et 100.";
     setFieldErr(fe);
-    if (Object.keys(fe).length || minor === null) return;
+    if (Object.keys(fe).length || minor === null) return focusInvalid(e.currentTarget as HTMLElement);
     setErr(null); setBusy(true);
     try {
       await unwrap(api.POST("/api/v1/organizations/{orgId}/budgets", { params: { path: { orgId } }, bodySerializer: decimalBodySerializer,
         body: { name: v.name.trim(), categoryId: v.categoryId, currency: v.currency, amount: decimalToken(minor, v.currency), periodStart: v.periodStart, periodEnd: v.periodEnd, warningThresholdPct: t } }));
       await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "budgets") });
+      notify({ kind: "success", text: "Budget créé." });
+      setV({ ...v, name: "", categoryId: "", amount: "" });
       onClose();
     } catch (x) { setErr(x); } finally { setBusy(false); }
   }
   return (
     <Dialog open={open} onClose={onClose} title="Nouveau budget" footer={<><Button variant="ghost" onClick={onClose}>Annuler</Button><Button type="submit" form="budget-form" loading={busy}>Créer</Button></>}>
       <form id="budget-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2"><FormError error={err} /></div>
-        <TextField className="sm:col-span-2" label="Nom" required maxLength={120} value={v.name} onChange={s("name")} />
+        {err ? <div className="sm:col-span-2"><FormError error={err} /></div> : null}
+        <TextField className="sm:col-span-2" label="Nom" required maxLength={120} value={v.name} onChange={s("name")} error={fieldErr.name} />
         <SelectField label="Catégorie" required value={v.categoryId} onChange={s("categoryId")} error={fieldErr.categoryId}>
           <option value="">Choisir…</option>
           {(categories.data ?? []).filter((c) => c.kind !== "INCOME").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -204,7 +221,7 @@ function EditBudgetDialog({ budget, onClose, orgId }: { budget: Budget | null; o
     if (financial && !v.reason.trim()) fe.reason = "Indiquez le motif : il sera conservé dans l'historique du budget.";
     if (belowUsage && !acceptBelow) fe.acceptBelow = "Cochez la case pour confirmer.";
     setFieldErr(fe);
-    if (Object.keys(fe).length || minor === null) return;
+    if (Object.keys(fe).length || minor === null) return focusInvalid(e.currentTarget as HTMLElement);
     setErr(null); setBusy(true);
     try {
       await unwrap(api.PATCH("/api/v1/organizations/{orgId}/budgets/{id}", {
@@ -223,7 +240,7 @@ function EditBudgetDialog({ budget, onClose, orgId }: { budget: Budget | null; o
       description={budget ? `${budget.categoryName} · ${cur}. La catégorie et la devise ne se modifient pas.` : undefined}
       footer={<><Button variant="ghost" onClick={close}>Annuler</Button><Button type="submit" form="budget-edit-form" loading={busy}>Enregistrer</Button></>}>
       <form id="budget-edit-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2"><FormError error={err} /></div>
+        {err ? <div className="sm:col-span-2"><FormError error={err} /></div> : null}
         <TextField className="sm:col-span-2" label="Nom" required maxLength={120} value={v.name} onChange={s("name")} error={fieldErr.name} />
         <TextField label={`Plafond (${cur})`} required inputMode="decimal" mono value={v.amount} onChange={(e) => { s("amount")(e); setBelowUsage(false); setAcceptBelow(false); }} error={fieldErr.amount} />
         <TextField label="Seuil d'alerte (%)" inputMode="numeric" value={v.threshold} onChange={s("threshold")} error={fieldErr.threshold} />

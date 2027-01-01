@@ -1,9 +1,9 @@
 "use client";
 import { CheckCircle2 } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { FormError } from "@/components/ui/ErrorPanel";
 import { TextField } from "@/components/ui/Field";
 import { api, unwrap } from "@/lib/api/client";
@@ -32,7 +32,7 @@ export function VerifyEmail() {
         <div className="flex flex-col gap-4 text-sm">
           <CheckCircle2 aria-hidden className="size-8 text-success" />
           <p role="status">Votre adresse e-mail est confirmée. Vous pouvez vous connecter.</p>
-          <Link href="/login" className="font-medium text-link hover:underline">Se connecter</Link>
+          <ButtonLink href="/login" size="lg" className="w-full">Se connecter</ButtonLink>
         </div>
       </AuthFrame>
     );
@@ -68,7 +68,7 @@ function ResendForm() {
     <form method="post" onSubmit={submit} className="flex flex-col gap-3">
       <p className="text-sm font-medium text-navy">Recevoir un nouveau lien</p>
       <FormError error={error} />
-      <TextField label="Adresse e-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <TextField label="Adresse e-mail" type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <Button type="submit" variant="secondary" loading={busy}>Renvoyer le lien</Button>
     </form>
   );

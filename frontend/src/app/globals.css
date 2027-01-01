@@ -416,8 +416,13 @@ dialog[open]::backdrop {
 
 /* Where a figure comes from: solid when imported, outlined when declared, striped when estimated. Always next to its word. */
 .k-provenance { display: inline-block; border: 0.1875rem solid var(--color-navy); }
+/* Beside a figure in the application: a 12 px mark, its stripes redrawn to stay readable at that size. */
+.k-provenance-small { width: 0.75rem; height: 0.75rem; flex: none; border: 0.125rem solid currentColor; }
 .k-provenance[data-kind="imported"] { background: var(--color-navy); }
 .k-provenance[data-kind="estimated"] { background: repeating-linear-gradient(90deg, transparent 0 0.5rem, var(--color-navy) 0.5rem 0.6875rem); }
+/* The mark takes the colour of its word, so it stays visible on the green panels and in the dark themes. */
+.k-provenance-small[data-kind="imported"] { background: currentColor; }
+.k-provenance-small[data-kind="estimated"] { background: repeating-linear-gradient(90deg, transparent 0 0.125rem, currentColor 0.125rem 0.1875rem); }
 
 /* Opening of the public site: green behind the navigation and the title on small screens; on large ones, green behind the navigation only and paper light on the wall behind the title. Contrast is measured on the photograph (docs/frontend/DESIGN_SYSTEM.md). */
 .k-site-veil::after {

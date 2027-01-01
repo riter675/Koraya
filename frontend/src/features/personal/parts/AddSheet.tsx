@@ -1,8 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { Keypad } from "@/components/personal/Keypad";
 import { usePersonalToast } from "@/components/personal/PersonalToast";
-import { ErrorBanner, Skeleton } from "@/components/personal/States";
+import { EmptyState, ErrorBanner, Skeleton } from "@/components/personal/States";
 import { Segmented } from "@/components/personal/Segmented";
 import { newIdempotencyKey } from "@/lib/api/client";
 import {
@@ -31,12 +32,15 @@ export function AddSheetBody({ onDone, initialKind = "expense" }: { onDone: () =
   if (balances.isPending) return <Skeleton shape="block" />;
   if (balances.isError) return <ErrorBanner error={balances.error} onRetry={() => void balances.refetch()} />;
   const accounts = [...(balances.data.accounts ?? [])].sort(byWalletOrder);
+  const toAccounts = <Link href="/app/personnel/comptes" className="ps-button" data-variant="quiet" onClick={onDone}>Ajouter un compte</Link>;
+  // Every account archived: there is nowhere to record an operation yet.
+  if (accounts.length === 0) return <EmptyState title="Aucun compte actif" text="Une opération se range dans un compte : ajoutez-en un d'abord." action={toAccounts} />;
   return (
     <div className="ps-stack" data-gap="16">
       <Segmented label="Type d'opération" value={kind} onChange={setKind} options={KINDS} />
       {kind === "transfer" ? (
         accounts.length < 2
-          ? <p className="ps-support">Un virement relie deux de vos comptes : ajoutez d&apos;abord un deuxième compte.</p>
+          ? <EmptyState title="Il faut deux comptes" text="Un virement relie deux de vos comptes : ajoutez d'abord un deuxième compte." action={toAccounts} />
           : <TransferForm accounts={accounts} onDone={onDone} />
       ) : (
         <OperationForm key={kind} kind={kind} accounts={accounts} onDone={onDone} />
@@ -132,9 +136,10 @@ function OperationForm({ kind, accounts, onDone }: { kind: "expense" | "income";
       </Field>
       {outOfRange ? <OutOfRange /> : null}
       {declare.isError ? <ErrorBanner error={declare.error} onRetry={save} /> : null}
-      <button aria-busy={declare.isPending} type="submit" className="ps-button" disabled={!canSave}>
+      <button aria-busy={declare.isPending} type="submit" className="ps-button" disabled={!canSave} aria-describedby={minor === 0n ? `${ids.account}-why` : undefined}>
         {declare.isPending ? "Enregistrement…" : kind === "expense" ? "Enregistrer la dépense" : "Enregistrer l'entrée"}
       </button>
+      {minor === 0n ? <p id={`${ids.account}-why`} className="ps-caption">Saisissez d&apos;abord un montant.</p> : null}
       <p className="ps-caption ps-muted">Déclarée par vous. Annulée, elle reste visible dans l&apos;historique, barrée, et ne compte plus.</p>
     </form>
   );
@@ -243,6 +248,7 @@ function TransferForm({ accounts, onDone }: { accounts: AccountBalance[]; onDone
     );
   }
 
+  const missing = sentMinor === 0n ? "Saisissez d'abord le montant envoyé." : asksReceived && receivedMinor === 0n ? "Saisissez aussi le montant reçu." : null;
   const activeCur = editing === "received" ? toCur : fromCur;
   return (
     <form className="ps-stack" data-gap="16" onSubmit={(e) => { e.preventDefault(); if (ready) setReviewing(true); }}>
@@ -290,7 +296,8 @@ function TransferForm({ accounts, onDone }: { accounts: AccountBalance[]; onDone
         <input id={ids.date} type="date" className="ps-input" value={date} min="2000-01-01" max={today} onChange={(e) => edit(() => setDate(e.target.value))} />
         {!validDate ? <p className="ps-support" role="alert">Choisissez une date entre le 1er janvier 2000 et aujourd&apos;hui.</p> : null}
       </Field>
-      <button type="submit" className="ps-button" disabled={!ready}>Vérifier le virement</button>
+      <button type="submit" className="ps-button" disabled={!ready} aria-describedby={missing ? `${ids.from}-why` : undefined}>Vérifier le virement</button>
+      {missing ? <p id={`${ids.from}-why`} className="ps-caption">{missing}</p> : null}
     </form>
   );
 }

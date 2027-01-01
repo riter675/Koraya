@@ -19,12 +19,13 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const current = orgs?.find((o) => o.id === currentId);
 
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key !== "Escape") return; setOpen(false); trigger.current?.focus(); };
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
@@ -40,10 +41,10 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
   return (
     <div ref={root} className="relative">
       <button
+        ref={trigger}
         type="button"
-        aria-haspopup="true"
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-2.5 border-y border-shell-edge/20 px-2.5 py-2.5 text-left transition-colors duration-[var(--duration-micro)] hover:bg-shell-hover"
       >
@@ -61,7 +62,7 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
             {(orgs ?? []).map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => select(o.id!)} aria-current={o.id === currentId ? "true" : undefined}
-                  className={cx("flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-canvas", o.id === currentId && "bg-forest-soft/60")}>
+                  className={cx("flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-canvas", o.id === currentId && "bg-forest-soft/60")}>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium text-ink">{o.tradeName || o.legalName}</span>
                     <span className="block text-xs text-muted">{o.myRole ? ROLE_LABELS[o.myRole] ?? o.myRole : ""} · {o.defaultCurrency}</span>
@@ -71,7 +72,7 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
               </li>
             ))}
           </ul>
-          <Link href="/app/organizations/new" onClick={() => setOpen(false)} className="flex items-center gap-2 border-t border-line px-3 py-2.5 text-sm font-medium text-link hover:bg-canvas">
+          <Link href="/app/organizations/new" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 border-t border-line px-3 py-2.5 text-sm font-medium text-link hover:bg-canvas">
             <Plus aria-hidden className="size-4" />Créer une organisation
           </Link>
         </div>

@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
-import { TextField } from "@/components/ui/Field";
+import { PasswordField, TextField } from "@/components/ui/Field";
+import { RecoveryCodes } from "@/components/ui/RecoveryCodes";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { useSession } from "@/features/session/useSession";
@@ -21,6 +22,7 @@ import { errorMessage } from "@/lib/errors/messages";
 import { formatDateTime, formatRelative } from "@/lib/formatting/dates";
 import { describeDevice } from "@/lib/formatting/device";
 import type { ThemeId } from "@/lib/theme";
+import { focusInvalid } from "@/lib/focusInvalid";
 import { ThemePicker } from "./ThemePicker";
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
@@ -35,12 +37,36 @@ function Section({ id, title, description, children }: { id: string; title: stri
   );
 }
 
+const SECTIONS = [
+  ["profil", "Profil"], ["sessions", "Sessions"], ["mot-de-passe", "Mot de passe"], ["double-authentification", "Double authentification"],
+  ["donnees", "Vos données"], ["apparence", "Apparence"], ["fermer-le-compte", "Fermer le compte"],
+] as const;
+
+/** The file can take a few seconds to prepare: the button says so, and a failure is told instead of lost. */
+function DataExport() {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<unknown>(null);
+  async function run() {
+    setBusy(true); setErr(null);
+    try { await downloadFile("/api/v1/me/data-export", "koraya-donnees-personnelles.json"); } catch (e) { setErr(e); } finally { setBusy(false); }
+  }
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <FormError error={err} />
+      <Button variant="secondary" loading={busy} onClick={() => void run()}><Download aria-hidden className="size-4" />Télécharger mes données</Button>
+    </div>
+  );
+}
+
 export function AccountPage({ theme }: { theme: ThemeId }) {
   const session = useSession();
   const user = session.data?.user;
   return (
     <>
       <ArchitecturalSectionHeader eyebrow="Compte personnel" title="Mon compte" description="Votre identité, vos sessions et la sécurité de votre accès. Ces réglages vous concernent, pas l'organisation." />
+      <nav aria-label="Sections du compte" className="mb-8 flex flex-wrap gap-x-5 border-b border-line pb-2 text-sm">
+        {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center font-medium text-link underline-offset-4 hover:underline lg:min-h-9">{label}</a>)}
+      </nav>
       <Section id="profil" title="Profil" description="Votre nom et votre téléphone. L'adresse e-mail sert d'identifiant et ne se modifie pas ici.">
         {user ? <Profile user={user} /> : <TableSkeleton rows={2} cols={2} />}
       </Section>
@@ -50,9 +76,7 @@ export function AccountPage({ theme }: { theme: ThemeId }) {
         <Mfa enabled={Boolean(user?.mfaEnabled)} />
       </Section>
       <Section id="donnees" title="Vos données" description="Export de toutes les données personnelles détenues à votre sujet (JSON).">
-        <Button variant="secondary" onClick={() => void downloadFile("/api/v1/me/data-export", "koraya-donnees-personnelles.json")}>
-          <Download aria-hidden className="size-4" />Télécharger mes données
-        </Button>
+        <DataExport />
       </Section>
       <Section id="apparence" title="Apparence" description="Choisissez le thème de votre espace. L'aperçu montre les vraies couleurs de chaque thème.">
         <ThemePicker initial={theme} />
@@ -177,7 +201,7 @@ function PasswordChange() {
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (next.length < PASSWORD_MIN) return setFieldErr(`${PASSWORD_MIN} caractères minimum`);
+    if (next.length < PASSWORD_MIN) { setFieldErr(`${PASSWORD_MIN} caractères minimum`); return focusInvalid(e.currentTarget as HTMLElement); }
     setFieldErr(undefined); setErr(null); setBusy(true);
     try {
       await unwrap(api.POST("/api/v1/auth/password/change", { body: { currentPassword: cur, newPassword: next } }));
@@ -191,24 +215,10 @@ function PasswordChange() {
   return (
     <form onSubmit={submit} noValidate className="grid max-w-md gap-4">
       <FormError error={err} />
-      <TextField label="Mot de passe actuel" type="password" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} />
-      <TextField label="Nouveau mot de passe" type="password" autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} error={fieldErr} />
+      <PasswordField label="Mot de passe actuel" autoComplete="current-password" required value={cur} onChange={(e) => setCur(e.target.value)} />
+      <PasswordField label="Nouveau mot de passe" hint={`${PASSWORD_MIN} caractères minimum. Une phrase de passe est idéale.`} autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} error={fieldErr} />
       <div><Button type="submit" loading={busy}>Changer le mot de passe</Button></div>
     </form>
-  );
-}
-
-function RecoveryCodesList({ codes }: { codes: string[] }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <p role="status" className="rounded-sm bg-warning-soft px-3 py-2 text-sm text-warning">
-        Conservez ces codes hors ligne. Ils ne seront plus affichés. Chaque code permet une connexion si vous perdez votre téléphone.
-      </p>
-      <ul className="grid grid-cols-2 gap-2 k-panel p-4 font-mono text-sm sm:grid-cols-3">
-        {codes.map((c) => <li key={c}>{c}</li>)}
-      </ul>
-      <div><Button variant="secondary" size="sm" onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))}>Copier les codes</Button></div>
-    </div>
   );
 }
 
@@ -229,7 +239,7 @@ function Mfa({ enabled }: { enabled: boolean }) {
     try { await fn(); } catch (e) { setErr(e); } finally { setBusy(false); }
   }
 
-  if (codes) return <div className="flex flex-col gap-4"><RecoveryCodesList codes={codes} /><div><Button onClick={() => setCodes(null)}>J&apos;ai conservé mes codes</Button></div></div>;
+  if (codes) return <div className="flex flex-col gap-4"><RecoveryCodes codes={codes} /><div><Button onClick={() => setCodes(null)}>J&apos;ai conservé mes codes</Button></div></div>;
 
   if (enabled) {
     return (

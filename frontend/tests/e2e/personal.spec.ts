@@ -84,7 +84,7 @@ test.describe("Personnel — arrival (P3.1)", () => {
     await page.waitForURL((u) => u.pathname === "/app/personnel");
     await expect(page.getByRole("navigation", { name: "Navigation Personnel" })).toBeVisible();
     await expect(page.locator(".ps-display .sr-only")).toHaveText("18 500 FCFA");
-    await expect(page.getByText("2 compte(s) sans solde déclaré, non compté(s) : KORAYA n'invente aucun solde.")).toBeVisible();
+    await expect(page.getByText("2 comptes sans solde déclaré, non comptés : KORAYA n'invente aucun solde.")).toBeVisible();
     expect(problems).toEqual([]);
   });
 
@@ -166,7 +166,7 @@ test.describe("Personnel — the P2 fictional ledger", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Mobile money" })).toBeVisible();
     await expect(page.getByText("Estimé, pas un relevé vérifié")).toBeVisible();
     const calc = page.getByRole("region", { name: "Comment ce solde est estimé" });
-    await expect(calc.locator(".ps-row")).toHaveText([loose("Déclaré le 30 nov. 42 000 FCFA"), loose("5 opération(s) depuis +22 850 FCFA"), loose("= estimé 64 850 FCFA")]);
+    await expect(calc.locator(".ps-row")).toHaveText([loose("Déclaré le 30 nov. 42 000 FCFA"), loose("5 opérations depuis +22 850 FCFA"), loose("= estimé 64 850 FCFA")]);
     // The excluded import stays visible, marked, and counts nowhere.
     await expect(page.getByText("Transport · importée · exclue des totaux")).toBeVisible();
     await expect(page.getByText("Depuis Banque")).toBeVisible();

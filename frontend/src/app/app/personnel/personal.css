@@ -536,6 +536,9 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
 [data-space="personal"] .ps-compare { padding: 0; }
 
 /* ------------------------------------------------------------------ history and operation */
+/* The two lists share a row so the first operations stay on the first screen of a phone. */
+[data-space="personal"] .ps-filters[data-gap] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-space="personal"] .ps-filters > :not(.ps-field) { grid-column: 1 / -1; }
 
 [data-space="personal"] textarea.ps-input { min-height: 72px; padding: 12px 14px; resize: vertical; line-height: 1.4; }
 [data-space="personal"] .ps-input-amount { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -787,8 +790,8 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
   [data-space="personal"] .ps-account-row .ps-op-amount { order: 2; min-width: 11rem; }
   [data-space="personal"] .ps-account-row > svg { order: 3; }
   [data-space="personal"] .ps-account-declared { order: 1; display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
-  [data-space="personal"] .ps-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 16px; }
-  [data-space="personal"] .ps-filters > :is(p, .ps-chips) { grid-column: 1 / -1; }
+  [data-space="personal"] .ps-filters[data-gap] { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 16px; }
+  [data-space="personal"] .ps-filters[data-gap] > .ps-segmented { grid-column: auto; }
   [data-space="personal"] .ps-search-head { display: grid; gap: 24px; }
   [data-space="personal"] .ps-search-field { max-width: 480px; }
 

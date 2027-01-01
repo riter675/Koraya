@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleDot, FilePlus2, Send, Wallet, XCircle, Ban } from "lucide-react";
-import { formatDateTime } from "@/lib/formatting/dates";
+import { formatDate, formatDateTime } from "@/lib/formatting/dates";
 import { cx } from "@/lib/cx";
 
 interface Expense {
@@ -53,7 +53,7 @@ export function ApprovalTimeline({ expense, people }: { expense: Expense; people
               {s.label}
               <span className="sr-only">{s.state === "done" ? " (fait)" : s.state === "current" ? " (étape en cours)" : s.state === "stopped" ? "" : " (à venir)"}</span>
             </p>
-            {s.at ? <p className="text-xs text-muted tabular">{s.key === "paid" ? s.at : formatDateTime(s.at)}</p> : null}
+            {s.at ? <p className="text-xs text-muted tabular">{s.key === "paid" ? formatDate(s.at) : formatDateTime(s.at)}</p> : null}
             {s.detail ? <p className="mt-0.5 text-xs text-ink">{s.detail}</p> : null}
             {s.key === "decided" && people?.decidedBy && s.at ? <p className="text-xs text-muted">par {people.decidedBy}</p> : null}
           </div>

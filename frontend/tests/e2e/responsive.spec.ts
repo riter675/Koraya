@@ -15,9 +15,10 @@ test("public and auth pages fit a phone", async ({ page }) => {
 });
 
 test("workspace pages fit a phone", async ({ page }) => {
+  test.setTimeout(150_000); // fourteen pages, each with its accessibility check
   const s = seed();
   await login(page, s.owner);
-  for (const path of ["", "/reconciliation", "/expenses", "/reports", "/transactions", "/budgets"]) {
+  for (const path of ["", "/reconciliation", "/expenses", "/reports", "/transactions", "/budgets", "/imports", "/imports/new", "/sources", "/suppliers", "/expenses/new", "/members", "/settings", "/audit"]) {
     await page.goto(`/app/${s.orgId}${path}`);
     await page.waitForLoadState("networkidle");
     await noHorizontalOverflow(page, path || "overview");

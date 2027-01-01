@@ -98,16 +98,17 @@ export function SourcesPage() {
                     </div>
                   )) : null}
                 </div>
-                {list.length === 0 ? <p className="px-5 py-4 text-sm text-muted">Aucun compte.</p> : (
+                {list.length === 0 ? <p className="px-5 py-4 text-sm text-muted">{canManage && !s.archived ? "Aucun compte pour l'instant. Ajoutez-en un avec le bouton « + Compte » pour pouvoir importer ses relevés." : "Aucun compte."}</p> : (
                   <ul className="divide-y divide-line">
                     {list.map((a) => (
                       <li key={a.id} className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm", a.archived && "text-muted")}>
-                        <span className="min-w-[10rem] flex-1">
+                        <span className="min-w-[10rem] flex-1 max-sm:basis-[70%]">
                           <span className="flex items-center gap-2 font-medium"><span className="truncate">{a.name}</span>{a.archived ? <Badge tone="neutral" icon={false}>Archivé</Badge> : null}</span>
                           <span className="font-mono text-xs text-muted">{a.identifierLast4 ? `•••• ${a.identifierLast4}` : "Sans identifiant"}</span>
                         </span>
                         <span className="rounded-xs bg-canvas px-1.5 py-0.5 font-mono text-xs">{a.currency}</span>
-                        <Link className="inline-flex min-h-11 items-center text-xs font-medium text-link hover:underline lg:min-h-0" href={`/app/${orgId}/transactions?accountId=${a.id}`}>Transactions</Link>
+                        {permissions.has("IMPORT_CREATE") && !a.archived ? <Link className="inline-flex min-h-11 items-center text-xs font-medium text-link hover:underline lg:min-h-0" href={`/app/${orgId}/imports/new?account=${a.id}`} aria-label={`Importer un relevé sur ${a.name}`}>Importer</Link> : null}
+                        <Link className="inline-flex min-h-11 items-center text-xs font-medium text-link hover:underline lg:min-h-0" href={`/app/${orgId}/transactions?accountId=${a.id}`} aria-label={`Transactions de ${a.name}`}>Transactions</Link>
                         {canManage ? (a.archived ? (
                           s.archived ? null : <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "restore-account", item: a })} aria-label={`Restaurer ${a.name}`} title="Restaurer"><ArchiveRestore aria-hidden className="size-4" /></Button>
                         ) : (
@@ -217,7 +218,7 @@ function SourceDialog({ open, onClose, orgId }: { open: boolean; onClose: () => 
     try {
       await unwrap(api.POST("/api/v1/organizations/{orgId}/sources", { params: { path: { orgId } }, body: { name: name.trim(), type } }));
       await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "sources") });
-      notify({ kind: "success", text: "Source déclarée." }); setName(""); onClose();
+      notify({ kind: "success", text: "Source déclarée. Ajoutez-lui maintenant un compte." }); setName(""); onClose();
     } catch (x) { setErr(x); } finally { setBusy(false); }
   }
   return (
@@ -247,7 +248,7 @@ function AccountDialog({ sourceId, onClose, orgId, defaultCurrency }: { sourceId
     try {
       await unwrap(api.POST("/api/v1/organizations/{orgId}/accounts", { params: { path: { orgId } }, body: { sourceId, name: name.trim(), currency: cur, identifier: identifier.trim() || null } }));
       await qc.invalidateQueries({ queryKey: keys.scoped(orgId, "accounts") });
-      notify({ kind: "success", text: "Compte ajouté." }); setName(""); setIdentifier(""); onClose();
+      notify({ kind: "success", text: "Compte ajouté. Vous pouvez y importer un relevé." }); setName(""); setIdentifier(""); onClose();
     } catch (x) { setErr(x); } finally { setBusy(false); }
   }
   return (

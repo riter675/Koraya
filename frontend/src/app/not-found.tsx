@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { KorayaLogo } from "@/components/brand/KorayaLogo";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 
 export default function NotFound() {
   return (
@@ -10,7 +10,10 @@ export default function NotFound() {
         <h1 className="mt-2 text-3xl text-navy">Cette page n’existe pas</h1>
         <p className="mt-2 text-sm text-muted">Le lien est peut-être incomplet, ou l’élément n’est plus accessible.</p>
       </div>
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline-offset-4 hover:underline">Retour à l’accueil</Link>
+      <div className="flex flex-wrap justify-center gap-2">
+        <ButtonLink href="/app">Ouvrir mon espace</ButtonLink>
+        <ButtonLink href="/" variant="secondary">Retour à l’accueil</ButtonLink>
+      </div>
     </main>
   );
 }

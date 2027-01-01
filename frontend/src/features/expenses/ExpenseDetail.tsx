@@ -1,14 +1,16 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Check, Pencil, Send, Wallet, X } from "lucide-react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ApprovalTimeline } from "@/components/finance/ApprovalTimeline";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
+import { Provenance } from "@/components/finance/Provenance";
 import { TransactionReference } from "@/components/finance/TransactionReference";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Panel } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
@@ -43,6 +45,7 @@ export function ExpenseDetail() {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [overrun, setOverrun] = useState<string | null>(null);
   const [payOpen, setPayOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
   // The status shown when the page opened: a later status (confirmed by the server after an action) is highlighted once.
   const [firstStatus, setFirstStatus] = useState<string>();
   if (firstStatus === undefined && q.data?.status) setFirstStatus(q.data.status);
@@ -68,7 +71,7 @@ export function ExpenseDetail() {
       <ArchitecturalSectionHeader eyebrow="Dépense" title={x.description ?? "Dépense"}
         description={<span className="inline-flex flex-wrap items-center gap-2"><Badge key={x.status} tone={s.tone} className={firstStatus !== undefined && x.status !== firstStatus ? "k-confirmed" : undefined}>{s.label}</Badge>{x.supplierName ? <span>· {x.supplierName}</span> : null}{author ? <span className="text-muted">· Vous en êtes l&apos;auteur</span> : null}</span>}
         actions={<>
-          {x.status === "DRAFT" && author ? <Link href={`/app/${orgId}/expenses/${expenseId}/edit`} className="inline-flex min-h-11 items-center gap-2 rounded-second border border-field bg-surface px-5 text-sm font-medium text-navy hover:bg-canvas"><Pencil aria-hidden className="size-4" />Modifier</Link> : null}
+          {x.status === "DRAFT" && author ? <ButtonLink href={`/app/${orgId}/expenses/${expenseId}/edit`} variant="secondary"><Pencil aria-hidden className="size-4" />Modifier</ButtonLink> : null}
           {x.status === "DRAFT" && author ? <Button loading={busy === "submit"} onClick={() => act("submit", () => unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/submit", { params: { path } })), "Dépense soumise pour approbation.")}><Send aria-hidden className="size-4" />Soumettre</Button> : null}
           {x.status === "SUBMITTED" && permissions.has("EXPENSE_APPROVE") && !author ? <>
             <Button loading={busy === "approve"} onClick={() => act("approve", () => unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/approve", { params: { path }, body: {} })), "Dépense approuvée.")}><Check aria-hidden className="size-4" />Approuver</Button>
@@ -76,7 +79,7 @@ export function ExpenseDetail() {
           </> : null}
           {x.status === "APPROVED" && permissions.has("EXPENSE_RECORD_PAYMENT") ? <Button onClick={() => setPayOpen(true)}><Wallet aria-hidden className="size-4" />Enregistrer le paiement</Button> : null}
           {(x.status === "DRAFT" || x.status === "SUBMITTED") && (author || permissions.has("EXPENSE_APPROVE")) ? (
-            <Button variant="ghost" loading={busy === "cancel"} onClick={() => act("cancel", () => unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/cancel", { params: { path } })), "Dépense annulée.")}><Ban aria-hidden className="size-4" />Annuler</Button>
+            <Button variant="ghost" onClick={() => setCancelOpen(true)}><Ban aria-hidden className="size-4" />Annuler la dépense</Button>
           ) : null}
         </>} />
       {x.status === "SUBMITTED" && author && permissions.has("EXPENSE_APPROVE") ? (
@@ -86,7 +89,7 @@ export function ExpenseDetail() {
       <div className="mt-2 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Panel className="overflow-hidden">
           <div className="bg-hero px-5 py-6 text-on-hero">
-            <p className="text-xs text-hero-muted">Montant</p>
+            <p className="flex items-center gap-3 text-xs text-hero-muted">Montant <Provenance kind="declared" /></p>
             <p className="k-figure mt-1.5 text-[2.5rem] leading-none">{formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</p>
           </div>
           <dl className="grid p-5 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
@@ -105,6 +108,11 @@ export function ExpenseDetail() {
         <Panel className="p-5"><h2 className="k-section mb-4 text-navy">Circuit d&apos;approbation</h2><ApprovalTimeline expense={x} /></Panel>
       </div>
 
+      <ConfirmDialog open={cancelOpen} onClose={() => setCancelOpen(false)} title="Annuler cette dépense ?" confirmLabel="Annuler la dépense" dismissLabel="Garder la dépense" tone="danger"
+        onConfirm={async () => { await unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/cancel", { params: { path } })); notify({ kind: "success", text: "Dépense annulée." }); await refresh(); }}>
+        <p className="font-medium text-navy">{x.description} · {formatMoney(x.amountMinor ?? 0, x.currency ?? "XOF")}</p>
+        <p>Elle sort du circuit d&apos;approbation et ne pourra pas être rouverte. Elle reste visible dans la liste, avec son historique.</p>
+      </ConfirmDialog>
       <ReasonDialog open={rejectOpen} onClose={() => setRejectOpen(false)} title="Rejeter la dépense" confirm="Rejeter" minLength={1} danger hint="Motif communiqué à l'auteur (obligatoire)."
         onSubmit={async (reason) => { await unwrap(api.POST("/api/v1/organizations/{orgId}/expenses/{id}/reject", { params: { path }, body: { reason } })); setRejectOpen(false); notify({ kind: "success", text: "Dépense rejetée." }); await refresh(); }} />
       <ReasonDialog open={overrun !== null} onClose={() => setOverrun(null)} title="Dépassement de budget" confirm="Approuver malgré le dépassement" minLength={1} danger
@@ -149,6 +157,7 @@ function PaymentDialog({ open, onClose, orgId, expense, onDone }: { open: boolea
           <option value="">Aucune (à rapprocher plus tard)</option>
           {candidates.data?.items?.map((t) => <option key={t.id} value={t.id}>{formatDate(t.bookingDate)} · {t.description?.slice(0, 50)} · {t.accountName}</option>)}
         </SelectField>
+        {candidates.isError ? <p role="alert" className="text-xs text-danger">Les débits importés n&apos;ont pas pu être chargés. <button type="button" className="k-hit font-medium underline" onClick={() => void candidates.refetch()}>Réessayer</button> Vous pouvez aussi enregistrer sans justificatif.</p> : null}
         {candidates.data && (candidates.data.items ?? []).length === 0 ? <p className="text-xs text-muted">Aucun débit importé de ce montant pour l&apos;instant.</p> : null}
       </form>
     </Dialog>
