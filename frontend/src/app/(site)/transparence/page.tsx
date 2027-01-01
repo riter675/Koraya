@@ -17,8 +17,8 @@ export default function TransparencyPage() {
       <main id="main">
         <PageIntro title={<>Le doute<br />se voit.</>} lead={LEAD} />
 
-        <section aria-labelledby="exemple" className="k-dark bg-hero py-10 text-on-hero sm:py-14 lg:py-18">
-          <div className={WRAP}>
+        <section aria-labelledby="exemple" className={WRAP}>
+          <div className="k-dark k-hero px-5 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
             <h2 id="exemple" className="font-sans text-sm font-bold tracking-normal text-hero-accent">Solde estimé au 21 décembre</h2>
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
               <p className="k-figure text-[clamp(2.5rem,12.3vw,3.5rem)] leading-tight whitespace-nowrap sm:text-[clamp(4rem,6.7vw,6rem)]">248 350 FCFA</p>

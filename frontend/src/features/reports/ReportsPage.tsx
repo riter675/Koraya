@@ -9,6 +9,7 @@ import { FinancialPeriodSelector } from "@/components/finance/FinancialPeriodSel
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { Provenance, type ProvenanceKind } from "@/components/finance/Provenance";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Panel } from "@/components/ui/DataTable";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
@@ -112,10 +113,7 @@ export function ReportsPage() {
           </SelectField>
         ) : null}
         {report !== "reconciliation" ? (
-          <label className="flex h-11 items-center gap-2 text-sm lg:h-10">
-            <input type="checkbox" className="size-4 accent-forest" checked={f.includeInternalBooks} onChange={(e) => set({ books: e.target.checked ? "true" : null })} />
-            Inclure les livres internes
-          </label>
+          <Switch checked={f.includeInternalBooks} onChange={(e) => set({ books: e.target.checked ? "true" : null })}>Inclure les livres internes</Switch>
         ) : null}
       </div></FilterBar>
       <div id="report-panel" role="tabpanel" aria-labelledby={`report-tab-${report}`}>

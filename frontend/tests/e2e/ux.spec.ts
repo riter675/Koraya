@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible, login, seed, watchConsole } from "./helpers";
+import { chooseAction, expectAccessible, login, seed, watchConsole } from "./helpers";
 
 // Journeys changed by the UX pass: consequences are confirmed first, filters are kept in the URL, and each empty or
 // finished step leads to the next one. Everything written here is created by the test itself.
@@ -44,7 +44,7 @@ test("a supplier is found, then archived after confirmation", async ({ page }) =
   await page.getByRole("searchbox", { name: "Rechercher" }).fill(name);
   await page.getByRole("button", { name: "Lancer la recherche" }).click();
   await expect(page).toHaveURL(/q=Papeterie/);
-  await page.getByRole("button", { name: `Archiver ${name}` }).click();
+  await chooseAction(page, `${name}`, "Archiver");
   const dialog = page.getByRole("dialog", { name: "Archiver le fournisseur" });
   await dialog.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(page.getByText("Aucun fournisseur ne correspond")).toBeVisible();

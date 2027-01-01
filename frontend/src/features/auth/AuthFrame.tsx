@@ -4,7 +4,7 @@ import { KorayaLogo } from "@/components/brand/KorayaLogo";
 import { SitePhoto } from "@/components/brand/SitePhoto";
 
 /**
- * Frame for every authentication screen. Large screens: a dark green panel (statement, then a photograph with nothing
+ * Frame for every authentication screen. Large screens: a pale green panel (statement, then a photograph with nothing
  * laid over it) beside the form. Below lg only the logo stays, so the form comes first on phones and tablets. The panel
  * is complementary content: the page's h1 stays the form's.
  */
@@ -20,11 +20,11 @@ export function AuthFrame({ title, intro, eyebrow, children, footer, wide = fals
 }) {
   return (
     <div data-theme="signature" className="grid min-h-dvh bg-canvas text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
-      <aside aria-label="Présentation de KORAYA" className="k-dark hidden bg-hero text-on-hero lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+      <aside aria-label="Présentation de KORAYA" className="hidden bg-ivory text-navy lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="flex flex-col px-12 pt-10 pb-10 xl:px-16">
-          <Link href="/" className="w-fit rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo tone="dark" size={28} /></Link>
+          <Link href="/" className="w-fit rounded-xs" aria-label="KORAYA, accueil"><KorayaLogo size={28} /></Link>
           <p className="mt-12 max-w-[12ch] font-display text-[3.25rem] leading-[1.04] tracking-[-0.015em] xl:text-[4rem]">D&apos;où vient ce chiffre ?</p>
-          <p className="mt-5 max-w-[28rem] leading-relaxed text-hero-muted">Importé, déclaré ou estimé : chaque montant porte sa marque, pour votre argent comme pour celui de votre entreprise.</p>
+          <p className="mt-5 max-w-[28rem] leading-relaxed text-muted">Importé, déclaré ou estimé : chaque montant porte sa marque, pour votre argent comme pour celui de votre entreprise.</p>
         </div>
         <SitePhoto name="lome-photographe" decorative sizes="(min-width: 1024px) 47vw, 1px" className="min-h-0 w-full flex-1 object-[60%_35%]" />
       </aside>

@@ -79,7 +79,15 @@ export function usePreferences() {
   const choose = useMutation({
     mutationFn: ({ kind, inApp, email }: { kind: NotificationKind; inApp: boolean; email: boolean }) =>
       unwrap(api.PUT("/api/v1/me/notification-preferences/{kind}", { params: { path: { kind } }, body: { inApp, email } })),
-    onSuccess: (view) => qc.setQueryData(key, view),
+    // The switch answers at once; choices made in a row are sent one after the other, and a refused one goes back to what the server holds.
+    mutationKey: key,
+    scope: { id: "notification-preferences" },
+    onMutate: async (next) => {
+      await qc.cancelQueries({ queryKey: key });
+      qc.setQueryData<typeof list.data>(key, (old) => old?.map((p) => (p.kind === next.kind ? { ...p, ...next } : p)));
+    },
+    onSuccess: (view) => { if (qc.isMutating({ mutationKey: key }) === 1) qc.setQueryData(key, view); },
+    onError: () => qc.invalidateQueries({ queryKey: key }),
   });
   return { list, choose };
 }

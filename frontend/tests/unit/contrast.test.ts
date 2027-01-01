@@ -61,3 +61,42 @@ describe("contrast of the Personnel themes", () => {
     expect({ ...light, ...parse(css.slice(at, css.indexOf("}", at)), "ps-") }).toEqual(dark);
   });
 });
+
+/**
+ * Frosted glass: the text is checked over every solid colour that can sit behind it, unblurred, which is harsher than
+ * reality. The share of the theme's own colour is read from globals.css, so lowering it too far fails here.
+ */
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (top: string, share: number, under: string) =>
+  `#${rgb(top).map((c, i) => Math.round(c * share + rgb(under)[i]! * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
+const globals = read("src/app/globals.css");
+const share = (name: string) => Number(new RegExp(`--glass-${name}-solid: (\\d+)%`).exec(globals)![1]) / 100;
+
+function glass(v: Vars, ground: string, alpha: number, behind: string[], text: [string, number, number][]) {
+  return behind.flatMap((b) => {
+    const bg = mix(v[ground]!, alpha, v[b]!);
+    return text.flatMap(([fg, strength, min]) => {
+      const r = ratio(mix(v[fg]!, strength, bg), bg);
+      return r < min ? [`${fg} on ${ground} glass over ${b}: ${r.toFixed(2)} < ${min}`] : [];
+    });
+  });
+}
+
+describe("contrast of the frosted surfaces", () => {
+  const css = read("src/app/themes.css");
+  it.each(THEMES.map((t) => t.id))("Entreprise %s", (id) => {
+    const v = parse(block(css, `[data-theme="${id}"]`), "color-");
+    const solid = id === "contraste" ? 1 : null;
+    expect([
+      ...glass(v, "canvas", solid ?? share("bar"), ["canvas", "surface", "ink", "hero", "forest"], [["navy", 1, 4.5], ["navy", 0.85, 4.5]]),
+      ...glass(v, "surface", solid ?? share("float"), ["canvas", "surface", "ink", "hero", "forest"], [["ink", 1, 4.5], ["muted", 1, 4.5], ["danger", 1, 4.5], ["link", 1, 4.5], ["focus", 1, 3]]),
+      ...glass(v, "shell", solid ?? share("float"), ["canvas", "surface", "ink", "hero", "forest"], [["shell-ink", 1, 4.5]]),
+    ]).toEqual([]);
+  });
+  const personal = read("src/app/app/personnel/personal.css");
+  const light = parse(block(personal, '[data-space="personal"]'), "ps-");
+  it.each([["light", light], ["dark", { ...light, ...parse(block(personal, '[data-space="personal"][data-personal-theme="dark"]'), "ps-") }]] as const)("Personnel %s", (_, v) => {
+    const behind = ["ground", "surface", "ink", "hero", "action"];
+    expect([...glass(v, "ground", share("bar"), behind, [["ink", 1, 4.5], ["ink", 0.85, 4.5]]), ...glass(v, "surface", share("float"), behind, [["ink", 1, 4.5]])]).toEqual([]);
+  });
+});

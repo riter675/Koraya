@@ -102,7 +102,7 @@ test("Personnel: the summary of a finished month shows the backend's figures and
   await expect(page.getByText("Merci, c'est noté.")).toBeVisible();
   await page.goto("/app/personnel/profil");
   await page.getByRole("button", { name: "Rappels" }).click();
-  await expect(page.getByRole("checkbox", { name: "Par e-mail" })).not.toBeChecked();
+  await expect(page.getByRole("switch", { name: "Par e-mail" })).not.toBeChecked();
   await expectAccessible(page, "personal reminders");
   expect(problems).toEqual([]);
 });

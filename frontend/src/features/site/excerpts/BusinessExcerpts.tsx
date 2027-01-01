@@ -15,20 +15,20 @@ const MENU = [
 ] as const;
 
 const Brand = () => (
-  <span className="flex items-center gap-[0.7em]"><ModularCubeMark theme="onDark" size={22} /><span className="leading-tight font-bold text-on-hero">KORAYA<span className="block text-[0.75em] tracking-wide text-hero-accent">BUSINESS</span></span></span>
+  <span className="flex items-center gap-[0.7em]"><ModularCubeMark theme="color" size={22} /><span className="leading-tight font-bold text-shell-ink">KORAYA<span className="block text-[0.75em] tracking-wide text-link">BUSINESS</span></span></span>
 );
 
 function Frame({ current, children }: { current: string; children: ReactNode }) {
   return (
     <div aria-hidden className="@container w-full">
       <div className="overflow-hidden rounded-xl border border-line bg-canvas text-[0.75rem] leading-normal text-ink select-none @2xl:flex @2xl:text-[0.6875rem] @5xl:text-[0.8125rem]">
-        <div className="flex items-center justify-between bg-hero px-[1.3em] py-[1em] text-on-hero @2xl:hidden"><Brand /><span className="text-right font-bold">Atelier Nunya<span className="block text-[0.85em] font-normal text-hero-muted">Lomé, Togo</span></span></div>
-        <div className="hidden w-[13.5em] shrink-0 bg-hero px-[1.1em] py-[1.5em] text-on-hero @2xl:block">
+        <div className="flex items-center justify-between bg-shell px-[1.3em] py-[1em] text-shell-ink @2xl:hidden"><Brand /><span className="text-right font-bold">Atelier Nunya<span className="block text-[0.85em] font-normal text-shell-muted">Lomé, Togo</span></span></div>
+        <div className="hidden w-[13.5em] shrink-0 bg-shell px-[1.1em] py-[1.5em] text-shell-ink @2xl:block">
           <Brand />
-          <p className="mt-[1em] font-display text-[1.35em]">Atelier Nunya</p><p className="text-[0.85em] text-hero-muted">Lomé, Togo</p>
+          <p className="mt-[1em] font-display text-[1.35em]">Atelier Nunya</p><p className="text-[0.85em] text-shell-muted">Lomé, Togo</p>
           {MENU.map(([group, items]) => (
-            <div key={group} className="mt-[1.1em]"><p className="mb-[0.3em] text-[0.8em] tracking-wider text-hero-muted uppercase">{group}</p>
-              {items.map((i) => <p key={i} className={cx("rounded-[0.6em] px-[0.8em] py-[0.42em]", i === current && "bg-hero-accent font-bold text-hero")}>{i}</p>)}
+            <div key={group} className="mt-[1.1em]"><p className="mb-[0.3em] text-[0.8em] tracking-wider text-shell-muted uppercase">{group}</p>
+              {items.map((i) => <p key={i} className={cx("rounded-[0.6em] px-[0.8em] py-[0.42em]", i === current && "bg-shell-active font-bold text-shell-active-ink")}>{i}</p>)}
             </div>
           ))}
         </div>

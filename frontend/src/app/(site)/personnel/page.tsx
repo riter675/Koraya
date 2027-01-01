@@ -35,10 +35,10 @@ export default function PersonalPage() {
           </ul>
           <Note>Extraits d’interface simplifiés, données fictives.</Note>
         </section>
-        <section aria-labelledby="separation" className="bg-hero-accent text-navy">
-          <div className={cx(WRAP, "py-14 sm:py-20 lg:py-28")}>
+        <section aria-labelledby="separation" className="k-dark bg-hero text-on-hero">
+          <div className={cx(WRAP, "py-14 sm:py-18 lg:py-20")}>
             <h2 id="separation" className="max-w-[20ch] font-display text-[2rem] leading-tight tracking-[-0.02em] sm:max-w-[68.75rem] sm:text-[3rem] lg:text-[4rem] lg:leading-[1.12]">Un espace que personne d’autre ne voit. Rien n’y est partagé avec votre entreprise.</h2>
-            <ActionLink href="/register" className="mt-7">Créer un compte</ActionLink>
+            <ActionLink href="/register" tone="mint" className="mt-7">Créer un compte</ActionLink>
           </div>
         </section>
       </main>

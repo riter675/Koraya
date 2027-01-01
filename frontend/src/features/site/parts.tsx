@@ -9,10 +9,10 @@ export const WRAP = "mx-auto w-full max-w-[90rem] k-gutter lg:px-18";
 /** Left edge of the page column, for blocks whose other half bleeds to the screen edge. */
 export const WRAP_LEFT = "pl-[max(1.25rem,var(--k-safe-x))] sm:pl-[max(2.5rem,var(--k-safe-x))] lg:pl-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))]";
 
-const ACTION = "inline-flex min-h-14 items-center justify-center rounded-action px-6 text-center font-bold whitespace-nowrap transition-[background-color,transform] duration-[var(--duration-micro)] active:translate-y-px";
+const ACTION = "inline-flex min-h-14 items-center justify-center rounded-action px-6 text-center font-bold whitespace-nowrap transition-[background-color,box-shadow,translate] duration-[var(--duration-micro)] active:translate-y-px";
 const TONES = {
-  forest: "bg-forest text-on-forest hover:bg-forest-hover",
-  mint: "bg-hero-accent text-hero hover:bg-on-hero",
+  forest: "bg-forest text-on-forest hover:bg-forest-hover hover:shadow-lift",
+  mint: "bg-hero-accent text-hero hover:bg-on-hero hover:shadow-lift",
   paper: "bg-canvas text-navy hover:bg-ivory",
   outline: "border-[1.5px] border-navy text-navy hover:bg-ivory",
 } as const;
@@ -24,8 +24,8 @@ export function ActionLink({ href, tone = "forest", className, children }: { hre
 /** Secondary link of a section: bold text and an arrow, 44 px high. */
 export function ArrowLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   return (
-    <Link href={href} className={cx("inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline sm:whitespace-nowrap", className)}>
-      {children}<ArrowRight aria-hidden className="size-4 shrink-0" />
+    <Link href={href} className={cx("group inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline sm:whitespace-nowrap", className)}>
+      {children}<ArrowRight aria-hidden className="size-4 shrink-0 transition-[translate] duration-[var(--duration-transition)] ease-[var(--ease-architect)] group-hover:translate-x-1" />
     </Link>
   );
 }
