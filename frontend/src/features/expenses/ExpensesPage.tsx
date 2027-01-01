@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckCheck, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Provenance } from "@/components/finance/Provenance";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
@@ -61,10 +62,7 @@ export function ExpensesPage() {
           <option value="">Tous</option>
           {suppliers.data?.items?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </SelectField>
-        <label className="flex h-11 items-center gap-2 text-sm lg:h-10">
-          <input type="checkbox" className="size-4 accent-forest" checked={state.mine === "true"} onChange={(e) => set({ mine: e.target.checked ? "true" : null })} />
-          Mes dépenses uniquement
-        </label></div></Filters>
+        <Switch checked={state.mine === "true"} onChange={(e) => set({ mine: e.target.checked ? "true" : null })}>Mes dépenses uniquement</Switch></div></Filters>
       </div>
       <p className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted"><Provenance kind="declared" className="text-navy" />Montants saisis par votre équipe, distincts des débits lus dans vos relevés.</p>
       <Panel>

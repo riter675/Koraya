@@ -92,7 +92,8 @@ test("a dialog keeps its actions above the keyboard", async ({ page }) => {
   await login(page, s.owner);
   await page.goto(`/app/${s.orgId}/suppliers`);
   await settled(page);
-  await page.getByRole("button", { name: /^Modifier/ }).first().click();
+  await page.getByRole("button", { name: /^Actions pour/ }).first().click();
+  await page.getByRole("menuitem", { name: "Modifier" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nom").focus();
   await simulateKeyboard(page, KEYBOARD);

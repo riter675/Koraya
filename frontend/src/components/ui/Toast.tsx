@@ -20,7 +20,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" role="status" className="k-toasts pointer-events-none fixed right-[max(1rem,var(--k-safe-x))] z-50 flex w-[min(24rem,calc(100%-2rem))] flex-col gap-2">
         {items.map((t) => (
-          <div key={t.id} className="k-toast pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-lg border border-line bg-surface p-3 text-sm shadow-overlay">
+          <div key={t.id} className="k-toast pointer-events-auto relative flex items-start gap-3 overflow-hidden k-glass rounded-xl p-3.5 text-sm">
             {t.kind === "success" ? <CheckCircle2 aria-hidden className="size-5 shrink-0 text-success" />
               : t.kind === "info" ? <Info aria-hidden className="size-5 shrink-0 text-info" />
               : <XCircle aria-hidden className="size-5 shrink-0 text-danger" />}

@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ChartColumn, History, House, Plus, UserRound, WalletCards } from "lucide-react";
 import { ModularCubeMark } from "@/components/brand/ModularCubeMark";
+import { CountBadge } from "@/components/ui/CountBadge";
+import { useNotifications } from "@/features/guidance/queries";
 import { AddSheetBody } from "@/features/personal/parts/AddSheet";
 import { useIndicator } from "@/lib/useIndicator";
 import { AddContext } from "./AddContext";
@@ -36,6 +38,8 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
   const pathname = usePathname();
   const [adding, setAdding] = useState(false);
   const nav = useIndicator<HTMLElement>(pathname, "[aria-current='page']");
+  // Only what concerns this space: the Entreprise reminders have their own badge over there.
+  const unread = (useNotifications().data?.items ?? []).filter((n) => n.kind === "MONTHLY_SUMMARY" && !n.read).length;
   const home = spaceOpen && pathname === HOME;
   return (
     <div className="ps-shell" data-nav={spaceOpen ? "on" : "off"} data-home={home}>
@@ -46,8 +50,8 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
             const active = isActive(pathname, t.href);
             return (
               <Link key={t.href} href={t.href} className="ps-tab" data-wide={"wide" in t || undefined} aria-current={active ? "page" : undefined}>
-                <t.icon aria-hidden size={24} strokeWidth={active ? 2.2 : 1.8} />
-                {t.label}
+                <CountBadge count={t.href === `${HOME}/profil` ? unread : 0} dot><t.icon aria-hidden size={24} strokeWidth={active ? 2.2 : 1.8} /></CountBadge>
+                {t.label}{t.href === `${HOME}/profil` && unread > 0 ? <span className="sr-only">, {unread} rappel{unread > 1 ? "s" : ""} non lu{unread > 1 ? "s" : ""}</span> : null}
               </Link>
             );
           })}

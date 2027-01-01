@@ -41,7 +41,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className={`bottom-[var(--k-keyboard)] m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-scrim/50`}
+      className={`bottom-[var(--k-keyboard)] m-auto w-[calc(100%-2rem)] ${wide ? "max-w-3xl" : "max-w-lg"} rounded-xl k-sheet-edge border border-line bg-surface p-0 text-ink backdrop:bg-scrim/35`}
     >
       {open ? (
         <div className="k-dialog-body flex flex-col">

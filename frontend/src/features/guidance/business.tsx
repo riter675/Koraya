@@ -1,11 +1,13 @@
 "use client";
-import { ArrowRight, Check, Circle } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Panel } from "@/components/ui/DataTable";
 import { ErrorPanel, FormError } from "@/components/ui/ErrorPanel";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { cx } from "@/lib/cx";
 import { formatRelative } from "@/lib/formatting/dates";
 import { useDismissFirstSteps, useFirstSteps, useInsightFeedback, useMarkRead, useNotifications, usePreferences, useUsageMeasurement, type Insight } from "./queries";
 import { describeReminder, INSIGHT_QUESTION, REMINDERS, USAGE } from "./wording";
@@ -26,39 +28,37 @@ export function FirstSteps({ orgId }: { orgId: string }) {
   const dismiss = useDismissFirstSteps(orgId);
   if (!q.data?.visible) return null;
   const steps = (q.data.steps ?? []).filter((s) => s.key && STEPS[s.key]);
-  const next = steps.find((s) => !s.done);
+  const finished = steps.filter((s) => s.done), left = steps.filter((s) => !s.done);
+  const next = left[0] ? STEPS[left[0].key!]! : null;
   return (
     <section aria-labelledby="first-steps" className="mb-10">
-      <Panel className="p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      {/* One step at a time: the next one in full, the others as links, what is done folded away. */}
+      <div className="rounded-lg bg-ivory px-5 py-4">
+        <div className="flex flex-wrap items-center gap-x-4">
           <h2 id="first-steps" className="font-display text-2xl text-navy">Premiers pas</h2>
+          <span aria-hidden className="flex gap-1">{steps.map((s, i) => <span key={s.key} className={cx("h-1.5 w-6 rounded-full", i < finished.length ? "bg-forest" : "bg-sand")} />)}</span>
           <p className="text-sm text-muted">{q.data.done} sur {steps.length}</p>
+          <Button variant="ghost" size="sm" className="-mr-3.5 ml-auto" loading={dismiss.isPending} onClick={() => dismiss.mutate()}>Ne plus afficher</Button>
         </div>
-        <ul className="mt-2 divide-y divide-line">
-          {steps.map((s) => {
-            const step = STEPS[s.key!]!;
-            return (
-              <li key={s.key}>
-                {s.done ? (
-                  <p className="flex min-h-11 items-center gap-3 text-sm text-muted"><Check aria-hidden className="size-4 text-forest" />{step.label}<span className="sr-only"> : fait</span></p>
-                ) : s === next ? (
-                  <div className="flex flex-wrap items-center gap-3 py-3">
-                    <Circle aria-hidden className="size-4 shrink-0 text-navy" />
-                    <p className="min-w-0 flex-1 basis-52 text-sm text-navy">{step.why}</p>
-                    <ButtonLink href={`/app/${orgId}${step.href}`} className="max-sm:w-full">{step.label}</ButtonLink>
-                  </div>
-                ) : (
-                  <Link href={`/app/${orgId}${step.href}`} className="group flex min-h-11 items-center gap-3 text-sm font-medium text-navy hover:bg-canvas">
-                    <Circle aria-hidden className="size-4 text-muted" />{step.label}<ArrowRight aria-hidden className="ml-auto size-4 text-link" />
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        {next ? (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-2">
+            <p className="min-w-0 flex-1 basis-60 text-navy">{next.why}</p>
+            <ButtonLink href={`/app/${orgId}${next.href}`} className="py-2 text-center whitespace-normal max-sm:w-full">{next.label}</ButtonLink>
+          </div>
+        ) : null}
+        {left.length > 1 ? (
+          <ul className="mt-1 flex flex-wrap gap-x-6 border-t border-line">
+            {left.slice(1).map((s) => <li key={s.key}><Link href={`/app/${orgId}${STEPS[s.key!]!.href}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-link hover:underline">{STEPS[s.key!]!.label}<ArrowRight aria-hidden className="size-3.5" /></Link></li>)}
+          </ul>
+        ) : null}
+        {finished.length > 0 ? (
+          <details className="group text-sm text-muted">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 hover:text-navy">{finished.length === 1 ? "Étape terminée" : `${finished.length} étapes terminées`}<ChevronDown aria-hidden className="size-4 transition-transform duration-[var(--duration-micro)] group-open:rotate-180" /></summary>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 pb-2">{finished.map((s) => <li key={s.key} className="flex items-center gap-2"><Check aria-hidden className="size-4 text-forest" />{STEPS[s.key!]!.label}</li>)}</ul>
+          </details>
+        ) : null}
         <FormError error={dismiss.error} />
-        <Button variant="ghost" size="sm" className="mt-2 -ml-3.5" loading={dismiss.isPending} onClick={() => dismiss.mutate()}>Ne plus afficher</Button>
-      </Panel>
+      </div>
     </section>
   );
 }
@@ -116,12 +116,12 @@ export function ReminderPreferences() {
         const r = REMINDERS[p.kind!];
         const set = (change: { inApp?: boolean; email?: boolean }) => choose.mutate({ kind: p.kind!, inApp: p.inApp!, email: p.email!, ...change });
         return (
-          <fieldset key={p.kind} disabled={choose.isPending} className="border-b border-line pb-4">
+          <fieldset key={p.kind} className="border-b border-line pb-4">
             <legend className="text-sm font-semibold text-navy">{r.label}</legend>
             <p className="text-xs text-muted">{r.when}</p>
             <div className="mt-1 flex flex-wrap gap-x-6">
-              <label className="flex min-h-11 items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-forest" checked={p.inApp} onChange={(e) => set({ inApp: e.target.checked })} />Dans KORAYA</label>
-              <label className="flex min-h-11 items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-forest" checked={p.email} onChange={(e) => set({ email: e.target.checked })} />Par e-mail</label>
+              <Switch checked={p.inApp} onChange={(e) => set({ inApp: e.target.checked })}>Dans KORAYA</Switch>
+              <Switch checked={p.email} onChange={(e) => set({ email: e.target.checked })}>Par e-mail</Switch>
             </div>
           </fieldset>
         );

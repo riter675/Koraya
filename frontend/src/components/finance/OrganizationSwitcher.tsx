@@ -56,7 +56,7 @@ export function OrganizationSwitcher({ currentId }: { currentId: string }) {
         <ChevronsUpDown aria-hidden className="size-4 text-shell-muted" />
       </button>
       {open ? (
-        <div id={menuId} className="absolute top-full right-0 left-0 z-40 k-light mt-1 overflow-hidden rounded-lg border border-line bg-surface shadow-overlay">
+        <div id={menuId} className="absolute top-full right-0 left-0 z-40 k-light k-glass k-drop mt-1 overflow-hidden rounded-2xl">
           <p className="px-3 pt-2.5 pb-1 text-xs font-medium tracking-wide text-muted uppercase">Vos organisations</p>
           <ul className="max-h-72 overflow-y-auto py-1">
             {(orgs ?? []).map((o) => (

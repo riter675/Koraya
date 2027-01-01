@@ -32,7 +32,7 @@ function WorkItem({ href, label, query, hint }: { href: string; label: string; q
   const pending = (count ?? 0) > 0;
   return (
     <li>
-      <Link href={href} className="group flex items-center justify-between gap-4 py-3.5 transition-colors duration-[var(--duration-micro)] hover:bg-canvas">
+      <Link href={href} className="group -mx-3 flex items-center justify-between gap-4 rounded-sm px-3 py-3.5 transition-colors duration-[var(--duration-micro)] hover:bg-ivory">
         <span className="min-w-0">
           <span className={pending || failed ? "block text-[0.9375rem] font-medium text-navy" : "block text-[0.9375rem] text-muted"}>{label}</span>
           {pending ? <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-link">{hint}<ArrowRight aria-hidden className="size-3 transition-transform duration-[var(--duration-micro)] group-hover:translate-x-0.5" /></span> : failed ? <span className="mt-0.5 block text-xs text-danger">Nombre indisponible : ouvrez la page pour vérifier.</span> : null}
@@ -73,6 +73,10 @@ export function OverviewPage() {
   const firstSteps = useFirstSteps(orgId);
   const starting = Boolean(firstSteps.data?.visible && firstSteps.data.steps?.some((s) => s.key === "STATEMENT_IMPORTED" && !s.done));
 
+  // The first steps sit above the figures: the rest is shown once we know whether they are there, so that nothing jumps under
+  // the finger. It is mounted meanwhile, so its own requests are already running; a failed read does not hold it back.
+  const settling = firstSteps.isPending && firstSteps.failureCount === 0;
+
   const work: ReactNode[] = [];
   if (can("RECONCILIATION_READ")) {
     work.push(<WorkItem key="p" href={`${base}/reconciliation?tab=proposed`} label="Rapprochements à valider" query={proposals} hint="Valider" />);
@@ -88,6 +92,8 @@ export function OverviewPage() {
       <ArchitecturalSectionHeader eyebrow={`Vue d'ensemble · ${monthName}`} title={organization?.tradeName || organization?.legalName || "Organisation"}
         description="Ce qui demande votre attention, et les flux importés du mois en cours." />
       <FirstSteps orgId={orgId} />
+      {settling ? <FlowsSkeleton /> : null}
+      <div className={settling ? "hidden" : undefined}>
       <div className={work.length > 0 && can("TRANSACTION_READ") ? "mb-12 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]" : "mb-12"}>
         {can("TRANSACTION_READ") ? (
           <section aria-labelledby="flows" className="min-w-0">
@@ -133,8 +139,14 @@ export function OverviewPage() {
         </section>
       ) : null}
       <UsageChoice once />
+      </div>
     </>
   );
+}
+
+/** Same room as the month's figures, so that they replace it in place. */
+function FlowsSkeleton() {
+  return <div className="flex flex-col"><Skeleton className="h-[7.25rem] rounded-lg lg:h-40" /><Skeleton className="mt-9 h-3 max-w-xl" /><Skeleton className="mt-5 h-3 max-w-xl" /><Skeleton className="mt-5 h-3 w-40" /></div>;
 }
 
 /**
@@ -146,7 +158,7 @@ function MonthFlows({ orgId, from, to, action }: { orgId: string; from: string; 
     queryKey: keys.scoped(orgId, "reports", "cash-flow", { from, to, granularity: "MONTH", overview: true }),
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/reports/cash-flow", { params: { path: { orgId }, query: { from, to, granularity: "MONTH" } } })),
   });
-  if (q.isPending) return <div className="flex flex-col gap-4"><Skeleton className="h-16 w-80 max-w-full" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></div>;
+  if (q.isPending) return <FlowsSkeleton />;
   if (q.isError) return <ErrorPanel error={q.error} onRetry={() => void q.refetch()} title="Impossible de charger les flux du mois" />;
   if ((q.data.currencies ?? []).length === 0) {
     return <Panel><ModularEmptyState title="Aucun flux importé ce mois-ci" description="Les entrées et sorties apparaîtront après l'import d'un relevé." action={action} /></Panel>;
@@ -160,10 +172,10 @@ function MonthFlows({ orgId, from, to, action }: { orgId: string; from: string; 
         const net = c.totals?.netMinor ?? 0;
         return (
           <div key={cur}>
-            <div className="max-lg:rounded-lg max-lg:bg-hero max-lg:px-5 max-lg:py-6">
-            <p className="text-sm text-muted max-lg:text-hero-muted">Flux net · {cur}</p>
-            <p className={`k-figure mt-1 text-[clamp(2.75rem,6vw,4.5rem)] leading-none max-lg:text-on-hero ${Number(net) < 0 ? "text-danger" : "text-navy"}`}>
-              {formatAmount(net, cur, { signed: true })}<span className="ml-3 align-baseline font-sans text-lg font-normal tracking-normal text-muted max-lg:text-hero-muted">{currencySymbol(cur)}</span>
+            <div className="k-hero px-5 py-6 lg:px-8 lg:py-8">
+            <p className="text-sm text-hero-muted">Flux net · {cur}</p>
+            <p className="k-figure mt-1 text-[clamp(2.75rem,6vw,4.5rem)] leading-none text-on-hero">
+              {formatAmount(net, cur, { signed: true })}<span className="ml-3 align-baseline font-sans text-lg font-normal tracking-normal text-hero-muted">{currencySymbol(cur)}</span>
             </p>
             </div>
             <dl className="mt-7 grid max-w-xl grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-sm">
