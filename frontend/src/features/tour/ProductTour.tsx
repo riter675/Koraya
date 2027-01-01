@@ -56,7 +56,7 @@ export function ProductTour({ permissions, ready, role }: { permissions: Permiss
   }
   if (state.kind !== "new") return null;
   return (
-    <aside aria-label="Visite guidée" data-tour-invite className="k-toast k-delayed fixed bottom-[calc(5rem+var(--k-safe-bottom))] left-[max(1rem,var(--k-safe-x))] z-40 w-[min(22rem,calc(100%-2rem))] k-glass rounded-xl p-4 lg:right-4 lg:bottom-4 lg:left-auto">
+    <aside aria-label="Visite guidée" data-tour-invite className="k-toast k-delayed fixed bottom-[calc(5.5rem+var(--k-bar-gap))] left-[max(1rem,var(--k-safe-x))] z-40 w-[min(22rem,calc(100%-2rem))] k-glass rounded-xl p-4 lg:right-4 lg:bottom-4 lg:left-auto">
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest-soft text-link"><Compass aria-hidden className="size-5" /></span>
         <div className="min-w-0">

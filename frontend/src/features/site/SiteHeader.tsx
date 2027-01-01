@@ -5,7 +5,6 @@ import { cx } from "@/lib/cx";
 import { SESSION_COOKIE, readSession } from "@/lib/server/session";
 import { HEADER_LINKS } from "./content";
 import { SiteMenu } from "./SiteMenu";
-import { WRAP } from "./parts";
 
 /**
  * Header of the public site: one frosted bar that stays in reach. `over`: the opening photograph starts behind it.
@@ -16,8 +15,8 @@ export async function SiteHeader({ over = false, current }: { over?: boolean; cu
   const signedIn = readSession((await cookies()).get(SESSION_COOKIE())?.value) !== null;
   const link = "inline-flex min-h-11 items-center font-bold underline-offset-4 hover:underline";
   return (
-    <header className={cx("k-site-bar k-glass-bar pt-[var(--k-safe-top)] text-navy", over && "-mb-[calc(4rem+1px+var(--k-safe-top))] lg:-mb-[calc(4.5rem+1px+var(--k-safe-top))]")}>
-      <div className={cx(WRAP, "flex min-h-16 items-center gap-6 whitespace-nowrap lg:min-h-18 lg:gap-5 xl:gap-9")}>
+    <header data-over={over || undefined} className="k-site-bar k-float-bar k-glass-bar text-navy">
+      <div className={"flex min-h-16 items-center gap-6 px-4 whitespace-nowrap sm:px-5 lg:min-h-18 lg:gap-5 lg:px-6 xl:gap-9"}>
         <Link href="/" aria-label="KORAYA, accueil" className="mr-auto flex min-h-11 items-center lg:mr-2 xl:mr-7"><KorayaLogo size={30} /></Link>
         <nav aria-label="Site" className="hidden gap-5 lg:mr-auto lg:flex xl:gap-8">
           {HEADER_LINKS.map((l) => (

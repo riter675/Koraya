@@ -24,10 +24,11 @@ test("Entreprise: the shortcut bar and notifications clear the home indicator", 
   await simulateInsets(page, PORTRAIT);
   const height = page.viewportSize()!.height;
   const bar = await box(page, ".k-shortcuts"), entry = await box(page, ".k-shortcuts a");
-  expect(Math.round(bar.y + bar.height)).toBe(height);
+  // The bar floats: it stops where the home indicator starts.
+  expect(Math.round(bar.y + bar.height)).toBe(height - PORTRAIT.bottom);
   expect(entry.y + entry.height).toBeLessThanOrEqual(height - PORTRAIT.bottom + 1);
   const toastBottom = await page.locator(".k-toasts").evaluate((e) => parseFloat(getComputedStyle(e).bottom));
-  expect(toastBottom).toBeGreaterThanOrEqual(bar.height);
+  expect(toastBottom).toBeGreaterThanOrEqual(height - bar.y);
   // The end of the page scrolls clear of the bar.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const last = await page.locator("#main > :last-child").evaluate((e) => e.getBoundingClientRect().bottom);

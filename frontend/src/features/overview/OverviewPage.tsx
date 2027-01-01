@@ -103,7 +103,7 @@ export function OverviewPage() {
           </section>
         ) : null}
         {work.length > 0 ? (
-          <section aria-labelledby="todo" className="lg:border-l lg:border-line lg:pl-10">
+          <section aria-labelledby="todo" className="k-panel self-start px-5 pt-5 pb-2 lg:px-7">
             <h2 id="todo" className="k-eyebrow mb-1 text-muted">À traiter</h2>
             <ul className="divide-y divide-line">{work}</ul>
             {can("RECONCILIATION_READ") && features.data?.monthReview ? <Link href={`${base}/month-review`} className="mt-2 inline-flex min-h-11 items-center text-sm text-link hover:underline">Revue du mois dernier</Link> : null}
@@ -146,7 +146,7 @@ export function OverviewPage() {
 
 /** Same room as the month's figures, so that they replace it in place. */
 function FlowsSkeleton() {
-  return <div className="flex flex-col"><Skeleton className="h-[7.25rem] rounded-lg lg:h-40" /><Skeleton className="mt-9 h-3 max-w-xl" /><Skeleton className="mt-5 h-3 max-w-xl" /><Skeleton className="mt-5 h-3 w-40" /></div>;
+  return <div className="flex flex-col"><Skeleton className="h-[8.5rem] rounded-[20px] lg:h-[11.25rem]" /><Skeleton className="mx-3 mt-2 h-[4.5rem] rounded-[18px] lg:mx-5" /><Skeleton className="mt-4 h-3 w-40" /></div>;
 }
 
 /**
@@ -172,13 +172,13 @@ function MonthFlows({ orgId, from, to, action }: { orgId: string; from: string; 
         const net = c.totals?.netMinor ?? 0;
         return (
           <div key={cur}>
-            <div className="k-hero px-5 py-6 lg:px-8 lg:py-8">
+            <div className="k-hero px-5 pt-6 pb-11 lg:px-8 lg:pt-8 lg:pb-13">
             <p className="text-sm text-hero-muted">Flux net · {cur}</p>
             <p className="k-figure mt-1 text-[clamp(2.75rem,6vw,4.5rem)] leading-none text-on-hero">
               {formatAmount(net, cur, { signed: true })}<span className="ml-3 align-baseline font-sans text-lg font-normal tracking-normal text-hero-muted">{currencySymbol(cur)}</span>
             </p>
             </div>
-            <dl className="mt-7 grid max-w-xl grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 text-sm">
+            <dl className="k-glass relative mx-3 -mt-5 grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-[18px] px-4 py-4 text-sm lg:mx-5 lg:px-6">
               <dt className="text-muted">Entrées</dt>
               <dd className="k-track h-2"><span aria-hidden className="block h-full bg-chart-in transition-[width] duration-[var(--duration-present)] ease-[var(--ease-architect)]" style={{ width: `${(inflow / max) * 100}%` }} /></dd>
               <dd className="text-right font-medium text-navy tabular">{formatAmount(c.totals?.inflowMinor ?? 0, cur)}</dd>

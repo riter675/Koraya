@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const sidebar = (
-    <div className="k-shell flex h-full flex-col gap-6 border-r border-shell-edge/25 bg-shell px-3 pt-[calc(1.5rem+var(--k-safe-top))] pb-[calc(1.5rem+var(--k-safe-bottom))]">
+    <div className="k-shell k-sidebar flex h-full flex-col gap-6 px-3 pt-[calc(1.5rem+var(--k-safe-top))] pb-[calc(1.5rem+var(--k-safe-bottom))]">
       <div className="px-2.5"><Link href={base} aria-label="KORAYA, vue d'ensemble" className="flex min-h-11 items-center lg:min-h-0"><KorayaLogo tone="shell" size={28} /></Link></div>
       <OrganizationSwitcher currentId={orgId} />
       <div data-nav-scroll className="k-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
@@ -125,11 +125,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
+    <div className="k-ground flex min-h-dvh bg-canvas">
+      <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 py-3 pl-3 lg:block">{sidebar}</aside>
       <Drawer open={mobileOpen} onClose={closeDrawer}>{sidebar}</Drawer>
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <header className="k-shell k-glass-shell sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-shell-edge/25 px-[max(1rem,var(--k-safe-x))] pt-[calc(0.5rem+var(--k-safe-top))] pb-2 lg:hidden">
+        <header className="k-shell k-glass-shell k-top-bar k-float-bar flex items-center justify-between gap-3 px-4 py-1.5 lg:hidden">
           <button type="button" onClick={() => setMobileOpen(true)} aria-label={unread > 0 ? `Ouvrir la navigation, ${unread} rappel${unread > 1 ? "s" : ""} non lu${unread > 1 ? "s" : ""}` : "Ouvrir la navigation"} className="-ml-2.5 flex size-11 items-center justify-center rounded-full text-shell-ink hover:bg-shell-hover">
             <CountBadge count={unread} dot><Menu aria-hidden className="size-5" /></CountBadge>
           </button>
@@ -211,12 +211,12 @@ function ShortcutBar({ base, pathname, can, ready, onMore }: { base: string; pat
   const bar = useIndicator<HTMLElement>(current?.href ?? "none", "[data-current]");
   const cls = "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs";
   return (
-    <nav ref={bar} aria-label="Raccourcis" className="k-tabs k-shortcuts fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t k-glass-bar lg:hidden">
+    <nav ref={bar} aria-label="Raccourcis" className="k-tabs k-shortcuts k-float-bar z-30 grid auto-cols-fr grid-flow-col k-glass-bar lg:hidden">
       {items.map((s) => {
         const on = s === current;
-        return <Link key={s.href} href={base + s.href} aria-current={on ? "page" : undefined} data-current={on || undefined} className={cx(cls, on ? "font-bold text-navy" : "font-medium text-navy/85")}><s.Icon aria-hidden className="size-5" strokeWidth={on ? 2.2 : 1.8} />{s.label}</Link>;
+        return <Link key={s.href} href={base + s.href} aria-current={on ? "page" : undefined} data-current={on || undefined} className={cx(cls, on ? "font-bold text-navy" : "font-medium text-navy")}><s.Icon aria-hidden className="size-5" strokeWidth={on ? 2.2 : 1.8} />{s.label}</Link>;
       })}
-      <button type="button" onClick={onMore} data-current={current ? undefined : true} className={cx(cls, current ? "font-medium text-navy/85" : "font-bold text-navy")}>
+      <button type="button" onClick={onMore} data-current={current ? undefined : true} className={cx(cls, current ? "font-medium text-navy" : "font-bold text-navy")}>
         <Ellipsis aria-hidden className="size-5" />Plus
       </button>
     </nav>

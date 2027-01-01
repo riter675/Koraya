@@ -64,19 +64,21 @@ describe("contrast of the Personnel themes", () => {
 
 /**
  * Frosted glass: the text is checked over every solid colour that can sit behind it, unblurred, which is harsher than
- * reality. The share of the theme's own colour is read from globals.css, so lowering it too far fails here.
+ * reality. Every share is read from globals.css, so lowering one too far fails here.
  */
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (top: string, share: number, under: string) =>
   `#${rgb(top).map((c, i) => Math.round(c * share + rgb(under)[i]! * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
 const globals = read("src/app/globals.css");
-const share = (name: string) => Number(new RegExp(`--glass-${name}-solid: (\\d+)%`).exec(globals)![1]) / 100;
+const percent = (name: string) => Number(new RegExp(`--${name}: (\\d+)%`).exec(globals)![1]) / 100;
+const share = (name: string) => percent(`glass-${name}-solid`);
 
-function glass(v: Vars, ground: string, alpha: number, behind: string[], text: [string, number, number][]) {
+type Text = [string, number];
+function glass(v: Vars, ground: string, alpha: number, behind: string[], text: Text[]) {
   return behind.flatMap((b) => {
     const bg = mix(v[ground]!, alpha, v[b]!);
-    return text.flatMap(([fg, strength, min]) => {
-      const r = ratio(mix(v[fg]!, strength, bg), bg);
+    return text.flatMap(([fg, min]) => {
+      const r = ratio(v[fg]!, bg);
       return r < min ? [`${fg} on ${ground} glass over ${b}: ${r.toFixed(2)} < ${min}`] : [];
     });
   });
@@ -87,16 +89,33 @@ describe("contrast of the frosted surfaces", () => {
   it.each(THEMES.map((t) => t.id))("Entreprise %s", (id) => {
     const v = parse(block(css, `[data-theme="${id}"]`), "color-");
     const solid = id === "contraste" ? 1 : null;
+    const dark = id === "nuit" || id === "graphite";
+    // The estuary behind the pages, and the light inside the deep green block.
+    v.field = solid ? v.canvas! : mix(v[dark ? "navy-raised" : "shell-active"]!, percent("field-near"), v.ivory!);
+    v.lit = solid ? v.hero! : mix(v["hero-accent"]!, percent("hero-light"), v.hero!);
+    v["glass-danger"] = mix(v.danger!, percent("glass-danger"), v.ink!);
+    const scrolling = ["canvas", "surface", "ink", "hero", "forest"], still = ["canvas", "ivory", "field"];
     expect([
-      ...glass(v, "canvas", solid ?? share("bar"), ["canvas", "surface", "ink", "hero", "forest"], [["navy", 1, 4.5], ["navy", 0.85, 4.5]]),
-      ...glass(v, "surface", solid ?? share("float"), ["canvas", "surface", "ink", "hero", "forest"], [["ink", 1, 4.5], ["muted", 1, 4.5], ["danger", 1, 4.5], ["link", 1, 4.5], ["focus", 1, 3]]),
-      ...glass(v, "shell", solid ?? share("float"), ["canvas", "surface", "ink", "hero", "forest"], [["shell-ink", 1, 4.5]]),
+      ...failures(v, [["ink", ["field"], 4.5], ["navy", ["field"], 4.5], ["muted", ["field"], 4.5], ["link", ["field"], 4.5], ["focus", ["field"], 3], ["on-hero", ["lit"], 4.5], ["hero-muted", ["lit"], 4.5], ["hero-accent", ["lit"], 4.5]]),
+      ...glass(v, "canvas", solid ?? share("bar"), scrolling, [["navy", 4.5]]),
+      ...glass(v, "shell", solid ?? share("bar"), scrolling, [["shell-ink", 4.5]]),
+      ...glass(v, "surface", solid ?? share("float"), scrolling, [["ink", 4.5], ["glass-danger", 4.5], ["link", 4.5], ["focus", 3]]),
+      ...glass(v, "surface", solid ?? share("panel"), still, [["ink", 4.5], ["muted", 4.5], ["danger", 4.5], ["link", 4.5], ["shell-ink", 4.5], ["shell-muted", 4.5], ["focus", 3]]),
     ]).toEqual([]);
   });
   const personal = read("src/app/app/personnel/personal.css");
   const light = parse(block(personal, '[data-space="personal"]'), "ps-");
-  it.each([["light", light], ["dark", { ...light, ...parse(block(personal, '[data-space="personal"][data-personal-theme="dark"]'), "ps-") }]] as const)("Personnel %s", (_, v) => {
-    const behind = ["ground", "surface", "ink", "hero", "action"];
-    expect([...glass(v, "ground", share("bar"), behind, [["ink", 1, 4.5], ["ink", 0.85, 4.5]]), ...glass(v, "surface", share("float"), behind, [["ink", 1, 4.5]])]).toEqual([]);
+  it.each([["light", light], ["dark", { ...light, ...parse(block(personal, '[data-space="personal"][data-personal-theme="dark"]'), "ps-") }]] as const)("Personnel %s", (_, colours) => {
+    const v: Vars = { ...colours };
+    v.field = mix(v.drop!, percent("field-near"), v.raised!);
+    v.lit = mix("#c7efb9", percent("hero-light"), v.hero!);
+    const scrolling = ["ground", "surface", "ink", "hero", "action"], still = ["ground", "raised", "field"];
+    expect([
+      ...failures(v, [["ink", ["field", "drop"], 4.5], ["muted", ["field"], 4.5], ["accent-text", ["field"], 4.5], ["income", ["field"], 4.5], ["danger", ["field"], 4.5]]),
+      ...glass(v, "ground", share("bar"), scrolling, [["ink", 4.5]]),
+      ...glass(v, "surface", share("float"), scrolling, [["ink", 4.5], ["accent-text", 4.5]]),
+      ...glass(v, "surface", share("panel"), still, [["ink", 4.5], ["muted", 4.5], ["accent-text", 4.5], ["income", 4.5], ["danger", 4.5]]),
+      ...["#fcfaf3", "#bcdaca", "#c7efb9"].flatMap((c) => (ratio(c, v.lit!) < 4.5 ? [`${c} on the lit band: ${ratio(c, v.lit!).toFixed(2)}`] : [])),
+    ]).toEqual([]);
   });
 });

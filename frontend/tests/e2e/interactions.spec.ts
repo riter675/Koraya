@@ -110,19 +110,23 @@ test("badges say what is waiting, and only that", async ({ page }) => {
   await expect(page.locator(".k-count")).toHaveCount(0);
 });
 
-test("glass: frosted bars, opaque figures, and plain surfaces when asked", async ({ page, context }) => {
+test("glass: frosted bars and panes, still ground behind figures, and plain surfaces when asked", async ({ page, context }) => {
   const s = seed();
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, s.owner, `/app/${s.orgId}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const bar of ["header.k-glass-shell", "nav.k-glass-bar"]) expect(await blurOf(page, bar)).toContain("blur(");
-  // Blocks that hold figures never let the page through.
-  const grounds = await page.locator(".k-panel").evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
-  expect(grounds.length).toBeGreaterThan(0);
-  for (const g of grounds) expect(g).toMatch(/^rgb\(/);
+  // Panes that hold figures are glass over the estuary, which stays where it is while the page scrolls.
+  const grounds = () => page.locator(".k-panel").evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  const opaque = /^(rgb\(|color\(srgb [\d.]+ [\d.]+ [\d.]+\))/;
+  expect((await grounds()).length).toBeGreaterThan(0);
+  for (const g of await grounds()) expect(g).not.toMatch(opaque);
+  expect(await blurOf(page, ".k-panel")).toContain("blur(");
+  expect(await page.locator(".k-ground").evaluate((el) => getComputedStyle(el, "::before").position)).toBe("fixed");
 
   await page.emulateMedia({ contrast: "more" });
-  for (const bar of ["header.k-glass-shell", "nav.k-glass-bar"]) expect(await blurOf(page, bar)).toBe("none");
+  for (const bar of ["header.k-glass-shell", "nav.k-glass-bar", ".k-panel"]) expect(await blurOf(page, bar)).toBe("none");
+  for (const g of await grounds()) expect(g).toMatch(opaque);
   await page.emulateMedia({ contrast: "no-preference" });
   await context.addCookies([{ name: "koraya-theme", value: "contraste", url: page.url() }]);
   await page.reload();

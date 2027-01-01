@@ -78,19 +78,24 @@ actions, dialogs, sheets and toasts. Icons: Lucide, default stroke.
 
 ## Glass
 
-Frost marks what floats or stays in place, never what holds a figure. Tokens `--glass-*` in `globals.css`, mixed from each
-theme's own colours; Personnel gives its own in `personal.css`.
+Glass is the material of the product, not a detail of it (2027-01-01). It only shows when there is something behind it, so
+every page has a still ground to blur: the **estuary** (`.k-ground`), banks of pale green with a clean edge, fixed behind
+the content, mixed from each theme's own colours. Ivory still dominates (60 / 30 / 10).
 
-| Surface | Class | Where |
-|---|---|---|
-| Bar the page scrolls under (80 % canvas, blur 16 px) | `.k-glass-bar`, `.k-glass-shell`, `.ps-tabbar` | Public site bar, mobile header, shortcut bar, account header, Personnel navigation |
-| Floating surface (92 % surface, blur 16 px) | `.k-glass`, `.ps-toast` | Contextual menus, organization list, notifications, tour invitation |
-| Veil (blur 5 px) | `dialog::backdrop`, `.ps-scrim` | The page behind a dialog or a sheet |
-| Lit edge, **opaque** | `.k-panel`, `.k-sheet-edge`, `.ps-sheet` | Panels, tables, dialogs, sheets: everything that holds an amount or a form |
+| Surface | Share of its own colour | Class | Where |
+|---|---|---|---|
+| Floating bar | 68 % | `.k-glass-bar`, `.k-glass-shell` with `.k-float-bar`; `.ps-tabbar` | Site bar, phone header, shortcut bar, Personnel navigation: detached from the edges, the chosen entry on a mint drop |
+| Floating pane | 82 % | `.k-glass`, `.ps-toast` | Menus, notifications, the sign-in form and the home caption over their photograph, the inflows and accounts that lie across the edge of the green block |
+| Pane | 62 % | `.k-panel`, `.k-sidebar`, `.ps-card`, `.ps-month`, `.ps-pockets`, `.ps-note` | Blocks, lists and tables: only the still ground is behind them |
+| Rim | white, 16 to 50 % | `.k-glass-frame` | Around an opaque product excerpt on a photograph |
+| Opaque, lit edge | 100 % | `.k-sheet-edge`, `.ps-sheet`, fields | Dialogs, sheets and everything one types in |
 
-`tests/unit/contrast.test.ts` checks the text over every solid colour that can pass behind a glass, in all themes.
-The surfaces become opaque and unblurred with *Contraste élevé*, `prefers-contrast: more`, `prefers-reduced-transparency`,
-forced colours, and in a browser without `backdrop-filter`. Two bars and one floating surface at most are frosted at a time.
+Rules for figures: an amount is never on a pane behind which the page scrolls, except under a bar; where dark can be
+behind a pane, its secondary text takes the full ink. `tests/unit/contrast.test.ts` reads the shares from the stylesheet and
+checks 4.5:1 over every solid colour that can be behind each glass, and over the strongest tint of the estuary, in all
+themes. Lower a share only with that test green. Everything becomes opaque and unblurred with *Contraste élevé*,
+`prefers-contrast: more`, `prefers-reduced-transparency`, forced colours, and without `backdrop-filter`.
+Never place a `position: fixed` element inside a pane: `backdrop-filter` makes the pane its frame.
 
 ## Motion
 

@@ -42,7 +42,7 @@ export function PersonalShell({ spaceOpen, children }: { spaceOpen: boolean; chi
   const unread = (useNotifications().data?.items ?? []).filter((n) => n.kind === "MONTHLY_SUMMARY" && !n.read).length;
   const home = spaceOpen && pathname === HOME;
   return (
-    <div className="ps-shell" data-nav={spaceOpen ? "on" : "off"} data-home={home}>
+    <div className="ps-shell k-ground" data-nav={spaceOpen ? "on" : "off"} data-home={home}>
       {spaceOpen ? (
         <nav ref={nav} className="ps-tabbar" aria-label="Navigation Personnel">
           <Brand />

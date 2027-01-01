@@ -46,11 +46,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <h1 className="absolute top-25 left-[max(1.25rem,var(--k-safe-x))] text-[clamp(3.5rem,18vw,5rem)] leading-[0.98] tracking-[-0.03em] text-on-hero sm:left-[max(2.5rem,var(--k-safe-x))] sm:text-[clamp(5rem,13vw,8.125rem)] lg:static lg:text-[clamp(5.5rem,9vw,8.125rem)] lg:leading-[0.96] lg:text-navy">
                 D’où vient<br />ce chiffre ?
               </h1>
-              <div className="k-gutter pt-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:pt-12 lg:mt-5 lg:block lg:p-0">
+              <div className="k-glass relative mx-3 -mt-14 rounded-[22px] p-4 sm:mx-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-7 lg:mx-0 lg:mt-8 lg:block lg:w-fit lg:p-7">
                 <p className="max-w-[24rem] text-lg leading-snug font-medium text-navy sm:max-w-[19rem] lg:max-w-none">Chaque montant porte sa marque : importé, déclaré ou estimé.</p>
                 <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-0 sm:shrink-0 lg:mt-6">
-                  <ActionLink href="/personnel">Pour moi</ActionLink>
-                  <ActionLink href="/entreprise" tone="outline" className="lg:border-canvas lg:bg-canvas">Pour mon entreprise</ActionLink>
+                  <ActionLink href="/personnel" className="max-sm:px-5">Pour moi</ActionLink>
+                  <ActionLink href="/entreprise" tone="outline" className="max-sm:px-4 lg:border-canvas lg:bg-canvas">Pour mon entreprise</ActionLink>
                 </div>
               </div>
             </div>
@@ -66,7 +66,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             <div className="relative h-[clamp(26rem,122vw,34rem)] overflow-hidden sm:h-[min(82vw,46rem)] xl:static xl:h-full">
               <SitePhoto name="abuja-telephone" sizes="(min-width: 1280px) 53vw, (min-width: 640px) 65vw, 100vw" className="size-full object-[50%_30%] sm:w-[65%] xl:w-full" />
               <div className="absolute top-[38%] left-5 w-[17.75rem] origin-top-left scale-[0.62] sm:top-[7%] sm:right-10 sm:left-auto sm:origin-top-right sm:scale-100 xl:top-1/2 xl:right-auto xl:left-[45.3%] xl:origin-center xl:-translate-y-1/2">
-                <div className="rounded-xl shadow-overlay"><PersonalHome /></div>
+                <div className="k-glass-frame"><PersonalHome /></div>
               </div>
             </div>
             <ProductText id="personnel-title" title="Personnel" className="k-gutter pt-6 pb-10 sm:py-14 lg:px-18 xl:ml-[calc(19.75rem-7.5vw)] xl:p-0"
@@ -79,9 +79,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <section id="entreprise" aria-labelledby="entreprise-title" className="relative scroll-mt-4 text-navy xl:h-[65rem]">
             <div className="relative h-[clamp(26rem,122vw,34rem)] overflow-hidden sm:h-[min(67vw,42rem)] xl:absolute xl:top-0 xl:right-0 xl:h-[38.75rem] xl:w-[58.3%]">
               <SitePhoto name="cotonou-tissus" sizes="(min-width: 1280px) 65vw, (min-width: 640px) 100vw, 185vw" className="size-full object-[20%_50%] sm:object-[0%_50%] xl:object-[30%_50%]" />
-              <div className="absolute top-[52%] right-4 w-[22rem] origin-top-right scale-[0.5] sm:top-[16%] sm:right-10 sm:scale-[0.7] xl:hidden"><BusinessOverview /></div>
+              <div className="absolute top-[52%] right-4 w-[22rem] origin-top-right scale-[0.5] sm:top-[16%] sm:right-10 sm:scale-[0.7] xl:hidden"><div className="k-glass-frame"><BusinessOverview /></div></div>
             </div>
-            <div className="hidden xl:absolute xl:top-[27.5rem] xl:right-[max(3.5rem,calc((100vw-90rem)/2+3.5rem))] xl:block xl:w-[min(53.75rem,60vw)]"><div className="rounded-xl shadow-overlay"><BusinessOverview /></div></div>
+            <div className="hidden xl:absolute xl:top-[27.5rem] xl:right-[max(3.5rem,calc((100vw-90rem)/2+3.5rem))] xl:block xl:w-[min(53.75rem,60vw)]"><div className="k-glass-frame"><BusinessOverview /></div></div>
             <ProductText id="entreprise-title" title="Entreprise" className="k-gutter pt-6 pb-10 sm:py-14 lg:px-18 xl:absolute xl:top-36 xl:left-[max(4.5rem,calc((100vw-90rem)/2+4.5rem))] xl:w-[min(27rem,32vw)] xl:p-0"
               action={<ActionLink href="/register">Créer un espace</ActionLink>} link={<ArrowLink href="/entreprise">Découvrir Entreprise</ArrowLink>}>
               Vos relevés, vos livres et vos dépenses, enfin d’accord.

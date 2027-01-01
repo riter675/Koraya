@@ -33,7 +33,7 @@ export function FirstSteps({ orgId }: { orgId: string }) {
   return (
     <section aria-labelledby="first-steps" className="mb-10">
       {/* One step at a time: the next one in full, the others as links, what is done folded away. */}
-      <div className="rounded-lg bg-ivory px-5 py-4">
+      <div className="k-panel px-5 py-4">
         <div className="flex flex-wrap items-center gap-x-4">
           <h2 id="first-steps" className="font-display text-2xl text-navy">Premiers pas</h2>
           <span aria-hidden className="flex gap-1">{steps.map((s, i) => <span key={s.key} className={cx("h-1.5 w-6 rounded-full", i < finished.length ? "bg-forest" : "bg-sand")} />)}</span>

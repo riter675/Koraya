@@ -52,9 +52,9 @@ export function PageIntro({ title, lead, tag, long = false, dark = false }: { ti
 export function MarkList({ titleLevel = "h3" }: { titleLevel?: "h2" | "h3" }) {
   const Title = titleLevel;
   return (
-    <ul className="grid gap-x-7 md:grid-cols-3 lg:gap-x-12">
+    <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
       {MARKS.map((m) => (
-        <li key={m.kind} className="flex gap-5 border-t-[1.5px] border-navy py-6 md:flex-col lg:pt-8">
+        <li key={m.kind} className="k-panel flex gap-5 p-6 md:flex-col lg:p-8">
           <span aria-hidden data-kind={m.kind} className="k-provenance size-11 shrink-0 md:size-14 lg:size-16" />
           <div>
             <Title className="font-display text-2xl tracking-[-0.02em] text-navy lg:text-[1.75rem]">{m.title}</Title>
