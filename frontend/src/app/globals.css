@@ -30,7 +30,7 @@
   --color-line: #d6ddd3;
   --color-field: #6f857b;
   --color-navy-raised: #135544;
-  --color-shell: #103f35;
+  --color-shell: #eaf0e5;
   --color-strong: #103f35;
   --color-on-strong: #ffffff;
   --color-progress: #196850;
@@ -52,14 +52,14 @@
   --color-neutral-soft: #eaf0e5;
   --color-chart-in: #007a58;
   --color-chart-out: #c9782c;
-  --color-shell-ink: #fcfaf3;
-  --color-shell-muted: #bcdaca;
-  --color-shell-hover: #135544;
+  --color-shell-ink: #103f35;
+  --color-shell-muted: #4a6157;
+  --color-shell-hover: #dce7d8;
   --color-shell-active: #c7efb9;
   --color-shell-active-ink: #103f35;
   --color-shell-marker: #103f35;
-  --color-shell-edge: #6ca685;
-  --color-shell-focus: #f4ce84;
+  --color-shell-edge: #103f35;
+  --color-shell-focus: #246e92;
   --color-scrim: #082e27;
   --color-hero: #103f35;
   --color-on-hero: #fcfaf3;
@@ -87,15 +87,20 @@
 
   --shadow-raised: 0 1px 2px rgb(8 46 39 / 0.05), 0 6px 18px rgb(8 46 39 / 0.08);
   --shadow-card: none;
+  --shadow-panel: 0 1px 2px rgb(8 46 39 / 0.04), 0 8px 24px -12px rgb(8 46 39 / 0.1);
   --shadow-action: 0 2px 3px rgb(8 33 26 / 0.18);
+  --shadow-lift: 0 2px 3px rgb(8 33 26 / 0.14), 0 8px 18px -6px rgb(8 33 26 / 0.28);
   --shadow-overlay: 0 8px 28px rgb(8 46 39 / 0.12), 0 1px 2px rgb(8 46 39 / 0.08);
 
   /* Motion: only what answers a gesture (docs/frontend/DESIGN_SYSTEM.md, "Motion"). */
   --ease-architect: cubic-bezier(0.2, 0, 0, 1);
+  /* One small overshoot, then still: toggles and badges only, never a page, a figure or a button. */
+  --ease-elastic: linear(0, 0.33 9%, 0.78 21%, 1.02 32%, 1.075 42%, 1.05 54%, 0.995 72%, 1);
   --duration-micro: 120ms;
   --duration-transition: 180ms;
   --duration-tab: 240ms;
   --duration-search: 260ms;
+  --duration-toggle: 360ms;
   --duration-hold: 900ms;
   --duration-present: 240ms;
 
@@ -116,6 +121,36 @@
   --k-safe-bottom: env(safe-area-inset-bottom, 0px);
   --k-safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --k-keyboard: 0px;
+}
+
+/*
+ * Frosted glass. Two strengths, mixed from the colours of the theme, so every theme gets its own glass. The percentages are the
+ * part of the theme's own colour: tests/unit/contrast.test.ts checks the text on each glass over the lightest and darkest ground
+ * it can cover. Where transparency is unwelcome or impossible, the same surfaces are simply opaque (end of this block).
+ */
+:root {
+  --glass-bar-solid: 80%;
+  --glass-float-solid: 92%;
+  --glass-blur: blur(16px) saturate(1.4);
+  --glass-veil: blur(5px);
+  --glass-bar: color-mix(in srgb, var(--color-canvas) var(--glass-bar-solid), transparent);
+  --glass-float: color-mix(in srgb, var(--color-surface) var(--glass-float-solid), transparent);
+  --glass-shell: color-mix(in srgb, var(--color-shell) var(--glass-float-solid), transparent);
+  --glass-edge: color-mix(in srgb, var(--color-sand) 70%, transparent);
+  --glass-light: rgb(255 255 255 / 0.65);
+  /* Switch and badges: the Personnel space gives its own (personal.css). */
+  --sw-on: var(--color-forest);
+  --sw-on-thumb: var(--color-on-forest);
+  --sw-edge: var(--color-field);
+  --sw-off: var(--color-surface);
+}
+:is([data-theme="nuit"], [data-theme="graphite"]) { --glass-light: rgb(255 255 255 / 0.09); }
+[data-theme="contraste"] { --glass-bar-solid: 100%; --glass-float-solid: 100%; --glass-blur: none; --glass-veil: none; --glass-edge: var(--color-line); --glass-light: transparent; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root { --glass-bar-solid: 100%; --glass-float-solid: 100%; --glass-blur: none; --glass-veil: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bar-solid: 100%; --glass-float-solid: 100%; }
 }
 
 @layer base {
@@ -174,12 +209,143 @@
 }
 
 @layer components {
-  /* A ruled block: a hairline and the surface colour, no shadow and no blur. */
+  /* A block of information: opaque, because it holds the figures. Its lit upper edge and light lift tie it to the glass. */
   .k-panel {
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-line);
     background: var(--color-surface);
+    box-shadow: inset 0 1px 0 var(--glass-light), var(--shadow-panel);
   }
+  /* Glass that floats over the page: menus, notifications, the organization list. */
+  .k-glass {
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-float);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 var(--glass-light), var(--shadow-overlay);
+  }
+  /* Dialogs hold amounts and forms: the sheet is opaque with a lit edge, the frost is on the page behind it. */
+  .k-sheet-edge { box-shadow: inset 0 1px 0 var(--glass-light), var(--shadow-overlay); }
+  .k-drop { transform-origin: top; animation: k-menu-in var(--duration-transition) var(--ease-architect); }
+  /* Glass the page scrolls under: the bars that stay in place. */
+  .k-glass-bar { background: var(--glass-bar); border-color: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .k-glass-shell { background: var(--glass-shell); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+  /* Switch: the thumb stretches under the finger, then settles with one small overshoot. */
+  .k-switch-row { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; font-size: 0.875rem; cursor: pointer; }
+  .k-switch-row:has(:disabled) { cursor: not-allowed; }
+  .k-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    border: 1.5px solid var(--sw-edge);
+    border-radius: 999px;
+    background: var(--sw-off);
+    cursor: inherit;
+    transition: background-color var(--duration-transition) var(--ease-architect), border-color var(--duration-transition) var(--ease-architect);
+  }
+  .k-switch::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    background: var(--sw-edge);
+    translate: 0 -50%;
+    transition: translate var(--duration-toggle) var(--ease-elastic), width var(--duration-transition) var(--ease-architect), background-color var(--duration-transition) var(--ease-architect);
+  }
+  .k-switch:checked { background: var(--sw-on); border-color: var(--sw-on); }
+  .k-switch:checked::before { translate: 18px -50%; background: var(--sw-on-thumb); }
+  .k-switch-row:active .k-switch:not(:disabled)::before { width: 22px; }
+  .k-switch-row:active .k-switch:checked:not(:disabled)::before { translate: 13px -50%; }
+  .k-switch:disabled { opacity: 0.55; }
+  @media (hover: hover) { .k-switch-row:hover .k-switch:not(:checked, :disabled) { border-color: var(--sw-on); } }
+  @media (forced-colors: active) {
+    .k-switch::before { background: ButtonText; }
+    .k-switch:checked { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+    .k-switch:checked::before { background: HighlightText; }
+  }
+
+  /* Count or dot, a little off the corner of its icon, cut out from the ground it sits on. */
+  .k-badged { position: relative; display: inline-flex; flex: none; }
+  .k-count {
+    position: absolute;
+    top: -8px;
+    right: -9px;
+    display: grid;
+    place-items: center;
+    min-width: 17px;
+    height: 17px;
+    padding-inline: 4px;
+    border-radius: 999px;
+    background: var(--badge-ground, var(--color-strong));
+    color: var(--badge-ink, var(--color-on-strong));
+    box-shadow: 0 0 0 2px var(--badge-ring, var(--color-surface));
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    animation: k-pop var(--duration-toggle) var(--ease-elastic);
+  }
+  .k-count[data-dot] { top: -3px; right: -4px; min-width: 9px; width: 9px; height: 9px; padding: 0; }
+  .k-shell { --badge-ground: var(--color-forest); --badge-ink: var(--color-on-forest); --badge-ring: var(--color-shell); }
+  @media (forced-colors: active) { .k-count { border: 1px solid CanvasText; } }
+
+  /* The page one is on: mint ground and bold word, so it is found without reading. */
+  .k-nav-current { background: var(--color-shell-active); color: var(--color-shell-active-ink); font-weight: 700; }
+
+  /* Contextual menu. */
+  .k-menu-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; color: var(--color-navy); transition: background-color var(--duration-micro) var(--ease-architect); }
+  @media (min-width: 64rem) { .k-menu-button { width: 36px; height: 36px; } }
+  .k-menu-button:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--color-navy) 8%, transparent); }
+  .k-menu {
+    position: fixed;
+    inset: auto;
+    z-index: 60;
+    margin: 0;
+    padding: 6px;
+    min-width: 12rem;
+    max-width: calc(100vw - 16px);
+    border-radius: 16px;
+    color: var(--color-ink);
+    text-align: start;
+    transform-origin: top right;
+    animation: k-menu-in var(--duration-transition) var(--ease-architect);
+  }
+  .k-menu[data-side="top"] { transform-origin: bottom right; }
+  .k-menu-item { display: flex; width: 100%; align-items: center; gap: 0.625rem; min-height: 44px; padding: 0 0.75rem; border-radius: 10px; font-size: 0.875rem; font-weight: 500; text-align: start; white-space: nowrap; }
+  @media (min-width: 64rem) { .k-menu-item { min-height: 38px; } }
+  .k-menu-item:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--color-navy) 9%, transparent); }
+  .k-menu-item:focus-visible { outline-offset: -2px; }
+  .k-menu-item[data-tone="danger"] { color: var(--color-danger); }
+  .k-menu-item[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+  /* Search of a list: short at rest, full width while it is used or holds a text. */
+  .k-search {
+    position: relative;
+    width: min(17rem, 100%);
+    height: 44px;
+    border: 1px solid var(--color-field);
+    border-radius: 22px;
+    background: var(--color-surface);
+    transition: width var(--duration-search) var(--ease-architect), border-radius var(--duration-search) var(--ease-architect), border-color var(--duration-micro), box-shadow var(--duration-micro);
+  }
+  .k-search:is(:focus-within, [data-filled]) { width: min(34rem, 100%); border-radius: 14px; }
+  .k-search:has(input:focus) { border-color: var(--color-focus); box-shadow: 0 0 0 3px var(--color-focus-halo); }
+  .k-search input { width: 100%; height: 100%; padding-inline: 42px; border-radius: inherit; background: none; font-size: 1rem; text-overflow: ellipsis; outline: none; }
+  @media (min-width: 64rem) { .k-search input { font-size: 0.875rem; } }
+  .k-search input::placeholder { color: var(--color-muted); opacity: 1; }
+  .k-search input::-webkit-search-cancel-button { display: none; }
+  .k-search-go, .k-search-clear { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--color-muted); }
+  .k-search-go { left: -1px; }
+  .k-search-clear { right: -1px; }
+  :is(.k-search-go, .k-search-clear):hover { color: var(--color-navy); }
+  @media (forced-colors: active) { .k-search:has(input:focus) { outline: 2px solid Highlight; } }
   /* Section titles share the editorial face of the page title. */
   .k-section {
     font-family: var(--font-display);
@@ -196,8 +362,8 @@
   }
   /* The logo mark follows the navigation ground: light faces on the dark ones. */
   .k-mark-on-dark { display: none; }
-  :is([data-theme="signature"], [data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-dark { display: block; }
-  :is([data-theme="signature"], [data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-light { display: none; }
+  :is([data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-dark { display: block; }
+  :is([data-theme="nuit"], [data-theme="graphite"]) .k-shell .k-mark-on-light { display: none; }
   /* The active tab's rule slides under the chosen label (position measured by useIndicator). */
   .k-tabs { position: relative; }
   .k-shortcuts { position: fixed; padding-inline: var(--k-safe-x); padding-bottom: var(--k-safe-bottom); }
@@ -211,6 +377,8 @@
   .k-hit::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
   /* Notifications stay clear of the shortcut bar and the home indicator. */
   .k-toasts { bottom: calc(1rem + var(--k-safe-bottom)); }
+  /* The tour invitation waits in the same corner: a notification lands above it. */
+  @media (min-width: 64rem) { :root:has([data-tour-invite]) .k-toasts { bottom: 12rem; } }
   @media (max-width: 63.99rem) { :root:has(.k-shortcuts) .k-toasts { bottom: calc(4.5rem + var(--k-safe-bottom)); } }
   /* Dialogs keep to the height left by the browser bars and the keyboard. */
   .k-dialog-body { max-height: min(85dvh, calc(100dvh - var(--k-keyboard) - 2rem)); }
@@ -228,17 +396,20 @@
   .k-tabs[data-indicator="ready"]::after {
     transition: transform var(--duration-tab) var(--ease-architect), width var(--duration-tab) var(--ease-architect);
   }
-  /* A button whose request is running keeps its label and shows an indeterminate rule: no invented percentage. */
-  .k-busy { position: relative; overflow: hidden; }
-  .k-busy::after {
+  /* A button whose request is running stays as it is, label included; a small ring turns just off its corner. */
+  .k-busy, .k-hold.k-busy { position: relative; overflow: visible; }
+  .k-busy::after, [data-space="personal"] .ps-button[aria-busy="true"]::after {
     content: "";
     position: absolute;
-    left: -35%;
-    bottom: 0;
-    width: 35%;
-    height: 4px;
-    background: currentColor;
-    animation: k-indeterminate 1.2s var(--ease-architect) infinite;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2.5px solid color-mix(in srgb, var(--sw-on) 25%, var(--sw-off));
+    border-top-color: var(--sw-on);
+    background: var(--sw-off);
+    animation: k-turn 0.9s linear infinite;
   }
   /* Hold to confirm: the fill follows the finger; letting go empties it. */
   .k-hold { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -263,6 +434,9 @@
   }
 }
 
+@keyframes k-turn { to { rotate: 1turn; } }
+@keyframes k-pop { from { scale: 0.5; opacity: 0; } }
+@keyframes k-menu-in { from { opacity: 0; scale: 0.96; } }
 @keyframes k-indeterminate {
   0% { left: -35%; }
   100% { left: 100%; }
@@ -330,24 +504,20 @@ dialog.k-drawer[open] { animation: none; }
   input[type="date"]::-webkit-date-and-time-value { text-align: start; }
 }
 dialog[open]::backdrop {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   animation: k-fade-in var(--duration-transition) linear both;
 }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { dialog[open]::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+[data-theme="contraste"] dialog[open]::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 @keyframes k-dialog-in {
   from { opacity: 0; transform: translateY(8px); }
 }
 @keyframes k-fade-in {
   from { opacity: 0; }
 }
-/* Skeletons: a soft light sweep rather than a blink. */
-.k-skeleton {
-  background: linear-gradient(90deg, var(--color-line) 0%, var(--color-ivory) 50%, var(--color-line) 100%);
-  background-size: 200% 100%;
-  animation: k-shimmer 1.6s linear infinite;
-}
-@keyframes k-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
+/* Skeletons hold the room of what is coming, still; the content then replaces them at once, without a reveal. */
+.k-skeleton { background: color-mix(in srgb, var(--color-line) 70%, var(--color-ivory)); }
 /* A value just confirmed by the server (status badge after an approval, saved field): one brief highlight. */
 .k-confirmed {
   animation: k-confirmed 1.2s var(--ease-architect) both;
@@ -396,11 +566,6 @@ dialog[open]::backdrop {
   }
 }
 
-/* Loaded content takes over from its skeleton without moving anything. */
-.k-handoff {
-  animation: k-fade-in var(--duration-transition) linear both;
-}
-
 /* Selects: one chevron, inside the field, in the text colour (drawn in CSS so it follows every theme). */
 @media not (forced-colors: active) {
   select.k-select, [data-space="personal"] select.ps-input {
@@ -424,7 +589,11 @@ dialog[open]::backdrop {
 .k-provenance-small[data-kind="imported"] { background: currentColor; }
 .k-provenance-small[data-kind="estimated"] { background: repeating-linear-gradient(90deg, transparent 0 0.125rem, currentColor 0.125rem 0.1875rem); }
 
-/* Opening of the public site: green behind the navigation and the title on small screens; on large ones, green behind the navigation only and paper light on the wall behind the title. Contrast is measured on the photograph (docs/frontend/DESIGN_SYSTEM.md). */
+/* Bar of the public site: it stays in reach, frosted, over the photograph as over the paper. An anchor stops below it. */
+.k-site-bar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--glass-edge); }
+html:has(.k-site-bar) { scroll-padding-top: calc(5.5rem + var(--k-safe-top)); }
+
+/* Opening of the public site: green behind the title on small screens; on large ones, paper light on the wall behind the title. Contrast is measured on the photograph (docs/frontend/DESIGN_SYSTEM.md). */
 .k-site-veil::after {
   content: "";
   position: absolute;
@@ -435,7 +604,6 @@ dialog[open]::backdrop {
 @media (min-width: 64rem) {
   .k-site-veil::after {
     background:
-      linear-gradient(to bottom, rgb(8 46 39 / 0.88) 0, rgb(8 46 39 / 0.62) 6rem, rgb(8 46 39 / 0) 15rem),
       radial-gradient(ellipse 34% 32% at 64% 62%, rgb(252 250 243 / 0.62) 0, rgb(252 250 243 / 0.5) 60%, rgb(252 250 243 / 0) 100%);
   }
 }

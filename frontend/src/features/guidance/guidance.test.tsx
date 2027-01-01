@@ -65,9 +65,9 @@ describe("reminders", () => {
     const prefs = [{ kind: "APPROVALS_WAITING", inApp: true, email: false }];
     GET.mockImplementation(() => ok(prefs)); PUT.mockImplementation(() => ok([{ ...prefs[0], email: true }]));
     show(<ReminderPreferences />);
-    await userEvent.click(await screen.findByRole("checkbox", { name: "Par e-mail" }));
+    await userEvent.click(await screen.findByRole("switch", { name: "Par e-mail" }));
     expect(PUT).toHaveBeenCalledWith(expect.stringContaining("{kind}"), { params: { path: { kind: "APPROVALS_WAITING" } }, body: { inApp: true, email: true } });
-    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Par e-mail" })).toBeChecked());
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Par e-mail" })).toBeChecked());
   });
   it("leads to the screen that holds the figures", () => {
     expect(describeReminder({ kind: "APPROVALS_WAITING", organizationId: "o1", organizationName: "Atelier" })).toEqual({ text: "Des dépenses attendent votre décision · Atelier", href: "/app/o1/expenses?status=SUBMITTED" });

@@ -22,7 +22,7 @@
   --color-line: #d6ddd3;
   --color-field: #6f857b;
   --color-navy-raised: #135544;
-  --color-shell: #103f35;
+  --color-shell: #eaf0e5;
   --color-strong: #103f35;
   --color-on-strong: #ffffff;
   --color-progress: #196850;
@@ -44,14 +44,14 @@
   --color-neutral-soft: #eaf0e5;
   --color-chart-in: #007a58;
   --color-chart-out: #c9782c;
-  --color-shell-ink: #fcfaf3;
-  --color-shell-muted: #bcdaca;
-  --color-shell-hover: #135544;
+  --color-shell-ink: #103f35;
+  --color-shell-muted: #4a6157;
+  --color-shell-hover: #dce7d8;
   --color-shell-active: #c7efb9;
   --color-shell-active-ink: #103f35;
   --color-shell-marker: #103f35;
-  --color-shell-edge: #6ca685;
-  --color-shell-focus: #f4ce84;
+  --color-shell-edge: #103f35;
+  --color-shell-focus: #246e92;
   --color-scrim: #082e27;
   --color-hero: #103f35;
   --color-on-hero: #fcfaf3;

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, login, seed, watchConsole } from "./helpers";
+import { chooseAction, expectAccessible, login, seed, watchConsole } from "./helpers";
 
 // V2 lot B: reference data is renamed, archived and restored; budgets are revised with a kept history.
 // Every object here is created by the test itself, so the seeded data used by the other specs stays untouched.
@@ -35,24 +35,24 @@ test("sources and accounts: rename, archive safely, restore", async ({ page }) =
   await expect(page.getByText(account)).toBeVisible();
 
   // A source with an active account cannot be archived: the refusal is explained in French, inside the dialog.
-  await page.getByRole("button", { name: `Archiver ${source}` }).click();
+  await chooseAction(page, `${source}`, "Archiver");
   const refuse = page.getByRole("dialog", { name: "Archiver la source" });
   await refuse.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(refuse).toContainText("Archivez d'abord les comptes actifs de cette source.");
   await refuse.getByRole("button", { name: "Annuler" }).click();
 
   // Rename under If-Match.
-  await page.getByRole("button", { name: `Renommer ${source}` }).click();
+  await chooseAction(page, `${source}`, "Renommer");
   const rename = page.getByRole("dialog", { name: "Renommer la source" });
   await rename.getByLabel("Nom").fill(`${source} renommée`);
   await rename.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("heading", { name: `${source} renommée` })).toBeVisible();
 
   // Archive the account, then the source; both stay visible with archived items shown, and come back on restore.
-  await page.getByRole("button", { name: `Archiver ${account}` }).click();
+  await chooseAction(page, `${account}`, "Archiver");
   await confirm(page, "Archiver le compte", "Archiver");
   await expect(page.getByText(account)).toBeHidden();
-  await page.getByRole("button", { name: `Archiver ${source} renommée` }).click();
+  await chooseAction(page, `${source} renommée`, "Archiver");
   await confirm(page, "Archiver la source", "Archiver");
   await expect(page.getByRole("heading", { name: `${source} renommée` })).toBeHidden();
 
@@ -80,19 +80,19 @@ test("categories: rename, archive and restore", async ({ page }) => {
   await dialog.getByRole("button", { name: "Ajouter" }).click();
   await expect(dialog.getByText(name, { exact: true })).toBeVisible();
 
-  await dialog.getByRole("button", { name: `Modifier ${name}` }).click();
+  await chooseAction(dialog, `${name}`, "Modifier");
   await dialog.getByLabel("Nom", { exact: false }).first().fill(`${name} terrain`);
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(dialog.getByText(`${name} terrain`, { exact: true })).toBeVisible();
 
-  await dialog.getByRole("button", { name: `Archiver ${name} terrain` }).click();
+  await chooseAction(dialog, `${name} terrain`, "Archiver");
   await dialog.getByRole("button", { name: "Archiver", exact: true }).click();
   await expect(dialog.getByText(`${name} terrain`, { exact: true })).toBeHidden();
   await dialog.getByLabel("Afficher les archivées").check();
   await expect(dialog.getByRole("button", { name: `Restaurer ${name} terrain` })).toBeVisible();
   await expectAccessible(page, "categories dialog");
   await dialog.getByRole("button", { name: `Restaurer ${name} terrain` }).click();
-  await expect(dialog.getByRole("button", { name: `Archiver ${name} terrain` })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: `Actions pour ${name} terrain` })).toBeVisible();
 });
 
 test("budget revision requires a reason and is kept in the history", async ({ page }) => {

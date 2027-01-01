@@ -6,7 +6,9 @@ import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSe
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { TransactionReference } from "@/components/finance/TransactionReference";
 import { Badge } from "@/components/ui/Badge";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DataTable, Panel } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
@@ -47,10 +49,8 @@ export function SuppliersPage() {
         description="Annuaire des fournisseurs de l'organisation. Un fournisseur archivé reste visible dans l'historique des dépenses."
         actions={canManage ? <Button onClick={() => setEditing("new")}><Plus aria-hidden className="size-4" />Nouveau fournisseur</Button> : null} />
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <SearchForm value={state.q} onSearch={(text) => set({ q: text || null })} placeholder="Nom ou identifiant fiscal" className="w-full sm:w-96" />
-        <label className="flex h-11 items-center gap-2 text-sm lg:h-10">
-          <input type="checkbox" className="size-4 accent-forest" checked={state.archived === "true"} onChange={(e) => set({ archived: e.target.checked ? "true" : null })} />Inclure les archivés
-        </label>
+        <SearchForm value={state.q} onSearch={(text) => set({ q: text || null })} placeholder="Nom ou identifiant fiscal" />
+        <Switch checked={state.archived === "true"} onChange={(e) => set({ archived: e.target.checked ? "true" : null })}>Inclure les archivés</Switch>
       </div>
       <Panel>
         {q.isPending ? <TableSkeleton /> : q.isError ? <div className="p-4"><ErrorPanel error={q.error} onRetry={() => void q.refetch()} /></div> : (q.data.items ?? []).length === 0 ? (
@@ -65,10 +65,10 @@ export function SuppliersPage() {
                 { key: "tax", header: "Identifiant fiscal", cell: (s) => <TransactionReference value={s.taxId} label="Identifiant fiscal" /> },
                 { key: "contact", header: "Contact", secondary: true, cell: (s) => <span className="text-muted">{[s.email, s.phone].filter(Boolean).join(" · ") || "Aucun contact"}</span> },
                 { key: "actions", header: <span className="sr-only">Actions</span>, align: "right", cell: (s) => canManage && !s.archived ? (
-                  <span className="inline-flex gap-1">
-                    <Button size="sm" variant="ghost" onClick={() => setEditing(s)} aria-label={`Modifier ${s.name}`}><Pencil aria-hidden className="size-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => setArchiving(s)} aria-label={`Archiver ${s.name}`}><Archive aria-hidden className="size-4" /></Button>
-                  </span>
+                  <ActionMenu label={`Actions pour ${s.name}`} className="-my-2" items={[
+                    { label: "Modifier", icon: Pencil, onSelect: () => setEditing(s) },
+                    { label: "Archiver", icon: Archive, onSelect: () => setArchiving(s), tone: "danger" },
+                  ]} />
                 ) : null },
               ]} />
             <Pagination page={q.data.page ?? 0} totalPages={q.data.totalPages ?? 0} totalItems={q.data.totalItems ?? 0} size={q.data.size ?? 25} onPage={(p) => set({ page: p })} />

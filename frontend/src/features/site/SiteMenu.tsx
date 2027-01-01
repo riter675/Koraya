@@ -15,10 +15,10 @@ export function SiteMenu({ signedIn, current }: { signedIn: boolean; current?: s
   return (
     <div className="lg:hidden">
       <button type="button" aria-haspopup="dialog" onClick={() => ref.current?.showModal()} className={button}>Menu</button>
-      <dialog ref={ref} aria-label="Menu" className="k-dark m-0 h-dvh max-h-none overscroll-contain w-full max-w-none bg-hero text-on-hero">
+      <dialog ref={ref} aria-label="Menu" className="m-0 h-dvh max-h-none overscroll-contain w-full max-w-none bg-canvas text-navy">
         <div className="flex min-h-full flex-col k-gutter pt-[var(--k-safe-top)] pb-[calc(2rem+var(--k-safe-bottom))]">
           <div className="flex min-h-16 items-center justify-between">
-            <Link href="/" onClick={close} aria-label="KORAYA, accueil" className="flex min-h-11 items-center"><KorayaLogo tone="dark" size={30} /></Link>
+            <Link href="/" onClick={close} aria-label="KORAYA, accueil" className="flex min-h-11 items-center"><KorayaLogo size={30} /></Link>
             <button type="button" onClick={close} className={button}>Fermer</button>
           </div>
           <nav aria-label="Menu du site" className="my-auto flex flex-col py-8">
@@ -29,10 +29,10 @@ export function SiteMenu({ signedIn, current }: { signedIn: boolean; current?: s
           </nav>
           <div className="grid gap-2 text-center font-bold">
             {signedIn ? (
-              <Link href="/app" onClick={close} className="flex min-h-14 items-center justify-center rounded-action bg-hero-accent text-hero">Mon espace</Link>
+              <Link href="/app" onClick={close} className="flex min-h-14 items-center justify-center rounded-action bg-forest text-on-forest">Mon espace</Link>
             ) : (
               <>
-                <Link href="/register" onClick={close} className="flex min-h-14 items-center justify-center rounded-action bg-hero-accent text-hero">Créer un compte</Link>
+                <Link href="/register" onClick={close} className="flex min-h-14 items-center justify-center rounded-action bg-forest text-on-forest">Créer un compte</Link>
                 <Link href="/login" onClick={close} className="flex min-h-14 items-center justify-center rounded-action">Se connecter</Link>
               </>
             )}

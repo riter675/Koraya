@@ -20,10 +20,10 @@ export default function SecurityPage() {
             ))}
           </dl>
         </section>
-        <section aria-labelledby="fonds" className="k-dark bg-hero text-on-hero">
+        <section aria-labelledby="fonds" className="bg-ivory text-navy">
           <div className={cx(WRAP, "py-14 sm:py-20 lg:py-22")}>
             <h2 id="fonds" className="max-w-[62.5rem] font-display text-[2rem] leading-tight tracking-[-0.02em] sm:text-[3rem] lg:text-[4rem] lg:leading-[1.12]">KORAYA n’exécute aucun paiement et ne détient aucun fonds.</h2>
-            <ArrowLink href="/transparence#limites" className="mt-6 text-hero-accent">Ce que KORAYA ne fait pas</ArrowLink>
+            <ArrowLink href="/transparence#limites" className="mt-6">Ce que KORAYA ne fait pas</ArrowLink>
           </div>
         </section>
       </main>

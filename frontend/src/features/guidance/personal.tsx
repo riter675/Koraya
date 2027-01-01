@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Switch } from "@/components/ui/Switch";
 import { ErrorBanner, Skeleton } from "@/components/personal/States";
 import { useInsightFeedback, useMarkRead, useNotifications, usePreferences, useUsageMeasurement, type Insight } from "./queries";
 import { describeReminder, INSIGHT_QUESTION, REMINDERS, USAGE } from "./wording";
@@ -45,11 +46,11 @@ export function PersonalReminders() {
         </ul>
       ) : null}
       {pref ? (
-        <fieldset className="ps-fieldset" disabled={choose.isPending}>
+        <fieldset className="ps-fieldset">
           <legend className="ps-heading">{REMINDERS.MONTHLY_SUMMARY.label}</legend>
           <p className="ps-support">{REMINDERS.MONTHLY_SUMMARY.when}</p>
-          <label className="ps-choice"><input type="checkbox" checked={pref.inApp} onChange={(e) => set({ inApp: e.target.checked })} /><span>Dans KORAYA</span></label>
-          <label className="ps-choice"><input type="checkbox" checked={pref.email} onChange={(e) => set({ email: e.target.checked })} /><span>Par e-mail</span></label>
+          <Switch checked={pref.inApp} onChange={(e) => set({ inApp: e.target.checked })}>Dans KORAYA</Switch>
+          <Switch checked={pref.email} onChange={(e) => set({ email: e.target.checked })}>Par e-mail</Switch>
         </fieldset>
       ) : null}
       {choose.isError ? <ErrorBanner error={choose.error} /> : null}

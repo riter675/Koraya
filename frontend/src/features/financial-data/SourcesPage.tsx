@@ -6,7 +6,9 @@ import { useState, type FormEvent } from "react";
 import { ArchitecturalSectionHeader } from "@/components/finance/ArchitecturalSectionHeader";
 import { ModularEmptyState } from "@/components/finance/ModularEmptyState";
 import { Badge } from "@/components/ui/Badge";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Panel } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
@@ -68,9 +70,7 @@ export function SourcesPage() {
         actions={canManage ? <Button onClick={() => setNewSource(true)}><Plus aria-hidden className="size-4" />Nouvelle source</Button> : null} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-xs text-muted">Archiver un compte conserve toutes ses transactions et son historique : seuls les nouveaux imports sont refusés. Le type d&apos;une source et la devise d&apos;un compte ne se modifient pas.</p>
-        <label className="flex min-h-11 items-center gap-2 text-sm text-ink lg:min-h-0">
-          <input type="checkbox" className="size-4 accent-forest" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Afficher les archivés
-        </label>
+        <Switch checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)}>Afficher les archivés</Switch>
       </div>
       {loading ? <TableSkeleton /> : error ? <ErrorPanel error={error} onRetry={() => { void sources.refetch(); void accounts.refetch(); }} /> : sources.data!.length === 0 ? (
         <Panel><ModularEmptyState title="Aucune source déclarée" description="Déclarez votre banque ou votre opérateur mobile money, puis ajoutez-y un compte pour importer ses relevés."
@@ -93,8 +93,10 @@ export function SourcesPage() {
                   ) : (
                     <div className="ml-auto flex items-center gap-1">
                       <Button size="sm" variant="secondary" onClick={() => setAccountFor(s.id!)}><Plus aria-hidden className="size-4" />Compte</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setRenaming(s)} aria-label={`Renommer ${s.name}`} title="Renommer"><Pencil aria-hidden className="size-4" /></Button>
-                      <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "archive-source", item: s })} aria-label={`Archiver ${s.name}`} title="Archiver"><Archive aria-hidden className="size-4" /></Button>
+                      <ActionMenu label={`Actions pour ${s.name}`} items={[
+                        { label: "Renommer", icon: Pencil, onSelect: () => setRenaming(s) },
+                        { label: "Archiver", icon: Archive, onSelect: () => setPending({ kind: "archive-source", item: s }), tone: "danger" },
+                      ]} />
                     </div>
                   )) : null}
                 </div>
@@ -112,10 +114,10 @@ export function SourcesPage() {
                         {canManage ? (a.archived ? (
                           s.archived ? null : <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "restore-account", item: a })} aria-label={`Restaurer ${a.name}`} title="Restaurer"><ArchiveRestore aria-hidden className="size-4" /></Button>
                         ) : (
-                          <span className="flex">
-                            <Button size="sm" variant="ghost" onClick={() => setEditingAccount(a)} aria-label={`Modifier ${a.name}`} title="Modifier"><Pencil aria-hidden className="size-4" /></Button>
-                            <Button size="sm" variant="ghost" onClick={() => setPending({ kind: "archive-account", item: a })} aria-label={`Archiver ${a.name}`} title="Archiver"><Archive aria-hidden className="size-4" /></Button>
-                          </span>
+                          <ActionMenu label={`Actions pour ${a.name}`} items={[
+                            { label: "Modifier", icon: Pencil, onSelect: () => setEditingAccount(a) },
+                            { label: "Archiver", icon: Archive, onSelect: () => setPending({ kind: "archive-account", item: a }), tone: "danger" },
+                          ]} />
                         )) : null}
                       </li>
                     ))}

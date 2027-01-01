@@ -22,6 +22,15 @@ Tokens: `frontend/src/app/globals.css` (`@theme`, Tailwind v4) and `themes.css` 
 
 ## Colour
 
+**60 / 30 / 10.** Warm ivory and white carry the page (about 60 %); pale green (`ivory`, `shell`) carries what frames or
+groups: navigation, bands, table heads, filters, the next step (about 30 %); deep green and mint are kept for what must be
+seen first (about 10 %): the one figure of the screen, the main action, the current page, the closing call of a public
+page. No full-width band is mint. Photographs are outside the count. It is a balance to look for, not a quota per screen: a
+list without a headline figure has almost no accent, and that is right.
+
+**Squint test.** Blurred, a screen must still show, in this order: where one is (title and mint entry of the menu), the figure
+it is about (the dark block), what to do next (the deep green button). One dark block and one main action per view.
+
 Light | dark values. The names in the first column are the Tailwind tokens; some keep their historical name.
 
 | Token | Signature | Nuit | Use |
@@ -67,17 +76,49 @@ Radii: primary action 18 px, panels and secondary actions 14 px, fields 12 px, s
 icon-only actions. Targets are 44 px or more for main actions. Structure comes from rules; shadows are kept for
 actions, dialogs, sheets and toasts. Icons: Lucide, default stroke.
 
+## Glass
+
+Frost marks what floats or stays in place, never what holds a figure. Tokens `--glass-*` in `globals.css`, mixed from each
+theme's own colours; Personnel gives its own in `personal.css`.
+
+| Surface | Class | Where |
+|---|---|---|
+| Bar the page scrolls under (80 % canvas, blur 16 px) | `.k-glass-bar`, `.k-glass-shell`, `.ps-tabbar` | Public site bar, mobile header, shortcut bar, account header, Personnel navigation |
+| Floating surface (92 % surface, blur 16 px) | `.k-glass`, `.ps-toast` | Contextual menus, organization list, notifications, tour invitation |
+| Veil (blur 5 px) | `dialog::backdrop`, `.ps-scrim` | The page behind a dialog or a sheet |
+| Lit edge, **opaque** | `.k-panel`, `.k-sheet-edge`, `.ps-sheet` | Panels, tables, dialogs, sheets: everything that holds an amount or a form |
+
+`tests/unit/contrast.test.ts` checks the text over every solid colour that can pass behind a glass, in all themes.
+The surfaces become opaque and unblurred with *Contraste élevé*, `prefers-contrast: more`, `prefers-reduced-transparency`,
+forced colours, and in a browser without `backdrop-filter`. Two bars and one floating surface at most are frosted at a time.
+
 ## Motion
 
-Five gestures, and nothing else moves: no parallax, tilt, magnetic or scroll-triggered effect.
+These gestures, and nothing else moves: no parallax, tilt, magnetic or scroll-triggered effect, no button turning into a
+bar, no content revealed from its skeleton.
 
 | Gesture | Where | Duration | Reduced motion |
 |---|---|---|---|
 | Sliding mark | `Tabs`, `Segmented`, shortcut bar (`lib/useIndicator.ts`) | 240 ms | Moves at once |
+| Elastic toggle | `Switch`: the thumb stretches under the finger, then settles with one small overshoot | 360 ms | Moves at once |
+| Menu that opens from its button | `ActionMenu`, organization list | 180 ms | Opens at once |
+| Search that opens | `SearchForm`, Personnel history | 260 ms | Opens at once |
+| Badge that lands | `CountBadge`, set off the corner of its icon | 360 ms | No movement |
 | Hold to confirm | `HoldButton`: confirming a reconciliation | 900 ms | Classic dialog, as for the keyboard and screen readers |
-| Search that opens | Personnel history, under 900 px | 260 ms | Opens at once |
-| Loading handoff | `.k-handoff`: content replaces its skeleton | 180 ms | No fade |
-| Button to progress | `.k-busy` / `aria-busy`: an indeterminate rule, label kept, never an invented percentage | while pending | Static rule |
+| Request running | `.k-busy` / `aria-busy`: the button keeps its label and size, a small ring turns off its corner | while pending | Still ring |
+
+`--ease-elastic` is for toggles and badges only. Skeletons are still, and the content replaces them at once.
+
+## Usability rules applied
+
+| Principle | What it means here |
+|---|---|
+| Jakob | Menu on the left or at the bottom, the account last, search with its magnifier, "…" for secondary actions: where other products put them |
+| Hick | One main action per view; *Premiers pas* shows the next step only; rename and archive go in the contextual menu |
+| Miller | Menu in named groups, 4 or 5 shortcuts on a phone, amounts grouped by thousands |
+| Fitts | 44 px targets on touch, main actions full width on a phone, menus that open beside their button |
+| Doherty | The control answers at once (press, ring, optimistic preferences); a skeleton only when the wait is real |
+| Peak-end | The figure is the peak; each journey ends on a plain confirmation, each product page on one clear call |
 
 ## Money and dates
 
@@ -103,8 +144,11 @@ Five gestures, and nothing else moves: no parallax, tilt, magnetic or scroll-tri
 | `ModularEmptyState` | Empty states built from the cube geometry, with an optional action |
 | `AuthFrame` | Auth screens: dark green panel (statement, then a photograph) beside the form; below `lg` only the logo, the form first |
 | `SitePhoto` | Public site photograph: AVIF then WebP, explicit dimensions, lazy below the first screen |
-| `SiteHeader`, `SiteMenu`, `SiteFooter` | Public site (`features/site`): header over a photograph, on green or on paper; full-screen menu on the native `<dialog>` below `lg`; every page also linked from the footer |
+| `SiteHeader`, `SiteMenu`, `SiteFooter` | Public site (`features/site`): one frosted bar that stays in reach, over the opening photograph as over the paper; full-screen menu on the native `<dialog>` below `lg`; every page also linked from the footer |
 | `PersonalExcerpts`, `BusinessExcerpts` | Fictional interface excerpts of the public site: `aria-hidden`, amounts that agree with each other, layout by container query |
+| `Switch` | On/off setting that takes effect at once (filter, preference). A value sent with a form stays a checkbox |
+| `ActionMenu` | Secondary actions of a row or card (ARIA menu button, top layer). The row's main action stays visible beside it |
+| `CountBadge` | Count or dot off the corner of an icon, for something real and waiting; the control's own text says it too |
 | `HoldButton` | Hold to confirm, with an ordinary confirmation for the keyboard, assistive technologies and reduced motion |
 | `Provenance` | Where a figure comes from (importé, déclaré, estimé): mark + word, in the colour of its text; required beside any headline figure of the workspace |
 | `FirstSteps` | First useful actions on the overview, computed by the backend for the role (ADR-0026); the next one is the main button |
@@ -115,7 +159,7 @@ loading state with `aria-busy`), `Field` (`TextField`, `PasswordField` with a sh
 input type, `SelectField`, `TextAreaField`; label, hint, error with icon and required marker wired by id), `Badge`, `Dialog` (native `<dialog>`, focus trapped by the browser),
 `ErrorPanel` / `FormError` (French message from the error code, copyable trace id), `Skeleton`, `Pagination`,
 `Toast` (polite live region), `DataTable` / `Panel`, `ButtonLink` (a link that is the page's main step), `Filters` (folded on phones with the
-number of active filters, one reset), `SearchForm` (visible submit button), `Disclosure` (optional fields; stays mounted, opens by itself
+number of active filters, one reset), `SearchForm` (short at rest, full width in use, visible submit button), `Disclosure` (optional fields; stays mounted, opens by itself
 when a field inside is refused), `RecoveryCodes`. Forms call `focusInvalid` so a refused submit lands on the first field to correct;
 copies go through `useCopy`, which reports failure. An action that cannot be undone goes through `ConfirmDialog`, whose text says what it changes.
 

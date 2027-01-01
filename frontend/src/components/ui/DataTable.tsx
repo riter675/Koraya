@@ -29,7 +29,7 @@ export function DataTable<T>({ rows, columns, caption, rowKey, onRowClick, rowAc
             ))}
           </tr>
         </thead>
-        <tbody className="k-handoff divide-y divide-line">
+        <tbody className="divide-y divide-line">
           {rows.map((r) => (
             <tr key={rowKey(r)} className={cx(onRowClick && "cursor-pointer transition-colors hover:bg-ivory/60")} onClick={onRowClick ? () => onRowClick(r) : undefined}>
               {columns.map((c, i) => (

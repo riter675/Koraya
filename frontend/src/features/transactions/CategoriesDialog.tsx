@@ -3,7 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Pencil } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/Switch";
 import { Dialog } from "@/components/ui/Dialog";
 import { FormError } from "@/components/ui/ErrorPanel";
 import { SelectField, TextField } from "@/components/ui/Field";
@@ -61,9 +63,7 @@ export function CategoriesDialog({ orgId, open, onClose }: { orgId: string; open
   return (
     <Dialog open={open} onClose={() => { setMode(null); onClose(); }} title="Catégories" wide
       description="Renommer une catégorie met à jour son libellé partout. L'archiver la retire des choix sans modifier les transactions, sauf si vous les réaffectez explicitement.">
-      <label className="mb-2 flex min-h-11 items-center justify-end lg:min-h-0 gap-2 text-sm text-ink">
-        <input type="checkbox" className="size-4 accent-forest" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />Afficher les archivées
-      </label>
+      <Switch className="mb-2 justify-self-end" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)}>Afficher les archivées</Switch>
       <ul className="mb-5 flex max-h-80 flex-col divide-y divide-line overflow-y-auto rounded-sm border border-line">
         {list.length === 0 ? <li className="px-3 py-2 text-sm text-muted">Aucune catégorie.</li> : list.map((c) => (
           <li key={c.id} className="px-3 py-2 text-sm">
@@ -77,10 +77,10 @@ export function CategoriesDialog({ orgId, open, onClose }: { orgId: string; open
                 {canManage ? (c.archived ? (
                   <Button size="sm" variant="ghost" onClick={() => void restore(c)} aria-label={`Restaurer ${c.name}`} title="Restaurer"><ArchiveRestore aria-hidden className="size-4" /></Button>
                 ) : (
-                  <>
-                    <Button size="sm" variant="ghost" onClick={() => setMode({ id: c.id!, kind: "edit" })} aria-label={`Modifier ${c.name}`} title="Modifier"><Pencil aria-hidden className="size-4" /></Button>
-                    <Button size="sm" variant="ghost" onClick={() => setMode({ id: c.id!, kind: "archive" })} aria-label={`Archiver ${c.name}`} title="Archiver"><Archive aria-hidden className="size-4" /></Button>
-                  </>
+                  <ActionMenu label={`Actions pour ${c.name}`} items={[
+                    { label: "Modifier", icon: Pencil, onSelect: () => setMode({ id: c.id!, kind: "edit" }) },
+                    { label: "Archiver", icon: Archive, onSelect: () => setMode({ id: c.id!, kind: "archive" }), tone: "danger" },
+                  ]} />
                 )) : null}
               </div>
             )}

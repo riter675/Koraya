@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 export interface Seed { orgId: string; owner: { email: string; password: string }; approver: { email: string; password: string }; expenseId: string }
@@ -38,4 +38,10 @@ export function watchConsole(page: Page) {
   const cancelled = /^\/localhost:\d+\/\S* due to access control checks\.$/;
   page.on("pageerror", (e) => { if (!cancelled.test(e.message)) problems.push(`pageerror: ${e.message.slice(0, 200)}`); });
   return problems;
+}
+
+/** Chooses an action in the contextual menu of a row or card. */
+export async function chooseAction(scope: Page | Locator, thing: string, action: string) {
+  await scope.getByRole("button", { name: `Actions pour ${thing}`, exact: true }).click();
+  await scope.getByRole("menuitem", { name: action }).click();
 }

@@ -23,7 +23,7 @@
   --ps-on-danger: #ffffff;
   --ps-story: #bd7833;
   --ps-story-text: #905204;
-  --ps-scrim: rgb(8 46 39 / 0.55);
+  --ps-scrim: rgb(8 46 39 / 0.4);
   --ps-sheet-shadow: 0 -8px 32px rgb(8 46 39 / 0.16);
   --ps-action-shadow: 0 2px 3px rgb(8 33 26 / 0.18);
   --ps-focus: #246e92;
@@ -45,6 +45,19 @@
   --ps-tabbar-h: 64px;
   --ps-safe-bottom: var(--k-safe-bottom);
   --ps-safe-top: var(--k-safe-top);
+
+  /* Glass, switch and badges (globals.css) in the colours of this space. */
+  --glass-bar: color-mix(in srgb, var(--ps-ground) var(--glass-bar-solid), transparent);
+  --glass-float: color-mix(in srgb, var(--ps-surface) var(--glass-float-solid), transparent);
+  --glass-edge: color-mix(in srgb, var(--ps-boundary) 38%, transparent);
+  --glass-light: rgb(255 255 255 / 0.65);
+  --sw-on: var(--ps-action);
+  --sw-on-thumb: var(--ps-on-action);
+  --sw-edge: var(--ps-boundary);
+  --sw-off: var(--ps-surface);
+  --badge-ground: var(--ps-action);
+  --badge-ink: var(--ps-on-action);
+  --badge-ring: var(--ps-ground);
 
   color-scheme: light;
   background: var(--ps-ground);
@@ -86,6 +99,7 @@
   --ps-kind-bank: #8fd3ae;
   --ps-kind-fx: #7cc4e8;
   --ps-hero: #12382e;
+  --glass-light: rgb(255 255 255 / 0.09);
   color-scheme: dark;
 }
 
@@ -118,6 +132,7 @@
     --ps-kind-bank: #8fd3ae;
     --ps-kind-fx: #7cc4e8;
     --ps-hero: #12382e;
+    --glass-light: rgb(255 255 255 / 0.09);
     color-scheme: dark;
   }
 }
@@ -153,7 +168,7 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
  * Phones and tablets: one column, the tab bar at the bottom. From 900 px: the same navigation becomes a bar at the top
  * and the page takes the width of the screen (1200 px at most).
  */
-[data-space="personal"] .ps-shell { min-height: 100dvh; }
+[data-space="personal"] .ps-shell { position: relative; min-height: 100dvh; }
 [data-space="personal"] .ps-main { container-type: inline-size; width: 100%; padding: calc(20px + var(--ps-safe-top)) var(--ps-side) calc(var(--ps-tabbar-h) + 32px + var(--ps-safe-bottom)); }
 [data-space="personal"] .ps-main:focus { outline: none; }
 [data-space="personal"] .ps-topline { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: calc(8px + var(--ps-safe-top)) var(--ps-side) 0; }
@@ -170,11 +185,12 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
   position: fixed; inset: auto 0 0 0; z-index: 30;
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center;
   height: calc(var(--ps-tabbar-h) + var(--ps-safe-bottom)); padding: 0 max(8px, var(--k-safe-x)) var(--ps-safe-bottom);
-  background: var(--ps-ground); border-top: 1px solid var(--ps-rule);
+  background: var(--glass-bar); border-top: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
 [data-space="personal"] .ps-tab {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-height: 52px; min-width: 0; color: var(--ps-muted); font-size: min(0.75rem, 14px); font-weight: 600; text-decoration: none; position: relative;
+  min-height: 52px; min-width: 0; color: color-mix(in srgb, var(--ps-ink) 85%, transparent); font-size: min(0.75rem, 14px); font-weight: 600; text-decoration: none; position: relative;
 }
 [data-space="personal"] .ps-tab[aria-current="page"] { color: var(--ps-ink); font-weight: 700; }
 [data-space="personal"] .ps-tabbar .ps-brand, [data-space="personal"] .ps-tab[data-wide] { display: none; }
@@ -209,7 +225,7 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
   [data-space="personal"] .ps-shell[data-nav="on"] .ps-topline { display: none; }
   [data-space="personal"] .ps-tabbar {
     position: sticky; inset: 0 0 auto 0; display: flex; align-items: stretch; gap: 4px; height: 72px; padding: 0 var(--ps-side);
-    border-top: 0; border-bottom: 1px solid var(--ps-rule);
+    border-top: 0; border-bottom: 1px solid var(--glass-edge);
   }
   [data-space="personal"] .ps-tabbar .ps-brand { display: inline-flex; margin-right: auto; align-self: center; }
   [data-space="personal"] .ps-tab, [data-space="personal"] .ps-tab[data-wide] { display: flex; flex-direction: row; min-width: 44px; padding: 0 16px; font-size: 0.9375rem; }
@@ -240,10 +256,11 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
 }
 [data-space="personal"] .ps-button:active:not(:disabled) { transform: scale(.98); }
 @media (hover: hover) { [data-space="personal"] .ps-button:hover:not(:disabled) { background: var(--ps-action-hover); } [data-space="personal"] .ps-button[data-variant="quiet"]:hover:not(:disabled) { background: var(--ps-raised); border-color: var(--ps-ink); } }
-/* While its request runs, the button keeps its place and shows an indeterminate rule: no invented percentage. */
-[data-space="personal"] .ps-button[aria-busy="true"] { position: relative; overflow: hidden; opacity: 1; }
+/* While its request runs the button stays as it is; the same small ring as .k-busy turns just off its corner. */
+[data-space="personal"] .ps-button[aria-busy="true"] { position: relative; opacity: 1; }
 [data-space="personal"] .ps-button[aria-busy="true"]::after {
-  content: ""; position: absolute; left: -35%; bottom: 0; width: 35%; height: 4px; background: currentColor; animation: k-indeterminate 1.2s var(--ps-ease-in) infinite;
+  content: ""; position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 999px; background: var(--sw-off);
+  border: 2.5px solid color-mix(in srgb, var(--sw-on) 25%, var(--sw-off)); border-top-color: var(--sw-on); animation: k-turn .9s linear infinite;
 }
 [data-space="personal"] .ps-button[data-variant="quiet"] { background: var(--ps-surface); color: var(--ps-ink); border-color: var(--ps-boundary); border-radius: 14px; box-shadow: none; }
 [data-space="personal"] .ps-button:disabled { opacity: .5; cursor: not-allowed; }
@@ -255,23 +272,23 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
 [data-space="personal"] .ps-banner[data-tone="danger"] svg { color: var(--ps-danger); }
 [data-space="personal"] .ps-pending { opacity: .62; }
 
-/* Skeleton: appears after 300 ms (motion.md), static under reduced motion. */
+/* Skeleton: holds the room of what is coming, still, and only when the wait passes 300 ms. The content replaces it at once. */
 [data-space="personal"] .ps-skeleton {
   background: var(--ps-raised); border-radius: 6px; opacity: 0;
-  animation: ps-fade-in 200ms linear 300ms forwards, ps-pulse 1.4s ease-in-out 500ms infinite;
+  animation: ps-fade-in 1ms linear 300ms forwards;
 }
 @keyframes ps-fade-in { to { opacity: 1; } }
-@keyframes ps-pulse { 50% { opacity: .6; } }
 
 /* ------------------------------------------------------------------ sheet */
 
 [data-space="personal"] .ps-scrim {
   position: fixed; inset: 0; z-index: 40; background: var(--ps-scrim);
+  -webkit-backdrop-filter: var(--glass-veil); backdrop-filter: var(--glass-veil);
   animation: ps-fade-in 220ms linear forwards; opacity: 0;
 }
 [data-space="personal"] .ps-sheet {
   position: fixed; z-index: 41; left: 50%; bottom: var(--k-keyboard); width: min(100%, 560px); translate: -50% 0;
-  background: var(--ps-surface); color: var(--ps-ink); border-radius: 24px 24px 0 0; box-shadow: var(--ps-sheet-shadow);
+  background: var(--ps-surface); color: var(--ps-ink); border-radius: 24px 24px 0 0; box-shadow: inset 0 1px 0 var(--glass-light), var(--ps-sheet-shadow);
   padding: 8px var(--ps-gutter) calc(24px + var(--ps-safe-bottom));
   max-height: calc(100dvh - 64px - var(--k-keyboard)); overflow: auto; overscroll-behavior: contain;
   animation: ps-sheet-in 240ms var(--ps-ease-sheet-in);
@@ -317,8 +334,10 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
 }
 @media (min-width: 900px) { [data-space="personal"] .ps-toasts { bottom: 24px; } }
 [data-space="personal"] .ps-toast {
-  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 12px;
-  background: var(--ps-ink); color: var(--ps-ground); font-size: 0.9375rem; font-weight: 500;
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 16px;
+  border: 1px solid var(--glass-edge); background: var(--glass-float); color: var(--ps-ink);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 var(--glass-light), var(--shadow-overlay); font-size: 0.9375rem; font-weight: 500;
   animation: ps-toast-in 180ms var(--ps-ease-sheet-in);
 }
 [data-space="personal"] .ps-toast button {
@@ -792,8 +811,12 @@ html:has([data-space="personal"][data-personal-theme="dark"]) { background: #0c2
   [data-space="personal"] .ps-account-declared { order: 1; display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
   [data-space="personal"] .ps-filters[data-gap] { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 16px; }
   [data-space="personal"] .ps-filters[data-gap] > .ps-segmented { grid-column: auto; }
-  [data-space="personal"] .ps-search-head { display: grid; gap: 24px; }
-  [data-space="personal"] .ps-search-field { max-width: 480px; }
+  /* A short field beside the title, which widens while it is used or holds a text. */
+  [data-space="personal"] .ps-search-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+  [data-space="personal"] .ps-search-field { flex: 0 1 260px; transition: flex-basis 260ms var(--ps-ease-in); }
+  [data-space="personal"] .ps-search-field:focus-within, [data-space="personal"] .ps-search-field:has(.ps-input:not(:placeholder-shown)) { flex-basis: 480px; }
+  [data-space="personal"] .ps-tab .k-badged { order: 1; width: 8px; height: 12px; margin-left: 4px; }
+  [data-space="personal"] .ps-tab .k-badged:not(:has(.k-count)) { display: none; }
 
   [data-space="personal"] .ps-analysis.ps-stack[data-gap] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 48px; align-items: start; }
   [data-space="personal"] .ps-analysis > :is(h1, nav, .ps-month, .ps-full, [data-shape="month"]) { grid-column: 1 / -1; }

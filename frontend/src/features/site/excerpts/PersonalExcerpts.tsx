@@ -49,7 +49,7 @@ export function EstimateBar({ className }: { className?: string }) {
   );
 }
 
-const SPLIT = <><span className="w-[66%] bg-forest-hover" /><span className="w-[26%] bg-chart-out" /><span className="flex-1 bg-shell-edge" /></>;
+const SPLIT = <><span className="w-[66%] bg-forest-hover" /><span className="w-[26%] bg-chart-out" /><span className="flex-1 bg-[#6ca685]" /></>;
 
 export function PersonalHome() {
   const operations = [
@@ -97,7 +97,7 @@ export function PersonalAccounts() {
   const accounts = [
     ["Banque", "165 000", "3 500 déclarés, +161 500", "66,44 % du total", "bg-forest-hover"],
     ["Mobile money", "64 850", "28 000 déclarés, +36 850", "26,11 % du total", "bg-chart-out"],
-    ["Espèces", "18 500", "28 000 déclarés, −9 500", "7,45 % du total", "bg-shell-edge"],
+    ["Espèces", "18 500", "28 000 déclarés, −9 500", "7,45 % du total", "bg-[#6ca685]"],
   ];
   return (
     <Frame tab="Comptes">
