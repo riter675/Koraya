@@ -107,7 +107,7 @@ Five gestures, and nothing else moves: no parallax, tilt, magnetic or scroll-tri
 | `PersonalExcerpts`, `BusinessExcerpts` | Fictional interface excerpts of the public site: `aria-hidden`, amounts that agree with each other, layout by container query |
 | `HoldButton` | Hold to confirm, with an ordinary confirmation for the keyboard, assistive technologies and reduced motion |
 | `Provenance` | Where a figure comes from (importé, déclaré, estimé): mark + word, in the colour of its text; required beside any headline figure of the workspace |
-| `FirstSteps` | Setup steps on the overview, ticked from what the organization really holds; gone after the first accepted import |
+| `FirstSteps` | First useful actions on the overview, computed by the backend for the role (ADR-0026); the next one is the main button |
 | `Amount` | Signed amount, debit/credit tone plus sign (not colour alone) |
 
 UI primitives (`components/ui`): `Button` (primary, secondary, ghost, danger, onDark; sizes sm, md, lg;

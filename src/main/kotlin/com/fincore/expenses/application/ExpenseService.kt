@@ -1,5 +1,7 @@
 package com.fincore.expenses.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.shared.events.IntegrationEvents
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditOutcome
@@ -64,10 +66,18 @@ class ExpenseService(
     private val clock: Clock,
     private val events: IntegrationEvents,
     private val push: PushOutbox,
+    private val product: ProductEvents,
 ) {
     /** Mobile notification to [userIds]; generic text only, the app loads the expense itself (ADR-0023). */
     private fun notify(orgId: UUID, template: PushTemplate, id: UUID, userIds: Collection<UUID>) =
         push.enqueue(template, orgId, userIds, mapOf("organizationId" to orgId.toString(), "expenseId" to id.toString()))
+
+    /** Usage measurement: how long a decision took, in ranges; never the amount nor the expense. */
+    private fun decided(orgId: UUID, actor: UUID, decision: String, submittedAt: Instant?) {
+        val days = submittedAt?.let { java.time.Duration.between(it, clock.instant()).toDays() } ?: 0
+        product.record(ProductEvent.EXPENSE_DECIDED, orgId, actor, mapOf("decision" to decision,
+            "delay" to when { days < 1 -> "SAME_DAY"; days < 3 -> "WITHIN_3_DAYS"; days < 7 -> "WITHIN_7_DAYS"; else -> "LONGER" }))
+    }
 
     /** Active members allowed to decide on expenses, the author excluded (four-eyes). */
     private fun approvers(orgId: UUID, author: UUID): List<UUID> =
@@ -148,6 +158,7 @@ class ExpenseService(
         transition(orgId, id, ExpenseAction.SUBMIT, "submitted_at = now()")
         audit.record(AuditEntry("expense.submitted", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString()))
         notify(orgId, PushTemplate.EXPENSE_SUBMITTED, id, approvers(orgId, current.createdBy))
+        product.record(ProductEvent.EXPENSE_SUBMITTED, orgId, access.userId)
         return announce(orgId, "expense.submitted", id)
     }
 
@@ -185,6 +196,7 @@ class ExpenseService(
         audit.record(AuditEntry("expense.approved", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString(),
             metadata = mapOf("amountMinor" to current.amountMinor, "currency" to current.currency, "budgetOverride" to override)))
         notify(orgId, PushTemplate.EXPENSE_APPROVED, id, listOf(current.createdBy))
+        decided(orgId, access.userId, "APPROVED", current.submittedAt)
         return announce(orgId, "expense.approved", id)
     }
 
@@ -201,6 +213,7 @@ class ExpenseService(
             mapOf("actor" to access.userId, "reason" to clean))
         audit.record(AuditEntry("expense.rejected", actorUserId = access.userId, organizationId = orgId, objectType = "expense", objectId = id.toString()))
         notify(orgId, PushTemplate.EXPENSE_REJECTED, id, listOf(current.createdBy))
+        decided(orgId, access.userId, "REJECTED", current.submittedAt)
         return announce(orgId, "expense.rejected", id)
     }
 

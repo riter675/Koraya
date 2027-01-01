@@ -1,5 +1,6 @@
 package com.fincore.imports.api
 
+import com.fincore.imports.application.SuggestedMapping
 import com.fincore.imports.application.ImportCommand
 import com.fincore.imports.application.ImportErrorView
 import com.fincore.imports.application.ImportJobView
@@ -55,6 +56,10 @@ class ImportController(private val imports: ImportService) {
     fun list(@PathVariable orgId: UUID, @RequestParam accountId: UUID?, @RequestParam status: String?,
              @RequestParam page: Int?, @RequestParam size: Int?): PageResponse<ImportJobView> =
         imports.list(orgId, accountId, status, PageRequest.of(page, size))
+
+    @GetMapping("/suggested-mapping")
+    @Operation(summary = "Column mapping of the last successful import into an account, to reuse for the next statement")
+    fun suggestedMapping(@PathVariable orgId: UUID, @RequestParam accountId: UUID): SuggestedMapping = imports.suggestedMapping(orgId, accountId)
 
     @GetMapping("/{id}")
     fun get(@PathVariable orgId: UUID, @PathVariable id: UUID): ImportJobView = imports.get(orgId, id)

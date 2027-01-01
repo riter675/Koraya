@@ -17,7 +17,8 @@ Last updated: 2026-12-09. **Not production-ready.**
 | 9 Developer platform | Done (no sandbox) | org-bound API keys (hashed, scoped ∩ creator's role, expiry, revocation, per-key rate limit, admin/approval permissions never grantable), HMAC-SHA256 signed webhooks through the outbox (retries, DEAD, redelivery, delivery log, auto-disable), SSRF checks at registration and delivery. No sandbox organization |
 | 10 Hardening | Done (partial evidence) | PostgreSQL RLS entered by `AccessGuard` (strict mode in tests), rate limits shared via PostgreSQL + per-user `api` limit, ClamAV INSTREAM adapter failing closed, OpenTelemetry tracing (export opt-in), readiness includes the DB, Trivy scan in CI + lockfile, query plans and in-process latencies measured on 1 M rows with two hot spots fixed. **No HTTP load test executed** (k6 script only); ClamAV not tested against a real engine; CI never run |
 | Data subject rights | Done (self-service) | `GET /me/data-export`, `POST /me/close` (anonymisation, sole-owner guard, MFA step-up), ADR-0019. `PUT /me` rectifies name and phone (no screen yet) endpoint, no support procedure yet |
-| In-app notifications | **Not started** | only email notifications exist |
+| In-app notifications | Done (web) | Reminder centre with per-person choices (ADR-0026); not in the mobile application |
+| Product intelligence | Done (web), measurement off | Columns reused at import, first steps, month review, personal summary, reminders, usefulness answers, feature flags, usage measurement by consent (ADR-0026, `docs/product/METRICS.md`). Legal review needed before switching measurement on. No billing |
 
 ## Migrations
 `V1__foundation` · `V2__identity` · `V3__organizations` · `V4__financial_data` · `V5__reconciliation` · `V6__business_finance` · `V7__developer_platform` · `V8__row_level_security` · `V9__shared_rate_limit` · `V10__tenant_text_search` · `V11__data_retention` · `V12__account_closure`

@@ -27,3 +27,4 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 | [0021](0021-envelope-encryption.md) | Envelope encryption: KEKs from the secret manager wrap stored data keys; values bound to their row; online rotation and re-encryption |
 | [0022](0022-transit-key-encryption.md) | Key-encryption keys in OpenBao/Vault Transit (derived, non-exportable key checked at startup); automatic migration and re-wrap on rotation |
 | [0023](0023-mobile-client.md) | Expo mobile client on the bearer flow; encrypted, scanned expense receipts; opt-in push via Expo with generic texts only |
+| [0026](0026-product-intelligence.md) | Deterministic help (columns reused, first steps, month review, reminders), per-space flags, and usage measured only with each person's agreement |

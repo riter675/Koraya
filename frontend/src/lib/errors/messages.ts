@@ -28,6 +28,10 @@ const MESSAGES: Record<string, string> = {
   INTEGRITY_CONFLICT: "L'opération entre en conflit avec des données existantes.",
   ALREADY_MEMBER: "Cette personne est déjà membre de l'organisation.",
   DUPLICATE_NAME: "Ce nom est déjà utilisé dans l'organisation.",
+  // Revue du mois (ADR-0026)
+  MONTH_REVIEW_OPEN_ITEMS: "Il reste des points ouverts : confirmez pour terminer la revue quand même.",
+  MONTH_ALREADY_REVIEWED: "Ce mois a déjà été revu, peut-être par une autre personne.",
+  INVALID_MONTH: "Choisissez un mois terminé, dans les cinq dernières années.",
   // Espace personnel (ADR-0024, ADR-0025)
   NOT_AVAILABLE_FOR_SPACE_KIND: "Cette fonction n'existe pas dans ce type d'espace.",
   PERSONAL_SPACE_NOT_FOUND: "Vous n'avez pas encore d'espace personnel.",

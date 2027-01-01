@@ -21,7 +21,7 @@ export const STEPS: TourStep[] = [
   },
   {
     id: "overview", target: "nav-overview", title: "Vue d'ensemble",
-    body: () => "Votre point de départ : les soldes, les flux du mois et surtout ce qui attend une action de votre part.",
+    body: () => "Votre point de départ : les flux importés du mois et surtout ce qui attend une action de votre part.",
   },
   {
     id: "imports", target: "nav-imports", title: "Imports de relevés", needs: ["IMPORT_READ"],

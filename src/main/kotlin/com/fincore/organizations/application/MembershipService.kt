@@ -1,5 +1,7 @@
 package com.fincore.organizations.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -52,6 +54,7 @@ class MembershipService(
     private val tokens: TokenGenerator,
     private val emails: EmailOutbox,
     private val clock: Clock,
+    private val product: ProductEvents,
 ) {
     private val invitationTtl = Duration.ofDays(7)
 
@@ -151,6 +154,7 @@ class MembershipService(
             .param("u", user.userId).param("id", inv.id).update()
         audit.record(AuditEntry("organization.member.joined", actorUserId = user.userId, organizationId = inv.orgId, objectType = "member",
             objectId = user.userId.toString(), metadata = mapOf("role" to inv.role, "invitationId" to inv.id.toString())))
+        product.record(ProductEvent.MEMBER_JOINED, inv.orgId, user.userId)
         return inv.orgId
     }
 

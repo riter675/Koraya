@@ -179,6 +179,23 @@ class RetentionIT : IntegrationTest() {
     }
 
     @Test
+    fun `usage events and reminders do not outlive their period`() {
+        val fx = api.orgWithAccounts()
+        val space = UUID.randomUUID().toString().replace("-", "").repeat(2)
+        for (days in listOf(396L, 394L)) jdbc.sql(
+            "INSERT INTO product_event (event_id, occurred_at, name, subject_key, space_key, space_kind) VALUES (:i, :a, 'import_finished', :s, :s, 'BUSINESS')",
+        ).param("i", UUID.randomUUID()).param("a", ago(days)).param("s", space).update()
+        for (days in listOf(181L, 179L)) jdbc.sql(
+            """INSERT INTO notification (id, organization_id, user_id, kind, dedup_key, in_app, emailed, created_at)
+               VALUES (:i, :o, :u, 'APPROVALS_WAITING', :k, true, false, :a)""",
+        ).param("i", UUID.randomUUID()).param("o", fx.orgId).param("u", fx.owner.userId).param("k", "r$days").param("a", ago(days)).update()
+        retention.purge(now)
+        assertThat(jdbc.sql("SELECT count(*) FROM product_event WHERE space_key = :s").param("s", space).query(Long::class.java).single()).isEqualTo(1)
+        assertThat(jdbc.sql("SELECT dedup_key FROM notification WHERE user_id = :u").param("u", fx.owner.userId).query(String::class.java).list()).containsExactly("r179")
+        adminJdbc.sql("DELETE FROM product_event WHERE space_key = :s").param("s", space).update()
+    }
+
+    @Test
     fun `each run is audited with its counts`() {
         val before = jdbc.sql("SELECT count(*) FROM audit_event WHERE action = 'retention.purge.completed'").query(Long::class.java).single()
         val result = retention.purge(now)

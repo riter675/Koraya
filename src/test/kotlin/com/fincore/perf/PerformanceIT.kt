@@ -2,6 +2,7 @@ package com.fincore.perf
 
 import com.fincore.support.IntegrationTest
 import com.fincore.support.OrgFixture
+import com.fincore.support.TestDatabase
 import com.fincore.support.importCsv
 import com.fincore.support.orgWithAccounts
 import org.assertj.core.api.Assertions.assertThat
@@ -25,6 +26,7 @@ class PerformanceIT : IntegrationTest() {
 
     private val rowsPerOrg = (System.getProperty("perf.rows") ?: "500000").toInt()
     private val out = StringBuilder()
+    private val owner get() = TestDatabase.admin
 
     private fun seed(fx: OrgFixture) {
         check(api.importCsv(fx, fx.bankAccountId, "Date;Libelle;Montant;Reference\n02/11/2026;Seed;1 000;S-${UUID.randomUUID()}\n").status == 202)
@@ -34,7 +36,16 @@ class PerformanceIT : IntegrationTest() {
             UUID.randomUUID().also { jdbc.sql("INSERT INTO transaction_category (id, organization_id, name, kind) VALUES (:id, :o, :n, 'ANY')")
                 .param("id", it).param("o", fx.orgId).param("n", "Cat $i").update() }
         }
-        jdbc.sql(
+        fill(fx, job, cats)
+    }
+
+    /**
+     * Written as the schema owner, like a migration: the login of the application has a 60 s statement limit that one bulk
+     * insert exceeds, and no right to ANALYZE (PostgreSQL then skips it with a warning, and plans the joins blind).
+     * Everything measured afterwards goes through the application's own login.
+     */
+    private fun fill(fx: OrgFixture, job: UUID, cats: List<UUID>) {
+        owner.sql(
             """
             INSERT INTO financial_transaction (id, organization_id, account_id, import_job_id, source_row_number, booking_date, amount_minor,
                 currency, description, dedup_fingerprint, original_data, category_id)
@@ -47,9 +58,9 @@ class PerformanceIT : IntegrationTest() {
             FROM generate_series(2, :n + 1) AS i
             """.trimIndent(),
         ).param("o", fx.orgId.toString()).param("books", fx.booksAccountId).param("bank", fx.bankAccountId).param("job", job).param("n", rowsPerOrg).update()
-        jdbc.sql("ANALYZE financial_transaction").update()
+        owner.sql("ANALYZE financial_transaction").update()
         // Reconciliation history: ~60% of book entries confirmed against a statement line, ~10% proposed.
-        jdbc.sql(
+        owner.sql(
             """
             INSERT INTO reconciliation_match (id, organization_id, statement_transaction_id, book_transaction_id, level, confidence, status,
                                               amount_difference_minor, date_difference_days, decided_at)
@@ -88,8 +99,8 @@ class PerformanceIT : IntegrationTest() {
         val b = api.orgWithAccounts()
         val seedStart = System.nanoTime()
         seed(a); seed(b)
-        jdbc.sql("VACUUM ANALYZE financial_transaction").update()
-        jdbc.sql("VACUUM ANALYZE reconciliation_match").update()
+        owner.sql("VACUUM ANALYZE financial_transaction").update()
+        owner.sql("VACUUM ANALYZE reconciliation_match").update()
         val total = jdbc.sql("SELECT count(*) FROM financial_transaction").query(Long::class.java).single()
         val matches = jdbc.sql("SELECT count(*) FROM reconciliation_match").query(Long::class.java).single()
         out.append("# Performance measurements\n\n").append("Seeded $total transactions (2 organizations × $rowsPerOrg) and $matches reconciliation matches in %.1f s. PostgreSQL ".format((System.nanoTime() - seedStart) / 1e9))

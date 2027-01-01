@@ -1,5 +1,7 @@
 package com.fincore.financialdata.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -38,7 +40,7 @@ data class AccountRef(val id: UUID, val organizationId: UUID, val currency: Stri
  * leave something dangling (active accounts under a source, an import still running on an account).
  */
 @Service
-class SourceAccountService(private val jdbc: JdbcClient, private val guard: AccessGuard, private val audit: AuditService) {
+class SourceAccountService(private val jdbc: JdbcClient, private val guard: AccessGuard, private val audit: AuditService, private val product: ProductEvents) {
 
     @Transactional
     fun createSource(orgId: UUID, name: String, type: SourceType): SourceView {
@@ -123,9 +125,8 @@ class SourceAccountService(private val jdbc: JdbcClient, private val guard: Acce
         val access = guard.require(orgId, Permission.SOURCE_MANAGE)
         val clean = validName(name)
         val cur = CurrencyCodes.requireValid(currency.uppercase())
-        val sourceExists = jdbc.sql("SELECT count(*) FROM financial_source WHERE id = :s AND organization_id = :org AND archived_at IS NULL")
-            .param("s", sourceId).param("org", orgId).query(Long::class.java).single() > 0
-        if (!sourceExists) throw NotFoundException("Financial source not found")
+        val sourceType = jdbc.sql("SELECT type FROM financial_source WHERE id = :s AND organization_id = :org AND archived_at IS NULL")
+            .param("s", sourceId).param("org", orgId).query(String::class.java).optional().orElseThrow { NotFoundException("Financial source not found") }
         val id = UUID.randomUUID()
         try {
             jdbc.sql(
@@ -136,6 +137,7 @@ class SourceAccountService(private val jdbc: JdbcClient, private val guard: Acce
         }
         audit.record(AuditEntry("financial_account.created", actorUserId = access.userId, organizationId = orgId, objectType = "financial_account",
             objectId = id.toString(), metadata = mapOf("currency" to cur, "sourceId" to sourceId.toString())))
+        product.record(ProductEvent.ACCOUNT_ADDED, orgId, access.userId, mapOf("source_type" to sourceType))
         return loadAccount(orgId, id)
     }
 

@@ -1,5 +1,7 @@
 package com.fincore.personal.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -80,6 +82,7 @@ class BalanceService(
     private val guard: AccessGuard,
     private val audit: AuditService,
     private val accounts: SourceAccountService,
+    private val product: ProductEvents,
 ) {
 
     @Transactional
@@ -104,6 +107,7 @@ class BalanceService(
             .param("d", Date.valueOf(asOfDate)).param("n", cleanNote).param("by", access.userId).update()
         audit.record(AuditEntry("balance.declared", actorUserId = access.userId, organizationId = orgId, objectType = "balance_declaration",
             objectId = id.toString(), metadata = mapOf("accountId" to accountId.toString(), "asOfDate" to asOfDate.toString())))
+        product.record(ProductEvent.BALANCE_DECLARED, orgId, access.userId)
         return load(orgId, id)
     }
 

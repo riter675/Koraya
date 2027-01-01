@@ -15,6 +15,8 @@ export const AUDIT_GROUPS: { label: string; actions: Record<string, string> }[] 
     "auth.mfa.disabled": "Double authentification désactivée", "auth.mfa.failed": "Code de double authentification refusé",
     "auth.mfa.recovery_code_used": "Code de secours utilisé", "auth.mfa.recovery_codes_regenerated": "Codes de secours régénérés",
     "user.data_exported": "Données personnelles téléchargées", "user.account_closed": "Compte fermé", "user.account_close_denied": "Fermeture du compte refusée",
+    "usage_measurement.granted": "Mesure d'utilisation acceptée", "usage_measurement.refused": "Mesure d'utilisation refusée",
+    "notification.preference.updated": "Choix de rappels modifié",
     "push.device.registered": "Téléphone enregistré pour les notifications", "push.device.unregistered": "Téléphone retiré des notifications",
   } },
   { label: "Organisation et membres", actions: {
@@ -22,6 +24,7 @@ export const AUDIT_GROUPS: { label: string; actions: Record<string, string> }[] 
     "organization.security_policy.updated": "Règle de sécurité modifiée", "organization.invitation.created": "Invitation envoyée",
     "organization.invitation.revoked": "Invitation annulée", "organization.member.joined": "Membre arrivé", "organization.member.left": "Membre parti",
     "organization.member.revoked": "Accès d'un membre retiré", "organization.member.role_changed": "Rôle d'un membre modifié",
+    "first_steps.dismissed": "Premiers pas masqués", "insight.rated": "Avis donné sur un bilan",
   } },
   { label: "Sources, imports et transactions", actions: {
     "financial_source.created": "Source déclarée", "financial_source.renamed": "Source renommée", "financial_source.archived": "Source archivée",
@@ -44,6 +47,7 @@ export const AUDIT_GROUPS: { label: string; actions: Record<string, string> }[] 
     "reconciliation.match.confirmed": "Correspondance confirmée", "reconciliation.match.approved": "Correspondance validée",
     "reconciliation.match.rejected": "Correspondance refusée", "reconciliation.match.reversed": "Correspondance annulée",
     "reconciliation.exception.resolved": "Exception traitée",
+    "month_review.completed": "Mois revu", "month_review.reopened": "Revue du mois rouverte",
   } },
   { label: "Dépenses et budgets", actions: {
     "expense.created": "Dépense créée", "expense.updated": "Dépense modifiée", "expense.submitted": "Dépense soumise",
@@ -67,7 +71,7 @@ const ACTIONS: Record<string, string> = Object.assign({}, ...AUDIT_GROUPS.map((g
 
 export const OBJECT_TYPES: Record<string, string> = {
   api_key: "Clé d'API", audit_event: "Journal d'audit", balance_declaration: "Déclaration de solde", budget: "Budget", category: "Catégorie", expense: "Dépense",
-  financial_account: "Compte", financial_source: "Source", import_job: "Import", invitation: "Invitation", member: "Membre",
+  financial_account: "Compte", financial_source: "Source", import_job: "Import", insight: "Bilan", invitation: "Invitation", member: "Membre", month_review: "Revue du mois",
   organization: "Organisation", reconciliation_exception: "Exception de rapprochement", reconciliation_match: "Correspondance",
   reconciliation_run: "Rapprochement", report: "Rapport", retention: "Conservation des données", session: "Session",
   supplier: "Fournisseur", support_request: "Demande d'aide", transaction: "Transaction", transfer: "Virement entre comptes", user: "Utilisateur",

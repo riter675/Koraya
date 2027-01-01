@@ -32,14 +32,25 @@ import java.time.Instant
 class AuditCoverageIT : IntegrationTest() {
     @Autowired @Qualifier("requestMappingHandlerMapping") lateinit var mapping: RequestMappingHandlerMapping
 
-    /** ALWAYS: every successful call audits. WHEN_EFFECTIVE: an accepted request may do nothing (anti-enumeration). */
-    enum class Mode { ALWAYS, WHEN_EFFECTIVE }
+    /**
+     * ALWAYS: every successful call audits. WHEN_EFFECTIVE: an accepted request may do nothing (anti-enumeration).
+     * NONE: deliberately not audited; the reason is written next to the declaration.
+     */
+    enum class Mode { ALWAYS, WHEN_EFFECTIVE, NONE }
     data class Policy(val actions: Set<String>, val mode: Mode = Mode.ALWAYS)
 
     private fun always(vararg a: String) = Policy(a.toSet())
     private fun whenEffective(vararg a: String) = Policy(a.toSet(), Mode.WHEN_EFFECTIVE)
 
     private val policy: Map<String, Policy> = mapOf(
+        "UsageMeasurementController.chooseUsageMeasurement" to whenEffective("usage_measurement.granted", "usage_measurement.refused"),
+        "GuidanceController.dismissFirstSteps" to whenEffective("first_steps.dismissed"),
+        "GuidanceController.completeMonthReview" to always("month_review.completed"),
+        "GuidanceController.reopenMonthReview" to always("month_review.reopened"),
+        "GuidanceController.rateInsight" to always("insight.rated"),
+        "NotificationController.chooseNotificationPreference" to always("notification.preference.updated"),
+        // Reading one's own reminder changes no business data; a permanent trace of it would be behaviour tracking (ADR-0026).
+        "NotificationController.readNotification" to Policy(emptySet(), Mode.NONE),
         "AuthController.register" to always("auth.user.registered", "auth.user.registration_duplicate"),
         "AuthController.verifyEmail" to always("auth.email.verified"),
         "AuthController.resend" to whenEffective("auth.email.verification_resent"),
@@ -224,7 +235,7 @@ class AuditCoverageIT : IntegrationTest() {
         val exercised = calls.groupBy { it.handler }
         val notExercised = policy.keys.filter { exercised[it].isNullOrEmpty() }
         assertThat(notExercised).describedAs("endpoints never called successfully (coverage would be vacuous)").isEmpty()
-        val neverAudited = policy.filter { (h, p) -> exercised[h].orEmpty().none { c -> c.auditActions.any { it in p.actions } } }.keys
+        val neverAudited = policy.filter { (h, p) -> p.mode != Mode.NONE && exercised[h].orEmpty().none { c -> c.auditActions.any { it in p.actions } } }.keys
         assertThat(neverAudited).describedAs("endpoints whose declared action was never observed").isEmpty()
     }
 }

@@ -1,11 +1,13 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { BriefcaseBusiness, ChevronRight, FileDown, KeyRound, MonitorSmartphone, ShieldCheck, Trash2 } from "lucide-react";
+import { Bell, BriefcaseBusiness, ChartNoAxesColumn, ChevronRight, FileDown, KeyRound, MonitorSmartphone, ShieldCheck, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { BottomSheet } from "@/components/personal/BottomSheet";
 import { Segmented } from "@/components/personal/Segmented";
 import { ErrorBanner, Skeleton } from "@/components/personal/States";
+import { PersonalReminders, PersonalUsageChoice } from "@/features/guidance/personal";
+import { USAGE } from "@/features/guidance/wording";
 import { useSession } from "@/features/session/useSession";
 import { downloadFile, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
@@ -18,7 +20,7 @@ const THEME_LABELS: Record<PersonalTheme, string> = { light: "Clair", dark: "Som
 /** Light, dark, then the device's choice, as in the P2 profile. */
 const THEME_ORDER: readonly PersonalTheme[] = ["light", "dark", "auto"];
 
-type Sheet = "mfa" | "sessions" | "password" | "close" | null;
+type Sheet = "mfa" | "sessions" | "password" | "close" | "reminders" | "usage" | null;
 
 /**
  * Profil (P3.6): who is signed in, the way to KORAYA Entreprise, security, preferences and the person's data.
@@ -64,11 +66,22 @@ export function Profile({ theme }: { theme: PersonalTheme }) {
 
       <ThemeChoice initial={theme} />
 
+      <Group title="Rappels et mesure">
+        <PrefRow icon={<Bell aria-hidden size={20} />} label="Rappels" onOpen={() => setSheet("reminders")} />
+        <PrefRow icon={<ChartNoAxesColumn aria-hidden size={20} />} label={USAGE.title} onOpen={() => setSheet("usage")} />
+      </Group>
+
       <Group title="Vos données" note="Fermer votre compte efface définitivement votre espace personnel. Vos entreprises KORAYA restent, sans vous.">
         <ExportRow />
         <PrefRow icon={<Trash2 aria-hidden size={20} />} label="Fermer mon compte" danger onOpen={() => setSheet("close")} />
       </Group>
 
+      <BottomSheet open={sheet === "reminders"} onClose={close} title="Rappels" detent="large">
+        <PersonalReminders />
+      </BottomSheet>
+      <BottomSheet open={sheet === "usage"} onClose={close} title={USAGE.title} detent="large">
+        <PersonalUsageChoice />
+      </BottomSheet>
       <BottomSheet open={sheet === "mfa"} onClose={close} title="Double authentification" detent="large">
         <MfaPanel enabled={Boolean(user?.mfaEnabled)} />
       </BottomSheet>

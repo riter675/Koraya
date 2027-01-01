@@ -1,5 +1,7 @@
 package com.fincore.organizations.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
 import com.fincore.authorization.AccessGuard
@@ -94,7 +96,7 @@ data class OrganizationView(
 }
 
 @Service
-class OrganizationService(private val jdbc: JdbcClient, private val guard: AccessGuard, private val audit: AuditService) {
+class OrganizationService(private val jdbc: JdbcClient, private val guard: AccessGuard, private val audit: AuditService, private val product: ProductEvents) {
 
     @Transactional
     fun create(data: OrganizationData): OrganizationView {
@@ -115,6 +117,7 @@ class OrganizationService(private val jdbc: JdbcClient, private val guard: Acces
         jdbc.sql("INSERT INTO organization_member (id, organization_id, user_id, role, status) VALUES (:id, :org, :u, 'OWNER', 'ACTIVE')")
             .param("id", UUID.randomUUID()).param("org", id).param("u", user.userId).update()
         audit.record(AuditEntry("organization.created", actorUserId = user.userId, organizationId = id, objectType = "organization", objectId = id.toString()))
+        product.record(ProductEvent.SPACE_CREATED, id, user.userId)
         return load(id)!!.copy(myRole = Role.OWNER.name)
     }
 

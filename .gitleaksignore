@@ -2,3 +2,5 @@
 # They never protected anything; history is not rewritten, so the two historical findings are acknowledged here.
 ebb1ee1185fef6c30ec3dec4ad0957d8b5f4f209:frontend/tests/integration/bff-smoke.mjs:generic-api-key:67
 bbb9db66fab0ad3837614d0e70718d8f79ccb17c:src/test/kotlin/com/fincore/support/Api.kt:generic-api-key:27
+# The words "too short" in base64: a deliberately invalid key that the test expects to be refused.
+77fc1e386a96d13ffacb616e12475296c109d70f:src/test/kotlin/com/fincore/productintel/ProductVocabularyTest.kt:generic-api-key:49

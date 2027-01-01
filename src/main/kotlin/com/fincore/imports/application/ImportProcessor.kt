@@ -1,5 +1,7 @@
 package com.fincore.imports.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.shared.events.IntegrationEvents
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditOutcome
@@ -51,6 +53,7 @@ class ImportProcessor(
     private val clock: Clock,
     private val meters: MeterRegistry,
     private val events: IntegrationEvents,
+    private val product: ProductEvents,
 ) : OutboxHandler {
     private val log = LoggerFactory.getLogger(javaClass)
     override val eventType = EVENT_TYPE
@@ -208,6 +211,7 @@ class ImportProcessor(
             "importJobId" to job.id.toString(), "accountId" to job.accountId.toString(), "status" to status,
             "totalRows" to total, "acceptedRows" to accepted, "duplicateRows" to duplicates, "rejectedRows" to rejected,
         ))
+        product.record(ProductEvent.IMPORT_FINISHED, job.orgId, job.uploadedBy, mapOf("result" to status))
         meters.counter("fincore.import.rows", "outcome", "accepted").increment(accepted.toDouble())
         meters.counter("fincore.import.rows", "outcome", "duplicate").increment(duplicates.toDouble())
         meters.counter("fincore.import.rows", "outcome", "rejected").increment(rejected.toDouble())

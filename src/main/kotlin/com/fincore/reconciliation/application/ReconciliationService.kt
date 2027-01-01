@@ -1,5 +1,7 @@
 package com.fincore.reconciliation.application
 
+import com.fincore.shared.events.ProductEvents
+import com.fincore.shared.events.ProductEvent
 import com.fincore.shared.events.IntegrationEvents
 import com.fincore.audit.application.AuditEntry
 import com.fincore.audit.application.AuditService
@@ -63,6 +65,7 @@ class ReconciliationService(
     private val audit: AuditService,
     private val meters: MeterRegistry,
     private val events: IntegrationEvents,
+    private val product: ProductEvents,
 ) {
     private val engine = MatchingEngine()
 
@@ -176,6 +179,7 @@ class ReconciliationService(
             ),
         )
         events.publish(orgId, "reconciliation.match.confirmed", matchEvent(matchId, m.statementTransactionId, m.bookTransactionId, m.level, automatic = false))
+        product.record(ProductEvent.MATCH_DECIDED, orgId, access.userId, mapOf("decision" to "APPROVED"))
         return load(orgId, matchId)
     }
 
@@ -196,6 +200,7 @@ class ReconciliationService(
                 objectId = matchId.toString(), metadata = mapOf("reason" to reason),
             ),
         )
+        product.record(ProductEvent.MATCH_DECIDED, orgId, access.userId, mapOf("decision" to "REJECTED"))
         return load(orgId, matchId)
     }
 

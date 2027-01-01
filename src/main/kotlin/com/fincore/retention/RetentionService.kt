@@ -39,10 +39,13 @@ data class RetentionProperties(
     /** Raw files and raw error rows of imports that were rejected or failed: no booked transaction depends on them. */
     val unusedImportFiles: Duration = Duration.ofDays(90),
     val completedImportFiles: Duration? = null,
+    /** Pseudonymous usage events: long enough to compare a year with the next, no longer. */
+    val productEvents: Duration = Duration.ofDays(395),
+    val notifications: Duration = Duration.ofDays(180),
 ) {
     init {
         require(batchSize in 1..50_000) { "fincore.retention.batch-size must be between 1 and 50000" }
-        listOfNotNull(sessions, expiredCredentials, outboxDone, outboxDead, webhookDeliveries, unusedImportFiles, completedImportFiles)
+        listOfNotNull(sessions, expiredCredentials, outboxDone, outboxDead, webhookDeliveries, unusedImportFiles, completedImportFiles, productEvents, notifications)
             .forEach { require(!it.isNegative && !it.isZero) { "retention periods must be positive" } }
     }
 }
@@ -104,6 +107,10 @@ class RetentionService(
             "DELETE FROM outbox_event WHERE id IN (SELECT id FROM outbox_event WHERE status = 'DEAD' AND coalesce(processed_at, created_at) < :cutoff LIMIT :n FOR UPDATE SKIP LOCKED)"),
         Rule("webhook_delivery", props.webhookDeliveries,
             "DELETE FROM webhook_delivery WHERE id IN (SELECT id FROM webhook_delivery WHERE status IN ('SUCCEEDED', 'DEAD') AND created_at < :cutoff LIMIT :n FOR UPDATE SKIP LOCKED)"),
+        Rule("product_event", props.productEvents,
+            "DELETE FROM product_event WHERE event_id IN (SELECT event_id FROM product_event WHERE occurred_at < :cutoff LIMIT :n FOR UPDATE SKIP LOCKED)"),
+        Rule("notification", props.notifications,
+            "DELETE FROM notification WHERE id IN (SELECT id FROM notification WHERE created_at < :cutoff LIMIT :n FOR UPDATE SKIP LOCKED)"),
         // Raw content of imports that booked nothing: the file and the raw copy of each rejected row. The job row
         // (counts, hash, error codes) stays as the record that the import happened.
         Rule("import_file.unused", props.unusedImportFiles,

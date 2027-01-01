@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, BookOpenCheck, Building2, FileUp, Gauge, KeyRound, Landmark, PiggyBank, Receipt, ScrollText, Settings, Truck, Users, Webhook } from "lucide-react";
+import { ArrowLeftRight, CalendarCheck, BarChart3, BookOpenCheck, Building2, FileUp, Gauge, KeyRound, Landmark, PiggyBank, Receipt, ScrollText, Settings, Truck, Users, Webhook } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
 
 export interface NavItem { href: string; label: string; Icon: typeof Gauge; needs?: Permission[] }
@@ -8,6 +8,7 @@ export interface NavGroup { label: string; items: NavItem[] }
 export const NAV: NavGroup[] = [
   { label: "Pilotage", items: [
     { href: "", label: "Vue d'ensemble", Icon: Gauge },
+    { href: "/month-review", label: "Revue du mois", Icon: CalendarCheck, needs: ["RECONCILIATION_READ"] },
     { href: "/reports", label: "Rapports", Icon: BarChart3, needs: ["REPORT_READ"] },
   ] },
   { label: "Données financières", items: [

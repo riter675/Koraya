@@ -11,7 +11,9 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Panel } from "@/components/ui/DataTable";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useAccounts, useSources } from "@/features/financial-data/queries";
+import { useAccounts } from "@/features/financial-data/queries";
+import { FirstSteps, UsageChoice } from "@/features/guidance/business";
+import { useFirstSteps, useSpaceFeatures } from "@/features/guidance/queries";
 import { useOrganization } from "@/features/organizations/useOrganization";
 import { api, unwrap } from "@/lib/api/client";
 import { keys } from "@/lib/api/keys";
@@ -19,7 +21,6 @@ import { formatRelative, presetPeriod } from "@/lib/formatting/dates";
 import { currencySymbol, formatAmount } from "@/lib/formatting/money";
 import { plural } from "@/lib/formatting/plural";
 import { IMPORT_STATUS, statusOf } from "@/lib/formatting/status";
-import { FirstSteps } from "./FirstSteps";
 
 /**
  * One line of the "to do" ledger: what, how many, where to act. Counts come from the API's totalItems, never
@@ -60,6 +61,7 @@ export function OverviewPage() {
     () => unwrap(api.GET("/api/v1/organizations/{orgId}/expenses", { params: { path: { orgId }, query: { status: "SUBMITTED", size: 1 } } })));
   const toPay = useCount(can("EXPENSE_READ"), keys.scoped(orgId, "expenses", "APPROVED", "count"),
     () => unwrap(api.GET("/api/v1/organizations/{orgId}/expenses", { params: { path: { orgId }, query: { status: "APPROVED", size: 1 } } })));
+  const features = useSpaceFeatures(orgId);
   const accounts = useAccounts(orgId);
   const imports = useQuery({
     queryKey: keys.scoped(orgId, "imports", "recent"),
@@ -67,14 +69,9 @@ export function OverviewPage() {
     queryFn: () => unwrap(api.GET("/api/v1/organizations/{orgId}/imports", { params: { path: { orgId }, query: { page: 0, size: 5 } } })),
   });
 
-  // First steps: only for someone who can carry them out, and only once every answer is known.
-  const canSetUp = can("SOURCE_MANAGE") && can("IMPORT_CREATE") && can("IMPORT_READ");
-  const sources = useSources(orgId, canSetUp);
-  // A refused first file is not a first statement: the step stays open.
-  const imported = (imports.data?.items ?? []).some((i) => i.status !== "REJECTED" && i.status !== "FAILED") || (imports.data?.totalItems ?? 0) > 5;
-  const setup = canSetUp && sources.data && accounts.data && imports.data
-    ? { hasSource: sources.data.length > 0, hasAccount: accounts.data.length > 0, hasImport: imported } : null;
-  const starting = setup !== null && !setup.hasImport;
+  // While the first statement is still one of the first steps, the empty blocks below do not repeat its button.
+  const firstSteps = useFirstSteps(orgId);
+  const starting = Boolean(firstSteps.data?.visible && firstSteps.data.steps?.some((s) => s.key === "STATEMENT_IMPORTED" && !s.done));
 
   const work: ReactNode[] = [];
   if (can("RECONCILIATION_READ")) {
@@ -90,7 +87,7 @@ export function OverviewPage() {
     <>
       <ArchitecturalSectionHeader eyebrow={`Vue d'ensemble · ${monthName}`} title={organization?.tradeName || organization?.legalName || "Organisation"}
         description="Ce qui demande votre attention, et les flux importés du mois en cours." />
-      {starting ? <FirstSteps base={base} state={setup} /> : null}
+      <FirstSteps orgId={orgId} />
       <div className={work.length > 0 && can("TRANSACTION_READ") ? "mb-12 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]" : "mb-12"}>
         {can("TRANSACTION_READ") ? (
           <section aria-labelledby="flows" className="min-w-0">
@@ -103,6 +100,7 @@ export function OverviewPage() {
           <section aria-labelledby="todo" className="lg:border-l lg:border-line lg:pl-10">
             <h2 id="todo" className="k-eyebrow mb-1 text-muted">À traiter</h2>
             <ul className="divide-y divide-line">{work}</ul>
+            {can("RECONCILIATION_READ") && features.data?.monthReview ? <Link href={`${base}/month-review`} className="mt-2 inline-flex min-h-11 items-center text-sm text-link hover:underline">Revue du mois dernier</Link> : null}
           </section>
         ) : null}
       </div>
@@ -134,6 +132,7 @@ export function OverviewPage() {
           </Panel>
         </section>
       ) : null}
+      <UsageChoice once />
     </>
   );
 }
