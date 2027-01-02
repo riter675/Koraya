@@ -48,17 +48,18 @@ export function PageIntro({ title, lead, tag, long = false, dark = false }: { ti
   );
 }
 
-/** The three provenance marks: they carry the same words and the same drawing as in the application. */
-export function MarkList({ titleLevel = "h3" }: { titleLevel?: "h2" | "h3" }) {
+/** The three provenance marks: they carry the same words and the same drawing as in the application. `compact`: on phones, one pane with a line for each mark (the full texts are on /transparence). */
+export function MarkList({ titleLevel = "h3", compact = false }: { titleLevel?: "h2" | "h3"; compact?: boolean }) {
   const Title = titleLevel;
   return (
-    <ul className="grid gap-4 md:grid-cols-3 lg:gap-6">
+    <ul className={cx("grid md:grid-cols-3 lg:gap-6", compact ? "k-marks-compact sm:gap-4" : "gap-4")}>
       {MARKS.map((m) => (
-        <li key={m.kind} className="k-panel flex gap-5 p-6 md:flex-col lg:p-8">
-          <span aria-hidden data-kind={m.kind} className="k-provenance size-11 shrink-0 md:size-14 lg:size-16" />
+        <li key={m.kind} className={cx("k-panel flex md:flex-col lg:p-8", compact ? "gap-4 px-4 py-3 max-sm:items-center sm:gap-5 sm:p-6" : "gap-5 p-6")}>
+          <span aria-hidden data-kind={m.kind} className={cx("k-provenance shrink-0 md:size-14 lg:size-16", compact ? "size-8 sm:size-11" : "size-11")} />
           <div>
-            <Title className="font-display text-2xl tracking-[-0.02em] text-navy lg:text-[1.75rem]">{m.title}</Title>
-            <p className="mt-1.5 max-w-[26rem] leading-relaxed text-muted">{m.text}</p>
+            <Title className={cx("font-display tracking-[-0.02em] text-navy lg:text-[1.75rem]", compact ? "text-xl sm:text-2xl" : "text-2xl")}>{m.title}</Title>
+            {compact ? <p className="text-muted sm:hidden">{m.short}</p> : null}
+            <p className={cx("mt-1.5 max-w-[26rem] leading-relaxed text-muted", compact && "max-sm:hidden")}>{m.text}</p>
           </div>
         </li>
       ))}

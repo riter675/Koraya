@@ -55,6 +55,27 @@ test("public home names the three marks and leads to both products", async ({ pa
   }
 });
 
+test("on a phone the first screen is complete and the home stays short", async ({ page }) => {
+  // Most visitors never scroll: what KORAYA does, both products and the account must be there at once, clear of the bar.
+  for (const [width, height] of [[320, 568], [360, 640], [390, 664], [412, 700], [412, 793], [440, 956]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const main = page.getByRole("main");
+    for (const name of ["Pour moi", "Pour mon entreprise"]) await expect(main.getByRole("link", { name }), `${name} at ${width}x${height}`).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("link", { name: "Créer un compte" }).first()).toBeInViewport({ ratio: 1 });
+    await expect(main.getByText("Suivez votre argent et celui de votre entreprise.")).toBeInViewport({ ratio: 1 });
+    const bar = (await page.locator(".k-site-bar").boundingBox())!;
+    const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(title.y - (bar.y + bar.height), `title under the bar at ${width}x${height}`).toBeGreaterThanOrEqual(24);
+  }
+  // 412 x 793: three screens before the footer.
+  await page.setViewportSize({ width: 412, height: 793 });
+  await page.goto("/");
+  expect((await page.getByRole("contentinfo").boundingBox())!.y).toBeLessThan(3 * 793);
+  await expect(page.getByRole("link", { name: "Comment lire un montant" })).toHaveAttribute("href", "/transparence#marques");
+  await expectAccessible(page, "phone home");
+});
+
 test("dedicated pages keep the product's limits and announce fictional data", async ({ page }) => {
   await page.goto("/transparence");
   await expect(page.getByText("Compte d’exemple, chiffres fictifs")).toBeVisible();
@@ -158,7 +179,7 @@ test("public pages fit every width and nothing covers their text", async ({ page
 
 test("text over the opening photograph keeps its contrast", async ({ page }) => {
   // axe cannot judge text over an image: hide the text, then compare its colour with the pixels actually behind it.
-  for (const [width, height] of [[320, 640], [390, 844], [834, 1112], [1024, 768], [1440, 900], [1920, 1080]] as const) {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [834, 1112], [1024, 768], [1440, 900], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.locator("main img").first().evaluate((e: HTMLImageElement) => e.decode());
