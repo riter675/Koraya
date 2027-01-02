@@ -20,7 +20,7 @@ for (const { path, h1, photos } of SITE) {
     // A line break in the title counts as a space.
     await expect.poll(() => page.getByRole("heading", { level: 1 }).evaluate((e: HTMLElement) => e.innerText.replace(/\s+/g, " ").trim())).toBe(h1);
     // Photographs: explicit dimensions (no layout shift) and a description.
-    const images = page.locator("main img[src^='/photos/']");
+    const images = page.locator("main img[src^='/photos/']:visible");
     await expect(images).toHaveCount(photos);
     for (const img of await images.all()) {
       expect(await img.getAttribute("alt")).toBeTruthy();
@@ -37,7 +37,7 @@ for (const { path, h1, photos } of SITE) {
 
 test("public home names the three marks and leads to both products", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Vos relevés, vos livres et vos dépenses, enfin d’accord.")).toBeVisible();
+  await expect(page.getByText("Vos relevés, vos livres et vos dépenses, enfin d’accord.").filter({ visible: true })).toBeVisible();
   for (const mark of ["Importé", "Déclaré", "Estimé"]) await expect(page.getByRole("heading", { level: 3, name: mark })).toBeVisible();
   await expect(page.getByText("Ce n’est jamais un solde certifié.")).toBeVisible();
   // Only the opening photograph loads at once.
@@ -55,7 +55,7 @@ test("public home names the three marks and leads to both products", async ({ pa
   }
 });
 
-test("on a phone the first screen is complete and the home stays short", async ({ page }) => {
+test("on a phone the first screen is complete and the home holds on it", async ({ page }) => {
   // Most visitors never scroll: what KORAYA does, both products and the account must be there at once, clear of the bar.
   for (const [width, height] of [[320, 568], [360, 640], [390, 664], [412, 700], [412, 793], [440, 956]] as const) {
     await page.setViewportSize({ width, height });
@@ -68,12 +68,40 @@ test("on a phone the first screen is complete and the home stays short", async (
     const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
     expect(title.y - (bar.y + bar.height), `title under the bar at ${width}x${height}`).toBeGreaterThanOrEqual(24);
   }
-  // 412 x 793: three screens before the footer.
+  // One screen, then the footer.
   await page.setViewportSize({ width: 412, height: 793 });
   await page.goto("/");
-  expect((await page.getByRole("contentinfo").boundingBox())!.y).toBeLessThan(3 * 793);
-  await expect(page.getByRole("link", { name: "Comment lire un montant" })).toHaveAttribute("href", "/transparence#marques");
+  expect((await page.getByRole("contentinfo").boundingBox())!.y).toBeLessThanOrEqual(793);
   await expectAccessible(page, "phone home");
+});
+
+test("on a phone the rest of the home slides sideways, by hand, and every pane fits", async ({ page }) => {
+  const panes = [["KORAYA", "Suivez votre argent"], ["Trois marques", "jamais certifié"], ["Personnel", "Notez ce qui entre"], ["Entreprise", "enfin d’accord"], ["Ce que KORAYA ne fait pas", "n’exécute aucun paiement"]] as const;
+  for (const [width, height] of [[320, 568], [360, 640], [412, 793]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const row = page.locator("[data-slides]");
+    for (const [i, [label, text]] of panes.entries()) {
+      await page.getByRole("button", { name: `${label}, ${i + 1} sur 5` }).click();
+      const pane = row.locator("> div").nth(i);
+      await expect(pane).toBeInViewport({ ratio: 0.99 });
+      await expect(pane).toContainText(text);
+      await expect(page.getByRole("button", { name: `${label}, ${i + 1} sur 5` })).toHaveAttribute("aria-current", "true");
+      // Nothing is cut inside the pane.
+      expect(await pane.evaluate((e) => { const r = e.getBoundingClientRect(); return [...e.querySelectorAll("h2, p, a")].filter((t) => { const b = t.getBoundingClientRect(); return b.left < r.left || b.right > r.right + 1 || b.top < r.top || b.bottom > r.bottom + 1; }).length; }), `${label} at ${width}`).toBe(0);
+    }
+  }
+  // It waits for the visitor: nothing moves by itself.
+  await page.goto("/");
+  await page.waitForTimeout(2_500);
+  expect(await page.locator("[data-slides]").evaluate((e) => e.scrollLeft)).toBe(0);
+  // Links inside a pane work, and the old addresses still lead to their subject.
+  await page.getByRole("button", { name: "Trois marques, 2 sur 5" }).click();
+  await page.getByRole("link", { name: "Comment lire un montant" }).click();
+  await expect(page).toHaveURL(/\/transparence#marques$/);
+  await page.goto("/#entreprise");
+  await expect(page.locator("[data-slide='entreprise']")).toBeInViewport({ ratio: 0.99 });
+  await expectAccessible(page, "phone home, Entreprise pane");
 });
 
 test("dedicated pages keep the product's limits and announce fictional data", async ({ page }) => {
@@ -157,7 +185,7 @@ test("public pages fit every width and nothing covers their text", async ({ page
       await page.goto(path);
       // The layout clips sideways overflow, so text and controls are checked one by one.
       const outside = await page.evaluate(() => [...document.querySelectorAll("main :is(h1,h2,h3,p,a,dt,dd,li), header a, header button, footer :is(a,p)")]
-        .filter((e) => !e.closest("[aria-hidden], dialog") && e.getClientRects().length > 0)
+        .filter((e) => !e.closest("[aria-hidden], dialog, [data-slides]") && e.getClientRects().length > 0)
         .filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).map((e) => e.textContent!.slice(0, 40)));
       expect(outside, `${path} at ${width}`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} at ${width}`).toBeLessThanOrEqual(0);
@@ -187,7 +215,7 @@ test("text over the opening photograph keeps its contrast", async ({ page }) => 
       const photo = document.querySelector(".k-site-veil")!.getBoundingClientRect();
       return [...document.querySelectorAll("h1, h1 ~ div p, header a, header button")].flatMap((e) => {
         const r = document.createRange(); r.selectNodeContents(e);
-        return [...r.getClientRects()].filter((b) => b.width > 1 && b.top < photo.bottom && b.bottom <= innerHeight && getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)")
+        return [...r.getClientRects()].filter((b) => b.width > 1 && b.left >= 0 && b.right <= innerWidth && b.top < photo.bottom && b.bottom <= innerHeight && getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)")
           .map((b) => ({ name: e.textContent!, large: parseFloat(getComputedStyle(e).fontSize) >= 24, color: getComputedStyle(e).color, x: b.x, y: b.y, w: b.width, h: b.height }));
       });
     });

@@ -149,7 +149,7 @@ bar, no content revealed from its skeleton.
 | `ModularEmptyState` | Empty states built from the cube geometry, with an optional action |
 | `AuthFrame` | Auth screens: dark green panel (statement, then a photograph) beside the form; below `lg` only the logo, the form first |
 | `SitePhoto` | Public site photograph: AVIF then WebP, explicit dimensions, lazy below the first screen |
-| Homepage on phones | The opening is one full screen (`min-h-svh`) that suffices on its own: what KORAYA does, both products, the account. Then three short blocks: marks in one pane, products as two panes (`.k-product`), the promise and the last action. Interface excerpts and full texts stay on the dedicated pages. Measured in `tests/e2e/public.spec.ts` |
+| Homepage on phones (`HomeSlides`) | One screen that suffices on its own: what KORAYA does, both products, the account. The rest (marks, products, the promise) is in glass panes the visitor slides to the left over the same photograph, with the next pane showing at the edge and named dots. Never automatic. From 640 px the page has its full sections. Measured in `tests/e2e/public.spec.ts` |
 | `SiteHeader`, `SiteMenu`, `SiteFooter` | Public site (`features/site`): one frosted bar that stays in reach, over the opening photograph as over the paper; full-screen menu on the native `<dialog>` below `lg`; every page also linked from the footer |
 | `PersonalExcerpts`, `BusinessExcerpts` | Fictional interface excerpts of the public site: `aria-hidden`, amounts that agree with each other, layout by container query |
 | `Switch` | On/off setting that takes effect at once (filter, preference). A value sent with a form stays a checkbox |

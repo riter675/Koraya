@@ -1,8 +1,8 @@
 /** Texts of the public site that more than one page uses, or that a page lists. Every claim here describes the product as built. */
 export const MARKS = [
-  { kind: "imported", title: "Importé", short: "Lu dans un relevé.", text: "Lu dans un relevé de banque ou de mobile money déposé par votre entreprise." },
-  { kind: "declared", title: "Déclaré", short: "Noté par une personne.", text: "Saisi par une personne. KORAYA le note tel quel, sans le vérifier." },
-  { kind: "estimated", title: "Estimé", short: "Calculé, jamais certifié.", text: "Calculé à partir de ce qui précède. Ce n’est jamais un solde certifié." },
+  { kind: "imported", title: "Importé", short: "lu dans un relevé.", text: "Lu dans un relevé de banque ou de mobile money déposé par votre entreprise." },
+  { kind: "declared", title: "Déclaré", short: "noté par une personne.", text: "Saisi par une personne. KORAYA le note tel quel, sans le vérifier." },
+  { kind: "estimated", title: "Estimé", short: "calculé, jamais certifié.", text: "Calculé à partir de ce qui précède. Ce n’est jamais un solde certifié." },
 ] as const;
 
 export const NOT_DONE = [
